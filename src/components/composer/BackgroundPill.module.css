@@ -1,0 +1,378 @@
+
+
+
+/* THE CONTAINER THE PILLS SIT IN, followed by the opener (design 3, "Order and
+ * fit"). It must GROW into the band's free space, because `usePillFit` reads
+ * its own width as the room: a container sized by its content would read the
+ * room as whatever it already shows and could never give a hidden pill back.
+ * The gap is the pills row's own named gap, because the row's exit cancels a
+ * leaving pill's slot with exactly that number. */
+.bgPills {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--pills-gap, 10px);
+  overflow: hidden;
+}
+
+/* A PILL THAT DOES NOT FIT IS NOT DRAWN AND NOT REACHABLE BY TAB. The user
+ * agent's `[hidden] { display: none }` loses to `.count`'s own
+ * `display: inline-flex`, which is an author rule, so without this line a
+ * hidden pill would still draw. Two parts of specificity beat `.count`'s one
+ * wherever the bundle orders the sheets. */
+.bgPill[hidden] {
+  display: none;
+}
+
+/* THE KIND WORD, Shell, Monitor, Sub-agent, Workflow, Codex or Job: the
+ * label half of the count's own split, in the quiet ink `.countWord` wears,
+ * so the purpose after it carries the reading ink. */
+.bgKind {
+  flex: none;
+  color: var(--t-mute-2);
+}
+
+/* THE PURPOSE, the first four words of the plain sentence, capped at 20ch
+ * with the band's ellipsis (design 3, item 3). It takes the pill's own ink,
+ * so a state that moves the ink moves it here too. */
+.bgPurpose {
+  min-width: 0;
+  max-width: 20ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A workflow's name stands in the same place, two characters narrower, to
+ * leave room for its phase and its tally. */
+.bgName {
+  max-width: 18ch;
+}
+
+/* The phase of its open agents: two words, or "2 phases", capped at 14ch. */
+.bgPhase {
+  min-width: 0;
+  max-width: 14ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--t-mute-2);
+}
+
+/* "3 of 5 agents done": tabular, so a ticking count never breathes. */
+.bgTally {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+
+
+.bgModel {
+  min-width: 0;
+  max-width: 12ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--t-mute-2);
+}
+
+.bgPill[data-state='stuck'] .bgModel {
+  color: inherit;
+}
+
+/* WAITING: a hollow ring, the working dot's own size and shape with no fill
+ * and no motion, in the mark's resting ink. A monitor is always this. */
+.bgRing {
+  flex: none;
+  box-sizing: border-box;
+  width: 6px;
+  height: 6px;
+  border: 1px solid var(--t-mute-2);
+  border-radius: var(--radius-round);
+}
+
+/* DONE: a drawn check in the mark's resting ink, and the pill's own ink
+ * dimmed to the same quiet step below. */
+.bgCheck {
+  flex: none;
+  display: flex;
+  align-items: center;
+  color: var(--t-mute-2);
+}
+
+.bgPill[data-state='done'] {
+  color: var(--t-mute-2);
+}
+
+
+
+.bgPaused {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--t-mute-2);
+}
+
+/* STUCK: the word, and the edge and the ink in clay. Nothing else moves: no
+ * clay fill and no pulse, because clay motion already means live on this
+ * band, and tests/dockTwoLock's rule is that a state moves only the border
+ * colour and the ink. --t-accent-2 is the one clay lawful under text on both
+ * grounds (tokens.css: clay itself on ink, the deepest clay on paper). */
+.bgStuck {
+  flex: none;
+  color: var(--t-accent-2);
+}
+
+.bgPill[data-state='stuck'] {
+  border-color: var(--t-accent-2);
+  color: var(--t-accent-2);
+}
+
+/* The kind word follows the stuck ink, so the whole face reads clay. */
+.bgPill[data-state='stuck'] .bgKind {
+  color: inherit;
+}
+
+
+
+.bgCells {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.bgCell {
+  display: block;
+  box-sizing: border-box;
+  width: 6px;
+  height: 9px;
+  border: 1px solid var(--t-mute-2);
+  border-radius: var(--radius-hair);
+}
+
+.bgCell[data-bg-seg='done'] {
+  border-color: var(--t-text-2);
+  background: var(--t-text-2);
+}
+
+.bgCell[data-bg-seg='working'] {
+  border-color: var(--clay);
+  background: var(--clay);
+}
+
+.bgCell[data-bg-seg='stuck'] {
+  border-color: var(--t-accent-2);
+  background: var(--t-accent-2);
+}
+
+/* "1 stopped" after a count's noun (option 4, panel 2): the words in clay and
+ * nothing else, so a stopped monitor is said on its count and never takes the
+ * clay place at the head of the row that is kept for what needs him. */
+.bgStopped {
+  flex: none;
+  color: var(--t-accent-2);
+  white-space: nowrap;
+}
+
+/* THE SUB-AGENTS COUNT'S PLACE on the row (option 4): the dock's own chip, set
+ * between the workflows and the counts. The slot draws nothing of its own. */
+.bgSlot {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+
+
+.bgPill.bgHub {
+  flex: 0 1 auto;
+  min-width: min-content;
+  overflow: visible;
+}
+
+/* THE FACE: ONE PAINTED LINE (the lead's ruling 9j R5, 2 Oct 2026: "No word on
+ * a pill's face is cut part way"). Since the merge for ship V (4 Oct 2026) the
+ * face holds the lead alone (the mark, the computer and the state): the tail
+ * that once stood beside it ("and 10 waiting") left the face for the tip and
+ * the accessible name. It is a row exactly one pill line high that clips, so
+ * nothing past the lead is ever painted, and its narrowest size is the lead's
+ * floor, which is all `usePillFit` reads. */
+.bgHubFace {
+  flex: 0 1 auto;
+  align-self: stretch;
+  min-width: min-content;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  column-gap: 7px;
+  row-gap: 7px;
+  /* Clip, so the face is never a scroll box; `hidden` first for a WebKit
+   * older than Safari 16, which drops `clip` and must still hide the second
+   * line. Nothing on the line reaches past the face sideways: a state mark's
+   * halo stays inside the column gaps beside it. */
+  overflow: hidden;
+  overflow: clip;
+}
+
+/* THE LEAD IS A GRID SO ITS FLOOR IS EXACT. The mark, the computer and the
+ * state are `auto` columns and never give, so the pill's smallest width is
+ * what it needs to say "Computer 1 · 17 min", which keeps it on a 480 pixel bar
+ * beside the sub-agents count. Since 4 Oct the lead carries no title and no
+ * count, so it is short and stands whole. */
+.bgHubLead {
+  flex: 1 1 30em;
+  min-width: min-content;
+  max-width: max-content;
+  height: 100%;
+  display: grid;
+  grid-template-columns: auto auto auto;
+  align-items: center;
+  column-gap: 7px;
+}
+
+/* The computer mark: quiet at rest, clay while a job runs on the hub, as the
+ * design draws it. */
+.bgHub[data-state='working'] .bgHubMark {
+  color: var(--clay);
+}
+
+/* THE STATE, after the design's own middle dot: the time a job has run, "17
+ * min", with no mark (no live dot: the time already says it runs); or a mark
+ * and its words, the hollow ring and "waiting", the check and "done", the stuck
+ * word alone in clay. Never a count or a place in line (4 Oct 2026). Tabular,
+ * so a ticking minute never moves the pill. */
+.bgHubState {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.bgHubState::before {
+  content: '\00b7';
+  color: var(--t-mute-2);
+  font-weight: 400;
+}
+
+.bgPill[data-state='stuck'] .bgHubState::before {
+  color: inherit;
+}
+
+
+
+.bgPill.calmPill {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: calc(46 * (1ch + var(--track-count)) + 70px);
+  overflow: hidden;
+}
+
+.calmHeadline {
+  min-width: 0;
+  max-width: calc(28 * (1ch + var(--track-count)) + 2px);
+  color: var(--t-text-2);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* The time after a middle dot, in the quiet ink, tabular so a ticking minute never breathes. */
+.calmTime {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--t-mute-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.calmTime::before {
+  content: '\00b7';
+  font-weight: 400;
+}
+
+/* "+3" after a hairline, the quiet ink. */
+.calmMore {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--t-mute-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.calmMore::before {
+  content: '';
+  width: 1px;
+  height: 11px;
+  background: var(--t-line-2);
+}
+
+/* THE ONE WARNING STATE: the edge and the ink in the one clay lawful under text on both grounds, one
+ * still clay dot, and the words. No dot while all is well. */
+.bgPill.calmPill[data-state='stuck'] {
+  border-color: var(--t-accent-2);
+  color: var(--t-accent-2);
+}
+
+.calmDot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-round);
+  background: var(--t-accent-2);
+}
+
+.calmWarning {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* THE WATCHERS' EYE: one quiet mark, no edge, no count; the count is on hover and in the panel. */
+.calmEye {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 21px;
+  height: 21px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--t-mute-2);
+  cursor: pointer;
+}
+
+.calmEye:hover,
+.calmEye[aria-expanded='true'] {
+  color: var(--t-text-2);
+}
+
+/* OPEN, AND ALL IS WELL: the dock's own press wash and recess on the resting edge, as the still he
+ * passed draws it, because on this bar clay means trouble only. Three parts beat
+ * `.countOpener.countOpen`'s two. */
+.bgPill.calmPill[data-state='working'][aria-expanded='true'] {
+  border-color: var(--t-line-2);
+  color: var(--t-text-2);
+  background-color: var(--t-press-wash);
+  box-shadow: var(--t-press-recess);
+}
+
+
+
+
+
+:root[data-look='studio'][data-register] .bgPill.calmPill[data-state='working'][aria-expanded='true'] {
+  background: var(--studio-active-fill);
+  background-image: var(--studio-active-sheen);
+  border-color: var(--studio-active-edge);
+  box-shadow: none;
+}

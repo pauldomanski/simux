@@ -1,0 +1,158 @@
+
+
+
+.place {
+  display: block;
+  min-width: 0;
+}
+
+/* THE DRAWER: from nothing to its own height and back, height and opacity only (./RowChat `slide`). While it moves it
+ * clips what it holds; at rest it clips nothing, so the box's focus edge is never cut. */
+.drawer {
+  min-width: 0;
+  transition: height var(--dur-layout) var(--ease), opacity var(--dur-layout) var(--ease);
+}
+
+/* Folding away it takes the exit length, shorter than the slide, as every exit in the app does. */
+.drawer[data-row-chat-leaving] {
+  transition: height var(--dur-exit) var(--ease), opacity var(--dur-exit) var(--ease);
+}
+
+.drawer[data-row-chat-moving] {
+  overflow: hidden;
+}
+
+/* ON THE ROW'S OWN WORDS COLUMN (polish F4, the lead's call, back to c9bc5d01f's single calm box): the title's own left edge
+ * (the press's 14 point side, the dot's 6, its 12 point gap, the glyph's 22 and its 12 point gap,
+ * InboxPanelLook.module.css `.press`) and the row's 16 point right side, so the chat stands under the title it belongs to;
+ * 14 points under it before the row's hairline, with no Send and no Close line in between. */
+.inner {
+  padding: 0 16px 14px 66px;
+}
+
+/* A drawer with nothing in it (a read only talk with no lines) takes no room. */
+.inner:empty {
+  display: none;
+}
+
+
+
+.pinSlot {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 48px;
+  height: 24px;
+  border-radius: var(--radius-pill);
+  pointer-events: none;
+  clip-path: inset(0 0 0 24px round var(--radius-pill));
+  transition: clip-path var(--dur-hover) var(--ease);
+}
+
+/* A row open under its head moves its tick down with the time; the pin's place goes with it. */
+[data-answer-expanded] .pinSlot {
+  top: 30px;
+}
+
+.pin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-round);
+  background: transparent;
+  color: var(--t-mute);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease);
+}
+
+.pin:hover {
+  color: var(--t-text);
+}
+
+.pin:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-offset);
+}
+
+.pin svg {
+  display: block;
+  width: 12px;
+  height: 12px;
+}
+
+/* OPEN: the pointer on the tick or on the pin, or the keys on either. Not while pinned. The pointer's outline wears the
+ * hairline and ground; the keys only open it, so the shared focus ring is the only edge (tests/focusRing). */
+.pinSlot:not(:has(> [aria-pressed='true'])):hover,
+:has(> [data-answer-tick]:hover) > .pinSlot:not(:has(> [aria-pressed='true'])) {
+  clip-path: inset(0 round var(--radius-pill));
+  background: var(--t-recess-bg);
+  box-shadow: inset 0 0 0 var(--hair) var(--edge-control);
+}
+
+.pinSlot:not(:has(> [aria-pressed='true'])):has(:focus-visible),
+:has(> [data-answer-tick]:focus-visible) > .pinSlot:not(:has(> [aria-pressed='true'])) {
+  clip-path: inset(0 round var(--radius-pill));
+}
+
+.pinSlot:hover > .pin,
+.pinSlot:has(:focus-visible) > .pin,
+:has(> [data-answer-tick]:hover) > .pinSlot > .pin,
+:has(> [data-answer-tick]:focus-visible) > .pinSlot > .pin {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Inside the open outline the tick's own circle stands aside: one outline holds both keys. */
+/* Pointer only: keyboard focus keeps the shared ring (tests/focusRing). */
+:has(> .pinSlot:hover) > [data-answer-tick],
+:has(> .pinSlot) > [data-answer-tick]:hover {
+  background: transparent;
+  box-shadow: none;
+}
+
+/* PINNED: the clay pin in the tick's own place, the filled key the Send key wears. */
+.pin[aria-pressed='true'] {
+  left: 24px;
+  opacity: 1;
+  pointer-events: auto;
+  background: var(--t-btn-bg);
+  color: var(--t-btn-fg);
+}
+
+.pin[aria-pressed='true']:hover {
+  color: var(--t-btn-fg);
+  filter: var(--t-btn-hover);
+}
+
+.pin[aria-pressed='true'] [data-pin-head] {
+  fill: currentColor;
+}
+
+/* The moment it pins, the clay grows in where the tick stood. */
+@keyframes pinGrowIn {
+  from {
+    transform: scale(0.78);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+.pin[data-pin-moved='in'] {
+  animation: pinGrowIn var(--dur-layout) var(--ease) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pin[data-pin-moved='in'] {
+    animation: none;
+  }
+}

@@ -1,0 +1,91 @@
+/* A PDF FILLING THE ROOM IT IS GIVEN (ask 083851, components/stage/PdfView). The room is the place's own box and scrolls the
+ * one frame of the whole file; the frame is the WebView's own PDF view, drawn edge to edge across the room. Every colour is
+ * the place's own (the room draws no ground of its own); motion on the --dur tokens and the one --ease. */
+
+.room {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  outline: none;
+}
+
+/* A counted document is taller than the room: the room scrolls it, both ways once he has zoomed in. */
+.roomScrolls {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--t-line-2) transparent;
+}
+
+.canvas {
+  position: relative;
+}
+
+/* THE FRAME: laid out at its own box, from the canvas's top, and scaled to the size asked while a new one is laid out. */
+.frame {
+  position: absolute;
+  top: 0;
+  display: block;
+  border: 0;
+  background: transparent;
+  transform-origin: 0 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-overlay) var(--ease);
+}
+
+.frameReady {
+  opacity: 1;
+}
+
+/* A room not yet measured: one frame filling it, shown at once, taking the pointer. */
+.frameFill {
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* A document that could not be counted scrolls itself, so its frame takes the pointer. */
+.frameOwn {
+  pointer-events: auto;
+}
+
+/* THE CLEAR LAYER over the frame: his wheel, his pinch and his press are the room's. */
+.glass {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+/* WHAT STANDS IN THE ROOM until the first frame has drawn, or when it will not be drawn. */
+.cover {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 0 40px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.miss {
+  max-width: 420px;
+  margin: 0;
+  font-size: var(--type-title);
+  line-height: 1.55;
+  color: var(--t-text-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame {
+    transition: none;
+  }
+}

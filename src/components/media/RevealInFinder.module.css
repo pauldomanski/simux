@@ -1,0 +1,125 @@
+
+
+
+
+
+.reveal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  max-width: 100%;
+  margin-top: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-button);
+  background: var(--t-surface);
+  font-size: var(--type-label);
+  letter-spacing: var(--track-label);
+  color: var(--t-text-2);
+  cursor: pointer;
+  transition:
+    border-color var(--dur-hover) var(--ease),
+    color var(--dur-hover) var(--ease),
+    transform var(--dur-hover) var(--ease);
+  white-space: normal;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.reveal:hover:not(:disabled) {
+  border-color: var(--t-line-2);
+  color: var(--t-text);
+}
+
+/* IT MOVES UNDER THE FINGER, one pixel, which is the whole of "feel better" on
+ * a control this size. Any more would make it a key, and the two verdict keys
+ * are the things that get to feel like keys. */
+.reveal:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.reveal:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-inset);
+}
+
+.reveal:disabled {
+  cursor: default;
+  color: var(--t-mute-2);
+}
+
+/* THE STRIP'S CELL IS 56 PIXELS WIDE, so the control under it is the whole cell
+ * and one short word. The label a screen reader hears is the long one. */
+.compact {
+  display: flex;
+  width: 100%;
+  margin-top: 4px;
+  padding: 3px 4px;
+  text-align: center;
+}
+
+/* A FILE WITH NO PLACE ON HIS MAC SAYS SO, in the same column the control would
+ * have stood in, because a control that vanished with no word would read as the
+ * app forgetting rather than as an answer. */
+.words {
+  display: block;
+  margin-top: 6px;
+  font-size: var(--type-label);
+  letter-spacing: var(--track-label);
+  color: var(--t-mute-2);
+}
+
+/* THE TWO DOORS SIDE BY SIDE: reveal first, download after, on one line at
+ * the stage and lightbox size and stacked in the strip's compact form. */
+.doors {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.doors .compact {
+  display: block;
+  width: 100%;
+}
+
+.download {
+  margin-top: 6px;
+}
+
+
+
+.dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.dots i {
+  width: 3px;
+  height: 3px;
+  border-radius: var(--radius-hair);
+  background: currentColor;
+  opacity: 0.35;
+  animation: revealDot 1.1s var(--ease) infinite;
+}
+
+.dots i:nth-child(2) { animation-delay: 0.16s; }
+.dots i:nth-child(3) { animation-delay: 0.32s; }
+
+@keyframes revealDot {
+  0%, 70%, 100% { opacity: 0.35; }
+  35%           { opacity: 1; }
+}
+
+/* A STILL STATE IS STILL A STATE. With motion off the dots hold at full
+ * strength rather than vanishing, so the control still reads as busy. */
+@media (prefers-reduced-motion: reduce) {
+  .dots i {
+    animation: none;
+    opacity: 1;
+  }
+}

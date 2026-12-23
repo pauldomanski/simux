@@ -1,0 +1,2256 @@
+{
+  "about": "Golden outputs of the DMUX reply grammar (src/lib/replyGrammar.ts). Inputs: tests/replyGrammar.cases.ts. First captured from base 7321ec56d5bdb495b082fbb566fd2ee4c5dcba11 before the lift. Regenerate: npx vite-node scripts/reply-grammar-fixtures.ts",
+  "forms": {
+    "kitchen-sink": {
+      "title": "Everything at once",
+      "intro": "Skip whatever you do not care about.",
+      "onSend": "I build it.",
+      "onDecide": "I pick for you.",
+      "questions": [
+        {
+          "id": "surface",
+          "text": "Which surfaces?",
+          "help": null,
+          "image": null,
+          "alt": null,
+          "copy": null,
+          "kind": "multi",
+          "options": [
+            {
+              "label": "The detached chat window",
+              "gloss": "tabs, splits, rail"
+            },
+            {
+              "label": "The embedded chat",
+              "gloss": "inside the dashboard",
+              "recommended": true
+            },
+            {
+              "label": "The dock",
+              "gloss": "the bottom bar"
+            }
+          ],
+          "items": [],
+          "itemsDropped": 0,
+          "section": null,
+          "other": true,
+          "preselect": false,
+          "lines": "one",
+          "placeholder": null,
+          "low": null,
+          "high": null
+        },
+        {
+          "id": "how far",
+          "text": "How far?",
+          "help": null,
+          "image": null,
+          "alt": null,
+          "copy": null,
+          "kind": "single",
+          "options": [
+            {
+              "label": "Targeted fix",
+              "gloss": "the one screen",
+              "recommended": true
+            },
+            {
+              "label": "Full rebuild",
+              "gloss": "every screen"
+            }
+          ],
+          "items": [],
+          "itemsDropped": 0,
+          "section": null,
+          "other": true,
+          "preselect": true,
+          "lines": "one",
+          "placeholder": null,
+          "low": null,
+          "high": null
+        },
+        {
+          "id": "pace",
+          "text": "Pace?",
+          "help": null,
+          "image": null,
+          "alt": null,
+          "copy": null,
+          "kind": "segment",
+          "options": [
+            {
+              "label": "Slow",
+              "gloss": null
+            },
+            {
+              "label": "Medium",
+              "gloss": null,
+              "recommended": true
+            },
+            {
+              "label": "Fast",
+              "gloss": null
+            }
+          ],
+          "items": [],
+          "itemsDropped": 0,
+          "section": null,
+          "other": false,
+          "preselect": false,
+          "lines": "one",
+          "placeholder": null,
+          "low": null,
+          "high": null
+        },
+        {
+          "id": "ship",
+          "text": "Ship today?",
+          "help": null,
+          "image": null,
+          "alt": null,
+          "copy": null,
+          "kind": "yesno",
+          "options": [
+            {
+              "label": "Yes",
+              "gloss": null,
+              "recommended": true
+            },
+            {
+              "label": "No",
+              "gloss": null
+            }
+          ],
+          "items": [],
+          "itemsDropped": 0,
+          "section": null,
+          "other": false,
+          "preselect": false,
+          "lines": "one",
+          "placeholder": null,
+          "low": null,
+          "high": null
+        },
+        {
+          "id": "confidence",
+          "text": "How sure?",
+          "help": null,
+          "image": null,
+          "alt": null,
+          "copy": null,
+          "kind": "scale",
+          "options": [
+            {
+              "label": "1",
+              "gloss": null
+            },
+            {
+              "label": "2",
+              "gloss": null
+            },
+            {
+              "label": "3",
+              "gloss": null
+            },
+            {
+              "label": "4",
+              "gloss": null,
+              "recommended": true
+            },
+            {
+              "label": "5",
+              "gloss": null
+            }
+          ],
+          "items": [],
+          "itemsDropped": 0,
+          "section": null,
+          "other": false,
+          "preselect": false,
+          "lines": "one",
+          "placeholder": null,
+          "low": "Guess",
+          "high": "Certain"
+        },
+        {
+          "id": "tone",
+          "text": "Tone?",
+          "help": null,
+          "image": null,
+          "alt": null,
+          "copy": null,
+          "kind": "scale",
+          "options": [
+            {
+              "label": "Low",
+              "gloss": null
+            },
+            {
+              "label": "Mid",
+              "gloss": null,
+              "recommended": true
+            },
+            {
+              "label": "High",
+              "gloss": null
+            }
+          ],
+          "items": [],
+          "itemsDropped": 0,
+          "section": null,
+          "other": false,
+          "preselect": false,
+          "lines": "one",
+          "placeholder": null,
+          "low": null,
+          "high": null
+        },
+        {
+          "id": "name",
+          "text": "What should it be called?",
+          "help": null,
+          "image": null,
+          "alt": null,
+          "copy": null,
+          "kind": "text",
+          "options": [],
+          "items": [],
+          "itemsDropped": 0,
+          "section": null,
+          "other": false,
+          "preselect": false,
+          "lines": "one",
+          "placeholder": null,
+          "low": null,
+          "high": null
+        },
+        {
+          "id": "brief",
+          "text": "Anything else?",
+          "help": null,
+          "image": null,
+          "alt": null,
+          "copy": null,
+          "kind": "text",
+          "options": [],
+          "items": [],
+          "itemsDropped": 0,
+          "section": null,
+          "other": false,
+          "preselect": false,
+          "lines": "many",
+          "placeholder": null,
+          "low": null,
+          "high": null
+        },
+        {
+          "id": "copy",
+          "text": "Approve this copy?",
+          "help": "Read the whole email below and judge it as if it were going out today",
+          "image": "https://example.com/preview.png",
+          "alt": "A preview of the email",
+          "copy": "Hello there,\n\nThis is the copy.",
+          "kind": "eval",
+          "options": [
+            {
+              "label": "Pass",
+              "gloss": null
+            },
+            {
+              "label": "Fail",
+              "gloss": null
+            }
+          ],
+          "items": [],
+          "itemsDropped": 0,
+          "section": null,
+          "other": false,
+          "preselect": false,
+          "lines": "one",
+          "placeholder": null,
+          "low": null,
+          "high": null
+        },
+        {
+          "id": "round",
+          "text": "Judge the round",
+          "help": null,
+          "image": null,
+          "alt": null,
+          "copy": null,
+          "kind": "gallery",
+          "options": [],
+          "items": [
+            {
+              "id": "pan",
+              "media": "/srv/media/pan.png",
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "thumbSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "posterSha256": null,
+              "w": 1080,
+              "h": 1350,
+              "kind": "image",
+              "duration": null,
+              "alt": "The pan shot",
+              "compare": null,
+              "compareSha256": null,
+              "checks": [],
+              "refusal": null
+            },
+            {
+              "id": "still",
+              "media": "/srv/media/still.png",
+              "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "thumbSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "posterSha256": null,
+              "w": 1080,
+              "h": 1080,
+              "kind": "image",
+              "duration": null,
+              "alt": "",
+              "compare": null,
+              "compareSha256": null,
+              "checks": [],
+              "refusal": null
+            },
+            {
+              "id": "reel",
+              "media": "/srv/media/reel.mp4",
+              "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "thumbSha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "posterSha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "w": 1920,
+              "h": 1080,
+              "kind": "video",
+              "duration": 4.5,
+              "alt": "",
+              "compare": null,
+              "compareSha256": null,
+              "checks": [],
+              "refusal": null
+            },
+            {
+              "id": "voice",
+              "media": "/srv/media/voice.m4a",
+              "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+              "thumbSha256": "",
+              "posterSha256": null,
+              "w": 0,
+              "h": 0,
+              "kind": "audio",
+              "duration": null,
+              "alt": "",
+              "compare": null,
+              "compareSha256": null,
+              "checks": [],
+              "refusal": null
+            },
+            {
+              "id": "bad:id",
+              "media": "/srv/media/bad.png",
+              "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+              "thumbSha256": "3333333333333333333333333333333333333333333333333333333333333333",
+              "posterSha256": null,
+              "w": 10,
+              "h": 10,
+              "kind": "image",
+              "duration": null,
+              "alt": "",
+              "compare": null,
+              "compareSha256": null,
+              "checks": [],
+              "refusal": "unnamed"
+            },
+            {
+              "id": "nosha",
+              "media": "/srv/media/nosha.png",
+              "sha256": "",
+              "thumbSha256": "",
+              "posterSha256": null,
+              "w": 10,
+              "h": 10,
+              "kind": "image",
+              "duration": null,
+              "alt": "",
+              "compare": null,
+              "compareSha256": null,
+              "checks": [],
+              "refusal": "unservable"
+            }
+          ],
+          "itemsDropped": 0,
+          "section": null,
+          "other": false,
+          "preselect": false,
+          "lines": "one",
+          "placeholder": null,
+          "low": null,
+          "high": null
+        }
+      ],
+      "dropped": 0
+    },
+    "yesno-borrowed-id": {
+      "title": "One question",
+      "intro": null,
+      "onSend": null,
+      "onDecide": null,
+      "questions": [
+        {
+          "id": "Keep the old name?",
+          "text": "Keep the old name?",
+          "help": null,
+          "image": null,
+          "alt": null,
+          "copy": null,
+          "kind": "yesno",
+          "options": [
+            {
+              "label": "Yes",
+              "gloss": null
+            },
+            {
+              "label": "No",
+              "gloss": null,
+              "recommended": true
+            }
+          ],
+          "items": [],
+          "itemsDropped": 0,
+          "section": null,
+          "other": false,
+          "preselect": false,
+          "lines": "one",
+          "placeholder": null,
+          "low": null,
+          "high": null
+        }
+      ],
+      "dropped": 0
+    }
+  },
+  "cases": [
+    {
+      "id": "parse/kitchen-sink",
+      "fn": "answerAsk",
+      "args": [
+        "---\nlane: sales\nasked: 2026-09-26T08:00Z\nquestion: Pick for the round\ntype: qa\nask:\n  title: Everything at once\n  intro: Skip whatever you do not care about.\n  on_send: I build it.\n  on_decide: I pick for you.\n  questions:\n    - id: surface\n      text: Which surfaces?\n      kind: multi\n      other: true\n      options:\n        - label: The detached chat window\n          gloss: tabs, splits, rail\n        - label: The embedded chat\n          gloss: inside the dashboard\n          recommended: true\n        - label: The dock\n          gloss: the bottom bar\n    - id: how far\n      text: How far?\n      kind: single\n      other: true\n      preselect: true\n      options:\n        - label: Targeted fix\n          gloss: the one screen\n          recommended: true\n        - label: Full rebuild\n          gloss: every screen\n    - id: pace\n      text: Pace?\n      kind: segment\n      options:\n        - label: Slow\n        - label: Medium\n          recommended: true\n        - label: Fast\n    - id: ship\n      text: Ship today?\n      kind: yesno\n      options:\n        - label: Yes\n          recommended: true\n    - id: confidence\n      text: How sure?\n      kind: scale\n      low: Guess\n      high: Certain\n      options:\n        - label: 1\n        - label: 2\n        - label: 3\n        - label: 4\n          recommended: true\n        - label: 5\n    - id: tone\n      text: Tone?\n      kind: scale\n      options:\n        - label: Low\n        - label: Mid\n          recommended: true\n        - label: High\n    - id: name\n      text: What should it be called?\n      kind: text\n      lines: one\n    - id: brief\n      text: Anything else?\n      kind: text\n      lines: many\n    - id: copy\n      text: Approve this copy?\n      kind: eval\n      help: Read the whole email below and judge it as if it were going out today\n      image: https://example.com/preview.png\n      alt: A preview of the email\n      copy: |\n        Hello there,\n\n        This is the copy.\n    - id: round\n      text: Judge the round\n      kind: gallery\n      items:\n        - id: pan\n          media: /srv/media/pan.png\n          sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n          thumb_sha256: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n          w: 1080\n          h: 1350\n          alt: The pan shot\n        - id: still\n          media: /srv/media/still.png\n          sha256: cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\n          thumb_sha256: dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\n          w: 1080\n          h: 1080\n        - id: reel\n          media: /srv/media/reel.mp4\n          kind: video\n          sha256: eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee\n          thumb_sha256: ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\n          poster_sha256: ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\n          w: 1920\n          h: 1080\n          duration: 4.5\n        - id: voice\n          media: /srv/media/voice.m4a\n          kind: audio\n          sha256: 1111111111111111111111111111111111111111111111111111111111111111\n        - id: bad:id\n          media: /srv/media/bad.png\n          sha256: 2222222222222222222222222222222222222222222222222222222222222222\n          thumb_sha256: 3333333333333333333333333333333333333333333333333333333333333333\n          w: 10\n          h: 10\n        - id: nosha\n          media: /srv/media/nosha.png\n          w: 10\n          h: 10\n---\nOne line body.\n"
+      ],
+      "out": {
+        "title": "Everything at once",
+        "intro": "Skip whatever you do not care about.",
+        "onSend": "I build it.",
+        "onDecide": "I pick for you.",
+        "questions": [
+          {
+            "id": "surface",
+            "text": "Which surfaces?",
+            "help": null,
+            "image": null,
+            "alt": null,
+            "copy": null,
+            "kind": "multi",
+            "options": [
+              {
+                "label": "The detached chat window",
+                "gloss": "tabs, splits, rail"
+              },
+              {
+                "label": "The embedded chat",
+                "gloss": "inside the dashboard",
+                "recommended": true
+              },
+              {
+                "label": "The dock",
+                "gloss": "the bottom bar"
+              }
+            ],
+            "items": [],
+            "itemsDropped": 0,
+            "section": null,
+            "other": true,
+            "preselect": false,
+            "lines": "one",
+            "placeholder": null,
+            "low": null,
+            "high": null
+          },
+          {
+            "id": "how far",
+            "text": "How far?",
+            "help": null,
+            "image": null,
+            "alt": null,
+            "copy": null,
+            "kind": "single",
+            "options": [
+              {
+                "label": "Targeted fix",
+                "gloss": "the one screen",
+                "recommended": true
+              },
+              {
+                "label": "Full rebuild",
+                "gloss": "every screen"
+              }
+            ],
+            "items": [],
+            "itemsDropped": 0,
+            "section": null,
+            "other": true,
+            "preselect": true,
+            "lines": "one",
+            "placeholder": null,
+            "low": null,
+            "high": null
+          },
+          {
+            "id": "pace",
+            "text": "Pace?",
+            "help": null,
+            "image": null,
+            "alt": null,
+            "copy": null,
+            "kind": "segment",
+            "options": [
+              {
+                "label": "Slow",
+                "gloss": null
+              },
+              {
+                "label": "Medium",
+                "gloss": null,
+                "recommended": true
+              },
+              {
+                "label": "Fast",
+                "gloss": null
+              }
+            ],
+            "items": [],
+            "itemsDropped": 0,
+            "section": null,
+            "other": false,
+            "preselect": false,
+            "lines": "one",
+            "placeholder": null,
+            "low": null,
+            "high": null
+          },
+          {
+            "id": "ship",
+            "text": "Ship today?",
+            "help": null,
+            "image": null,
+            "alt": null,
+            "copy": null,
+            "kind": "yesno",
+            "options": [
+              {
+                "label": "Yes",
+                "gloss": null,
+                "recommended": true
+              },
+              {
+                "label": "No",
+                "gloss": null
+              }
+            ],
+            "items": [],
+            "itemsDropped": 0,
+            "section": null,
+            "other": false,
+            "preselect": false,
+            "lines": "one",
+            "placeholder": null,
+            "low": null,
+            "high": null
+          },
+          {
+            "id": "confidence",
+            "text": "How sure?",
+            "help": null,
+            "image": null,
+            "alt": null,
+            "copy": null,
+            "kind": "scale",
+            "options": [
+              {
+                "label": "1",
+                "gloss": null
+              },
+              {
+                "label": "2",
+                "gloss": null
+              },
+              {
+                "label": "3",
+                "gloss": null
+              },
+              {
+                "label": "4",
+                "gloss": null,
+                "recommended": true
+              },
+              {
+                "label": "5",
+                "gloss": null
+              }
+            ],
+            "items": [],
+            "itemsDropped": 0,
+            "section": null,
+            "other": false,
+            "preselect": false,
+            "lines": "one",
+            "placeholder": null,
+            "low": "Guess",
+            "high": "Certain"
+          },
+          {
+            "id": "tone",
+            "text": "Tone?",
+            "help": null,
+            "image": null,
+            "alt": null,
+            "copy": null,
+            "kind": "scale",
+            "options": [
+              {
+                "label": "Low",
+                "gloss": null
+              },
+              {
+                "label": "Mid",
+                "gloss": null,
+                "recommended": true
+              },
+              {
+                "label": "High",
+                "gloss": null
+              }
+            ],
+            "items": [],
+            "itemsDropped": 0,
+            "section": null,
+            "other": false,
+            "preselect": false,
+            "lines": "one",
+            "placeholder": null,
+            "low": null,
+            "high": null
+          },
+          {
+            "id": "name",
+            "text": "What should it be called?",
+            "help": null,
+            "image": null,
+            "alt": null,
+            "copy": null,
+            "kind": "text",
+            "options": [],
+            "items": [],
+            "itemsDropped": 0,
+            "section": null,
+            "other": false,
+            "preselect": false,
+            "lines": "one",
+            "placeholder": null,
+            "low": null,
+            "high": null
+          },
+          {
+            "id": "brief",
+            "text": "Anything else?",
+            "help": null,
+            "image": null,
+            "alt": null,
+            "copy": null,
+            "kind": "text",
+            "options": [],
+            "items": [],
+            "itemsDropped": 0,
+            "section": null,
+            "other": false,
+            "preselect": false,
+            "lines": "many",
+            "placeholder": null,
+            "low": null,
+            "high": null
+          },
+          {
+            "id": "copy",
+            "text": "Approve this copy?",
+            "help": "Read the whole email below and judge it as if it were going out today",
+            "image": "https://example.com/preview.png",
+            "alt": "A preview of the email",
+            "copy": "Hello there,\n\nThis is the copy.",
+            "kind": "eval",
+            "options": [
+              {
+                "label": "Pass",
+                "gloss": null
+              },
+              {
+                "label": "Fail",
+                "gloss": null
+              }
+            ],
+            "items": [],
+            "itemsDropped": 0,
+            "section": null,
+            "other": false,
+            "preselect": false,
+            "lines": "one",
+            "placeholder": null,
+            "low": null,
+            "high": null
+          },
+          {
+            "id": "round",
+            "text": "Judge the round",
+            "help": null,
+            "image": null,
+            "alt": null,
+            "copy": null,
+            "kind": "gallery",
+            "options": [],
+            "items": [
+              {
+                "id": "pan",
+                "media": "/srv/media/pan.png",
+                "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "thumbSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "posterSha256": null,
+                "w": 1080,
+                "h": 1350,
+                "kind": "image",
+                "duration": null,
+                "alt": "The pan shot",
+                "compare": null,
+                "compareSha256": null,
+                "checks": [],
+                "refusal": null
+              },
+              {
+                "id": "still",
+                "media": "/srv/media/still.png",
+                "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "thumbSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+                "posterSha256": null,
+                "w": 1080,
+                "h": 1080,
+                "kind": "image",
+                "duration": null,
+                "alt": "",
+                "compare": null,
+                "compareSha256": null,
+                "checks": [],
+                "refusal": null
+              },
+              {
+                "id": "reel",
+                "media": "/srv/media/reel.mp4",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                "thumbSha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+                "posterSha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+                "w": 1920,
+                "h": 1080,
+                "kind": "video",
+                "duration": 4.5,
+                "alt": "",
+                "compare": null,
+                "compareSha256": null,
+                "checks": [],
+                "refusal": null
+              },
+              {
+                "id": "voice",
+                "media": "/srv/media/voice.m4a",
+                "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+                "thumbSha256": "",
+                "posterSha256": null,
+                "w": 0,
+                "h": 0,
+                "kind": "audio",
+                "duration": null,
+                "alt": "",
+                "compare": null,
+                "compareSha256": null,
+                "checks": [],
+                "refusal": null
+              },
+              {
+                "id": "bad:id",
+                "media": "/srv/media/bad.png",
+                "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+                "thumbSha256": "3333333333333333333333333333333333333333333333333333333333333333",
+                "posterSha256": null,
+                "w": 10,
+                "h": 10,
+                "kind": "image",
+                "duration": null,
+                "alt": "",
+                "compare": null,
+                "compareSha256": null,
+                "checks": [],
+                "refusal": "unnamed"
+              },
+              {
+                "id": "nosha",
+                "media": "/srv/media/nosha.png",
+                "sha256": "",
+                "thumbSha256": "",
+                "posterSha256": null,
+                "w": 10,
+                "h": 10,
+                "kind": "image",
+                "duration": null,
+                "alt": "",
+                "compare": null,
+                "compareSha256": null,
+                "checks": [],
+                "refusal": "unservable"
+              }
+            ],
+            "itemsDropped": 0,
+            "section": null,
+            "other": false,
+            "preselect": false,
+            "lines": "one",
+            "placeholder": null,
+            "low": null,
+            "high": null
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": "parse/eval-own-labels",
+      "fn": "answerAsk",
+      "args": [
+        "---\nlane: sales\nasked: 2026-09-26T08:00Z\nquestion: Pick for the round\ntype: qa\nask:\n  title: Daily copy\n  questions:\n    - id: email\n      text: Send this email?\n      kind: eval\n      options:\n        - label: Approve and send\n        - label: Reject\n---\nOne line body.\n"
+      ],
+      "out": {
+        "title": "Daily copy",
+        "intro": null,
+        "onSend": null,
+        "onDecide": null,
+        "questions": [],
+        "dropped": 1
+      }
+    },
+    {
+      "id": "parse/yesno-no-only-id-from-text",
+      "fn": "answerAsk",
+      "args": [
+        "---\nlane: sales\nasked: 2026-09-26T08:00Z\nquestion: Pick for the round\ntype: qa\nask:\n  title: One question\n  questions:\n    - id: \"\"\n      text: Keep the old name?\n      kind: yesno\n      options:\n        - label: No\n          recommended: true\n---\nOne line body.\n"
+      ],
+      "out": {
+        "title": "One question",
+        "intro": null,
+        "onSend": null,
+        "onDecide": null,
+        "questions": [
+          {
+            "id": "Keep the old name?",
+            "text": "Keep the old name?",
+            "help": null,
+            "image": null,
+            "alt": null,
+            "copy": null,
+            "kind": "yesno",
+            "options": [
+              {
+                "label": "Yes",
+                "gloss": null
+              },
+              {
+                "label": "No",
+                "gloss": null,
+                "recommended": true
+              }
+            ],
+            "items": [],
+            "itemsDropped": 0,
+            "section": null,
+            "other": false,
+            "preselect": false,
+            "lines": "one",
+            "placeholder": null,
+            "low": null,
+            "high": null
+          }
+        ],
+        "dropped": 0
+      }
+    },
+    {
+      "id": "parse/no-ask-block",
+      "fn": "answerAsk",
+      "args": [
+        "---\nlane: sales\nasked: 2026-09-26T08:00Z\nquestion: Plain\ntype: qa\n---\nBody.\n"
+      ],
+      "out": null
+    },
+    {
+      "id": "parse/no-title",
+      "fn": "answerAsk",
+      "args": [
+        "---\nlane: sales\nasked: 2026-09-26T08:00Z\nquestion: Pick for the round\ntype: qa\nask:\n  questions:\n    - id: a\n      kind: single\n      options:\n        - label: One\n---\nOne line body.\n"
+      ],
+      "out": null
+    },
+    {
+      "id": "parse/crlf-note",
+      "fn": "answerAsk",
+      "args": [
+        "---\r\nlane: sales\r\nasked: 2026-09-26T08:00Z\r\nquestion: Pick for the round\r\ntype: qa\r\nask:\r\n  title: Daily copy\r\n  questions:\r\n    - id: email\r\n      text: Send this email?\r\n      kind: eval\r\n      options:\r\n        - label: Approve and send\r\n        - label: Reject\r\n---\r\nOne line body.\r\n"
+      ],
+      "out": {
+        "title": "Daily copy",
+        "intro": null,
+        "onSend": null,
+        "onDecide": null,
+        "questions": [],
+        "dropped": 1
+      }
+    },
+    {
+      "id": "compose/empty",
+      "fn": "composeAskReply",
+      "args": [
+        {
+          "$form": "kitchen-sink"
+        },
+        {},
+        {},
+        false,
+        {}
+      ],
+      "out": ""
+    },
+    {
+      "id": "compose/empty-decide-rest",
+      "fn": "composeAskReply",
+      "args": [
+        {
+          "$form": "kitchen-sink"
+        },
+        {},
+        {},
+        true,
+        {}
+      ],
+      "out": "Decide the rest for me."
+    },
+    {
+      "id": "compose/multi-two-picks-card-order",
+      "fn": "composeAskReply",
+      "args": [
+        {
+          "$form": "kitchen-sink"
+        },
+        {
+          "surface": [
+            "The dock",
+            "The detached chat window"
+          ]
+        },
+        {},
+        false,
+        {}
+      ],
+      "out": "surface: The detached chat window; The dock"
+    },
+    {
+      "id": "compose/multi-unknown-label-dropped",
+      "fn": "composeAskReply",
+      "args": [
+        {
+          "$form": "kitchen-sink"
+        },
+        {
+          "surface": [
+            "Not an option",
+            "The embedded chat"
+          ]
+        },
+        {},
+        false,
+        {}
+      ],
+      "out": "surface: The embedded chat"
+    },
+    {
+      "id": "compose/multi-pick-and-other-words",
+      "fn": "composeAskReply",
+      "args": [
+        {
+          "$form": "kitchen-sink"
+        },
+        {
+          "surface": [
+            "The embedded chat",
+            "\u0000other"
+          ]
+        },
+        {
+          "surface": "  a phone view\nand the watch  "
+        },
+        false,
+        {}
+      ],
+      "out": "surface: The embedded chat; a phone view and the watch"
+    },
+    {
+      "id": "compose/multi-other-on-empty-words",
+      "fn": "composeAskReply",
+      "args": [
+        {
+          "$form": "kitchen-sink"
+        },
+        {
+          "surface": [
+            "\u0000other"
+          ]
+        },
+        {
+          "surface": "   "
+        },
+        false,
+        {}
+      ],
+      "out": ""
+    },
+    {
+      "id": "compose/multi-other-words-but-other-off",
+      "fn": "composeAskReply",
+      "args": [
+        {
+          "$form": "kitchen-sink"
+        },
+        {
+          "surface": [
+            "The dock"
+          ]
+        },
+        {
+          "surface": "ignored words"
+        },
+        false,
+        {}
+      ],
+      "out": "surface: The dock"
+    },
+    {
+      "id": "compose/single-pick",
+      "fn": "composeAskReply",
+      "args": [
+        {
+          "$form": "kitchen-sink"
+        },
+        {
+          "how far": [
+            "Full rebuild"
+          ]
+        },
+        {},
+        false,
+        {}
+      ],
+      "out": "how far: Full rebuild"
+    },
+    {
+      "id": "compose/single-two-labels-keeps-first-in-card-order",
+      "fn": "composeAskReply",
+      "args": [
+        {
+          "$form": "kitchen-sink"
+        },
+        {
+          "how far": [
+            "Full rebuild",
+            "Targeted fix"
+          ]
+        },
+        {},
+        false,
+        {}
+      ],
+      "out": "how far: Targeted fix"
+    },
+    {
+      "id": "compose/single-other-only",
+      "fn": "composeAskReply",
+      "args": [
+        {
+          "$form": "kitchen-sink"
+        },
+        {
+          "how far": [
+            "\u0000other"
+          ]
+        },
+        {
+          "how far": " Just the header "
+        },
+        false,
+        {}
+      ],
+      "out": "how far: Just the header"
+    },
+    {
+      "id": "compose/segment-pick",
+      "fn": "composeAskReply",
+      "args": [
+        {
+          "$form": "kitchen-sink"
+        },
+        {
+          "pace": [
+            "Medium"
+          ]
+        },
+        {},
+        false,
+        {}
+      ],
+      "out": "pace: Medium"
+    },
+    {
+      "id": "compose/yesno-yes",
+      "fn": "composeAskReply",
+      "args": [
+        {
+          "$form": "kitchen-sink"
+        },
+        {
+          "ship": [
+            "Yes"
+          ]
+        },
+        {},
+        false,
+        {}
+      ],
+      "out": "ship: Yes"
+    },
+    {
+      "id": "compose/yesno-no",
+      "fn": "composeAskReply",
+      "args": [
+        {
+          "$form": "kitchen-sink"
+        },
+        {
+          "ship": [
+            "No"
+          ]
+        },
+        {},
+        false,
+        {}
+      ],
+      "out": "ship: No"
+    },
+    {
+      "id": "compose/yesno-borrowed-id",
+      "fn": "composeAskReply",
+      "args": [
+        {
+          "$form": "yesno-borrowed-id"
+        },
+        {
+          "Keep the old name?": [
+            "No"
+          ]
+        },
+        {},
+        false,
+        {}
+      ],
+      "out": "Keep the old name?: No"
+    },
+    {
+      "id": "compose/scale-numeric",
+      "fn": "composeAskReply",
+      "args": [
+        {
+          "$form": "kitchen-sink"
+        },
+        {
+          "confidence": [
+            "4"
+          ]
+        },
+        {},
+        false,
+        {}
+      ],
+      "out": "confidence: 4 of 5"
+    },
+    {
+      "id": "compose/scale-worded",
+      "fn": "composeAskReply",
+      "args": [
+        {
+          "$form": "kitchen-sink"
+        },
+        {
+          "tone": [
+            "Mid"
+          ]
+        },
+        {},
+        false,
+        {}
+      ],
+      "out": "tone: Mid"
+    },
+    {
+      "id": "compose/text-one-line",
+      "fn": "composeAskReply",
+      "args": [
+        {
+          "$form": "kitchen-sink"
+        },
+        {},
+        {
+          "name": "Harbour"
+        },
+        false,
+        {}
+      ],
+      "out": "name: Harbour"
+    },
+    {
+      "id": "compose/text-verbatim-spaces",
+      "fn": "composeAskReply",
+      "args": [
+        {
+          "$form": "kitchen-sink"
+        },
+        {},
+        {
+          "name": "  spaced out  "
+        },
+        false,
+        {}
+      ],
+      "out": "name:   spaced out  "
+    },
+    {
+      "id": "compose/text-whitespace-only-is-skip",
+      "fn": "composeAskReply",
+      "args": [
+        {
+          "$form": "kitchen-sink"
+        },
+        {},
+        {
+          "name": " \n\t "
+        },
+        false,
+        {}
+      ],
+      "out": ""
+    },
+    {
+      "id": "compose/text-multi-line",
+      "fn": "composeAskReply",
+      "args": [
+        {
+          "$form": "kitchen-sink"
+        },
+        {},
+        {
+          "brief": "First line\nsecond line\n\nafter a blank\n"
+        },
+        false,
+        {}
+      ],
+      "out": "brief: First line\n  second line\n  \n  after a blank\n  "
+    },
+    {
+      "id": "compose/text-unicode",
+      "fn": "composeAskReply",
+      "args": [
+        {
+          "$form": "kitchen-sink"
+        },
+        {},
+        {
+          "brief": "Café ✓ 日本語 — שלום 🎬\nzwj 👩‍💻"
+        },
+        false,
+        {}
+      ],
+      "out": "brief: Café ✓ 日本語 — שלום 🎬\n  zwj 👩‍💻"
+    },
+    {
+      "id": "compose/text-crlf-kept",
+      "fn": "composeAskReply",
+      "args": [
+        {
+          "$form": "kitchen-sink"
+        },
+        {},
+        {
+          "brief": "one\r\ntwo"
+        },
+        false,
+        {}
+      ],
+      "out": "brief: one\r\n  two"
+    },
+    {
+      "id": "compose/eval-pass",
+      "fn": "composeAskReply",
+      "args": [
+        {
+          "$form": "kitchen-sink"
+        },
+        {
+          "copy": [
+            "Pass"
+          ]
+        },
+        {},
+        false,
+        {}
+      ],
+      "out": "copy: Pass"
+    },
+    {
+      "id": "compose/eval-fail-with-note",
+      "fn": "composeAskReply",
+      "args": [
+        {
+          "$form": "kitchen-sink"
+        },
+        {
+          "copy": [
+            "Fail"
+          ]
+        },
+        {
+          "copy": "Too long.\nCut the second paragraph."
+        },
+        false,
+        {}
+      ],
+      "out": "copy: Fail\n  Too long.\n  Cut the second paragraph."
+    },
+    {
+      "id": "compose/eval-note-without-verdict-leads",
+      "fn": "composeAskReply",
+      "args": [
+        {
+          "$form": "kitchen-sink"
+        },
+        {},
+        {
+          "copy": "only words"
+        },
+        false,
+        {}
+      ],
+      "out": "copy: only words"
+    },
+    {
+      "id": "compose/eval-fail-whitespace-note",
+      "fn": "composeAskReply",
+      "args": [
+        {
+          "$form": "kitchen-sink"
+        },
+        {
+          "copy": [
+            "Fail"
+          ]
+        },
+        {
+          "copy": "   "
+        },
+        false,
+        {}
+      ],
+      "out": "copy: Fail"
+    },
+    {
+      "id": "compose/gallery-pass",
+      "fn": "composeAskReply",
+      "args": [
+        {
+          "$form": "kitchen-sink"
+        },
+        {},
+        {},
+        false,
+        {
+          "round": {
+            "pan": {
+              "verdict": "Pass",
+              "note": ""
+            }
+          }
+        }
+      ],
+      "out": "pan: Pass"
+    },
+    {
+      "id": "compose/gallery-fail-with-note",
+      "fn": "composeAskReply",
+      "args": [
+        {
+          "$form": "kitchen-sink"
+        },
+        {},
+        {},
+        false,
+        {
+          "round": {
+            "still": {
+              "verdict": "Fail",
+              "note": "the mark reads as a smudge"
+            }
+          }
+        }
+      ],
+      "out": "still: Fail\n  the mark reads as a smudge"
+    },
+    {
+      "id": "compose/gallery-note-only",
+      "fn": "composeAskReply",
+      "args": [
+        {
+          "$form": "kitchen-sink"
+        },
+        {},
+        {},
+        false,
+        {
+          "round": {
+            "reel": {
+              "verdict": null,
+              "note": "the shoe leaves frame here"
+            }
+          }
+        }
+      ],
+      "out": "reel: the shoe leaves frame here"
+    },
+    {
+      "id": "compose/gallery-note-only-multi-line",
+      "fn": "composeAskReply",
+      "args": [
+        {
+          "$form": "kitchen-sink"
+        },
+        {},
+        {},
+        false,
+        {
+          "round": {
+            "reel": {
+              "verdict": null,
+              "note": "  first thought\nsecond thought\n\nthird  "
+            }
+          }
+        }
+      ],
+      "out": "reel: first thought\n  second thought\n  \n  third"
+    },
+    {
+      "id": "compose/gallery-verdict-note-blank-lines-dropped",
+      "fn": "composeAskReply",
+      "args": [
+        {
+          "$form": "kitchen-sink"
+        },
+        {},
+        {},
+        false,
+        {
+          "round": {
+            "pan": {
+              "verdict": "Fail",
+              "note": "one\n\ntwo\n"
+            }
+          }
+        }
+      ],
+      "out": "pan: Fail\n  one\n  two"
+    },
+    {
+      "id": "compose/gallery-redo-typed-as-note",
+      "fn": "composeAskReply",
+      "args": [
+        {
+          "$form": "kitchen-sink"
+        },
+        {},
+        {},
+        false,
+        {
+          "round": {
+            "pan": {
+              "verdict": null,
+              "note": "Redo"
+            }
+          }
+        }
+      ],
+      "out": "pan: Redo"
+    },
+    {
+      "id": "compose/gallery-whitespace-note-no-verdict-skipped",
+      "fn": "composeAskReply",
+      "args": [
+        {
+          "$form": "kitchen-sink"
+        },
+        {},
+        {},
+        false,
+        {
+          "round": {
+            "pan": {
+              "verdict": null,
+              "note": "   "
+            }
+          }
+        }
+      ],
+      "out": ""
+    },
+    {
+      "id": "compose/gallery-audio-tile",
+      "fn": "composeAskReply",
+      "args": [
+        {
+          "$form": "kitchen-sink"
+        },
+        {},
+        {},
+        false,
+        {
+          "round": {
+            "voice": {
+              "verdict": "Pass",
+              "note": ""
+            }
+          }
+        }
+      ],
+      "out": "voice: Pass"
+    },
+    {
+      "id": "compose/gallery-refused-tiles-say-nothing",
+      "fn": "composeAskReply",
+      "args": [
+        {
+          "$form": "kitchen-sink"
+        },
+        {},
+        {},
+        false,
+        {
+          "round": {
+            "bad:id": {
+              "verdict": "Fail",
+              "note": "x"
+            },
+            "nosha": {
+              "verdict": "Pass",
+              "note": ""
+            }
+          }
+        }
+      ],
+      "out": ""
+    },
+    {
+      "id": "compose/gallery-partial-deck-card-order",
+      "fn": "composeAskReply",
+      "args": [
+        {
+          "$form": "kitchen-sink"
+        },
+        {},
+        {},
+        false,
+        {
+          "round": {
+            "reel": {
+              "verdict": "Pass",
+              "note": ""
+            },
+            "pan": {
+              "verdict": "Fail",
+              "note": "face out of focus, keep everything else"
+            }
+          }
+        }
+      ],
+      "out": "pan: Fail\n  face out of focus, keep everything else\nreel: Pass"
+    },
+    {
+      "id": "compose/gallery-full-deck",
+      "fn": "composeAskReply",
+      "args": [
+        {
+          "$form": "kitchen-sink"
+        },
+        {},
+        {},
+        false,
+        {
+          "round": {
+            "pan": {
+              "verdict": "Pass",
+              "note": ""
+            },
+            "still": {
+              "verdict": "Fail",
+              "note": "too dark"
+            },
+            "reel": {
+              "verdict": null,
+              "note": "cut at four seconds"
+            },
+            "voice": {
+              "verdict": "Pass",
+              "note": "good read"
+            }
+          }
+        }
+      ],
+      "out": "pan: Pass\nstill: Fail\n  too dark\nreel: cut at four seconds\nvoice: Pass\n  good read"
+    },
+    {
+      "id": "compose/everything-and-decide-rest",
+      "fn": "composeAskReply",
+      "args": [
+        {
+          "$form": "kitchen-sink"
+        },
+        {
+          "surface": [
+            "The detached chat window",
+            "The embedded chat",
+            "\u0000other"
+          ],
+          "how far": [
+            "Targeted fix"
+          ],
+          "pace": [
+            "Fast"
+          ],
+          "ship": [
+            "Yes"
+          ],
+          "confidence": [
+            "5"
+          ],
+          "tone": [
+            "High"
+          ],
+          "copy": [
+            "Fail"
+          ]
+        },
+        {
+          "surface": "phone",
+          "name": "Harbour",
+          "brief": "Two\nlines",
+          "copy": "Shorter please"
+        },
+        true,
+        {
+          "round": {
+            "pan": {
+              "verdict": "Pass",
+              "note": ""
+            },
+            "still": {
+              "verdict": "Fail",
+              "note": "a\nb"
+            }
+          }
+        }
+      ],
+      "out": "surface: The detached chat window; The embedded chat; phone\nhow far: Targeted fix\npace: Fast\nship: Yes\nconfidence: 5 of 5\ntone: High\nname: Harbour\nbrief: Two\n  lines\ncopy: Fail\n  Shorter please\npan: Pass\nstill: Fail\n  a\n  b\nDecide the rest for me."
+    },
+    {
+      "id": "gallery-lines/untouched",
+      "fn": "galleryLines",
+      "args": [
+        {
+          "$question": [
+            "kitchen-sink",
+            "round"
+          ]
+        },
+        {}
+      ],
+      "out": []
+    },
+    {
+      "id": "gallery-lines/mixed",
+      "fn": "galleryLines",
+      "args": [
+        {
+          "$question": [
+            "kitchen-sink",
+            "round"
+          ]
+        },
+        {
+          "round": {
+            "pan": {
+              "verdict": "Pass",
+              "note": ""
+            },
+            "reel": {
+              "verdict": null,
+              "note": "x\ny"
+            }
+          }
+        }
+      ],
+      "out": [
+        "pan: Pass",
+        "reel: x",
+        "  y"
+      ]
+    },
+    {
+      "id": "read-sent/gallery-and-text",
+      "fn": "readSentReply",
+      "args": [
+        {
+          "$form": "kitchen-sink"
+        },
+        "---\nlane: sales\nreplied: 2026-09-26T09:15Z\nreplies: 20260926T0800Z-round.md\n---\npan: Pass\nstill: Fail\n  too dark\n  and soft\nreel: cut at four seconds\n  second line\nname: Harbour\nbrief: Two\n  lines\nsurface: The dock\nDecide the rest for me.\n"
+      ],
+      "out": {
+        "replied": "2026-09-26T09:15Z",
+        "marks": {
+          "round": {
+            "pan": {
+              "verdict": "Pass",
+              "note": ""
+            },
+            "still": {
+              "verdict": "Fail",
+              "note": "too dark\nand soft"
+            },
+            "reel": {
+              "verdict": null,
+              "note": "cut at four seconds\nsecond line"
+            }
+          }
+        },
+        "words": {
+          "name": "Harbour",
+          "brief": "Two\nlines"
+        }
+      }
+    },
+    {
+      "id": "read-sent/redo-reads-as-note",
+      "fn": "readSentReply",
+      "args": [
+        {
+          "$form": "kitchen-sink"
+        },
+        "---\nlane: sales\nreplied: 2026-09-26T09:15Z\nreplies: 20260926T0800Z-round.md\n---\npan: Redo\n"
+      ],
+      "out": {
+        "replied": "2026-09-26T09:15Z",
+        "marks": {
+          "round": {
+            "pan": {
+              "verdict": null,
+              "note": "Redo"
+            }
+          }
+        },
+        "words": {}
+      }
+    },
+    {
+      "id": "read-sent/crlf",
+      "fn": "readSentReply",
+      "args": [
+        {
+          "$form": "kitchen-sink"
+        },
+        "---\r\nlane: sales\r\nreplied: 2026-09-26T09:15Z\r\nreplies: 20260926T0800Z-round.md\r\n---\r\npan: Pass\r\nstill: Fail\r\n  why\r\n"
+      ],
+      "out": {
+        "replied": "2026-09-26T09:15Z",
+        "marks": {
+          "round": {
+            "pan": {
+              "verdict": "Pass",
+              "note": ""
+            },
+            "still": {
+              "verdict": "Fail",
+              "note": "why"
+            }
+          }
+        },
+        "words": {}
+      }
+    },
+    {
+      "id": "read-sent/no-front-matter",
+      "fn": "readSentReply",
+      "args": [
+        {
+          "$form": "kitchen-sink"
+        },
+        "pan: Fail\n  no header"
+      ],
+      "out": {
+        "replied": "",
+        "marks": {
+          "round": {
+            "pan": {
+              "verdict": "Fail",
+              "note": "no header"
+            }
+          }
+        },
+        "words": {}
+      }
+    },
+    {
+      "id": "read-sent/unclosed-front-matter",
+      "fn": "readSentReply",
+      "args": [
+        {
+          "$form": "kitchen-sink"
+        },
+        "---\nlane: sales\npan: Pass\n"
+      ],
+      "out": null
+    },
+    {
+      "id": "read-sent/nothing-restorable",
+      "fn": "readSentReply",
+      "args": [
+        {
+          "$form": "kitchen-sink"
+        },
+        "---\nlane: sales\nreplied: 2026-09-26T09:15Z\nreplies: 20260926T0800Z-round.md\n---\nsurface: The dock\nhow far: Targeted fix\n"
+      ],
+      "out": null
+    },
+    {
+      "id": "read-sent/refused-tile-ignored",
+      "fn": "readSentReply",
+      "args": [
+        {
+          "$form": "kitchen-sink"
+        },
+        "---\nlane: sales\nreplied: 2026-09-26T09:15Z\nreplies: 20260926T0800Z-round.md\n---\nbad:id: Pass\nnosha: Fail\n"
+      ],
+      "out": null
+    },
+    {
+      "id": "stamp/sample",
+      "fn": "replyStamp",
+      "args": [
+        1790413542123
+      ],
+      "out": "20260926T0905Z"
+    },
+    {
+      "id": "stamp/epoch",
+      "fn": "replyStamp",
+      "args": [
+        0
+      ],
+      "out": "19700101T0000Z"
+    },
+    {
+      "id": "stamp/year-end",
+      "fn": "replyStamp",
+      "args": [
+        1798761599999
+      ],
+      "out": "20261231T2359Z"
+    },
+    {
+      "id": "stamp/single-digits",
+      "fn": "replyStamp",
+      "args": [
+        1798859040000
+      ],
+      "out": "20270102T0304Z"
+    },
+    {
+      "id": "file-name/md",
+      "fn": "replyFileName",
+      "args": [
+        "20260926T0800Z-round.md",
+        1790413542123
+      ],
+      "out": "20260926T0800Z-round-reply-20260926T0905Z.md"
+    },
+    {
+      "id": "file-name/upper-md",
+      "fn": "replyFileName",
+      "args": [
+        "20260926T0800Z-round.MD",
+        1790413542123
+      ],
+      "out": "20260926T0800Z-round-reply-20260926T0905Z.md"
+    },
+    {
+      "id": "file-name/no-extension",
+      "fn": "replyFileName",
+      "args": [
+        "20260926T0800Z-round",
+        1790413542123
+      ],
+      "out": "20260926T0800Z-round-reply-20260926T0905Z.md"
+    },
+    {
+      "id": "file-name/double-md",
+      "fn": "replyFileName",
+      "args": [
+        "a.md.md",
+        1790413542123
+      ],
+      "out": "a.md-reply-20260926T0905Z.md"
+    },
+    {
+      "id": "file-body/basic",
+      "fn": "replyNote",
+      "args": [
+        {
+          "lane": "sales",
+          "note": "20260926T0800Z-round.md",
+          "text": "pan: Pass",
+          "at": 1790413542123
+        }
+      ],
+      "out": "---\nlane: sales\nreplied: 2026-09-26T09:05Z\nreplies: 20260926T0800Z-round.md\n---\npan: Pass\n"
+    },
+    {
+      "id": "file-body/supersedes",
+      "fn": "replyNote",
+      "args": [
+        {
+          "lane": "sales",
+          "note": "20260926T0800Z-round.md",
+          "text": "pan: Fail",
+          "at": 1790413542123,
+          "supersedes": "20260926T0800Z-round-reply-20260926T0901Z.md"
+        }
+      ],
+      "out": "---\nlane: sales\nreplied: 2026-09-26T09:05Z\nreplies: 20260926T0800Z-round.md\nsupersedes: 20260926T0800Z-round-reply-20260926T0901Z.md\n---\npan: Fail\n"
+    },
+    {
+      "id": "file-body/empty-supersedes-omitted",
+      "fn": "replyNote",
+      "args": [
+        {
+          "lane": "sales",
+          "note": "n.md",
+          "text": "x",
+          "at": 1790413542123,
+          "supersedes": ""
+        }
+      ],
+      "out": "---\nlane: sales\nreplied: 2026-09-26T09:05Z\nreplies: n.md\n---\nx\n"
+    },
+    {
+      "id": "file-body/verbatim-spaces-multi-line-unicode",
+      "fn": "replyNote",
+      "args": [
+        {
+          "lane": "creative-globex",
+          "note": "n.md",
+          "text": "  Café ✓\nline two  \n",
+          "at": 1790413542123
+        }
+      ],
+      "out": "---\nlane: creative-globex\nreplied: 2026-09-26T09:05Z\nreplies: n.md\n---\n  Café ✓\nline two  \n\n"
+    },
+    {
+      "id": "frame/headline",
+      "fn": "replyFrame",
+      "args": [
+        {
+          "headline": "Pick the hero shot for the Initech ad",
+          "lane": "sales",
+          "note": "20260926T0800Z-round.md"
+        }
+      ],
+      "out": "Answering your note \"Pick the hero shot for the Initech ad\" at ~/.dmux/answers/sales/20260926T0800Z-round.md:"
+    },
+    {
+      "id": "frame/empty-headline",
+      "fn": "replyFrame",
+      "args": [
+        {
+          "headline": "",
+          "lane": "sales",
+          "note": "20260926T0800Z-round.md"
+        }
+      ],
+      "out": "Answering your note at ~/.dmux/answers/sales/20260926T0800Z-round.md:"
+    },
+    {
+      "id": "frame/no-summary-line",
+      "fn": "replyFrame",
+      "args": [
+        {
+          "headline": "NO SUMMARY LINE ON THIS NOTE",
+          "lane": "sales",
+          "note": "20260926T0800Z-round.md"
+        }
+      ],
+      "out": "Answering your note at ~/.dmux/answers/sales/20260926T0800Z-round.md:"
+    },
+    {
+      "id": "frame/whitespace-collapsed",
+      "fn": "replyFrame",
+      "args": [
+        {
+          "headline": "  Two\n lines\tand   gaps  ",
+          "lane": "sales",
+          "note": "20260926T0800Z-round.md"
+        }
+      ],
+      "out": "Answering your note \"Two lines and gaps\" at ~/.dmux/answers/sales/20260926T0800Z-round.md:"
+    },
+    {
+      "id": "frame/quotes-and-unicode",
+      "fn": "replyFrame",
+      "args": [
+        {
+          "headline": "Is \"Harbour\" right? Café ✓ 日本語",
+          "lane": "sales",
+          "note": "20260926T0800Z-round.md"
+        }
+      ],
+      "out": "Answering your note \"Is \"Harbour\" right? Café ✓ 日本語\" at ~/.dmux/answers/sales/20260926T0800Z-round.md:"
+    },
+    {
+      "id": "frame/exactly-120",
+      "fn": "replyFrame",
+      "args": [
+        {
+          "headline": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+          "lane": "sales",
+          "note": "20260926T0800Z-round.md"
+        }
+      ],
+      "out": "Answering your note \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\" at ~/.dmux/answers/sales/20260926T0800Z-round.md:"
+    },
+    {
+      "id": "frame/121-cut-at-word",
+      "fn": "replyFrame",
+      "args": [
+        {
+          "headline": "word word word word word word word word word word word word word word word word word word word word word word word word z",
+          "lane": "sales",
+          "note": "20260926T0800Z-round.md"
+        }
+      ],
+      "out": "Answering your note \"word word word word word word word word word word word word word word word word word word word word word word word word...\" at ~/.dmux/answers/sales/20260926T0800Z-round.md:"
+    },
+    {
+      "id": "frame/long-no-space",
+      "fn": "replyFrame",
+      "args": [
+        {
+          "headline": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+          "lane": "sales",
+          "note": "20260926T0800Z-round.md"
+        }
+      ],
+      "out": "Answering your note \"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn...\" at ~/.dmux/answers/sales/20260926T0800Z-round.md:"
+    },
+    {
+      "id": "frame/long-early-space-only",
+      "fn": "replyFrame",
+      "args": [
+        {
+          "headline": "short nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+          "lane": "sales",
+          "note": "20260926T0800Z-round.md"
+        }
+      ],
+      "out": "Answering your note \"short nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn...\" at ~/.dmux/answers/sales/20260926T0800Z-round.md:"
+    },
+    {
+      "id": "frame/client-box-lane",
+      "fn": "replyFrame",
+      "args": [
+        {
+          "headline": "Approve the week plan",
+          "lane": "woodcock",
+          "note": "x.md"
+        }
+      ],
+      "out": "Answering your note \"Approve the week plan\" at ~/.dmux/answers/woodcock/x.md:"
+    },
+    {
+      "id": "framed/multi-line",
+      "fn": "framedReply",
+      "args": [
+        "Answering your note at ~/.dmux/answers/sales/n.md:",
+        "pan: Pass\nstill: Fail\n  too dark"
+      ],
+      "out": "Answering your note at ~/.dmux/answers/sales/n.md:\npan: Pass\nstill: Fail\n  too dark"
+    },
+    {
+      "id": "framed/empty-text",
+      "fn": "framedReply",
+      "args": [
+        "Answering your note at ~/.dmux/answers/sales/n.md:",
+        ""
+      ],
+      "out": "Answering your note at ~/.dmux/answers/sales/n.md:\n"
+    },
+    {
+      "id": "filed-beside/done",
+      "fn": "filedBesideSentence",
+      "args": [
+        {
+          "kind": "done",
+          "remotePath": "/x/y.md"
+        }
+      ],
+      "out": "Your reply is filed beside the message."
+    },
+    {
+      "id": "filed-beside/transport-missing",
+      "fn": "filedBesideSentence",
+      "args": [
+        {
+          "kind": "transportMissing"
+        }
+      ],
+      "out": "Your reply could not be filed either, because nothing here can reach that lane."
+    },
+    {
+      "id": "filed-beside/refused",
+      "fn": "filedBesideSentence",
+      "args": [
+        {
+          "kind": "refused",
+          "detail": "anything"
+        }
+      ],
+      "out": "Your reply could not be filed either."
+    },
+    {
+      "id": "reply-box/nothing",
+      "fn": "replyBoxText",
+      "args": [
+        "",
+        "",
+        []
+      ],
+      "out": ""
+    },
+    {
+      "id": "reply-box/nothing-but-spaces",
+      "fn": "replyBoxText",
+      "args": [
+        "",
+        "   ",
+        []
+      ],
+      "out": ""
+    },
+    {
+      "id": "reply-box/option-only",
+      "fn": "replyBoxText",
+      "args": [
+        "Option B: ship Friday",
+        "",
+        []
+      ],
+      "out": "Option B: ship Friday"
+    },
+    {
+      "id": "reply-box/words-only-trimmed",
+      "fn": "replyBoxText",
+      "args": [
+        "",
+        "  Go with the second one.  ",
+        []
+      ],
+      "out": "Go with the second one."
+    },
+    {
+      "id": "reply-box/option-and-note",
+      "fn": "replyBoxText",
+      "args": [
+        "Option A",
+        "but keep the old logo\nand the tagline",
+        []
+      ],
+      "out": "Option A\n\nbut keep the old logo\nand the tagline"
+    },
+    {
+      "id": "reply-box/paths-only",
+      "fn": "replyBoxText",
+      "args": [
+        "",
+        "",
+        [
+          "/Users/operator/Desktop/shot 1.png"
+        ]
+      ],
+      "out": "/Users/operator/Desktop/shot 1.png "
+    },
+    {
+      "id": "reply-box/option-and-paths",
+      "fn": "replyBoxText",
+      "args": [
+        "Option A",
+        "",
+        [
+          "/tmp/a.png",
+          "/tmp/b.jpg"
+        ]
+      ],
+      "out": "Option A\n/tmp/a.png \n/tmp/b.jpg "
+    },
+    {
+      "id": "reply-box/everything",
+      "fn": "replyBoxText",
+      "args": [
+        "pan: Pass\nstill: Fail\n  too dark",
+        "See the picture",
+        [
+          "/tmp/a.png"
+        ]
+      ],
+      "out": "pan: Pass\nstill: Fail\n  too dark\n\nSee the picture\n/tmp/a.png "
+    },
+    {
+      "id": "reply-box/unicode",
+      "fn": "replyBoxText",
+      "args": [
+        "Café ✓",
+        "日本語 🎬",
+        []
+      ],
+      "out": "Café ✓\n\n日本語 🎬"
+    }
+  ]
+}

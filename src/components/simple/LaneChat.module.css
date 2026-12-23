@@ -1,0 +1,2683 @@
+
+
+
+.cover {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+
+
+.eyebrow, .mark, .clock, .fold, .tasks, .key, .toggle, .noChat, .workHead, .label, .marks {
+  font: 500 var(--type-label) / 16px var(--font-mono);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+}
+
+/* A CARD WITH A LIVE GRID ENDS ON THE DOCK'S RESTING TOP (PaneStage.module.css), and its paint is raised to the live
+ * band by the veil's belt while a draft grows. The chat has no belt, so its foot lifts by the same difference, and its
+ * newest line is never under a grown message box. A card with no grid already follows the live band. */
+:global([data-closed-card='grid']) > * > .cover {
+  bottom: max(0px, calc(var(--dock-band, 0px) - var(--dock-rest, var(--dock-band, 0px))));
+}
+
+
+
+:global([data-closed-card='grid']):has(> * > .cover:not(.coverAway))::before {
+  bottom: max(var(--veil-card, 0px), calc(var(--dock-band, 0px) - var(--dock-rest, var(--dock-band, 0px))));
+}
+
+/* "Show the terminal" and "Back to the chat": one quiet key at the pane's top right, 18px down and 22px in. */
+.toggle {
+  position: absolute;
+  top: 18px;
+  right: 22px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  margin: 0;
+  padding: 0 11px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--t-line);
+  color: var(--t-mute);
+  cursor: pointer;
+}
+
+.toggle svg {
+  flex: none;
+  color: var(--t-mute-2);
+}
+
+.toggle:hover {
+  color: var(--t-text);
+}
+
+.toggleBack {
+  background: var(--t-surface);
+  box-shadow: inset 0 0 0 1px var(--t-line-2);
+  color: var(--t-text-2);
+}
+
+/* WHILE THE LANE ASKS HIM SOMETHING IN ITS TERMINAL (PaneChat): the chat stays mounted where it is, its box and its
+ * scroll kept, and only stops being drawn, so the live grid under it is his to press; it comes back exactly as it was. */
+.coverAway {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* While the lane asks him something in its terminal, the one plain line above that live terminal (PaneChat). */
+.noChat {
+  position: absolute;
+  top: 18px;
+  right: 22px;
+  z-index: 3;
+  margin: 0;
+  padding: 6px 11px;
+  border-radius: var(--radius-control);
+  background: var(--t-surface);
+  box-shadow: inset 0 0 0 1px var(--t-line);
+  color: var(--t-mute-2);
+  pointer-events: none;
+}
+
+.chat {
+  
+
+  --chat-step: calc(var(--terminal-text-size, 13px) - 12px);
+  --chat-type: calc(var(--type-heading) + var(--chat-step));
+  --chat-lead: calc(25px + var(--chat-step) * 1.6);
+  --chat-lead-tight: calc(24px + var(--chat-step) * 1.55);
+  --chat-small: calc(var(--type-prose) + var(--chat-step));
+  --chat-small-lead: calc(20px + var(--chat-step) * 1.5);
+  --chat-note-lead: calc(21px + var(--chat-step) * 1.5);
+  --chat-gap: calc(40px + var(--chat-step) * 1.5);
+  /* Look C: 14px between his message and the reply, the frames' .turn gap (state-1.html, at his type size 12). */
+  --chat-turn-gap: calc(14px + var(--chat-step) * 1.2);
+  --chat-say-gap: calc(12px + var(--chat-step) * 1.2);
+  
+
+  --you-fill: color-mix(in srgb, var(--sand) 8%, transparent);
+  --you-edge: color-mix(in srgb, var(--t-line-2) 90%, transparent);
+  --you-code-fill: color-mix(in srgb, var(--t-bg) 70%, transparent);
+  --you-code-edge: color-mix(in srgb, var(--t-line-2) 70%, transparent);
+  --you-pic-ring: color-mix(in srgb, var(--t-line-2) 80%, transparent);
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+:root[data-register='paper'] .chat {
+  --you-fill: color-mix(in srgb, var(--sand) 44%, transparent);
+  --you-edge: color-mix(in srgb, var(--t-line-2) 62%, transparent);
+}
+
+/* THE TOP EDGE FADES (still 5 of the chat review, 6 Oct 2026; Look C, 7 Oct: "older turns fade under the card's top
+ * edge"): a line scrolled up under the Now card fades out instead of being sliced in half, and the foot fades over
+ * 14px. The top fade is --thread-fade, 16px since the full look (9 Oct 2026, the nine screens' table: a first line
+ * under a long fade read 4.23 to 1 on Paper; at 16px it reads 5.56 to 1). The column's own 56px of padding clears the
+ * fade, so at rest the first line is not under it; only what is scrolled up into it fades. */
+.scroll {
+  flex: 1;
+  min-height: 0;
+  margin-top: 6px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* The chat keeps his place itself when earlier turns join above (LaneChat.tsx, the firstKey effect); the browser's own
+   * anchoring would move the view a second time. */
+  overflow-anchor: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--thread-fade), #000 calc(100% - 14px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 var(--thread-fade), #000 calc(100% - 14px), transparent 100%);
+}
+
+/* The column: the pane's whole width, 56px in on each side, and 56px down under the Now card, the top fade's room. */
+.column {
+  padding: 56px 56px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--chat-gap);
+}
+
+.turn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--chat-turn-gap);
+}
+
+.quietLine {
+  margin: 0;
+  font-size: var(--chat-type);
+  line-height: var(--chat-lead);
+  color: var(--t-mute);
+}
+
+
+
+@keyframes chatLoading {
+  0%, 100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .loading {
+    animation: chatLoading 2s ease-in-out infinite;
+  }
+}
+
+/* "Open the terminal", the one press under a chat that could not be read: words in the line's own size, underlined on
+ * hover, no frame. */
+.loadKey {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: var(--t-text-2);
+  text-decoration: underline;
+  text-decoration-color: var(--t-line-2);
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.loadKey:hover {
+  color: var(--t-text);
+  text-decoration-color: currentColor;
+}
+
+/* THE ONE QUIET LINE ABOVE THE OLDEST TURN (history on open, 6 Oct 2026): centred in the column, in the label voice and
+ * --t-mute-2, "Show earlier" as a key with no frame, or the terminal line with the terminal's own quiet key beside it. */
+.history {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 26px;
+}
+
+.historyKey {
+  height: 26px;
+  margin: 0;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--t-mute-2);
+  cursor: pointer;
+}
+
+.historyKey:hover {
+  color: var(--t-text);
+}
+
+.historyWords {
+  color: var(--t-mute-2);
+}
+
+/* THE NEW MESSAGES PILL (history, jump and pictures build, 6 Oct 2026): small, inside the chat and centred over its foot,
+ * so it stands above the message box and never over a line of his; in the label voice on the chat's own surface with a
+ * hairline edge. It rises in over 180ms, and not at all under reduced motion. */
+.newPill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 14px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  height: 28px;
+  margin: 0 auto;
+  padding: 0 13px 0 11px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--t-surface);
+  /* A dark lift in every look (Look C, the glow law of SPEC-LC.md, Contrast and buttons): it read the window's ground
+   * at 55 percent, which in Paper and Studio Light is a cream bloom under the pill, never a glow on a thing that is not
+   * live. */
+  box-shadow: inset 0 0 0 1px var(--t-line-2), 0 6px 18px rgba(21, 18, 16, 0.3);
+  color: var(--t-text);
+  cursor: pointer;
+}
+
+.newPill:hover {
+  color: var(--clay);
+}
+
+@keyframes newPillIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .newPill {
+    animation: newPillIn var(--dur-overlay) var(--ease);
+  }
+}
+
+.eyebrow {
+  margin-bottom: 8px;
+  color: var(--t-mute-2);
+}
+
+/* THE COLUMN'S SIDES COME FROM THE PANE (split pane fix, 6 Oct 2026): 56px from a pane about 930px wide up, as before,
+ * and 6% of the pane below that, never under 20px, so a pane in a split keeps its width for the words. */
+.column {
+  padding-inline: clamp(20px, 6%, 56px);
+}
+
+
+
+.you {
+  align-self: flex-end;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  max-width: max(min(740px, 56%), min(560px, 88%));
+}
+
+/* "Clear tint, hairline edge": 11px corners with a 4px one at the foot on his side, 10 18 11 inside. */
+.bubble {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
+  padding: 10px 18px 11px;
+  border-radius: var(--radius-sheet) var(--radius-sheet) var(--radius-tag) var(--radius-sheet);
+  background: var(--you-fill);
+  box-shadow: inset 0 0 0 1px var(--you-edge);
+}
+
+/* A message of his that find brought into view (pitch 81): the focus ring round its bubble for a moment, the one mark
+ * the app already gives a thing the keyboard is on, so nothing new is drawn. */
+.you[data-find-said='found'] .bubble {
+  outline: var(--ring);
+  outline-offset: var(--ring-offset);
+}
+
+/* UNDO SEND: while his message is held its five seconds, the bubble stands a step quieter, and settles as it goes.
+ * Opacity and a transition only (nothing newer than Safari 16). */
+.bubble {
+  transition: opacity var(--dur-layout) var(--ease);
+}
+
+.you[data-lane-chat-held] .bubble {
+  opacity: 0.62;
+}
+
+ 
+.msg {
+  margin: 0;
+  font-size: var(--chat-type);
+  line-height: var(--chat-lead-tight);
+  font-weight: 400;
+  color: var(--t-text);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.hisPara {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.hisPara + .hisPara {
+  margin-top: 8px;
+}
+
+.msg .list {
+  margin: 0;
+  gap: 2px;
+}
+
+.hisPara + .list,
+.list + .hisPara {
+  margin-top: 6px;
+}
+
+.msg .item {
+  line-height: inherit;
+}
+
+.msg .item::before {
+  top: calc(var(--chat-lead-tight) / 2 - 1px);
+}
+
+.msg strong {
+  font-weight: 600;
+  color: var(--t-text);
+}
+
+.msg .inlineCode {
+  background: var(--you-code-fill);
+  box-shadow: inset 0 0 0 1px var(--you-code-edge);
+}
+
+.msg .link {
+  color: inherit;
+  text-decoration-color: var(--t-mute-2);
+  text-decoration-thickness: 1px;
+}
+
+
+
+.bubblePictures {
+  padding: 6px 6px 11px;
+}
+
+.bubblePictures > .msg {
+  margin-top: 10px;
+  padding: 0 12px;
+}
+
+.bubblePictures > .msg:first-child {
+  margin-top: 4px;
+}
+
+.bubblePictures:not(:has(> .msg)) {
+  padding-bottom: 6px;
+}
+
+.pictures {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pictureKey {
+  display: block;
+  flex: none;
+  max-width: 100%;
+  height: 120px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-button);
+  background: transparent;
+  line-height: 0;
+  cursor: zoom-in;
+  overflow: hidden;
+}
+
+.picture {
+  display: block;
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: cover;
+  border-radius: var(--radius-button);
+  outline: 1px solid var(--you-pic-ring);
+  outline-offset: -1px;
+}
+
+.pictureCount {
+  margin-left: auto;
+  padding: 0 12px 0 16px;
+  color: var(--t-mute-2);
+  white-space: nowrap;
+}
+
+/* A REPLY FROM HIS INBOX: a quiet "From your inbox", the note's headline as a short quote behind a 2px rule, then his
+ * answer. */
+.origin {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 6px;
+  color: var(--t-mute-2);
+}
+
+.origin svg {
+  flex: none;
+}
+
+.replyQuote {
+  display: block;
+  margin: 0 0 8px;
+  padding-left: 12px;
+  box-shadow: inset 2px 0 0 var(--t-line-2);
+  font-size: var(--chat-small);
+  line-height: var(--chat-small-lead);
+  color: var(--t-mute);
+  overflow-wrap: break-word;
+  white-space: normal;
+  min-width: 0;
+  word-break: break-word;
+}
+
+/* THE ONE MARK UNDER HIS MESSAGE, one quiet line: the tick (a clock while queued), the time, the state's word, all in
+ * the mono label voice and --t-mute-2, 5px under the bubble. The mark element holds the tick and the word and draws as
+ * part of the line, so the time sits between them as the still draws it. The recorded sign is a second tick drawn
+ * against the first, never a second mark. A send nothing has proved reads "Not confirmed" with its reason in this same
+ * quiet colour; one proved absent reads "Not delivered" in the alert colour, its word and all (components/simple/SendMark,
+ * the steward's accepted cure of 7 Oct 2026). */
+.marks {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 5px;
+  padding: 0 4px;
+  color: var(--t-mute-2);
+  white-space: nowrap;
+}
+
+.mark {
+  display: contents;
+}
+
+.ticks {
+  order: -1;
+  display: inline-flex;
+  align-items: center;
+}
+
+.ticks svg {
+  flex: none;
+  color: var(--t-mute-2);
+}
+
+.markSep {
+  opacity: 0.7;
+}
+
+/* THE FIRST PROTOTYPE'S MARK (passed 16 Oct 2026 at 09:50Z: "06:26 · Read"): the time and its dot in the mono label at
+ * the label's own tracking, and the state's word in the chat's sans at 12 as it is written, never in capitals. */
+.marks {
+  letter-spacing: var(--track-label);
+}
+
+.marks .markWord {
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+  font-size: var(--type-body);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* A send unproved past the bar draws its reason as its word ("Not confirmed: the link to the server is slow"; ask
+ * d8db8d): the line may wrap within the column, never run past it. */
+.marks[data-lane-chat-drawn='not-confirmed'] {
+  white-space: normal;
+}
+
+.marks[data-lane-chat-drawn='not-confirmed'] .markWord {
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.sign {
+  display: inline-flex;
+  margin-left: -6px;
+}
+
+.markAlert,
+.markAlert .ticks svg {
+  color: var(--t-tone-red);
+}
+
+
+
+.markWhy {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* NOT DELIVERED'S ONE KEY AND ITS PLAIN WORD (the page he passed): Send again in the chat's sans at 12 on a hairline, and
+ * Delete as a quiet word beside it. The label voice of the line is not theirs: they are written as they read. */
+.markKey,
+.markLink {
+  margin: 0;
+  border: 0;
+  background: none;
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+  font-size: var(--type-body);
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
+}
+
+.markKey {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: var(--radius-control);
+  box-shadow: inset 0 0 0 1px var(--t-line-2);
+  font-weight: 600;
+  color: var(--t-text);
+}
+
+.markKey:hover {
+  box-shadow: inset 0 0 0 1px var(--clay);
+}
+
+.markLink {
+  padding: 0;
+  color: var(--t-mute);
+}
+
+.markLink:hover {
+  color: var(--t-text);
+}
+
+.markKey:focus-visible,
+.markLink:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-offset);
+}
+
+/* The agent's turn, on the left: calm prose held to 720px.
+ *
+ * SIZED FROM ITS OWN PANE (split pane fix, 6 Oct 2026): 62% of a wide pane up to 900px, as he passed it, and never less
+ * than the 720px reading line, or the whole column when the pane is narrower than that. 62% alone gave a 700px split
+ * a 364px turn, half the pane, and starved the work under way inside it. The two agree from a column of 1162px up, so
+ * the full width chat is unchanged. The turn is the query container the work under way reads its own width from. */
+.agent {
+  align-self: flex-start;
+  display: flex;
+  flex-direction: column;
+  width: max(min(900px, 62%), min(720px, 100%));
+  container: lane-chat-agent / inline-size;
+}
+
+.agent .say {
+  max-width: 720px;
+}
+
+
+
+.cross {
+  align-self: flex-start;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: min(720px, 100%);
+}
+
+.crossLine {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 9px;
+  max-width: 100%;
+  min-height: 30px;
+  margin: 0;
+  padding: 4px 12px 4px 11px;
+  border: 0;
+  border-radius: var(--radius-sheet);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--you-edge);
+  font: inherit;
+  font-size: var(--chat-small);
+  line-height: var(--chat-small-lead);
+  color: var(--t-mute);
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Opened, the message keeps a little more air under it than a line, so the agent's eyebrow below does not crowd it. */
+.crossOpen {
+  margin-bottom: 8px;
+}
+
+.crossLine:hover,
+.crossOpen .crossLine {
+  color: var(--t-text-2);
+}
+
+.crossGlyph {
+  flex: none;
+  color: var(--t-mute-2);
+}
+
+.crossFrom {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.crossAt {
+  flex: none;
+  color: var(--t-mute-2);
+}
+
+.crossText {
+  margin-left: 6px;
+  padding-left: 16px;
+  box-shadow: inset 1px 0 0 var(--you-edge);
+  font-size: var(--chat-small);
+  line-height: var(--chat-small-lead);
+  color: var(--t-text-2);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.crossText .para,
+.crossText .mdHeading {
+  margin: 0 0 8px;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.crossText .list {
+  margin-bottom: 8px;
+  gap: 4px;
+}
+
+.crossText .item {
+  line-height: inherit;
+}
+
+.crossText .item::before {
+  top: calc(var(--chat-small-lead) / 2 - 1px);
+}
+
+.crossText > :last-child,
+.crossText .list:last-child {
+  margin-bottom: 0;
+}
+
+.dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-left: 2px;
+  border-radius: var(--radius-round);
+  background: var(--clay);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--clay) 18%, transparent);
+}
+
+.dotSmall {
+  width: 7px;
+  height: 7px;
+  margin-left: 0;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--clay) 18%, transparent);
+}
+
+.chev {
+  display: grid;
+  place-items: center;
+  color: var(--t-mute-2);
+}
+
+.chevOpen {
+  transform: rotate(90deg);
+}
+
+/* The reply: calm prose. A say ends on its own last line, never on a margin, so the gap to the next one is the same
+ * 12px after a one line note (its lead paragraph) as after a long one (still 2). */
+.say {
+  display: flex;
+  flex-direction: column;
+}
+
+.say + .say {
+  margin-top: var(--chat-say-gap);
+}
+
+.say > :last-child {
+  margin-bottom: 0;
+}
+
+.say > .para {
+  font-size: var(--chat-type);
+  line-height: var(--chat-lead);
+  color: var(--t-text-2);
+}
+
+/* The terminal holds something the chat does not draw: one quiet line, never the question or its options. */
+.waitLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  min-height: 28px;
+}
+
+.waitWords {
+  font-size: var(--chat-type);
+  line-height: var(--chat-lead);
+  color: var(--t-text);
+}
+
+.key {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  margin: 0;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--t-line);
+  color: var(--t-mute);
+  cursor: pointer;
+}
+
+.key:hover {
+  color: var(--t-text);
+}
+
+/* The agent's own markdown, held to the same calm prose. */
+.words {
+  margin-top: 0;
+  font-size: var(--chat-type);
+  line-height: var(--chat-lead);
+  color: var(--t-text-2);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.say > .words:first-child {
+  margin-top: 0;
+}
+
+.para {
+  margin: 0 0 10px;
+}
+
+.words > :last-child {
+  margin-bottom: 0;
+}
+
+/* A heading leads its section: twice the air above it as below (still 3). */
+.mdHeading {
+  margin: 20px 0 8px;
+  font-weight: 600;
+  color: var(--t-text);
+}
+
+.words > .mdHeading:first-child {
+  margin-top: 0;
+}
+
+.list {
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* His bubble and the cross lane box keep the short rule bullet of the look he passed; the agent's reply draws the
+ * inbox's clay dot (below, still 3). */
+.item {
+  position: relative;
+  padding-left: 18px;
+  line-height: var(--chat-lead-tight);
+}
+
+.item::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: calc(var(--chat-lead-tight) / 2 - 1px);
+  width: 5px;
+  height: 1.5px;
+  background: var(--t-mute-2);
+}
+
+/* THE REPLY'S BULLETS ARE DOTS, like the inbox's (still 3 of the chat review, 6 Oct 2026): a rule read as a dash. */
+.say .list {
+  gap: 4px;
+}
+
+.say .item::before {
+  left: 4px;
+  top: calc(var(--chat-lead-tight) / 2 - 2.5px);
+  width: 5px;
+  height: 5px;
+  border-radius: var(--radius-round);
+  background: var(--clay);
+}
+
+ol.list {
+  list-style: decimal;
+  padding-left: 22px;
+}
+
+ol.list > .item {
+  padding-left: 2px;
+}
+
+ol.list > .item::before {
+  content: none;
+}
+
+.item strong {
+  font-weight: 600;
+  color: var(--t-text);
+}
+
+.quote {
+  margin: 0 0 10px;
+  padding-left: 14px;
+  box-shadow: inset 2px 0 0 var(--t-line-2);
+}
+
+.rule {
+  margin: 14px 0;
+  border: 0;
+  height: 1px;
+  background: var(--t-line);
+}
+
+/* A PATH THE AGENT NAMED, AND A PICTURE IN ITS REPLY: a door in its sentence (history, jump and pictures build, 6 Oct
+ * 2026). The words stay as written, in the prose's own face and size, underlined in the link's hairline, with a small
+ * mark before them; a path the agent set as code keeps the code face. A press opens it beside the chat. */
+.door {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: var(--t-text);
+  text-align: inherit;
+  overflow-wrap: break-word;
+  cursor: pointer;
+  word-break: break-word;
+}
+
+.door > span {
+  text-decoration: underline;
+  text-decoration-color: var(--t-line-2);
+  text-underline-offset: 3px;
+}
+
+.door:hover > span {
+  text-decoration-color: var(--clay);
+}
+
+/* A WEB LINK READS IN THE CHAT'S LINK DRESS (browser build 1, step A6): the door's shape, the plain link's tone, so a link
+ * that opens a page reads as the link it always looked like. The underline and its clay edge under the pointer are the
+ * door's own. */
+.webLink {
+  color: var(--t-text-2);
+}
+
+.doorCode > span {
+  font-family: var(--font-mono);
+  font-size: var(--type-inline-code);
+}
+
+
+
+.door[data-lane-chat-door-open] > span {
+  text-decoration-color: var(--studio-active-edge, var(--clay));
+}
+
+/* A REPLY'S DELIVERY, THE FIRST PROTOTYPE'S DOOR (passed 16 Oct 2026 at 09:50Z; LaneChat.tsx `LinkDoor`, `button`): a
+ * link that stands alone as its own paragraph is a button in the field's quiet fill and hairline, 32 high, the page
+ * mark at 15 in the quiet tone, then the link's words in the prose face at 550, with no underline. The pointer takes the
+ * set's quiet fill; a door whose page is up wears its edge in the clay an open door's underline takes. */
+.doorPara {
+  margin-top: 4px;
+}
+
+.door.doorButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  margin: 0 0 2px;
+  padding: 0 14px 0 11px;
+  border-radius: var(--radius-control);
+  background: var(--studio-field-fill);
+  box-shadow: inset 0 0 0 var(--hair) var(--edge-control);
+  font: 550 var(--type-prose) / 1 'Inter Variable', Inter, system-ui, sans-serif;
+  color: var(--t-text);
+  overflow-wrap: normal;
+  white-space: nowrap;
+  transition: background var(--dur-hover) var(--ease), box-shadow var(--dur-hover) var(--ease);
+}
+
+.door.doorButton > span {
+  text-decoration: none;
+}
+
+.door.doorButton:hover {
+  background: var(--t-hover);
+}
+
+.door.doorButton[data-lane-chat-door-open] {
+  box-shadow: inset 0 0 0 var(--hair) var(--studio-active-edge, var(--clay));
+}
+
+.doorPageGlyph {
+  flex: none;
+  color: var(--t-mute);
+}
+
+.doorGlyph {
+  display: inline-block;
+  margin-right: 5px;
+  vertical-align: -1px;
+  color: var(--t-mute-2);
+}
+
+.link {
+  color: var(--t-text-2);
+  text-decoration: underline;
+  text-decoration-color: var(--t-line-2);
+  text-underline-offset: 3px;
+}
+
+.inlineCode {
+  padding: 1px 6px;
+  border-radius: var(--radius-tag);
+  background: var(--t-row-bg);
+  box-shadow: inset 0 0 0 1px var(--t-line);
+  font-family: var(--font-mono);
+  font-size: var(--type-inline-code);
+  color: var(--t-text-2);
+}
+
+/* A long command stays in its sentence and wraps there, each piece keeping the chip's edge. */
+.words .inlineCode {
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* A TABLE READS ITS OWN ALIGNMENT (still 3): each column as its separator row declared it, figures in tabular digits,
+ * the header in the chat's mono label over a firmer rule, quiet rules between the rows and none under the last. */
+.tableWrap {
+  margin: 4px 0 14px;
+  overflow-x: auto;
+}
+
+.table {
+  border-collapse: collapse;
+  font-size: var(--chat-type);
+  line-height: var(--chat-lead-tight);
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  text-align: left;
+  vertical-align: top;
+}
+
+.table th {
+  padding: 0 24px 8px 0;
+  vertical-align: bottom;
+  color: var(--t-mute-2);
+  box-shadow: inset 0 -1px 0 var(--t-line-2);
+}
+
+.table td {
+  padding: 6px 24px 6px 0;
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--t-line) 55%, transparent);
+}
+
+.table tr:last-child td {
+  box-shadow: none;
+}
+
+.table [data-align='right'] {
+  text-align: right;
+}
+
+.table [data-align='center'] {
+  text-align: center;
+}
+
+
+
+.codeRun {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin: 0 0 10px;
+}
+
+.codeLine {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: var(--chat-small);
+  line-height: var(--chat-small-lead);
+  color: var(--t-mute);
+  cursor: pointer;
+}
+
+.codeLine:hover {
+  color: var(--t-text);
+}
+
+.codeBlock {
+  position: relative;
+  align-self: stretch;
+  margin-top: 8px;
+}
+
+.code {
+  margin: 0;
+  padding: 12px 64px 12px 14px;
+  max-height: 360px;
+  overflow: auto;
+  border-radius: var(--radius-pane);
+  background: var(--t-panel);
+  box-shadow: inset 0 0 0 1px var(--t-line);
+  font-family: var(--font-mono);
+  font-size: var(--type-body);
+  line-height: 1.55;
+  color: var(--t-text-2);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.copyKey {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  height: 22px;
+  padding: 0 8px;
+  background: var(--t-surface);
+}
+
+
+
+
+
+:root[data-look='studio'][data-register] .chat {
+  --you-fill: var(--studio-you-fill);
+  --you-edge: var(--studio-you-edge);
+}
+
+
+
+:root[data-look='studio'][data-register] .bubble {
+  box-shadow: none;
+}
+
+:root[data-look='studio'][data-register='ink'] .msg {
+  color: var(--t-text);
+}
+
+:root[data-look='studio'][data-register] .eyebrow {
+  color: var(--studio-eyebrow);
+}
+
+:root[data-look='studio'][data-register] .words,
+:root[data-look='studio'][data-register] .say > .para {
+  color: var(--studio-prose);
+}
+
+:root[data-look='studio'][data-register] ol.list > .item::marker {
+  color: var(--studio-number);
+  font-weight: 600;
+}
+
+
+
+.chat {
+  --now-fill: var(--t-surface);
+  --now-edge: var(--t-line-2);
+  --now-lift: var(--t-sheen);
+  --now-yellow: var(--c-cell-yellow);
+  --now-clock-glow: none;
+  --now-live-glow: none;
+  --rest-fill: var(--t-surface);
+  --rest-edge: var(--t-line);
+  --rest-lift: none;
+  --step-done: color-mix(in srgb, var(--t-mute) 62%, transparent);
+  --step-todo: var(--t-line-2);
+  --step-wait: repeating-linear-gradient(135deg, color-mix(in srgb, var(--t-mute) 38%, transparent) 0 4px, transparent 4px 8px);
+  --ask-key-fill: color-mix(in srgb, var(--clay) 10%, transparent);
+  --ask-key-edge: color-mix(in srgb, var(--clay) 45%, transparent);
+  --ask-key-fg: var(--t-accent-2);
+  --ask-card-fill: var(--t-surface);
+  --ask-card-edge: var(--t-line-2);
+  --ask-card-lift: none;
+  --field-fill: transparent;
+  --field-edge: var(--t-line);
+  --field-lift: none;
+}
+
+:root[data-look='studio'][data-register='ink'] .chat {
+  --now-fill: var(--studio-card-fill);
+  --now-edge: var(--studio-card-edge);
+  --now-lift: var(--studio-card-lift);
+  
+
+  --now-clock-glow: 0 0 8px rgba(200, 117, 85, 0.16);
+  --now-live-glow: none;
+  --rest-fill: var(--studio-card-fill);
+  --rest-edge: var(--studio-card-edge);
+  --rest-lift: var(--studio-card-lift);
+  --step-done: var(--t-mute);
+  --step-todo: var(--t-line-2);
+  --step-wait: repeating-linear-gradient(135deg, rgba(245, 239, 230, 0.22) 0 4px, rgba(245, 239, 230, 0.07) 4px 8px);
+  --ask-key-fill: var(--studio-active-fill);
+  /* A control's edge passes 3 to 1 on the card (SPEC-LC.md, Contrast and buttons). */
+  --ask-key-edge: var(--studio-active-edge);
+  --ask-key-fg: var(--t-accent-2);
+  --ask-card-fill: var(--studio-card-fill);
+  --ask-card-edge: var(--studio-card-edge);
+  --ask-card-lift: var(--studio-card-lift);
+  --field-fill: var(--studio-field-fill);
+  --field-edge: var(--studio-field-edge);
+  --field-lift: var(--studio-field-lift);
+}
+
+:root[data-look='studio'][data-register='paper'] .chat {
+  --now-fill: var(--studio-card-fill);
+  --now-edge: var(--studio-card-edge);
+  --now-lift: var(--studio-card-lift);
+  --rest-fill: var(--studio-card-fill);
+  --rest-edge: var(--studio-card-edge);
+  --rest-lift: var(--studio-card-lift);
+  --step-done: var(--t-mute);
+  --step-todo: var(--t-line-2);
+  --step-wait: repeating-linear-gradient(135deg, rgba(110, 94, 77, 0.32) 0 4px, rgba(197, 172, 133, 0.22) 4px 8px);
+  --ask-key-fill: var(--studio-active-fill);
+  --ask-key-edge: var(--studio-active-edge);
+  --ask-key-fg: var(--t-accent-2);
+  --ask-card-fill: var(--studio-card-fill);
+  --ask-card-edge: var(--studio-card-edge);
+  --ask-card-lift: var(--studio-card-lift);
+  --field-fill: var(--studio-field-fill);
+  --field-edge: var(--studio-field-edge);
+  --field-lift: var(--studio-field-lift);
+}
+
+/* THE NOW CARD: at the head of the chat, 18px down and 20px in, never scrolled away. */
+.now {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  margin: 18px 20px 0;
+  padding: 18px 24px;
+  border-radius: var(--radius-card);
+  background: var(--now-fill);
+  border: 1px solid var(--now-edge);
+  box-shadow: var(--now-lift);
+  color: var(--t-text);
+}
+
+.nowRest {
+  padding: 16px 24px;
+  background: var(--rest-fill);
+  border-color: var(--rest-edge);
+  box-shadow: var(--rest-lift);
+}
+
+.nowTop {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 22px;
+}
+
+.nowDot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-round);
+  background: var(--clay);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--clay) 18%, transparent);
+}
+
+.nowDotAsk {
+  background: var(--now-yellow);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--now-yellow) 20%, transparent);
+}
+
+.nowWord {
+  color: var(--clay);
+  letter-spacing: var(--track-caps-lg);
+}
+
+.nowWordCalm {
+  color: var(--t-mute);
+}
+
+.nowWordAsk {
+  color: var(--t-tone-yellow);
+}
+
+.nowGlass,
+.nowTick {
+  display: inline-flex;
+  color: var(--clay);
+}
+
+.nowTick {
+  color: var(--t-mute);
+}
+
+.nowGoalSmall {
+  min-width: 0;
+  margin-left: 6px;
+  font-size: var(--type-prose);
+  line-height: 20px;
+  color: var(--t-mute);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* The one clock: the state's word, then the time in large mono. Clay while it works; plain while it waits. */
+.nowClock {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 12px;
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--type-display);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--clay);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--track-chip);
+  text-shadow: var(--now-clock-glow);
+}
+
+/* The time itself: the clock's own size and paint, digits that never jitter as they tick. */
+.nowClockTime {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.nowClockWord {
+  color: var(--t-mute-2);
+  letter-spacing: var(--track-caps-lg);
+  text-shadow: none;
+}
+
+.nowClockCalm {
+  color: var(--t-mute);
+  text-shadow: none;
+}
+
+.nowClockAsk {
+  color: var(--t-text);
+  text-shadow: none;
+}
+
+.nowTook {
+  margin-left: auto;
+  display: inline-flex;
+  flex: none;
+  gap: 7px;
+  color: var(--t-mute-2);
+}
+
+.nowGoal {
+  margin: 6px 0 0;
+  font-size: var(--type-display);
+  font-weight: 550;
+  line-height: 30px;
+  letter-spacing: var(--track-title-lg);
+  color: var(--t-text);
+}
+
+.nowResult {
+  margin: 8px 0 0;
+  font-size: var(--type-heading-lg);
+  font-weight: 550;
+  line-height: 24px;
+  letter-spacing: var(--track-title);
+  color: var(--t-text-2);
+}
+
+/* The lane's latest plain sentence, on one line, after its time. */
+.nowSay {
+  margin: 8px 0 0;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+  font-size: var(--type-prose-lg);
+  line-height: 22px;
+  color: var(--t-mute);
+}
+
+.nowSayAt {
+  flex: none;
+  color: var(--t-mute-2);
+}
+
+.nowSayWords {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.nowSayAsk {
+  align-items: center;
+  font-size: var(--type-heading-sm);
+  color: var(--t-text);
+}
+
+.nowSayAsk .nowSayAt {
+  align-self: center;
+}
+
+/* "Answer": the door to the question in the thread, at the line's end. */
+.nowAnswer {
+  margin: 0 0 0 auto;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 9px;
+  padding: 0 14px 0 15px;
+  border-radius: var(--radius-control);
+  background: var(--ask-key-fill);
+  border: 1px solid var(--ask-key-edge);
+  color: var(--ask-key-fg);
+  font-family: inherit;
+  font-size: var(--type-body-lg);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* THE STEP TRACK: one segment per task of the plan, its name under it. */
+.track {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+
+.nowRest .track {
+  margin-top: 14px;
+}
+
+.segment {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.segmentBar {
+  display: block;
+  height: 5px;
+  border-radius: var(--radius-count);
+  background: var(--step-todo);
+}
+
+.segment_done .segmentBar {
+  background: var(--step-done);
+}
+
+.nowRest .segment_done .segmentBar {
+  opacity: 0.55;
+}
+
+.segment_live .segmentBar {
+  background: var(--clay);
+  box-shadow: var(--now-live-glow);
+}
+
+.segment_held .segmentBar {
+  background: var(--step-wait);
+}
+
+.segment_ask .segmentBar {
+  background: color-mix(in srgb, var(--now-yellow) 58%, transparent);
+}
+
+.segmentName {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  font-size: var(--type-title);
+  line-height: 18px;
+  color: var(--t-mute-2);
+}
+
+.segmentWords {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.segment_done .segmentName {
+  color: var(--t-mute);
+}
+
+.nowRest .segment_done .segmentName {
+  color: var(--t-mute-2);
+}
+
+.segment_live .segmentName {
+  color: var(--t-text);
+}
+
+.segment_held .segmentName {
+  color: var(--t-mute);
+}
+
+.segment_ask .segmentName {
+  color: var(--t-text-2);
+}
+
+.segmentTag {
+  flex: none;
+  font-size: var(--type-caption);
+  letter-spacing: var(--track-eyebrow-sm);
+  color: var(--t-mute-2);
+}
+
+.segmentTagAsk {
+  color: var(--t-tone-yellow);
+}
+
+/* THE FOOT: a hairline, then the Next row at the left and the turn's chips at the right; either opens under both. */
+.nowFoot {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--t-line);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 10px;
+}
+
+.nowFoot > .next,
+.nowFoot > .chipsWrap {
+  display: contents;
+}
+
+.nextLine {
+  order: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 28px;
+  color: var(--t-mute);
+}
+
+.nextLabel {
+  color: var(--t-text-2);
+  letter-spacing: var(--track-caps-lg);
+}
+
+.nextNone {
+  font-size: var(--type-prose);
+  line-height: 20px;
+  color: var(--t-mute-2);
+}
+
+.nextKey {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.nextWho {
+  font-size: var(--type-prose-lg);
+  line-height: 20px;
+  color: var(--t-text-2);
+  white-space: nowrap;
+}
+
+.nextWhy {
+  font-size: var(--type-prose);
+  line-height: 20px;
+  color: var(--t-mute);
+  white-space: nowrap;
+}
+
+.nextList {
+  order: 2;
+  flex-basis: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nextItem {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto auto;
+  align-items: baseline;
+  gap: 12px;
+  font-size: var(--type-prose);
+  line-height: 20px;
+  color: var(--t-mute);
+}
+
+.nextItemWho {
+  color: var(--t-text-2);
+  white-space: nowrap;
+}
+
+.nextItemWords {
+  min-width: 0;
+  color: var(--t-text-2);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.nextItemAt {
+  color: var(--t-mute-2);
+}
+
+.nextItemWhy {
+  color: var(--t-mute);
+  white-space: nowrap;
+}
+
+/* THE CHIP GROUP: "Worked 7 min · 12 steps · 2 lane messages · 4 events", one key that opens the turn's traffic. */
+.chipsWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin: 0 0 12px;
+}
+
+.chips {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  margin: 0;
+  padding: 0 4px 0 6px;
+  border-radius: var(--radius-button);
+  background: var(--field-fill);
+  border: 1px solid var(--field-edge);
+  box-shadow: var(--field-lift);
+  color: var(--t-mute);
+  cursor: pointer;
+}
+
+.chipsNow .chips {
+  order: 1;
+  margin-left: auto;
+}
+
+.chips:hover {
+  color: var(--t-text);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 9px;
+  white-space: nowrap;
+}
+
+.chip + .chip {
+  box-shadow: inset 1px 0 0 var(--t-line);
+}
+
+.chip svg {
+  flex: none;
+  color: var(--t-mute-2);
+}
+
+.chips .chev {
+  padding: 0 4px;
+}
+
+.traffic {
+  margin: 10px 0 0 4px;
+  padding: 0 0 0 16px;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: inset 1px 0 0 var(--t-line);
+}
+
+.chipsNow .traffic {
+  order: 3;
+  flex-basis: 100%;
+  margin-top: 0;
+}
+
+.trafficLine {
+  font-size: var(--type-prose);
+  line-height: 20px;
+  color: var(--t-mute);
+}
+
+.trafficNote {
+  color: var(--t-text-2);
+}
+
+/* "Show the rest": the key under a reply cut to its first paragraph. */
+.restKey {
+  align-self: flex-start;
+  gap: 8px;
+  margin-top: 10px;
+  background: var(--field-fill);
+  box-shadow: inset 0 0 0 1px var(--field-edge), var(--field-lift);
+}
+
+.restKey .chevOpen,
+.restKey .chev {
+  transform: rotate(90deg);
+}
+
+.restKey .chevOpen {
+  transform: rotate(-90deg);
+}
+
+/* THE LANE'S QUESTION: one card under the words that led to it, never folded. */
+.askCard {
+  box-sizing: border-box;
+  width: min(620px, 100%);
+  margin-top: 14px;
+  padding: 16px 16px 14px 18px;
+  border-radius: var(--radius-card);
+  background: var(--ask-card-fill);
+  border: 1px solid var(--ask-card-edge);
+  box-shadow: var(--ask-card-lift);
+}
+
+.askQuestion {
+  margin: 0;
+  font-size: var(--type-heading);
+  font-weight: 600;
+  line-height: 23px;
+  color: var(--t-text);
+}
+
+.askOptions {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.askOption {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 0 12px 0 10px;
+  border-radius: var(--radius-control);
+  background: var(--field-fill);
+  border: 1px solid var(--field-edge);
+  box-shadow: var(--field-lift);
+  font-size: var(--type-prose-lg);
+  line-height: 20px;
+  color: var(--t-text-2);
+}
+
+.askSettled .askOption {
+  box-shadow: none;
+}
+
+.askKey {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-button);
+  box-shadow: inset 0 0 0 1px var(--t-line-2);
+  font-family: var(--font-mono);
+  font-size: var(--type-small);
+  font-weight: 600;
+  color: var(--t-accent-2);
+}
+
+.askWords {
+  min-width: 0;
+}
+
+.askPicked {
+  background: var(--ask-key-fill);
+  border-color: var(--ask-key-edge);
+  color: var(--t-text);
+}
+
+.askPicked .askKey {
+  box-shadow: inset 0 0 0 1px var(--ask-key-edge);
+  color: var(--ask-key-fg);
+}
+
+.askTick {
+  display: inline-flex;
+  margin-left: auto;
+  color: var(--ask-key-fg);
+}
+
+.askOff {
+  opacity: 0.45;
+}
+
+.askFoot {
+  margin: 10px 0 0;
+  font-size: var(--type-body-lg);
+  line-height: 18px;
+  color: var(--t-mute-2);
+}
+
+/* A REQUEST THE LANE HOLDS (RequestCard, 13 Oct 2026): the question card's own rows, each a button. This rule only makes
+ * the row a button that looks as the row does: the row's own font, laid left, the whole width. No colour or type of its
+ * own; the hover lifts the words to the text's own token. */
+.requestChoice {
+  width: 100%;
+  margin: 0;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.requestChoice:hover:not(:disabled) {
+  color: var(--t-text);
+}
+
+.requestChoice:disabled {
+  cursor: default;
+}
+
+/* ---- THE FULL LOOK: CHAT FRAME 1B, "THE DOT LINE" (passed 9 Oct 2026 04:15Z) ----
+ * Every value is read from the frame's own stylesheet (~/scratch/dmux/chat-like-chat-20261008/tiles/chat-live.css and
+ * elevate-surfaces.css). The top zone (TopZone.module.css) is its own card above the chat; the chat is its own card
+ * under it, 12px apart, so the two never read as one. While the chat covers the lane's pane the pane's own paint stands
+ * aside, and the two cards are the only ground: the grid under them keeps its box, as before. */
+
+:global([data-closed-card]):has(> * > .cover:not(.coverAway))::before {
+  opacity: 0;
+}
+
+.chat {
+  --chat-card-fill: var(--t-surface);
+  --chat-card-edge: var(--t-line-2);
+  --chat-card-lift: none;
+  /* 1b's rhythm: 26px between turns, 24px between two messages of the lane's, 14px between his message and the reply. */
+  --chat-gap: calc(26px + var(--chat-step) * 1.5);
+  /* The 12px that stood between the zone and the chat card is the lane stage's now: the stage box starts at the zone's
+   * foot and holds the bar's row above the chat card (the rules at the end of this sheet). */
+}
+
+:root[data-register='ink'] .chat {
+  --chat-card-fill: var(--studio-card-fill);
+  --chat-card-edge: var(--studio-card-edge);
+  --chat-card-lift: var(--studio-card-lift);
+}
+
+:root[data-register='paper'] .chat {
+  --chat-card-fill: var(--studio-card-fill);
+  --chat-card-edge: var(--studio-card-edge);
+  --chat-card-lift: var(--studio-card-lift);
+}
+
+/* THE CHAT'S COLUMN (the Hairline way, 14 Oct 2026; timeline-live.html `.ccol`): the timeline band, 8 points, then the
+ * chat card under it. The column stands where the chat card stood, lifted over the stage bar's row, so the band's top
+ * edge is the chat card's old top edge and nothing beside it moves. */
+.chatColumn {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.chatCard {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-radius: var(--radius-pane);
+  background: var(--chat-card-fill);
+  box-shadow: inset 0 0 0 var(--hair, 0.5px) var(--chat-card-edge), var(--chat-card-lift);
+}
+
+.chatCard > .scroll {
+  margin-top: 0;
+}
+
+
+
+.chatCard .column {
+  padding-top: var(--thread-fade, 16px);
+  padding-bottom: 20px;
+}
+
+/* The lane's label over its run of messages: the name alone, in the eyebrow's clay mono. */
+.chatCard .eyebrow {
+  margin-bottom: 14px;
+}
+
+/* Every message of the lane's its own short paragraph and its time beside its last line, 14px off the words, as 1b's
+ * `.say.m` draws them; two messages 24px apart, at most 860px wide. */
+.sayRow {
+  display: flex;
+  align-items: flex-end;
+  align-items: last baseline;
+  gap: 14px;
+  max-width: 860px;
+}
+
+.sayRow > .say {
+  min-width: 0;
+}
+
+.sayRow + .sayRow,
+.sayRow + .restKey + .sayRow,
+[data-lane-chat-streaming] + [data-lane-chat-streaming],
+[data-lane-chat-streaming] + .sayRow,
+.sayRow + [data-lane-chat-streaming],
+.restKey + [data-lane-chat-streaming] {
+  margin-top: calc(24px + var(--chat-step) * 1.2);
+}
+
+
+
+.sayTime {
+  flex: none;
+  font: 500 10px / 16px var(--font-mono);
+  letter-spacing: var(--track-label);
+  font-variant-numeric: tabular-nums;
+  color: var(--t-mute-2);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity var(--dur-hover) var(--ease);
+}
+
+.sayRow:hover .sayTime,
+.sayRow:focus-within .sayTime {
+  opacity: 1;
+}
+
+/* A question card the lane put stands under the message that led to it. */
+.askWrap {
+  margin-top: 14px;
+}
+
+
+
+.chat {
+  --eval-pass-fill: #4f9a61;
+  --eval-pass-ink: #f6f1ea;
+  --eval-fail-edge: color-mix(in srgb, var(--t-mute) 60%, transparent);
+  --eval-fail-ink: var(--t-mute);
+  --eval-head: var(--t-text-2);
+  --eval-rule: var(--t-line-2);
+  --eval-no-name: var(--t-mute);
+}
+
+:root[data-register='ink'] .chat {
+  --eval-fail-edge: rgba(245, 239, 230, 0.42);
+  --eval-fail-ink: rgba(245, 239, 230, 0.7);
+  --eval-head: rgba(251, 246, 235, 0.8);
+  --eval-rule: rgba(200, 117, 85, 0.3);
+  --eval-no-name: #b4aa9d;
+}
+
+:root[data-register='paper'] .chat {
+  --eval-pass-fill: #3d7c4c;
+  --eval-pass-ink: #fffdf9;
+  --eval-fail-edge: rgba(42, 34, 27, 0.45);
+  --eval-fail-ink: rgba(42, 34, 27, 0.72);
+  --eval-head: #4a3f35;
+  --eval-rule: rgba(160, 136, 104, 0.4);
+  --eval-no-name: #6f6458;
+}
+
+.evalAnswer {
+  width: 340px;
+  max-width: 100%;
+  padding: 12px 16px 13px;
+}
+
+.evalCard {
+  display: flex;
+  flex-direction: column;
+}
+
+.evalHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--type-body-lg);
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--eval-head);
+}
+
+.evalHeadGlyph {
+  color: var(--eval-head);
+}
+
+.evalRows {
+  display: flex;
+  flex-direction: column;
+  margin: 10px 0 0;
+  padding: 6px 0;
+  list-style: none;
+  border-top: var(--hair, 0.5px) solid var(--eval-rule);
+  border-bottom: var(--hair, 0.5px) solid var(--eval-rule);
+}
+
+.evalRow {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 29px;
+}
+
+.evalMark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-round);
+}
+
+.evalMark svg {
+  display: block;
+}
+
+.evalYes {
+  background: var(--eval-pass-fill);
+  color: var(--eval-pass-ink);
+}
+
+.evalNo {
+  box-shadow: inset 0 0 0 1.2px var(--eval-fail-edge);
+  color: var(--eval-fail-ink);
+}
+
+.evalName {
+  font-size: var(--type-heading-sm);
+  line-height: 20px;
+}
+
+.evalRowYes .evalName {
+  font-weight: 500;
+  color: var(--studio-you-text, var(--t-text));
+}
+
+.evalRowNo .evalName {
+  color: var(--eval-no-name);
+}
+
+.evalNote {
+  min-width: 0;
+  font-size: var(--type-body-lg);
+  line-height: 18px;
+  color: var(--t-mute);
+}
+
+.evalWords {
+  margin: 9px 0 0;
+  font-size: var(--chat-type);
+  line-height: var(--chat-lead-tight);
+  color: var(--studio-you-text, var(--t-text));
+  white-space: pre-line;
+}
+
+
+
+
+/* THE FRAME ROUND THE STAGE BOX. The stage is clipped to itself (below), so no card and no shadow of the stage can
+ * touch the top zone, the gutters or the message box, whatever the stage holds. The chat card's own lift used to fall
+ * outside it, under the card's foot; the frame draws that shadow again, outside the stage box only, from where the chat
+ * card stood before the bar's row (12px under the zone), so every pixel round the stage is what it was (HANDOFF.md
+ * section 3, `.s-stg` and `.s-ghost`). */
+.laneStageFrame {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.laneStageFrame::before {
+  content: '';
+  position: absolute;
+  /* REWRITTEN ON PURPOSE (the live roadmap, 13 Oct 2026): the chat card and the roadmap now start at the stage box's own
+   * top edge (the rules at the end of this sheet), so the shadow they cast outside the box is drawn from there, and the
+   * hole cut for the stage box is the whole of this box. It stood 12px lower while the top zone stood above the chat. */
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: var(--radius-pane);
+  box-shadow: var(--chat-card-lift);
+  pointer-events: none;
+  clip-path: polygon(
+    evenodd,
+    -240px -240px, calc(100% + 240px) -240px, calc(100% + 240px) calc(100% + 240px), -240px calc(100% + 240px), -240px -240px,
+    0 0, 0 100%, 100% 100%, 100% 0, 0 0, -240px -240px
+  );
+}
+
+/* THE STAGE BOX: everything under the top zone.
+ *
+ * ONE LAYER OF ITS OWN, IN EVERY STATE (the wave's acceptance 7: outside the stage box nothing moves by one pixel).
+ * The clip keeps the stage's paint inside the box. It does not keep the stage out of the browser's choice of which
+ * compositor layers its neighbours are drawn through, and that choice followed what the stage held: the top zone was
+ * drawn through a layer of its own only while something composited stood under its lift (the chat's scroller, 12px
+ * under it before the bar's row and 44px under it now, 4px past the lift's reach in Paper), and a card's lift, clipped
+ * away but still counted, reached the message box and moved its words onto a layer of their own. The same shapes then
+ * came out a level or two of 255 apart on their rounded edges (392 pixels of the zone in Paper, 2 of the message box).
+ * With the stage box a layer in every state, whatever it holds is drawn inside that layer and bounded by it, and the
+ * zone stands over a layer exactly as it did over the scroller, so its neighbours are drawn one way.
+ * will-change: opacity makes the layer and nothing else: the box is already a stacking context (the clip), and unlike
+ * a transform it does not become the containing block of a fixed child. Nothing here animates the stage box itself. */
+.laneStage {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding-top: 6px;
+  clip-path: inset(0);
+  will-change: opacity;
+}
+
+/* THE STAGE BAR: 32 points high in every state, so nothing in it ever jumps. Its left end is the strip's place; its
+ * right end is empty (the held row is a later build). */
+.laneStageBar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 32px;
+  margin-bottom: 6px;
+}
+
+
+
+.laneStageStrip {
+  flex: 0 1 auto;
+  display: flex;
+  min-width: 0;
+  max-width: 860px;
+  height: 26px;
+}
+
+/* THE CONTENT: the chat card, and a piece's card at its right when the lane holds one. It is the box the narrow stage
+ * rule asks for its width. */
+.laneStageContent {
+  position: relative;
+  flex: 1;
+  display: flex;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+  container-type: inline-size;
+}
+
+
+
+.laneStage[data-lane-stage='flip'] .chatColumn {
+  position: absolute;
+  inset: 0;
+}
+
+.laneStage[data-lane-stage='flip']:not([data-lane-stage-move]) .chatColumn {
+  visibility: hidden;
+}
+
+/* While a side card grows to the whole stage (M5) the chat keeps the narrow box it had beside the card, so no line of
+ * it is wrapped again while it folds away, as the passed loop stage-l8-grow-shrink draws it. */
+.laneStage[data-lane-stage='flip'][data-lane-stage-move='grow'] .chatColumn {
+  right: calc(max(400px, 100% / 3) + 12px);
+}
+
+
+
+.laneStage {
+  --lane-stage-bar-row: 44px;
+  container: lanestage / inline-size;
+}
+
+/* The bar's row is empty while the chat is drawn and holds only the strip otherwise. It stands over the lifted cards,
+ * so the strip is drawn over a chat that is folding away under it, and it takes no press itself: only the strip does. */
+.laneStageBar {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.laneStageStrip > * {
+  pointer-events: auto;
+}
+
+.laneStageContent > .chatColumn,
+.laneStage[data-lane-stage='side'] .laneStageContent > [data-lane-stage-card] {
+  margin-top: calc(var(--lane-stage-bar-row) * -1);
+}
+
+.laneStageContent > [data-lane-stage-seam],
+.laneStage[data-lane-stage='side'] .laneStageContent > [data-lane-stage-plate] {
+  top: calc(var(--lane-stage-bar-row) * -1);
+}
+
+/* Under a flipped card the chat card keeps the box the chat state draws it in, beside the roadmap's place and lifted,
+ * so its scroll is never touched and it has its final width on the first frame of the move that brings it back. The
+ * rule above this section that gave it the whole row is narrowed here; the grow rule's own right edge still wins while
+ * a side card grows. */
+.laneStage[data-lane-stage='flip'] .laneStageContent > .chatColumn {
+  top: calc(var(--lane-stage-bar-row) * -1);
+  right: 0;
+  margin-top: 0;
+}
+
+.laneStage[data-lane-stage='flip'][data-lane-stage-move='grow'] .laneStageContent > .chatColumn {
+  right: calc(max(400px, 100% / 3) + 12px);
+}
+
+
+
+.runLine {
+  align-self: flex-start;
+  margin-top: 10px;
+  font: 400 12px / 18px 'Inter Variable', Inter, system-ui, sans-serif;
+  color: var(--t-mute);
+}
+
+.runKey {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.runKey:hover {
+  color: var(--t-text-2);
+}
+
+.runChev {
+  display: inline-flex;
+  color: var(--t-mute-2);
+  transform: rotate(-90deg);
+  transition: transform var(--dur-hover) var(--ease);
+}
+
+.runChev svg {
+  display: block;
+}
+
+.runChevOpen {
+  transform: none;
+}
+
+/* The first prototype's clock before the worked words (passed 16 Oct 2026 at 09:50Z), 14 in the quiet tone. */
+.runClock {
+  flex: none;
+  color: var(--t-mute-2);
+}
+
+/* Under the lane's name: the name's centre to the line's is the first prototype's 26, and the words stand 12 under it. */
+.agent > .runLine {
+  margin-top: -9px;
+  margin-bottom: 12px;
+}
+
+.agent > .runLine > .runKey {
+  height: 26px;
+  font-size: var(--type-body-lg);
+  font-weight: 450;
+}
+
+.runSteps {
+  margin: 4px 0 0 4px;
+  padding: 0 0 0 14px;
+  border-left: 1px solid var(--t-line-2);
+  list-style: none;
+  font: 400 12px / 19px 'Inter Variable', Inter, system-ui, sans-serif;
+  color: var(--t-mute-2);
+}
+
+
+
+.liveSteps {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 720px;
+  margin: 2px 0 0;
+  padding: 0;
+}
+
+.say + .liveSteps,
+.sayRow + .liveSteps,
+[data-lane-chat-streaming] + .liveSteps,
+.restKey + .liveSteps,
+.askWrap + .liveSteps {
+  margin-top: var(--chat-say-gap);
+}
+
+.liveLine {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 28px;
+  padding: 0 8px 0 2px;
+  font: 400 var(--type-prose) / 20px 'Inter Variable', Inter, system-ui, sans-serif;
+  color: var(--t-mute);
+}
+
+.liveStepMark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  color: var(--t-mute-2);
+}
+
+.liveRing {
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border: 1.6px solid var(--t-line-2);
+  border-top-color: var(--clay);
+  border-radius: var(--radius-round);
+  animation: liveStepTurn 1.6s linear infinite;
+}
+
+/* The words' own box: the line's height and the rest of its width, clipped, so the roll never reaches outside it and
+ * the clock at the line's end never moves with the words. */
+.liveWords {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 20px;
+  overflow: hidden;
+}
+
+
+
+.liveWord {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* ONCE A TURN'S LINE HAS NEEDED TWO LINES it keeps the room of two for the rest of the turn (./holdTwoLines), so words
+ * near the edge never toggle the row between one line and two as they change; one line of words sits centred in it, and
+ * the old words leaving sit where the new stand (the static place of an absolute box in a centring flex box). */
+.liveWords[data-wrap-held],
+.stepWords.stepRoll[data-wrap-held] {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 40px;
+}
+
+.liveWords[data-wrap-held] .liveWordOut,
+.stepWords.stepRoll[data-wrap-held] .liveWordOut {
+  inset-block-start: auto;
+}
+
+/* The old words leave over the new, in the same box. */
+.liveWordOut {
+  position: absolute;
+  inset: 0 0 auto 0;
+}
+
+.liveStepTime {
+  flex: none;
+  font: 500 var(--type-label-lg) / 1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--t-accent-2);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .liveWordIn {
+    animation: liveWordIn var(--dur-layout) var(--ease) both;
+  }
+
+  .liveWordOut {
+    animation: liveWordOut var(--dur-layout) var(--ease) both;
+  }
+
+  /* A reply that lands while he watches fades in where it lands, with no rise. */
+  .arriving {
+    animation: liveStepIn var(--dur-layout) var(--ease) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liveWordOut {
+    visibility: hidden;
+  }
+
+  .liveRing {
+    animation: none;
+  }
+}
+
+@keyframes liveWordIn {
+  from {
+    opacity: 0;
+    transform: translateY(70%);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes liveWordOut {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(-70%);
+  }
+}
+
+@keyframes liveStepIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes liveStepTurn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+
+.steps {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 720px;
+  margin: 2px 0 12px;
+}
+
+.stepClip {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.stepList {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stepRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 28px;
+  padding: 0 8px 0 2px;
+  font: 400 var(--type-prose) / 20px 'Inter Variable', Inter, system-ui, sans-serif;
+  color: var(--t-mute);
+  animation: liveStepIn var(--dur-overlay) var(--ease) both;
+}
+
+
+
+.stepRow[data-step='live'] {
+  min-height: 28px;
+  color: var(--t-text);
+}
+
+/* Its words roll in their own box, clipped, one line high and two when the words need them (./holdTwoLines), the old
+ * words leaving over the new (`.liveWord`, `.liveWordIn`, `.liveWordOut`, the one live line's own roll). Doubled
+ * selector: it must win over `.stepWords` below, which keeps the finished rows to one line. */
+.stepWords.stepRoll {
+  position: relative;
+  min-height: 20px;
+  text-overflow: clip;
+  white-space: normal;
+}
+
+.stepMark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  color: var(--t-mute-2);
+}
+
+.stepMark svg {
+  display: block;
+}
+
+.stepWords {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stepTime {
+  flex: none;
+  font: 500 var(--type-label-lg) / 1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--t-mute-2);
+}
+
+.stepRow[data-step='live'] .stepTime {
+  color: var(--t-accent-2);
+}
+
+/* The summary line: a row's box and voice, and one press. */
+.stepFold {
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 28px;
+  padding: 0 8px 0 2px;
+  border: 0;
+  border-radius: var(--radius-row);
+  background: transparent;
+  font: 400 var(--type-prose) / 20px 'Inter Variable', Inter, system-ui, sans-serif;
+  color: var(--t-mute);
+  text-align: left;
+  cursor: pointer;
+}
+
+.stepFold:hover {
+  color: var(--t-text-2);
+}
+
+.stepChev {
+  display: inline-flex;
+  transform: rotate(-90deg);
+  transition: transform var(--dur-hover) var(--ease);
+}
+
+.stepChev svg {
+  display: block;
+}
+
+.stepFold[aria-expanded='true'] .stepChev {
+  transform: none;
+}
+
+.stepFoldCount {
+  flex: none;
+  color: var(--t-mute-2);
+}
+
+/* "No reply in words" over a finished turn with no step behind it (./TurnSteps): the fold line's place and look, with
+ * nothing to press. */
+.stepNone {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 28px;
+  margin: 0;
+  padding: 0 8px 0 2px;
+  font: 400 var(--type-prose) / 20px 'Inter Variable', Inter, system-ui, sans-serif;
+  color: var(--t-mute);
+}
+
+/* The note the turn filed, under its answer (./TurnNote): a decision reads at the lane's own measure. */
+.turnNote {
+  margin-top: var(--chat-say-gap);
+}
+
+.turnNote[data-turn-note='decision'] {
+  width: min(720px, 100%);
+}
+
+/* A turn the lane began itself, straight after another of its own: no name of its own, and the gap of one message to
+ * the next rather than one turn to the next, so a run reads as one speaker (LaneChat.tsx, `continuesRun`). */
+.turn[data-lane-chat-continues] {
+  margin-top: calc(var(--chat-say-gap) - var(--chat-gap));
+}
+
+/* A reply still being written onto the screen keeps its time hidden until its last word lands, as the first prototype
+ * did, so the clock never stands beside half a sentence. Visibility only: the line keeps its box. */
+[data-lane-chat-streaming='writing'] .sayTime {
+  visibility: hidden;
+}
+
+/* THE LAB SWITCH'S DIVIDER (LabDivider, lib/labSwitch): one quiet centred line between hairlines, in the quiet ink. */
+.labDivider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: var(--type-label-lg);
+  line-height: var(--chat-lead);
+  color: var(--t-mute);
+}
+
+.labDivider::before,
+.labDivider::after {
+  content: '';
+  flex: 1 1 0;
+  height: 1px;
+  background: var(--t-line);
+}
+
+.labDividerWords {
+  flex: none;
+  white-space: nowrap;
+}
+
+
+
+.laneStage[data-project-chat] .laneStageContent > [data-agents-panel],
+.laneStage[data-project-chat] .laneStageContent > [data-crew-side] {
+  margin-top: calc(var(--lane-stage-bar-row) * -1);
+}
+
+
+
+.laneStageContent[data-lane-split] > .chatColumn {
+  min-width: 360px;
+}
+
+/* AN AGENT'S CHAT BESIDE IT, DRAWN BARE (components/projectChat/CrewSide, LaneChat `bare`): the side card is its one
+ * surface, so its stage keeps no frame, no bar row and no card of its own, and the thread stands on the card. */
+.chat[data-lane-chat-bare] .laneStage {
+  --lane-stage-bar-row: 0px;
+  padding-top: 0;
+}
+
+.chat[data-lane-chat-bare] .laneStageBar {
+  display: none;
+}
+
+.chat[data-lane-chat-bare] .laneStageFrame::before {
+  display: none;
+}
+
+.chat[data-lane-chat-bare] .chatCard {
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}

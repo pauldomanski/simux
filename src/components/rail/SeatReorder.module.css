@@ -1,0 +1,58 @@
+/* The reorder gesture's dresses, worn by the WRAPPER the hook puts around
+ * each seat row. The wrapper is the gesture's own element: the row inside
+ * keeps its dress, its hover and its handlers untouched, and nothing here
+ * has to out-rank AgentRow.module.css to win.
+ *
+ * Tokens only, and each one is the app's own overlay grammar: an opaque
+ * ground, a 1px `--t-line-2` edge, `var(--t-shadow)`. The lifted row wears
+ * exactly that, on the seat row's own 9px radius, so the row in the air reads
+ * as the same kind of raised surface every other floating thing in this app
+ * is.
+ *
+ * THE GROUND IS `--t-panel` AND NOT `--t-popup`, since 2026-08-24 split the
+ * two. A card that floats OVER the app takes the popup ground, which is the
+ * paper white on parchment; a row in the air is not a card, it is a rail row
+ * the operator is still holding, and it has to keep reading as one all the way
+ * to where it lands.
+ *
+ * Motion: 0.12s on `var(--ease)`, the estate's one easing. base.css
+ * flattens every transition under prefers-reduced-motion, and the hook's
+ * settle timer reads the same media query, so under reduced motion the gap
+ * and the glide are skipped in both halves and only the outcome remains. */
+
+/* The seat in the air. Its translateY is inline, set per pointer move by the
+ * hook; this class is the raised dress around it. The edge is a box-shadow
+ * ring rather than a border so lifting never changes the wrapper's size, and
+ * the ring follows the 9px radius the way a border would.
+ *
+ * The panel ground is load-bearing, not decoration: `--t-row-bg` is
+ * translucent in both registers, so without its own ground the lifted row
+ * would show the rows it passes over straight through itself.
+ *
+ * user-select, both spellings: there is no native drag suppressing text
+ * selection any more, and the packaged webview is WebKit. */
+.lift {
+  position: relative;
+  z-index: 3;
+  border-radius: var(--radius-pane);
+  background-color: var(--t-panel);
+  box-shadow: 0 0 0 1px var(--t-line-2), var(--t-shadow);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Every OTHER row while a drag is live. The transform (one row-step aside,
+ * or back to rest) is inline from the hook; this is the 0.12s that makes the
+ * gap OPEN rather than teleport. */
+.part {
+  transition: transform var(--dur-glide) var(--ease);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* The lifted row gliding home after a cancel, worn WITH `.lift` so the dress
+ * holds until the row has landed. Split from `.part` because the row in
+ * flight must never transition while it is following the pointer. */
+.glide {
+  transition: transform var(--dur-glide) var(--ease);
+}

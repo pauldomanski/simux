@@ -1,0 +1,10 @@
+# Written by DMUX: start the lanes in DMUX's lane registry that are not running.
+[Unit]
+Description=DMUX lane heal
+
+[Service]
+Type=oneshot
+Environment="HOME={{HOME}}"
+Environment="PATH={{PATH}}"
+ExecStart="{{PROGRAM}}" heal
+StandardOutput=null

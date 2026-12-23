@@ -1,0 +1,304 @@
+/* ---------- a machine card ---------- */
+
+.card {
+  min-width: 0;
+  padding: 10px 12px;
+  
+
+  background: var(--t-surface);
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-card);
+}
+
+.cardHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.cardGlyph {
+  display: inline-flex;
+  flex: none;
+  align-self: center;
+}
+
+.cardNames {
+  flex: 1;
+  gap: 2px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cardName {
+  line-height: 1.4;
+  flex-shrink: 0;
+  font-size: var(--type-label);
+  font-weight: 600;
+  color: var(--t-text);
+  white-space: normal;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* THE ROLE TRUNCATES TOO, and it did not until the chromium ruler said so.
+ * The name had `text-overflow` and the role did not, so a machine whose role
+ * somebody wrote a sentence for pushed the whole head past the card's edge:
+ * 340px of content in a 219px box. A name is not the only long string a person
+ * types into a machine row. */
+.cardRole {
+  line-height: 1.4;
+  flex-shrink: 0;
+  font-size: var(--type-micro);
+  color: var(--t-mute-2);
+  white-space: normal;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.cardState {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  font-size: var(--type-caption);
+  font-weight: 600;
+  letter-spacing: var(--track-caps);
+  color: var(--t-mute);
+}
+
+.cardState[data-tone='rest'] { color: var(--t-tone-green); }
+.cardState[data-tone='watch'] { color: var(--t-tone-yellow); }
+.cardState[data-tone='fault'] { color: var(--t-tone-red); }
+.cardState[data-tone='blind'] { color: var(--t-tone-unknown); }
+
+.stateDot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-round);
+  background: currentColor;
+}
+
+/* THE VERDICT SENTENCE, the card's answer: does this machine need anything. */
+.cardSentence {
+  margin: 6px 0 0;
+  font-size: var(--type-label);
+  line-height: 1.45;
+  color: var(--t-text-2);
+}
+
+/* ---------- the levels ---------- */
+
+/* ONE GRID FOR EVERY ROW, each row a subgrid of it, so the label, the
+ * instrument and the figure line up down the card however long any one figure
+ * is. Rows used to be grids of their own with an `auto` figure column, so each
+ * bar was a different width and the card read as ragged. */
+.levels {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  column-gap: 8px;
+  row-gap: 5px;
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px solid var(--t-line);
+}
+
+.level {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
+  min-height: 14px;
+  min-width: 0;
+  color: var(--t-mute);
+}
+
+/* The busiest process has no instrument, so its name takes the middle too. */
+.level[data-wide] .levelValue {
+  grid-column: 2 / -1;
+  justify-self: start;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.level[data-tone='rest'] { color: var(--t-tone-green); }
+.level[data-tone='watch'] { color: var(--t-tone-yellow); }
+.level[data-tone='fault'] { color: var(--t-tone-red); }
+.level[data-tone='blind'] { color: var(--t-tone-unknown); }
+
+.levelKey {
+  font-size: var(--type-tag);
+  color: var(--t-mute-2);
+  white-space: nowrap;
+}
+
+.levelMark {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.levelValue {
+  display: inline-flex;
+  align-items: baseline;
+  justify-self: end;
+  gap: 4px;
+  min-width: 0;
+  font-size: var(--type-tag);
+  color: var(--t-text-2);
+  white-space: nowrap;
+}
+
+.levelValue small {
+  flex: none;
+  font-size: var(--type-tag);
+  color: var(--t-mute-2);
+}
+
+/* ---------- the six instruments ---------- */
+
+.cells {
+  display: flex;
+  gap: 1px;
+  width: 100%;
+}
+
+/* A CELL IS A SPAN, NEVER AN <i>. base.css paints every <i> clay, so an <i>
+ * cell's currentColor was the accent and not its row's tone: on 2026-09-24
+ * every free disk rail drew red at 32, 43 and 17 GiB against a need of 12. */
+.cell {
+  display: block;
+  flex: 1;
+  height: 8px;
+  background: var(--t-line);
+  border-radius: var(--radius-hair);
+}
+
+.cell[data-lit] {
+  background: currentColor;
+}
+
+.scale {
+  display: flex;
+  gap: 2px;
+  width: 100%;
+}
+
+.segment {
+  flex: 1;
+  height: 8px;
+  background: var(--t-line);
+  border-radius: var(--radius-hair);
+}
+
+.segment[data-lit] {
+  background: currentColor;
+}
+
+.bar {
+  position: relative;
+  width: 100%;
+  height: 8px;
+  background: var(--t-line);
+  border-radius: var(--radius-hair);
+  overflow: hidden;
+}
+
+.barFill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: currentColor;
+}
+
+.barTick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--t-surface);
+}
+
+.spark {
+  width: 100%;
+  height: 16px;
+}
+
+.sparkArea {
+  fill: currentColor;
+  fill-opacity: 0.16;
+  stroke: none;
+}
+
+.sparkLine {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+}
+
+.sparkNow {
+  fill: currentColor;
+}
+
+.procName {
+  min-width: 0;
+  color: var(--t-text-2);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+
+
+
+/* ---------- the public edition's card (onboarding T1.6) ---------- */
+
+/* The head is the card's press: the same row, as a button that shows the three actions. */
+.cardPress {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cardActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.cardConfirm {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--t-line);
+}
+
+.cardTick {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--type-label);
+  color: var(--t-text-2);
+}
+
+
+
+
+:root[data-look='studio'][data-register] .card {
+  background: var(--studio-card-fill);
+  border-color: var(--studio-card-edge);
+  box-shadow: var(--studio-card-lift);
+}

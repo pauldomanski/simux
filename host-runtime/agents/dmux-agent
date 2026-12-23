@@ -1,0 +1,480 @@
+#!/usr/bin/env python3
+"""dmux-agent: an agent's record on this machine.
+
+    dmux-agent create NAME --seat SEAT --folder PATH [--runtime claude|codex] [--model ID]
+                           [--autonomy ask|edits|full] [--title TEXT] [--role TEXT] [--subfolder PATH]
+    dmux-agent show NAME
+    dmux-agent list
+    dmux-agent trust NAME       record the person's "ALLOW AND START" for the agent's folder
+    dmux-agent plan NAME        print the exact launch line, without launching
+    dmux-agent models           the models each runtime offers, from models.json
+    dmux-agent folder check PATH
+    dmux-agent folder create PATH [--new] [--clone URL] [--git BRANCH]
+    dmux-agent folder git PATH --branch BRANCH
+    dmux-agent folder recent
+
+NAME is the agent's terminal name. The record lives in DMUX's agents folder,
+never in the project. dmux-agent-boot NAME starts the agent from it.
+
+What it prints: the app runs every command here, and each prints exactly one
+JSON value on stdout, whatever its exit code. A refusal is {"ok": false,
+"code": ..., "message": ...}, the message one plain sentence. Nothing it prints
+depends on whether stdout is a terminal.
+
+folder is the project step's view of one folder on this machine. PATH may
+start with ~/, and a PATH that is not absolute is read from the home folder, so
+every answer's path is absolute. check prints {"ok": true, "path", "exists"}
+and, for a folder, "empty", "git" and "branch" (read from the repository's
+HEAD file, or null when HEAD names no branch); empty means nothing in the
+folder but, at most, its own .git. create makes the folder and its
+missing parents, only inside the home folder, and prints the check answer plus
+"created"; --new refuses a folder that exists, --clone clones into a missing or
+empty folder, and --git starts a repository on BRANCH. git starts a repository
+in a folder that exists and prints the check answer after it. recent prints the
+folders in ~/Developer, ~/Projects and ~/Code, newest first, at most six. A
+refusal's code is denied (the system refused access), not_folder, exists,
+outside_home, clone_failed or git_failed. Git runs with no prompt, no pager and
+no terminal, and a create that fails takes back every folder it made.
+"""
+
+import argparse
+import os
+import shutil
+import signal
+import stat
+import subprocess
+import sys
+
+sys.dont_write_bytecode = True
+
+
+def _agents_folder():
+    """This runtime's real folder, where dmuxrt.py, templates/ and models.json are.
+
+    The program may be started through a link or a copy in a bin folder, so the
+    folder is found from the resolved path: this program's own folder, or the
+    agents folder beside a bin folder.
+    """
+    here = os.path.dirname(os.path.realpath(__file__))
+    for folder in (here, os.path.join(here, os.pardir, "agents")):
+        if os.path.isfile(os.path.join(folder, "dmuxrt.py")):
+            return os.path.normpath(folder)
+    return here
+
+
+sys.path.insert(0, _agents_folder())
+import agentlib  # noqa: E402
+import dmuxrt  # noqa: E402
+
+dmuxrt.entry(__file__)
+
+
+def cmd_create(args):
+    agent = agentlib.create(args.name, args.seat, args.folder, runtime=args.runtime, model=args.model,
+                            autonomy=args.autonomy, name=args.title, role=args.role, subfolder=args.subfolder)
+    dmuxrt.emit({"ok": True, "agent": agent})
+    return 0
+
+
+def cmd_show(args):
+    dmuxrt.emit({"ok": True, "agent": agentlib.load(args.name)})
+    return 0
+
+
+def cmd_list(_args):
+    rows = []
+    try:
+        names = sorted(os.listdir(dmuxrt.agents_root()))
+    except OSError:
+        names = []
+    for name in names:
+        if not dmuxrt.LANE_NAME.match(name):
+            continue
+        try:
+            rows.append(agentlib.load(name))
+        except dmuxrt.Refusal:
+            continue
+    dmuxrt.emit({"ok": True, "agents": rows})
+    return 0
+
+
+def cmd_trust(args):
+    agent = agentlib.trust(agentlib.load(args.name))
+    dmuxrt.emit({"ok": True, "agent": agent})
+    return 0
+
+
+def cmd_plan(args):
+    plan = agentlib.launch_plan(agentlib.load(args.name))
+    shown = {key: plan["env"][key] for key in sorted(plan["env"])
+             if key.startswith(("CLAUDE_", "CODEX_", "DMUX_")) or key == "PATH"}
+    dmuxrt.emit({"ok": True, "argv": plan["argv"], "cwd": plan["cwd"], "resume": plan["resume"], "env": shown})
+    return 0
+
+
+def cmd_models(_args):
+    dmuxrt.emit({"ok": True, "models": agentlib.models()})
+    return 0
+
+
+# ---------- folder: the project step's calls ----------
+
+FOLDER_ROOTS = ("Developer", "Projects", "Code")
+RECENT_LIMIT = 6
+# The app waits 60 seconds for a runtime program's answer, so a clone gives up
+# first and answers for itself.
+CLONE_TIMEOUT = 50
+GIT_TIMEOUT = 20
+# Variables that would point git at some other repository than the folder.
+GIT_ENV_DROP = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY",
+                "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_COMMON_DIR", "GIT_NAMESPACE", "GIT_PREFIX")
+
+
+def folder_path(text):
+    """PATH as an absolute path: ~ and ~/ from HOME, and a relative path from HOME too."""
+    if not text:
+        raise dmuxrt.Refusal("usage", "Name a folder for dmux-agent folder.")
+    home = dmuxrt.home()
+    if text == "~" or text.startswith("~/"):
+        text = home + text[1:]
+    elif not os.path.isabs(text):
+        text = os.path.join(home, text)
+    return os.path.normpath(text)
+
+
+def denied(path):
+    return dmuxrt.Refusal("denied", "This machine refused SIMUX access to %s." % path)
+
+
+def not_folder(path, missing=False):
+    if missing:
+        return dmuxrt.Refusal("not_folder", "There is no folder at %s." % path)
+    return dmuxrt.Refusal("not_folder", "%s is not a folder." % path)
+
+
+def repository(path):
+    """The repository folder of a folder at the top of one, or None.
+
+    A .git folder, or a .git file naming one (a worktree or a submodule), that
+    holds a HEAD file, which is how git itself knows a repository.
+    """
+    dot = os.path.join(path, ".git")
+    found = dot if os.path.isdir(dot) else None
+    if found is None and os.path.isfile(dot):
+        try:
+            with open(dot, encoding="utf-8") as handle:
+                line = handle.readline().strip()
+        except (OSError, ValueError):
+            line = ""
+        if line.startswith("gitdir:"):
+            found = os.path.normpath(os.path.join(path, line[len("gitdir:"):].strip()))
+    return found if found and os.path.isfile(os.path.join(found, "HEAD")) else None
+
+
+def head_branch(path, repo):
+    """The branch HEAD names, from the HEAD file, or None when HEAD names no branch."""
+    try:
+        with open(os.path.join(repo, "HEAD"), encoding="utf-8") as handle:
+            head = handle.readline().strip()
+    except (OSError, ValueError):
+        return None
+    prefix = "ref: refs/heads/"
+    if not head.startswith(prefix):
+        return None
+    name = head[len(prefix):]
+    if name == ".invalid":
+        # The reftable format keeps HEAD in its tables and leaves this stub,
+        # so git itself is asked, which runs no pager and no credential helper.
+        ok, out = run_git(["symbolic-ref", "--short", "-q", "HEAD"], path, GIT_TIMEOUT)
+        name = out.strip() if ok else ""
+    return name or None
+
+
+def folder_facts(path):
+    """What check prints for one absolute path."""
+    try:
+        info = os.stat(path)
+    except PermissionError:
+        raise denied(path)
+    except FileNotFoundError:
+        if os.path.lexists(path):
+            raise not_folder(path)
+        return {"ok": True, "path": path, "exists": False}
+    except NotADirectoryError:
+        raise not_folder(path)
+    if not stat.S_ISDIR(info.st_mode):
+        raise not_folder(path)
+    try:
+        # Empty is nothing in the folder but, at most, its own repository, as
+        # the project step reads a folder create --git has just made.
+        with os.scandir(path) as entries:
+            empty = all(entry.name == ".git" for entry in entries)
+    except PermissionError:
+        raise denied(path)
+    repo = repository(path)
+    return {"ok": True, "path": path, "exists": True, "empty": empty, "git": repo is not None,
+            "branch": head_branch(path, repo) if repo else None}
+
+
+def git_program():
+    extra = ["/opt/homebrew/bin", "/usr/local/bin", "/usr/bin"]
+    return shutil.which("git", path=os.pathsep.join([os.environ.get("PATH", "")] + extra))
+
+
+def git_env():
+    env = dmuxrt.scrubbed_env()
+    for key in GIT_ENV_DROP:
+        env.pop(key, None)
+    env.update({"GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "never", "GIT_PAGER": "cat", "PAGER": "cat"})
+    return env
+
+
+def run_git(argv, cwd, timeout):
+    """Run git with no prompt, no pager and no terminal: (ok, stdout or the reason it failed).
+
+    stdin is empty and the process leads a session of its own, so neither git
+    nor ssh under it can reach a terminal to ask anything; a run past its time
+    is stopped with everything it started.
+    """
+    git = git_program()
+    if not git:
+        return False, "Git is not installed on this machine"
+    try:
+        process = subprocess.Popen([git, "--no-pager"] + argv, cwd=cwd, env=git_env(), stdin=subprocess.DEVNULL,
+                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True,
+                                   start_new_session=True)
+    except OSError as error:
+        return False, str(error)
+    try:
+        out, err = process.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except OSError:
+            pass
+        process.communicate()
+        return False, "Git did not finish within %d seconds" % timeout
+    if process.returncode == 0:
+        return True, out
+    lines = [line.strip() for line in (err or "").splitlines() if line.strip()]
+    return False, (lines[-1] if lines else "git exited with %d" % process.returncode)[:300]
+
+
+def need_git(code):
+    """Refuse before anything is made when this machine has no git."""
+    if not git_program():
+        raise dmuxrt.Refusal(code, "Git is not installed on this machine.")
+
+
+def check_branch(branch):
+    ok, detail = run_git(["check-ref-format", "refs/heads/" + branch], "/", GIT_TIMEOUT)
+    if not ok or branch.startswith("-"):
+        raise dmuxrt.Refusal("git_failed", "Git can't name a branch %s." % branch, detail=detail if not ok else "")
+
+
+def remove(path):
+    if os.path.isdir(path) and not os.path.islink(path):
+        shutil.rmtree(path, ignore_errors=True)
+    else:
+        try:
+            os.unlink(path)
+        except OSError:
+            pass
+
+
+def start_repository(path, branch):
+    """git init in an existing folder, HEAD on branch; the .git it made goes again on a failure."""
+    dot = os.path.join(path, ".git")
+    had = os.path.lexists(dot)
+    ok, detail = run_git(["-c", "init.defaultBranch=" + branch, "init", "--quiet"], path, GIT_TIMEOUT)
+    if ok:
+        ok, detail = run_git(["symbolic-ref", "HEAD", "refs/heads/" + branch], path, GIT_TIMEOUT)
+    if not ok:
+        if not had:
+            remove(dot)
+        raise dmuxrt.Refusal("git_failed", "Git couldn't start a repository in %s." % path, detail=detail)
+
+
+def inside_home(path):
+    """Refuse a folder create would make outside the home folder, links resolved."""
+    home = os.path.normpath(dmuxrt.home())
+    anchor = path
+    while not os.path.lexists(anchor) and os.path.dirname(anchor) != anchor:
+        anchor = os.path.dirname(anchor)
+    real_home = os.path.realpath(home)
+    real = os.path.realpath(anchor)
+    if not path.startswith(home.rstrip(os.sep) + os.sep) or not (
+            real == real_home or real.startswith(real_home.rstrip(os.sep) + os.sep)):
+        raise dmuxrt.Refusal("outside_home", "SIMUX makes folders only inside the home folder, and %s is not in it."
+                             % path)
+
+
+def make_folders(path):
+    """Make path and each missing parent, shallowest first; the list of folders made."""
+    missing = []
+    probe = path
+    while not os.path.lexists(probe) and os.path.dirname(probe) != probe:
+        missing.append(probe)
+        probe = os.path.dirname(probe)
+    made = []
+    try:
+        for folder in reversed(missing):
+            try:
+                os.mkdir(folder)
+            except FileExistsError:
+                if not os.path.isdir(folder):
+                    raise not_folder(folder)
+                continue
+            made.append(folder)
+    except PermissionError:
+        undo(made)
+        raise denied(path)
+    except NotADirectoryError:
+        undo(made)
+        raise not_folder(path)
+    except dmuxrt.Refusal:
+        undo(made)
+        raise
+    return made
+
+
+def undo(made):
+    """Take back the folders a create made: everything under the shallowest was made by it."""
+    if made:
+        remove(made[0])
+
+
+def empty_out(path):
+    try:
+        names = os.listdir(path)
+    except OSError:
+        return
+    for name in names:
+        remove(os.path.join(path, name))
+
+
+def cmd_folder_check(args):
+    dmuxrt.emit(folder_facts(folder_path(args.path)))
+    return 0
+
+
+def cmd_folder_create(args):
+    if args.clone and args.git:
+        raise dmuxrt.Refusal("usage", "Choose --clone or --git for a new folder, not both.")
+    path = folder_path(args.path)
+    inside_home(path)
+    before = folder_facts(path)
+    if before["exists"] and args.new:
+        raise dmuxrt.Refusal("exists", "%s already exists." % path)
+    if before["exists"] and args.clone and os.listdir(path):
+        raise dmuxrt.Refusal("exists", "%s already has files in it, so SIMUX can't clone into it." % path)
+    if args.clone:
+        need_git("clone_failed")
+    if args.git and not before.get("git"):
+        need_git("git_failed")
+        check_branch(args.git)
+    made = [] if before["exists"] else make_folders(path)
+    try:
+        if args.clone:
+            ok, detail = run_git(["clone", "--quiet", "--", args.clone, path], path, CLONE_TIMEOUT)
+            if not ok:
+                # The sentence leaves the URL out, since a URL can carry a token.
+                raise dmuxrt.Refusal("clone_failed", "Git couldn't clone the repository into %s." % path,
+                                     detail=detail)
+        elif args.git and not before.get("git"):
+            start_repository(path, args.git)
+    except BaseException:
+        if made:
+            undo(made)
+        elif args.clone:
+            empty_out(path)
+        raise
+    answer = folder_facts(path)
+    answer["created"] = bool(made) or bool(args.clone)
+    dmuxrt.emit(answer)
+    return 0
+
+
+def cmd_folder_git(args):
+    path = folder_path(args.path)
+    facts = folder_facts(path)
+    if not facts["exists"]:
+        raise not_folder(path, missing=True)
+    if not facts["git"]:
+        need_git("git_failed")
+        check_branch(args.branch)
+        start_repository(path, args.branch)
+        facts = folder_facts(path)
+    dmuxrt.emit(facts)
+    return 0
+
+
+def cmd_folder_recent(_args):
+    home = os.path.normpath(dmuxrt.home())
+    rows = []
+    for root in FOLDER_ROOTS:
+        try:
+            with os.scandir(os.path.join(home, root)) as entries:
+                for entry in entries:
+                    if entry.name.startswith("."):
+                        continue
+                    try:
+                        if not entry.is_dir():
+                            continue
+                        rows.append((entry.stat().st_mtime, entry.path, entry.name))
+                    except OSError:
+                        continue
+        except OSError:
+            continue
+    rows.sort(key=lambda row: (-row[0], row[1]))
+    dmuxrt.emit({"ok": True, "folders": [{"path": path, "name": name} for _, path, name in rows[:RECENT_LIMIT]]})
+    return 0
+
+
+def cmd_folder(args):
+    handlers = {"check": cmd_folder_check, "create": cmd_folder_create, "git": cmd_folder_git,
+                "recent": cmd_folder_recent}
+    if args.verb not in handlers:
+        raise dmuxrt.Refusal("usage", "Name a folder command: check, create, git or recent.")
+    return handlers[args.verb](args)
+
+
+def main(argv):
+    parser = dmuxrt.Parser(prog="dmux-agent", description=__doc__,
+                           formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = parser.add_subparsers(dest="command")
+    create = sub.add_parser("create")
+    create.add_argument("name")
+    create.add_argument("--seat", required=True)
+    create.add_argument("--folder", required=True)
+    create.add_argument("--runtime", choices=agentlib.RUNTIMES)
+    create.add_argument("--model")
+    create.add_argument("--autonomy", default="ask", choices=agentlib.AUTONOMY)
+    create.add_argument("--title")
+    create.add_argument("--role")
+    create.add_argument("--subfolder")
+    for name in ("show", "trust", "plan"):
+        sub.add_parser(name).add_argument("name")
+    sub.add_parser("list")
+    sub.add_parser("models")
+    folder = sub.add_parser("folder").add_subparsers(dest="verb")
+    folder.add_parser("check").add_argument("path")
+    make = folder.add_parser("create")
+    make.add_argument("path")
+    make.add_argument("--new", action="store_true")
+    make.add_argument("--clone")
+    make.add_argument("--git")
+    start = folder.add_parser("git")
+    start.add_argument("path")
+    start.add_argument("--branch", required=True)
+    folder.add_parser("recent")
+    args = parser.parse_args(argv)
+    handlers = {"create": cmd_create, "show": cmd_show, "list": cmd_list, "trust": cmd_trust, "plan": cmd_plan,
+                "models": cmd_models, "folder": cmd_folder}
+    if args.command not in handlers:
+        raise dmuxrt.usage_refusal(parser)
+    return handlers[args.command](args)
+
+
+if __name__ == "__main__":
+    dmuxrt.run_main(main)

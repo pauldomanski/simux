@@ -1,0 +1,14 @@
+{
+  "commands": {
+    "start": "seat_turn_start",
+    "cancel": "seat_turn_cancel",
+    "say": "seat_turn_say",
+    "finish": "seat_turn_finish",
+    "extend": "seat_turn_extend",
+    "forget": "seat_turn_forget"
+  },
+  "eventChannel": "dmux://seat-turn",
+  "request": "request.json",
+  "events": "events.ndjson",
+  "outcomes": "outcomes.ndjson"
+}

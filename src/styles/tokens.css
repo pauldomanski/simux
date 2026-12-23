@@ -1,0 +1,2227 @@
+/* DMUX design tokens.
+ *
+ * Two registers off ONE token layer. INK is the default; PAPER is the full
+ * parchment treatment. Nothing in this app is themed ad hoc - every surface
+ * reads a token from here. If you find yourself writing a literal colour in a
+ * component, it belongs in this file instead.
+ *
+ * The shared register contract lives here, with current values pinned by the
+ * contrast tests and rendered audit.
+ */
+
+/* THE GEOMETRY SCALE (design round 1, 2026-09-02). Three ladders, declared in
+ * the last block of this file, each step named for the job it does. Every
+ * value is one the app already drew before the ladders existed: the scale
+ * names them, it does not redesign them. tests/geometryScale.test.ts holds the
+ * values and refuses a raw font-size, border-radius or letter-spacing in any
+ * module outside its short allow list.
+ *
+ *   TYPE    caret 7   micro 7.5   tag 8   caption-sm 8.5   caption 9
+ *           caption-lg 9.5   label 10   label-lg 10.5   small 11
+ *           small-lg 11.5   body 12   body-lg 12.5   title 13   prose 13.5
+ *           prose-lg 14   heading-sm 15   heading 15.5   heading-lg 17
+ *           display-sm 18   display 22   display-lg 24          (px)
+ *           inline-code 0.88em   inline-door 0.92em   (a ratio of the prose)
+ *   RADIUS  hair 1   mark 2   count 3   tag 4   button 5   control 6   row 7
+ *           field 8   pane 9   card 10   sheet 11   dialog 12   module 13
+ *           tile 20   pill 999   round 50%                       (px)
+ *   TRACK   wordmark -0.045   monogram -0.03   display -0.02   title-lg -0.015
+ *           row-name -0.012   title -0.01   tab -0.005   name 0.01   chip 0.02
+ *           note 0.04   count 0.06   notice 0.08   category 0.09   label 0.1
+ *           kind 0.11   eyebrow-sm 0.12   eyebrow 0.13   eyebrow-lg 0.14
+ *           caps 0.16   caps-lg 0.18   spaced 0.2   caps-xl 0.22     (em)
+ *
+ *   EYEBROW head  subhead  word  door  kicker  group   (design round 2: six
+ *           roles for the uppercase tracked labels, each one size, tracking,
+ *           weight and face from the ladders above; the table is on the
+ *           block itself at the end of the file)
+ *
+ * Read a step as `--type-caption`, `--radius-card` or `--track-eyebrow`. The
+ * half pixel type steps are kept, not folded: a half pixel moves every glyph
+ * advance on the row (measured in Chromium, in the round's report), so
+ * folding one is a redesign. The dock's own ladder (`--dock-type` and its
+ * belts, in ComposerDock.module.css) derives from the terminal text size and
+ * is a separate scale on purpose. Colour stays where it is, below.
+ */
+
+/* `.registerScope` beside `:root`, since CHATDESIGN 2026-08-23: a surface
+ * that carries its OWN register (the detached chat window, planning on
+ * paper beside a console in ink, which is the design page's own reason)
+ * wears this class plus its own data-register, and the whole token layer
+ * re-resolves from that element down. This is the design runtime's dcRoot
+ * pattern, taken whole: every scope declares the ink base and its paper
+ * block overrides it, so nesting works in both directions and custom
+ * property inheritance picks the NEAREST scope. Nothing about the root's
+ * own cascade moves: the selectors are alternatives, not replacements. */
+:root,
+.registerScope {
+  /* Brand constants - identical in both registers. Clay is the single accent. */
+  --clay: #c87555;
+  --clay-deep: #9b513a;
+  /* One step under deep clay, at the same hue. Paper selects this for its
+   * wordmark, wordmark dot and caption accent. It measures 4.82:1 on the
+   * deepened paper panel and clears the 4.5:1 floor at every text size. */
+  --clay-deepest: #7f4230;
+  
+
+  --claude-orange: #d97757;
+  
+
+  --simux-si-1: #ff8f4a;
+  --simux-si-2: #ff5a55;
+  --simux-si-3: #e0338c;
+  /* ---- THE FOCUSED EDGE (design round 3, 2026-09-02). ONE RING.
+   *
+   * base.css draws it on `:root :focus-visible` and nothing else draws a
+   * focus edge of its own: a module may only move the same ring inside its
+   * own border with --ring-inset (a row in a clipped list), let a text
+   * field's frame take --t-focus instead of an outline, or suppress it where
+   * the edge is already on screen (the two composers, the palette search, a
+   * rename field). tests/focusRing.test.ts refuses any other recipe.
+   *
+   * THE COLOUR IS THE REGISTER'S ACCENT, --t-accent-2: clay on ink and the
+   * deepest clay on paper. It was chosen by measuring, not by taste. With
+   * the arithmetic tests/tokens.contrast.test.ts holds, the ring clears the
+   * 4.5:1 text floor on every ground it can stand on in both registers: ink
+   * 5.45 on --t-bg down to 4.50 on an open module head, paper 7.15 on the
+   * surface down to 4.82 on the panel. A focus ring is a non text indicator
+   * and owes 3:1; it clears the text floor with room. The one ground it does
+   * not clear is the filled tile (--t-tile), and it never stands there: with
+   * --ring-offset the ring sits outside the control, on the ground around it.
+   *
+   * Why not --t-ring, whose name says ring: that token is the quiet edge a
+   * selected row and the idle presence dot wear, read in about thirty places,
+   * and the contrast test pins its ink value UNDER 3:1 on purpose (2.58 on a
+   * rail row). Lifting it would recolour every quiet edge in the app. The
+   * focused edge has to be its own value.
+   *
+   * `:focus-visible`, so a mouse press draws no ring; a keyboard reader
+   * always sees it. 2px, the width a ring needs to read at a glance. */
+  --t-focus: var(--t-accent-2);
+  --ring: 2px solid var(--t-focus);
+  --ring-offset: 1px;
+  --ring-inset: -2px;
+  --ink: #15120f;
+  --ink-2: #3a2f25;
+  --canvas: #f5efe6;
+  --paper: #fbf6eb;
+  --sand: #e6d2ba;
+
+  
+
+  --t-arm-sweep: linear-gradient(90deg, rgba(200, 117, 85, 0.2), rgba(200, 117, 85, 0.05));
+
+  /* THE PULSE HALO, clay at half strength swelling to nothing: dmuxPulse's
+   * two box-shadow stops. Tokens because the keyframes now live inside the
+   * modules that animate them (the 2026-08-22 scope law), and the dock's
+   * sheet takes no literal colours. Register-identical like the sweep. */
+  --t-pulse-halo: rgba(200, 117, 85, 0.5);
+  --t-pulse-halo-end: rgba(200, 117, 85, 0);
+
+  /* Motion. Never ease-in-out. */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-hover: 0.16s;
+  --dur-layout: 0.26s;
+  --dur-overlay: 0.18s;
+  /* The exit: shorter than the arrival on purpose, because a count beside a
+   * departing row has already decremented and the exit must never make that
+   * read as a contradiction. Matches EXIT_MS in lib/departures, pinned by
+   * tests/noDepartPop. */
+  --dur-exit: 0.18s;
+  
+
+  --dur-pills-in: 0.16s;
+  /* THE PRESS: the sink a pressed control takes under :active, quicker than
+   * any hover so the press lands under the finger (the cog, the battery and
+   * the mail door, 2026-09-25 motion round). */
+  --dur-press: 0.05s;
+  /* THE REORDER GLIDE: a row or tab sliding aside while another is dragged
+   * past it. Quicker than a hover because it follows the pointer. SETTLE_MS
+   * in components/rail/RowReorder.tsx runs a shade past it, pinned by
+   * tests/motionTokens. */
+  --dur-glide: 0.12s;
+  
+
+  --dur-tab-slide: 0.15s;
+  
+
+  --dur-lane-stage-in: 0.24s;
+  --dur-lane-stage-out: 0.18s;
+  --dur-lane-stage-fade: 0.16s;
+  --dur-lane-stage-fade-out: 0.1s;
+  --ease-lane-stage-in: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --ease-lane-stage-out: cubic-bezier(0.3, 0, 0.8, 0.15);
+  /* THE FLIP'S FOUR MOVES (STAGE-SPEC.md section 5, rows M3 to M6; the passed loops stage-l2-flip-up-down and
+   * stage-l8-grow-shrink). A piece flips up over 360ms and down over 240ms, a side card grows to the whole stage over
+   * 320ms and shrinks back over 260ms, each exit shorter than its entry. Each is the length of its whole move: what
+   * moves inside it (the chat folding in the first 200ms, the head fading in last) is a share of that length, written
+   * in the stage sheet's keyframes, so one token times one move. M3, M5 and M6 ride Material's emphasized curve, the
+   * third of the stage's own; M4 rides the accelerate curve above. Under reduced motion each is the 160ms cross fade. */
+  --dur-lane-stage-up: 0.36s;
+  --dur-lane-stage-down: 0.24s;
+  --dur-lane-stage-grow: 0.32s;
+  --dur-lane-stage-shrink: 0.26s;
+  --ease-lane-stage: cubic-bezier(0.2, 0, 0, 1);
+  
+
+  --dur-assistant-swell: 1.5s;
+  --dur-assistant-glow: 1.2s;
+  --dur-assistant-box: 0.6s;
+  /* THE LIVE PAGE'S LOAD BAR: a one shot sweep to 90 percent over 4 s while a page loads (components/media/LivePage), the
+   * period it always had, kept as a token so the sheet takes no literal. */
+  --dur-live-page-bar: 4.0s;
+  
+
+  --dur-hq-wash: 7.0s;
+  /* THE MOTION LAW (2026-09-25): every transition and every one shot
+   * animation under src/ takes its duration from a --dur token above and its
+   * curve from --ease; only a looping mark (a pulse, a spinner, a caret) and
+   * a sweep bound to a JS clock keep a literal. base.css stills all of it
+   * under reduced motion. tests/motionTokens.test.ts holds it. */
+
+  /* ---- INK register (default) ---- */
+  --t-bg: #151210;
+  --t-panel: #1b1714;
+  
+
+  --t-band: #171310;
+  --t-side: #171310;
+  --t-surface: #151210;
+
+  
+
+  --t-popup: var(--t-panel);
+
+  --t-line: #2a241f;
+  --t-line-2: #3a312a;
+  --t-text: #f5efe6;
+  --t-text-2: #e1d8c6;
+  --t-mute: #a0968a;
+  --t-mute-2: #948a7e;
+  --t-accent-2: #c87555;
+
+  /* HEADROOM TONES. The account switcher mirrors the operator's own headroom
+   * widget, and `lib/headroom.ts` transcribes its thresholds verbatim. These
+   * are the colours those thresholds resolve to.
+   *
+   * They are NOT the widget's dark-theme values. That palette is cold neon
+   * (#3ddc84, #ff5d5d) and would read through this warm register the way stock
+   * Tango read through the terminal, which is the defect --pane-ansi-* exists to
+   * undo. What IS carried across is the widget's PAPER theme hue family, whose
+   * accent is #c87555 - DMUX's own clay - lifted one step here and deepened one
+   * step in the paper register so both clear the app's 4.5:1 floor on the ground
+   * they are actually painted on, which is --t-panel (the switcher's popover).
+   *
+   * Measured against --t-panel #1b1714 / --t-surface #151210:
+   *   green 4.71 / 4.93 · yellow 6.86 / 7.18 · orange 4.69 / 4.92
+   *   red 4.70 / 4.92 · unknown 4.71 / 4.94
+   *
+   * `unknown` is a real state and never red: a seat the meter cannot read is
+   * not a seat with nothing left, and the two send the operator to different
+   * accounts. */
+  --t-tone-green: #4a925b;
+  --t-tone-yellow: #c59b24;
+  --t-tone-orange: #c76a31;
+  
+
+  --t-tone-orange-label: #d08555;
+  --t-tone-red: #ca655f;
+  --t-tone-unknown: #8b8277;
+
+  
+
+  --t-mark-orange: #d88d5f;
+
+  /* ---- THE NOTIFICATION FILL ----
+   *
+   * The ground under a count, wherever the app draws one: the capsule beside
+   * the mail envelope, the summons on a project plate, the mark on a seat
+   * row, the per-lane count inside the mail drop. The numeral on it is always
+   * --t-btn-fg.
+   *
+   * A SECOND SCALE, and this repo already has the pattern with its reasons
+   * written out (--t-tone-* against --c-cell-*): the same hue cannot serve
+   * text and a fill at once, because each is measured against a different
+   * ground. --t-mark-orange above is the TEXT value, tuned to carry a numeral
+   * on a --t-badge disc over a rail row; this is the FILL value, tuned to be
+   * a colour that says "unread" with white in it. Do not collapse them: the
+   * acknowledged mark still paints its numeral in --t-mark-orange, and paper's
+   * fill value fails that job by four tenths of a stop.
+   *
+   * INK keeps the lifted orange it already had, so nothing in that register
+   * moves.
+   */
+  --t-mark-fill: var(--t-mark-orange);
+
+  /* ---- THE DRAWN METER, --p-* ----
+   *
+   * The dock's battery is drawn, not typed: five discrete cells and an outline,
+   * replacing the emoji. Two of its colours are not any existing --t-* value,
+   * so they are named here rather than written into the component. The --p-*
+   * namespace is the design's own.
+   *
+   * Both registers, always. A colour declared only at :root fails nothing
+   * loudly and silently hands paper the ink value, which is the defect
+   * --t-emblem exists to make visible.
+   *
+   * The other --p-* names in the design (--p-cell-dim, --p-dead-line, --p-sheen)
+   * are NOT here. Each one's only consumer is an element with no fact behind it
+   * in this app: the queued subagent chip, the dead battery. A token nothing
+   * reads is a decision recorded where no actor can read it, so they land with
+   * their facts or not at all.
+   *
+   * --p-accent-soft is here because its fact ARRIVED. It grounds the CTX
+   * compaction badge, and the estate really does count compactions: a PreCompact
+   * hook increments a per-session counter and the statusline prints `🔄 N`
+   * inside the CTX segment this dock already relays. That is the rule working in
+   * the direction it was written for, not an exception to it. */
+
+  /* The empty cell of the drawn battery. Not text, so no gate measures it (the
+   * contrast walker records text nodes, pseudo content and form values only),
+   * and the property that matters is SEPARATION: an empty cell must read as
+   * empty beside a filled one. Measured with the repo's own maths: 1.44:1
+   * against the battery body, 3.42:1 against a green cell. */
+  --p-cell: rgba(245, 239, 230, 0.14);
+
+  
+
+  --c-cell-green: #4a925b;
+  --c-cell-yellow: #c59b24;
+  --c-cell-red: #ca655f;
+
+  /* The spent banner's pill ground under --t-tone-red. OPAQUE on
+   * purpose. A red TINT lightens an ink ground and COSTS the red text it
+   * carries: 0.10 alpha measures 4.43:1, 0.14 -> 4.21, 0.18 -> 3.98, all under
+   * the 4.5:1 floor this size needs. An opaque value holds on any ground it is
+   * ever painted on. Measured: --t-tone-red 4.68:1, --t-text-2 12.53:1. */
+  --p-alert-bg: #241413;
+
+  /* The CTX compaction badge's ground, under --t-accent-2. OPAQUE for
+   * the same reason --p-alert-bg is: a clay TINT takes its lightness from
+   * whatever is underneath, and this badge sits on the strip's surface today and
+   * could sit on a hovered row tomorrow. Measured with the repo's own maths:
+   * --t-accent-2 4.88:1, against the 4.5:1 floor this size takes. */
+  --p-accent-soft: #2a1a14;
+
+  /* ---- THE DIFF ROW GROUNDS ----
+   *
+   * The added and the removed row of the chat viewer's diff, OPAQUE for the
+   * same reason --p-alert-bg above is opaque, and for one more. A tint takes
+   * its lightness from whatever sits under it, so the ink it carries can never
+   * be measured once and trusted; and `npm run audit:contrast` walks the
+   * rendered page, so a row whose computed background is a translucent
+   * `color(srgb ...)` is a row the audit cannot resolve honestly. Until
+   * 2026-08-24 both rows were `color-mix(in srgb, var(--t-tone-*) 9%,
+   * transparent)`, and the audit refused the number gutter and the code cell
+   * on both rows in both registers rather than guess at the ground under them.
+   *
+   * NOTHING ABOUT THE DRAWN WEIGHT MOVES. Each value is that same tint already
+   * composited: 0.09 of the tone over --t-panel, which is the ground `.diff`
+   * itself paints, per channel. Ink's #1b1714 under --t-tone-green #4a925b
+   * lands on #1f221a and under --t-tone-red #ca655f on #2b1e1b. Before and
+   * after are the same picture.
+   *
+   * These are grounds, so the two inks a diff row carries were measured on
+   * them: --t-mute-2 in the number gutter reads 4.76:1 added and 4.75:1
+   * removed, --t-text-2 in the code cell reads 11.40:1 and 11.38:1, against
+   * the 4.5:1 floor this app holds at every size.
+   *
+   * THE PRICE: an opaque ground cannot follow its surface the way a tint does.
+   * If --t-panel or either tone ever moves, recompute these two values with
+   * the same arithmetic rather than leaving them where they are. */
+  --t-diff-added-bg: #1f221a;
+  --t-diff-removed-bg: #2b1e1b;
+
+  --t-active: #221c18;
+  --t-foot-down: rgba(245, 239, 230, 0.09); /* the left foot row's pressed fill, one step above hover (Ink) */
+  --t-hover: #1e1915;
+  --t-row-bg: rgba(245, 239, 230, 0.045);
+  --t-row-line: rgba(245, 239, 230, 0.08);
+  /* THE USAGE PANEL'S RAISED MODULES (A3, passed 14 Oct 2026): "they should all be in their own little modules ... give it a
+   * little pull around it, a background, to make it sit out." Subtle but distinct: a sharp hairline and a faint shadow,
+   * no glow. Ink pins its own values so the module does not move with the look. */
+  --usage-card-fill: rgba(245, 239, 230, 0.012);
+  --usage-module-fill: rgba(245, 239, 230, 0.045);
+  --usage-module-lift: inset 0 1px 0 rgba(245, 239, 230, 0.06), inset 0 0 0 1px rgba(245, 239, 230, 0.055),
+    0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 16px -10px rgba(0, 0, 0, 0.7);
+  --usage-chip-edge: rgba(245, 239, 230, 0.1);
+  --usage-tile-fill: rgba(245, 239, 230, 0.05);
+  
+
+  --t-frost: rgba(27, 23, 20, 0.62);
+  --t-frost-bar: rgba(38, 32, 27, 0.5);
+  --t-frost-blur: blur(16px) saturate(126%);
+  --t-frost-edge: rgba(245, 239, 230, 0.1);
+  --t-frost-sheen: inset 0 1px 0 rgba(245, 239, 230, 0.07);
+  
+
+  --t-recess-bg: rgba(200, 117, 85, 0.1);
+  --t-recess-shadow: inset 0 2px 5px rgba(32, 16, 9, 0.55), inset 0 1px 0 rgba(200, 117, 85, 0.1);
+
+  
+
+  --x-thumb-shadow: 0 0 0 1px rgba(245, 239, 230, 0.08), 0 12px 24px -16px rgba(0, 0, 0, 0.9);
+  /* The row hover the page gives its account rows and sheet list rows
+   * (`.cd-acctRow:hover` / `.cd-listRow:hover` in his dmux.css, etag
+   * 1787317538546512): a whisper of the row ground, per register, because
+   * "the tint that reads on parchment is invisible on ink". In ink it is
+   * numerically --t-row-bg; stated separately because paper's is NOT paper's
+   * --t-row-bg, and the pair must never be collapsed. */
+  --t-row-hover: rgba(245, 239, 230, 0.045);
+  --t-group-bg: rgba(245, 239, 230, 0.028);
+  /* The tooltip's ground, ONE opaque colour (ops-scribe's film, 30 Sep: the tip used --t-group-bg, which is nearly
+   * clear here, so whatever sat under a tip showed through its words). Derived, not picked: --t-group-bg over --t-bg,
+   * rgba(245,239,230,0.028) over #151210. Recompute it if either changes. */
+  --t-tip-bg: #1b1816;
+  --t-group-line: rgba(245, 239, 230, 0.07);
+  --t-head-bg: rgba(245, 239, 230, 0.05);
+  --t-head-open: rgba(245, 239, 230, 0.07);
+  --t-badge: rgba(245, 239, 230, 0.07);
+  --t-pane: rgba(21, 18, 16, 0.72);
+  --t-ring: #6e6055;
+  --t-off: #3a312a;
+  --t-overlay: rgba(10, 8, 7, 0.6);
+  --t-tile: #e6d2ba;
+  --t-tile-fg: #151210;
+  --mark-d: #f5efe6;
+  --mark-ai: #e6d2ba;
+  --mark-dot: #c87555;
+  --t-btn-fg: #151210;
+  /* The ground under --t-btn-fg on a filled control. Clay carries ink text at
+   * 5.45:1 here, so INK is plain clay; PAPER cannot use it - see below. */
+  --t-btn-bg: var(--clay);
+  
+
+  --t-btn-hover: brightness(0.9);
+  /* THE WORD ON A PRESSED OR CHOSEN CONTROL (a chosen filter, an open count, an on chip): the accent, lifted here
+   * because the pressed wash it sits on is darker than the pane. Measured by tests/studioContrast.test.ts. */
+  --t-on-word: #d4835f;
+  /* THE WORD ON A PASS OR FAIL CELL (the ask card's chips, the eval's keys): ink words on the bright green and red
+   * here, 4.9 to 1, where the cream that stood here was 3.3 to 1. Paper keeps cream, 4.5 to 1 on its own cells. */
+  --t-verdict-fg: #151210;
+  
+
+  --t-chat-door-edge: var(--clay-deepest);
+
+  --t-shadow: 0 34px 74px -22px rgba(0, 0, 0, 0.78);
+  --t-card-shadow: none;
+  --t-pane-shadow: 0 1px 0 rgba(200, 117, 85, 0.14);
+  --t-group-shadow: none;
+  
+
+  --t-count-hover-bg: var(--t-active);
+  --t-count-hover-edge: rgba(200, 117, 85, 0.55);
+  --t-press-wash: rgba(200, 117, 85, 0.1);
+  --t-press-recess: inset 0 2px 5px rgba(32, 16, 9, 0.55), inset 0 1px 0 rgba(200, 117, 85, 0.1);
+  --t-sheen: inset 0 1px 0 rgba(245, 239, 230, 0.05);
+  /* The "warm row stack" an active row wears on paper. Flat in INK. */
+  --t-row-shadow: none;
+  /* The emblem INVERTS against the register: the dark register wears the sand
+   * mark, the parchment register wears the ink one. Easy to get backwards. */
+  --t-emblem: url('/assets/dai-emblem-sand.svg');
+
+  /* The rail carries no ruled grid in INK; the terminal field always does. */
+  --t-grid: none;
+  --t-stage-grid: linear-gradient(rgba(245, 239, 230, 0.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(245, 239, 230, 0.028) 1px, transparent 1px);
+
+  /* ---- ANSI palette, INK ----
+   *
+   * The sixteen slots a shell can address. Twelve of them used to be absent from
+   * the ITheme, which does NOT mean "unset" - xterm fills a missing slot from
+   * its stock Tango table, so the pane was painting #4E9A06 neon green and
+   * #75507B magenta straight through a warm ink-and-clay interface. Measured
+   * against the brand accent: stock green is chroma 148 and stock blue 112,
+   * where clay #C87555 - the loudest thing this design system owns - is 115. The
+   * stock colours were as strong as the accent, in hues the brand has none of.
+   * (The design system's `--green` token is #C87555. There is no green here.)
+   *
+   * THE DECISION, so it is not "simplified" away later: terminal colour carries
+   * MEANING. Claude Code's 5H bar is green because it is healthy, its
+   * permissions line magenta because it is a warning. Folding all sixteen into
+   * clay-and-neutrals would harmonise perfectly and destroy that signal. So the
+   * axis we move on is SATURATION, not hue: every slot keeps its hue and lands
+   * at chroma 22 to 115, under clay, in the same luminance band as the neutrals it
+   * sits beside. Candidates were compared as pixels through the real xterm in
+   * _ref/palette; these are the `warm` set.
+   *
+   * These four slots are NOT here, because they already have brand names and
+   * TerminalPane reads them directly: foreground --t-text-2, brightWhite
+   * --t-text, brightBlack --t-mute-2, red/brightRed --pane-ansi-red (in
+   * TerminalPane.module.css, where the two-clays comment explains paper's).
+   *
+   * CONTRAST. `npm run audit:contrast` cannot see any of this: xterm's WebGL
+   * renderer paints glyphs into a canvas, and the audit walks the DOM. A green
+   * audit says nothing about these values. They are measured instead in
+   * tests/terminalTheme.test.ts, compositing each one against the ground a
+   * terminal glyph actually lands on - --t-pane over the ruled grid over
+   * --t-bg - and every slot that can carry text clears 4.5:1 there.
+   *
+   * The one exception is `black`: on the ink register ANSI black is a
+   * BACKGROUND and shading colour, never readable text. It matches --t-bg so
+   * an SGR 40 suggestion background disappears into the terminal while the
+   * brightBlack suggestion text stays on the dim-token gray. */
+  --pane-ansi-black: #151210;
+  --pane-ansi-green: #8fa06b;
+  --pane-ansi-yellow: #d2a868;
+  --pane-ansi-blue: #7e93a8;
+  --pane-ansi-magenta: #b98494;
+  --pane-ansi-cyan: #7fa39d;
+  --pane-ansi-white: #c2b8ab;
+  --pane-ansi-bright-green: #a8b884;
+  --pane-ansi-bright-yellow: #e6c489;
+  --pane-ansi-bright-blue: #9aafc2;
+  --pane-ansi-bright-magenta: #d0a0ae;
+  --pane-ansi-bright-cyan: #9bbdb6;
+
+  /* The quieter alternative - the same hues at roughly half the chroma again
+   * (20 to 69), colour as a distinction rather than a signal. To switch registers
+   * of loudness, replace the twelve values above and the twelve in the PAPER
+   * block below with these; nothing else changes, and no code reads a palette
+   * name. Kept measured rather than described: every value here clears the same
+   * gate on the same ground.
+   *
+   *   INK    black #2A241F  green #93987A  yellow #C4A87F  blue #8A96A2
+   *          magenta #AC8E96  cyan #8AA09C  white #C2B8AB
+   *          bright green #ABAF92  yellow #DCC49B  blue #A3AFBA
+   *                 magenta #C4A8AF  cyan #A3B7B3
+   *   PAPER  black #3A2F25  green #5C6146  yellow #7C6438  blue #515C67
+   *          magenta #6B5158  cyan #4C605D  white #4A3F35
+   *          bright green #4A4F38  yellow #66512C  blue #414A54
+   *                 magenta #574247  cyan #3D4E4B
+   *
+   * (Paper's white is #4A3F35 in both sets for the same reason - see the PAPER
+   * block. The _ref/palette candidate file still carries the raw #5E5044.) */
+}
+
+/* ---- PAPER register ---- */
+:root[data-register='paper'],
+.registerScope[data-register='paper'] {
+  --t-bg: #f0e3d1;
+  --t-panel: #e1c9aa;
+  --t-band: #f0e3d1;
+  --t-side: #f0e3d1;
+  --t-surface: #fbf6eb;
+  /* The whole point of the token: on parchment a floating card sits on the
+   * paper white, not on the dock's tan. See the ink block for the ruling. */
+  --t-popup: var(--t-surface);
+  --t-line: rgba(197, 172, 133, 0.95);
+  --t-line-2: #bfa47c;
+  --t-text: #100d0a;
+  --t-text-2: #30251c;
+  --t-mute: #3d3229;
+  --t-mute-2: #4d4035;
+  /* Plain clay measures 2.14:1 on this panel and deep clay measures 3.62:1.
+   * Neither clears the raised 4.5:1 floor. The deepest clay holds the same hue
+   * at 4.82:1 here and 7.15:1 on the paper surface. */
+  --t-accent-2: var(--clay-deepest);
+
+  /* The same five hues, deepened for the new panel. Their ground is
+   * --t-panel #e1c9aa, not the paper #fbf6eb the widget uses.
+   *
+   * Measured against the panel and surface grounds:
+   *   green 5.08 / 7.53, yellow 5.07 / 7.53, orange 5.07 / 7.51
+   *   red 5.07 / 7.52, unknown 5.22 / 7.74 */
+  --t-tone-green: #2b5937;
+  --t-tone-yellow: #624d11;
+  --t-tone-orange: #7b401d;
+  /* Paper's orange already reads 8.1 to 1 on white as small text, so the label takes it as it is. */
+  --t-tone-orange-label: #7b401d;
+  --t-tone-red: #8d302b;
+  --t-tone-unknown: #534d46;
+
+  /* The answers count, deepened for parchment for the same reason the ink value
+   * is lifted: the numeral's ground is --t-badge over a rail row, not the panel
+   * the headroom tone was measured on. Paper's --t-tone-orange clears the floor
+   * on a plain row (6.28:1) and FAILS on a hovered one (4.49:1), which is the
+   * dress it is under whenever he is about to press it.
+   *
+   * Same hue, 22.3, one step deeper: lightness 0.30 to 0.28. Measured as the
+   * numeral on its --t-badge disc, 6.77:1 plain, 4.84:1 hovered, 7.02:1
+   * selected, 5.36:1 on a gone row. Filled for the open state it carries
+   * --t-btn-fg at 8.10:1. */
+  --t-mark-orange: #743c1b;
+
+  
+
+  --t-mark-fill: var(--t-btn-bg);
+
+  /* The drawn meter, deepened for parchment. Same reasoning as the ink block:
+   * the empty cell is a separation value and the alert ground is opaque so the
+   * red it carries cannot be costed by the surface underneath.
+   * The alert ground carries --t-tone-red at 6.48:1 and --t-text-2 at
+   * 11.93:1. */
+  --p-cell: rgba(21, 18, 16, 0.14);
+  /* THE PAGE'S OWN PAPER CELLS NOW, superseding 2026-08-21's ink-carried
+   * stopgap. That earlier note said "the page's own dmux.css was not on this
+   * machine, so the values are the ink text tones carried over unchanged";
+   * his dmux.css is now readable (etag 1787317538546512) and its paper block
+   * carries these, with his reason: "Same hue family as the text token beside
+   * them... lifted until the fill is a colour at 6px, and still deeper than
+   * the ink set so it sits on parchment." Fills, not text - no gate measures
+   * them - and the two scales stay separate: the page forbids collapsing
+   * them. */
+  --c-cell-green: #3d7c4c;
+  --c-cell-yellow: #b3861f;
+  --c-cell-red: #bc4740;
+  --p-alert-bg: #f4e2de;
+  /* Measured: --t-accent-2 (#7f4230) on this ground is 6.11:1. */
+  --p-accent-soft: #f3e2d5;
+
+  /* The same two grounds recomputed for parchment: 0.09 of THIS register's
+   * deepened tones over its own --t-panel #e1c9aa, never the ink values
+   * carried across. Measured on them, --t-mute-2 in the number gutter reads
+   * 5.56:1 added and 5.50:1 removed, --t-text-2 in the code cell 8.29:1 and
+   * 8.22:1. See the ink block for why they are opaque at all. */
+  --t-diff-added-bg: #d1bfa0;
+  --t-diff-removed-bg: #d9bb9f;
+
+  --t-active: #fbf6eb;
+  --t-foot-down: #ffffff; /* the left foot row's pressed fill (Paper) */
+  --t-hover: rgba(214, 195, 163, 0.55);
+  --t-row-bg: rgba(251, 246, 235, 0.86);
+  --t-row-line: rgba(197, 172, 133, 0.55);
+  /* THE USAGE PANEL'S RAISED MODULES, Paper (A3): the card takes the soft grey, the module rises to white. */
+  --usage-card-fill: #f6f6f4;
+  --usage-module-fill: #ffffff;
+  --usage-module-lift: inset 0 0 0 1px rgba(0, 0, 0, 0.07), 0 1px 2px rgba(0, 0, 0, 0.05),
+    0 6px 16px -10px rgba(0, 0, 0, 0.12);
+  --usage-chip-edge: rgba(0, 0, 0, 0.1);
+  --usage-tile-fill: rgba(0, 0, 0, 0.045);
+  /* The frost, paper: see the ink block. The page's values, verbatim. */
+  --t-frost: rgba(251, 246, 235, 0.7);
+  --t-frost-bar: rgba(251, 246, 235, 0.52);
+  --t-frost-blur: blur(18px) saturate(118%);
+  --t-frost-edge: rgba(155, 81, 58, 0.16);
+  --t-frost-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  /* The recess and row hover, paper: see the ink block. The page's values,
+   * verbatim ("A neutral recess, for the row that is already named by its
+   * clay dot"). */
+  --t-recess-bg: rgba(58, 47, 37, 0.055);
+  --t-recess-shadow: inset 0 2px 3px rgba(58, 47, 37, 0.15);
+
+  /* The same sunk thumbnail on paper, from the board sheet's light skin. */
+  --x-thumb-shadow: 0 0 0 1px rgba(58, 47, 37, 0.14), 0 12px 22px -16px rgba(58, 47, 37, 0.55);
+  --t-row-hover: rgba(58, 47, 37, 0.045);
+  --t-group-bg: rgba(225, 201, 170, 0.5);
+  /* The tooltip's ground, opaque: rgba(225,201,170,0.5) over #f0e3d1 (the Eval save tip reached 52 px into the side
+   * panel and its bold title muddied "Finder"). Recompute it if either changes. */
+  --t-tip-bg: #e9d6be;
+  --t-group-line: rgba(197, 172, 133, 0.7);
+  --t-head-bg: #fbf6eb;
+  --t-head-open: #fbf6eb;
+  --t-badge: rgba(21, 18, 16, 0.07);
+  --t-pane: rgba(251, 246, 235, 0.62);
+  
+
+  --t-pane-solid: #f7efe1;
+  --t-ring: #7a6a58;
+  --t-off: #bfa47c;
+  --t-overlay: rgba(58, 47, 37, 0.44);
+  --t-tile: #100d0a;
+  --t-tile-fg: #e1c9aa;
+  --mark-d: #100d0a;
+  --mark-ai: #7f4230;
+  --mark-dot: #7f4230;
+  --t-btn-fg: #fbf6eb;
+  /* Paper's button text is #FBF6EB, which measures 3.18:1 on plain clay - a
+   * filled control's own label would be the least readable text in the register.
+   * Deep clay carries it at 5.31:1. The unfilled clay accents (dividers, rules,
+   * status dots) are untouched: this token is only the ground under button text. */
+  --t-btn-bg: var(--clay-deep);
+  /* The word on a pressed control: the accent one step deeper, because paper's pressed wash over the tan panel
+   * leaves --clay-deepest at 4.41 to 1. */
+  --t-on-word: #6e3828;
+  /* Cream on paper's cells: #fbf6eb clears 4.5 to 1 where the chips' old #f5efe6 read 4.39. */
+  --t-verdict-fg: #fbf6eb;
+  /* Paper's door fill is already the deeper clay, so the retained hairline
+   * stays plain clay here, the lighter edge that this register always drew
+   * clear of the fill. */
+  --t-chat-door-edge: var(--clay);
+
+  --t-shadow: 0 22px 46px -18px rgba(58, 47, 37, 0.44);
+  --t-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 1px 0 rgba(200, 117, 85, 0.22), 0 18px 36px -16px rgba(58, 47, 37, 0.34);
+  --t-pane-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 1px 0 rgba(200, 117, 85, 0.22), 0 18px 36px -16px rgba(58, 47, 37, 0.3),
+    0 8px 18px -10px rgba(58, 47, 37, 0.2);
+  --t-group-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 1px 0 rgba(200, 117, 85, 0.16), 0 12px 22px -16px rgba(58, 47, 37, 0.3);
+  /* The count pill's states on paper, the same frozen page: paper hovers on
+   * its real tan --t-hover under the full clay edge, and presses into "a
+   * neutral recess... the same press the pill makes, without a second claim
+   * in the accent" - the panel's own shadow colour, not clay, because paper
+   * has no black to fall into. */
+  --t-count-hover-bg: var(--t-hover);
+  --t-count-hover-edge: var(--clay);
+  --t-press-wash: rgba(58, 47, 37, 0.055);
+  --t-press-recess: inset 0 2px 3px rgba(58, 47, 37, 0.15);
+  --t-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    inset 0 -1px 0 rgba(155, 81, 58, 0.1);
+  --t-row-shadow: 0 1px 0 rgba(200, 117, 85, 0.22),
+    0 10px 20px -14px rgba(58, 47, 37, 0.34);
+  --t-emblem: url('/assets/dai-emblem-ink.svg');
+
+  --t-grid: linear-gradient(rgba(21, 18, 16, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(21, 18, 16, 0.05) 1px, transparent 1px);
+  --t-stage-grid: linear-gradient(rgba(21, 18, 16, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(21, 18, 16, 0.07) 1px, transparent 1px);
+
+  /* ---- ANSI palette, PAPER ----
+   *
+   * The same twelve hues, darkened to carry on parchment instead of lightened to
+   * carry on ink. Read the INK block for why these exist and why the axis is
+   * saturation rather than hue; only what is different about this register is
+   * stated here.
+   *
+   * The white axis INVERTS with the register: brightWhite is the darkest ink in
+   * the pane and brightBlack is the quietest grey. `white` stays one neutral
+   * more prominent than brightBlack, so those two text slots do not collapse.
+   *
+   * `black` is the one background device. Claude's suggested composer text
+   * arrives as ANSI black ground with brightBlack text. Matching the solid
+   * paper pane removes that highlight box while the text stays dim-token gray,
+   * the same treatment the ink register gives the same sequence. */
+  --pane-ansi-black: var(--t-pane-solid);
+  --pane-ansi-green: #5f6b3c;
+  --pane-ansi-yellow: #845b20;
+  --pane-ansi-blue: #4a5d70;
+  --pane-ansi-magenta: #7a4e5a;
+  --pane-ansi-cyan: #456865;
+  --pane-ansi-white: #4a3f35;
+  --pane-ansi-bright-green: #4c562f;
+  --pane-ansi-bright-yellow: #6f4f1e;
+  --pane-ansi-bright-blue: #3a4a5a;
+  --pane-ansi-bright-magenta: #623e48;
+  --pane-ansi-bright-cyan: #365250;
+}
+
+/* ---- the chat surface's washes and press (CHATDESIGN, 2026-08-23) ----
+ *
+ * Transcribed from the donor design's own tail sheet (DMUX Chat Mode and
+ * dmux.css in the 2026-08-22 drop), where each pair carries its reasoning:
+ * the block wash is translucent so the pane tint and the stage grid carry
+ * through; the menu ground is the panel on ink and the surface on paper
+ * because paper's panel is the dock's tan and a menu on tan bleeds into
+ * the desk; ink cannot recess into black so its press is a pallid clay
+ * with a warm-dark inset, while paper, already at the top of its value
+ * scale, takes a warm-dark dent. TOKENS rather than per-register rules in
+ * the component sheet so a nested register scope (the detached chat
+ * window) resolves them from its nearest scope, not from the root. */
+:root,
+.registerScope {
+  --t-chat-block: rgba(38, 32, 27, 0.55);
+  --t-chat-block-bar: rgba(38, 32, 27, 0.4);
+  --t-chat-menu: var(--t-panel);
+  --t-chat-press-bg: rgba(200, 117, 85, 0.1);
+  --t-chat-press-shadow: inset 0 2px 5px rgba(32, 16, 9, 0.55), inset 0 1px 0 rgba(200, 117, 85, 0.1);
+}
+
+:root[data-register='paper'],
+.registerScope[data-register='paper'] {
+  --t-chat-block: rgba(230, 210, 186, 0.42);
+  --t-chat-block-bar: rgba(230, 210, 186, 0.3);
+  --t-chat-menu: var(--t-surface);
+  --t-chat-press-bg: rgba(58, 47, 37, 0.055);
+  --t-chat-press-shadow: inset 0 2px 3px rgba(58, 47, 37, 0.15);
+}
+
+/* ---- THE GEOMETRY SCALE ----
+ *
+ * Register independent, so one block, and the last in the file on purpose:
+ * tests/tokens.contrast.test.ts and its siblings anchor on the FIRST `:root`
+ * block for the ink colours. The summary at the top of the file is the map;
+ * each step here carries the reader it was named for on 2026-09-02. */
+:root {
+  /* Type. The size a role is set in, in px. */
+  --type-caret: 7px;         /* the one caret glyph beside a workspace name */
+  --type-micro: 7.5px;       /* the smallest count, hint and category chip */
+  --type-tag: 8px;           /* tiny tags, kinds and fold carets */
+  --type-caption-sm: 8.5px;  /* small control labels, rail meta, notes */
+  --type-caption: 9px;       /* the caption and eyebrow size, the most read */
+  --type-caption-lg: 9.5px;  /* wide tracked eyebrow labels and figures */
+  --type-label: 10px;        /* labels, counts, links, tips and footnotes */
+  --type-label-lg: 10.5px;   /* receipts, status lines and summaries */
+  --type-small: 11px;        /* meta values, tab titles, diff text */
+  --type-small-lg: 11.5px;   /* descriptive sublines, notes and cells */
+  --type-body: 12px;         /* the body text of panels */
+  --type-body-lg: 12.5px;    /* row names, digits, menu rows and tables */
+  --type-title: 13px;        /* titles, names, inputs and prompts */
+  --type-prose: 13.5px;      /* reading prose: bubbles, paragraphs, docs */
+  --type-prose-lg: 14px;     /* the detached window's prose and h3 */
+  --type-heading-sm: 15px;   /* the wordmark, attach, a dialog title */
+  --type-heading: 15.5px;    /* h2 in markdown, h3 on the html page */
+  --type-heading-lg: 17px;   /* h1 in markdown, the detached window name */
+  --type-display-sm: 18px;   /* h2 on the html page and the pdf state */
+  --type-display: 22px;      /* h1 on the html page */
+  --type-display-lg: 24px;   /* the avatar plate's initials */
+  /* Three relative steps: inline code, an inline path door and a quiet label
+   * inside running words (a details block's line, components/details) take a
+   * ratio of the prose they sit in, never a size of their own. */
+  --type-inline-code: 0.88em;
+  --type-inline-door: 0.92em;
+  --type-inline-label: 0.8em;
+
+  /* Radius. The corner a shape wears, in px unless stated. */
+  --radius-hair: 1px;        /* a caret, a mark, a filled 1px block */
+  --radius-mark: 2px;        /* marks, fills and dots on a row */
+  --radius-count: 3px;       /* counts, capsules and meter bars */
+  --radius-tag: 4px;         /* tiny chips, tags and close buttons */
+  --radius-button: 5px;      /* small buttons and doors */
+  --radius-control: 6px;     /* chips, slots, cogs, menu rows */
+  --radius-row: 7px;         /* rows, links, choices and pills of text */
+  --radius-field: 8px;       /* fields, inputs and the dock's strip */
+  --radius-pane: 9px;        /* the terminal pane, blocks and chat cards */
+  --radius-card: 10px;       /* cards, popovers, banners and drops */
+  --radius-sheet: 11px;      /* sheets, bubbles, task cards, menu panels */
+  --radius-dialog: 12px;     /* the dialog card and its peers */
+  --radius-module: 13px;     /* the rail's project module */
+  --radius-tile: 20px;       /* the glyph tile */
+  --radius-pill: 999px;      /* a chip that is a full pill */
+  --radius-round: 50%;       /* dots and discs */
+
+  /* Tracking. Letter spacing by role, in em. Negative steps tighten a
+   * heading or a name; positive steps open a caption or an eyebrow. */
+  --track-wordmark: -0.045em;
+  --track-monogram: -0.03em;
+  --track-display: -0.02em;
+  --track-title-lg: -0.015em;
+  --track-row-name: -0.012em;
+  --track-title: -0.01em;
+  --track-tab: -0.005em;
+  --track-name: 0.01em;
+  --track-chip: 0.02em;
+  --track-note: 0.04em;
+  --track-count: 0.06em;
+  --track-notice: 0.08em;
+  --track-category: 0.09em;
+  --track-label: 0.1em;
+  --track-kind: 0.11em;
+  --track-eyebrow-sm: 0.12em;
+  --track-eyebrow: 0.13em;
+  --track-eyebrow-lg: 0.14em;
+  --track-caps: 0.16em;
+  --track-caps-lg: 0.18em;
+  --track-spaced: 0.2em;
+  --track-caps-xl: 0.22em;
+
+  /* Face. Not a step of round 1's scale, added in round 2 because an eyebrow
+   * role needs a face and the scale had none. The chat spec allows two faces
+   * in the whole app, Inter for prose and tab labels and JetBrains Mono for
+   * every instrument reading, eyebrow and button label; this is the second.
+   *
+   * IT IS THE ONLY SPELLING OF THE STACK SINCE DESIGN ROUND 8 (row 16 of the
+   * design gap audit). The stack was written out longhand in 114 declarations
+   * across 27 sheets, and Inspector.module.css kept a scoped copy of this same
+   * token that only Inspector read. All 114 now read this one name, the copy
+   * is retired, and tests/sharedValues.test.ts refuses a sheet that spells it
+   * out again. Two declarations may still name the family and neither is a
+   * reader: the `@font-face` in base.css, which tells the engine what the
+   * family IS, and this line. */
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+}
+
+
+
+:root {
+  --eyebrow-head-size: var(--type-caption);
+  --eyebrow-head-track: var(--track-caps-lg);
+  --eyebrow-head-weight: 600;
+  --eyebrow-head-face: var(--font-mono);
+
+  --eyebrow-subhead-size: var(--type-caption);
+  --eyebrow-subhead-track: var(--track-caps);
+  --eyebrow-subhead-weight: 600;
+  --eyebrow-subhead-face: var(--font-mono);
+
+  --eyebrow-word-size: var(--type-caption);
+  --eyebrow-word-track: var(--track-eyebrow-lg);
+  --eyebrow-word-weight: 600;
+  --eyebrow-word-face: var(--font-mono);
+
+  --eyebrow-door-size: var(--type-caption-sm);
+  --eyebrow-door-track: var(--track-eyebrow);
+  --eyebrow-door-weight: 600;
+  --eyebrow-door-face: var(--font-mono);
+
+  --eyebrow-kicker-size: var(--type-caption);
+  --eyebrow-kicker-track: var(--track-eyebrow-sm);
+  --eyebrow-kicker-weight: 600;
+  --eyebrow-kicker-face: var(--font-mono);
+
+  --eyebrow-group-size: var(--type-caption);
+  --eyebrow-group-track: var(--track-label);
+  --eyebrow-group-weight: 600;
+  --eyebrow-group-face: var(--font-mono);
+}
+
+/* ---- THE DOCK GEOMETRY (design round 8, 2026-09-02) ----
+ *
+ * Moved here whole from composer/ComposerDock.module.css, where the design
+ * gap audit of 2026-09-01 found it declared on `:root` from inside a
+ * component sheet (row 5). Not one value changed.
+ */
+
+/* THE HELD BAND'S HEIGHT, AND THE ONE PLACE IT IS STATED.
+ *
+ * It was declared on `.dock` until the browser surface needed the same number.
+ * `BROWSER_SPEC.md` section 1: the composer dock does not mount on the browser
+ * surface, because the dock writes to a seat's runtime and there is no seat
+ * there, so the browser's own status band takes that band "at the dock's own
+ * height (`--dock-hold`, 89px, computed, never typed), so switching surfaces
+ * does not move the window's furniture by a pixel."
+ *
+ * A SECOND COPY OF THE ARITHMETIC WOULD BE THE DEFECT. Two bands claiming to be
+ * the same height, each computing it from its own itemised list, agree until the
+ * day one list gains a part. So the parts are stated here ONCE and both bands
+ * read them. `tests/browserSurface.test.tsx` measures both in Chromium and
+ * asserts the two bands are the same number of pixels tall.
+ *
+ * THAT SECOND BAND IS GONE, checked on the way past (design round 8): there is
+ * no BROWSER_SPEC.md, no tests/browserSurface.test.tsx and no browser entry
+ * point in either window, which tests/noBrowserFeature.test.ts holds. So the
+ * paragraph above is history rather than a live reason, and it is kept because
+ * it is why these four are one statement. The live reason is the next
+ * paragraph: the band's measured heights are published on the document root by
+ * ComposerDock (`--dock-band`, `--dock-rest`), and the parts a bench reads have
+ * to be resolvable from the same place.
+ *
+ * WHY `:root` AND NOT A COMPOSED CLASS. A class the two bands share would be
+ * the tidier shape and it does not survive this repo's test harness: vitest
+ * runs with CSS off, so a module import answers the bare local name and a
+ * `composes` is invisible to every bench that mounts a component and measures
+ * it in Chromium. A custom property on the document root is inherited by
+ * whatever is drawn, needs no class on either band, and is the channel this
+ * dock already uses for its measured height (`--dock-band` and `--dock-rest`,
+ * written on the root by ComposerDock).
+ *
+ * AND THAT IS WHY IT IS HERE NOW (design round 8, 2026-09-02). A declaration
+ * on the document root is a declaration about the whole app, and it stood in
+ * composer/ComposerDock.module.css, a sheet whose job is to draw the dock's
+ * own classes. The design gap audit's row 5 named it: the scale is right, its
+ * address was not. Every value below is the one that sheet declared, comments
+ * included, because none of the reasoning moved.
+ *
+ * THE OTHER TWELVE STAY WHERE THEY ARE, and that is not an omission. The band
+ * derives twelve more properties from `--terminal-text-size` (`--dock-type`
+ * and its two cousins, the chip and compact heights, the four belts, the two
+ * figure slots and the two meter widths) on the selector `.dock, .strip`,
+ * because the chat band wears `.strip` without `.dock` and both bands need
+ * them. `.dock` and `.strip` are CSS module class names, hashed per module,
+ * and this file is a plain stylesheet: a rule written here for `.dock` would
+ * match nothing. Hoisting the twelve onto this `:root` instead would hand
+ * every element in the app a value it does not currently resolve, which is a
+ * drawing change and not a move. So the four that were always about the
+ * document are here, the twelve that are about two classes are on those two
+ * classes, and each side says where the other is. */
+:root {
+  
+
+  --dock-strip-row: 34px;
+  --dock-strip-head: 36px;
+
+  
+
+  --dock-air: 8px;
+
+  
+
+  --dock-hold: calc(
+    1px                             /* this band's own top rule */
+    + var(--dock-air)               /* the air above the strip's box */
+    + 2px                           /* the strip's own top and bottom border */
+    + var(--dock-strip-head)        /* the identity row, and there is no other */
+    + var(--dock-air)               /* the same air below the box */
+  );
+}
+
+/* THE INBOX PANEL'S WIDTH (the stage, 16 Oct 2026, lib/stageProto change b): a declaration about the document, so it
+ * stands here and not in the panel's own sheet (components/terminal/InboxPanel.module.css reads it). About 380 points
+ * at his full window, never narrower than 340, so the stage keeps the room it needs. */
+:root {
+  --inbox-panel-w: clamp(340px, 22vw, 400px);
+}
+
+
+
+:root[data-look='studio'][data-register='paper'],
+.registerScope[data-look='studio'][data-register='paper'] {
+  --t-bg: #f6f6f4;
+  --t-band: #f6f6f4;
+  --t-side: #f6f6f4;
+  --t-panel: #f6f6f4;
+  --t-surface: #ffffff;
+  --t-popup: #ffffff;
+  --t-line: rgba(0,0,0,0.08);
+  --t-line-2: #d4d4d2;
+  --t-text: #121211;
+  --t-text-2: #2d2c2a;
+  --t-mute: #5c5b57;
+  
+
+  --t-mute-2: #6a6964;
+  --t-accent-2: #a9502e;
+  --t-active: #ffffff;
+  --t-foot-down: #ffffff; /* the left foot row's pressed fill (Paper, studio look) */
+  --t-hover: rgba(0,0,0,0.035);
+  --t-row-bg: transparent;
+  --t-row-line: rgba(0,0,0,0.09);
+  --t-row-hover: rgba(0,0,0,0.035);
+  --t-group-bg: rgba(255, 253, 249, 0.38);
+  --t-group-line: rgba(0,0,0,0.09);
+  --t-head-bg: #ffffff;
+  --t-head-open: #ffffff;
+  --t-pane: #ffffff;
+  --t-pane-solid: #ffffff;
+  --t-btn-bg: #b0532e;
+  --t-btn-fg: #ffffff;
+  /* The ink fill cannot darken under the pointer, so Studio Light keeps the fade; cream on the faded ink still
+   * reads above 12 to 1. */
+  --t-btn-hover: none;
+  --t-on-word: #9c4828;
+  --t-recess-bg: rgba(58, 47, 37, 0.035);
+  --t-recess-shadow: inset 0 1px 2px rgba(58, 47, 37, 0.1);
+  --t-press-recess: inset 0 1px 2px rgba(58, 47, 37, 0.1);
+  --t-press-wash: rgba(58, 47, 37, 0.04);
+  --t-overlay: rgba(58, 47, 37, 0.3);
+  --t-badge: rgba(21, 18, 16, 0.06);
+  --t-shadow: 0 1px 2px rgba(21, 18, 16, 0.04), 0 30px 70px -30px rgba(58, 47, 37, 0.38);
+  --t-card-shadow: 0 0 0 1px rgba(0,0,0,0.10), 0 22px 56px -18px rgba(0,0,0,0.14);
+  --t-pane-shadow: 0 0 0 1px rgba(0,0,0,0.10), 0 22px 56px -18px rgba(0,0,0,0.14);
+  --t-group-shadow: 0 0 0 1px rgba(0,0,0,0.10), 0 22px 56px -18px rgba(0,0,0,0.14);
+  --t-row-shadow: 0 0 0 1px rgba(0,0,0,0.10), 0 22px 56px -18px rgba(0,0,0,0.14);
+  --t-sheen: none;
+  --t-chat-block: rgba(230, 210, 186, 0.3);
+  --t-chat-block-bar: rgba(230, 210, 186, 0.22);
+  --t-chat-press-bg: rgba(58, 47, 37, 0.04);
+  --t-chat-press-shadow: inset 0 1px 2px rgba(58, 47, 37, 0.1);
+  --t-grid: none;
+  --t-stage-grid: linear-gradient(rgba(21, 18, 16, 0.032) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(21, 18, 16, 0.032) 1px, transparent 1px);
+  --radius-button: 6px;
+  --radius-control: 8px;
+  --radius-row: 10px;
+  --radius-field: 12px;
+  --radius-pane: 14px;
+  --radius-card: 12px;
+  --radius-sheet: 16px;
+  --radius-dialog: 16px;
+  --radius-module: 16px;
+  --studio-bar: #f6f6f4;
+  --studio-bar-edge: rgba(0,0,0,0.08);
+  --studio-bar-lift: none;
+  --studio-btn-fill: #b0532e;
+  --studio-btn-fg: #ffffff;
+  --studio-btn-glow: none;
+  --studio-field-fill: #ffffff;
+  --studio-field-edge: rgba(0,0,0,0.12);
+  --studio-field-lift: none;
+  --studio-row-fill: transparent;
+  --studio-row-sheen: none;
+  --studio-row-edge: rgba(0,0,0,0.08);
+  --studio-row-lift: none;
+  --studio-active-fill: rgba(176,83,46,0.06);
+  --studio-active-sheen: none;
+  --studio-active-edge: rgba(176,83,46,0.7);
+  /* The chosen lane and the on chip: a soft lift in the parchment's own brown and no clay halo at rest (the full look,
+   * 9 Oct 2026, the nine screens' table: it was a 3px clay ring and a long drop; no orange glow at rest). */
+  --studio-active-lift: none;
+  --studio-card-fill: #ffffff;
+  --studio-card-edge: rgba(0,0,0,0.1);
+  --studio-card-lift: 0 0 0 1px rgba(0,0,0,0.10), 0 22px 56px -18px rgba(0,0,0,0.14);
+  --studio-sheet-fill: #ffffff;
+  --studio-sheet-edge: rgba(0,0,0,0.1);
+  --studio-sheet-lift: 0 0 0 1px rgba(0,0,0,0.10), 0 22px 56px -18px rgba(0,0,0,0.14);
+  
+
+  --studio-you-fill: rgba(0, 0, 0, 0.055);
+  --studio-you-edge: rgba(0,0,0,0.12);
+  --studio-you-lift: 0 0 0 1px rgba(0,0,0,0.10), 0 22px 56px -18px rgba(0,0,0,0.14);
+  --studio-eyebrow: #a9502e;
+  --studio-number: #a9502e;
+  --studio-prose: #2d2c2a;
+  --studio-glow-text: none;
+  --studio-tip-fill: #ffffff;
+  --studio-stage: #ffffff;
+  --studio-dock-band: #f6f6f4;
+  --studio-dock-rule: rgba(0,0,0,0.08);
+  --studio-box-fill: #ffffff;
+  --studio-box-edge: rgba(0,0,0,0.12);
+  --studio-box-lift: none;
+  --studio-strip-fill: #ffffff;
+  --studio-strip-sheen: none;
+  --studio-strip-edge: rgba(0,0,0,0.14);
+  --studio-strip-lift: none;
+  --studio-strip-head: #ffffff;
+  /* THE FULL LOOK'S NEW TOKENS (9 Oct 2026; the nine screens' table, RECEIPT-ELEVATE.md, passed 8 Oct at 03:53Z).
+   * Control edges and faces at 3.2 to 1 or better on their ground, the faces' quiet hairline ground in place of the
+   * sand tile, project marks in the set's frame, the slim meters' track and tones, the working halo, the deeper needs
+   * you dot (3.92 to 1 on its halo), no glow under the pointer, and the PAPER and INK keys' own fills. */
+  --head-glow: none;
+  --edge-control: #8a8984;
+  --face-fill: #ffffff;
+  --face-edge: rgba(0,0,0,0.14);
+  --face-fg: var(--t-mute);
+  --mark-frame: #8a8984;
+  --meter-track: #9a8e81;
+  --meter-green: #3d7c4c;
+  --meter-yellow: #8f6a14;
+  --halo-work: 0 0 0 3px rgba(200, 117, 85, 0.16);
+  --ask-dot: #8a6200;
+  --hover-glow: none;
+  --reg-fill: #ffffff;
+  --reg-on-fill: #121211;
+  --reg-on-fg: #ffffff;
+  --reg-on-edge: #121211;
+   
+  --rail-guide: rgba(0, 0, 0, 0.12);
+  --t-tip-bg: #ffffff;
+  --t-ring: #8a8984;
+  --t-tone-yellow: #8a6200;
+  --t-tone-red: #c4372c;
+  --t-mark-fill: #b0532e;
+  --mark-dot: #a9502e;
+  --mark-ai: #a9502e;
+  --clay: #b0532e;
+  --mark-gold-fill: #e3aa1c;
+  --mark-gold-edge: #8a6200;
+  --mark-gold-width: 0.75px;
+  --mark-gold-ping: #8a6200;
+  --mark-gold-ping-a: 0.5;
+  --mark-gold-project-a: 0.42;
+  --work-arc: #b0532e;
+  --work-arc-a: 0.92;
+  --work-track: 0.18;
+  --work-project-arc-a: 0.78;
+  --work-project-track: 0.15;
+  --fault-fill: #c4372c;
+  --open-dot-a: 0.62;
+  --theme-project-fg: #2d2c2a;
+  --theme-project-solid: #5c5b57;
+  --theme-project-line: rgba(0,0,0,0.09);
+  --theme-door-fill: #121211;
+  --theme-door-fg: #ffffff;
+  --p-accent-soft: var(--studio-active-fill);
+  --theme-block: rgba(0,0,0,0.028);
+  --assistant-rim-1: rgba(176,83,46,0.45);
+  --assistant-rim-2: rgba(176,83,46,0.45);
+  --assistant-rim-3: rgba(176,83,46,0.45);
+  --assistant-rim-4: rgba(176,83,46,0.45);
+  --t-frost-sheen: none;
+  --t-frost-edge: rgba(0,0,0,0.08);
+  --band-al-btn-fg: #ffffff;
+  --timeline-band: #ffffff;
+  --timeline-band-edge: rgba(0,0,0,0.1);
+  --timeline-band-hover: rgba(176,83,46,0.7);
+  --timeline-live: #b0532e;
+  --timeline-next: var(--t-mute-2);
+  --timeline-done: #5c5b57;
+  --timeline-wait: #8a6200;
+  --lane-stage-card: #ffffff;
+  --lane-stage-edge: rgba(0,0,0,0.1);
+}
+
+:root[data-look='studio'][data-register='ink'],
+.registerScope[data-look='studio'][data-register='ink'] {
+  --t-bg: #0c0a09;
+  --t-band: #0c0a09;
+  --t-side: #0e0c0a;
+  --t-panel: #12100e;
+  --t-surface: #1b1714;
+  --t-popup: #1b1714;
+  --t-line: rgba(245, 239, 230, 0.07);
+  --t-line-2: rgba(245, 239, 230, 0.13);
+  --t-text: #f8f3ec;
+  --t-text-2: #e6ddcf;
+  --t-mute: #a89e91;
+  /* Lifted from #8b8277, which read 4.26 to 1 in the message box and 4.05 on the chosen lane. */
+  --t-mute-2: #958c7d;
+  --t-accent-2: #d9896a;
+  /* The status tones a little brighter on Studio Dark's lifted grounds (a tip, a hovered wash), each 4.6 to 1. */
+  --t-tone-green: #4c955d;
+  --t-tone-red: #d26e68;
+  --t-active: #221c18;
+  --t-foot-down: rgba(245, 239, 230, 0.09); /* the left foot row's pressed fill (Ink, studio look) */
+  --t-hover: rgba(245, 239, 230, 0.05);
+  --t-row-bg: rgba(245, 239, 230, 0.035);
+  --t-row-line: rgba(245, 239, 230, 0.07);
+  --t-row-hover: rgba(245, 239, 230, 0.04);
+  --t-group-bg: rgba(245, 239, 230, 0.03);
+  --t-group-line: rgba(245, 239, 230, 0.06);
+  --t-head-bg: rgba(245, 239, 230, 0.04);
+  --t-head-open: rgba(245, 239, 230, 0.06);
+  --t-pane: rgba(21, 18, 16, 0.92);
+  
+
+  --t-btn-bg: #a0533a;
+  --t-btn-fg: #fbf6eb;
+  --t-mark-fill: #a0533a;
+  --t-recess-bg: rgba(0, 0, 0, 0.32);
+  --t-recess-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6), inset 0 -1px 0 rgba(245, 239, 230, 0.04);
+  --t-press-recess: inset 0 1px 3px rgba(0, 0, 0, 0.6), inset 0 -1px 0 rgba(245, 239, 230, 0.04);
+  --t-press-wash: rgba(200, 117, 85, 0.1);
+  --t-overlay: rgba(6, 5, 4, 0.66);
+  --t-badge: rgba(245, 239, 230, 0.06);
+  --t-shadow: inset 0 1px 0 rgba(245, 239, 230, 0.06), 0 40px 90px -30px rgba(0, 0, 0, 0.92), 0 0 0 1px rgba(0, 0, 0, 0.4);
+  --t-card-shadow: inset 0 1px 0 rgba(245, 239, 230, 0.05), 0 8px 20px -14px rgba(0, 0, 0, 0.9);
+  --t-pane-shadow: inset 0 1px 0 rgba(245, 239, 230, 0.06), 0 40px 80px -40px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(0, 0, 0, 0.4);
+  --t-group-shadow: none;
+  --t-row-shadow: inset 0 1px 0 rgba(245, 239, 230, 0.05), 0 8px 20px -14px rgba(0, 0, 0, 0.9);
+  --t-sheen: inset 0 1px 0 rgba(245, 239, 230, 0.05);
+  --t-chat-block: rgba(245, 239, 230, 0.035);
+  --t-chat-block-bar: rgba(245, 239, 230, 0.025);
+  --t-chat-press-bg: rgba(200, 117, 85, 0.1);
+  --t-chat-press-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6);
+  --t-grid: none;
+  --t-stage-grid: linear-gradient(rgba(245, 239, 230, 0.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(245, 239, 230, 0.018) 1px, transparent 1px);
+  --radius-button: 7px;
+  --radius-control: 9px;
+  --radius-row: 12px;
+  --radius-field: 14px;
+  --radius-pane: 18px;
+  --radius-card: 14px;
+  --radius-sheet: 16px;
+  --radius-dialog: 18px;
+  --radius-module: 16px;
+  --studio-bar: linear-gradient(180deg, rgba(34, 28, 24, 0.92), rgba(18, 16, 14, 0.92));
+  --studio-bar-edge: rgba(245, 239, 230, 0.06);
+  --studio-bar-lift: inset 0 1px 0 rgba(245, 239, 230, 0.05), 0 12px 30px -18px rgba(0, 0, 0, 0.9);
+  
+
+  --studio-btn-fill: #a3533a;
+  --studio-btn-fg: #fbf6eb;
+  --studio-btn-glow: none;
+  --studio-field-fill: rgba(245, 239, 230, 0.04);
+  --studio-field-edge: rgba(245, 239, 230, 0.08);
+  --studio-field-lift: inset 0 1px 0 rgba(245, 239, 230, 0.04);
+  --studio-row-fill: rgba(245, 239, 230, 0.015);
+  --studio-row-sheen: linear-gradient(180deg, rgba(245, 239, 230, 0.035), rgba(245, 239, 230, 0));
+  --studio-row-edge: rgba(245, 239, 230, 0.07);
+  --studio-row-lift: inset 0 1px 0 rgba(245, 239, 230, 0.05), 0 8px 20px -14px rgba(0, 0, 0, 0.9);
+  --studio-active-fill: rgba(200, 117, 85, 0.07);
+  --studio-active-sheen: linear-gradient(180deg, rgba(200, 117, 85, 0.14), rgba(200, 117, 85, 0));
+  --studio-active-edge: rgba(200, 117, 85, 0.6);
+  /* The chosen lane and the on chip: one fine top light and nothing around it (the full look, 9 Oct 2026, the nine
+   * screens' table: the clay ring and the deep drop under it were orange at rest). */
+  --studio-active-lift: inset 0 0.5px 0 rgba(255, 236, 222, 0.10);
+  --studio-card-fill: linear-gradient(180deg, rgba(31, 26, 22, 0.94), rgba(18, 15, 13, 0.96));
+  --studio-card-edge: rgba(245, 239, 230, 0.08);
+  --studio-card-lift: inset 0 1px 0 rgba(245, 239, 230, 0.05), 0 8px 20px -14px rgba(0, 0, 0, 0.9);
+  /* A sheet is one flat glass fill (the nine screens' table), not a gradient. */
+  --studio-sheet-fill: rgba(22, 19, 17, 0.95);
+  --studio-sheet-edge: rgba(245, 239, 230, 0.09);
+  --studio-sheet-lift: inset 0 1px 0 rgba(245, 239, 230, 0.06), 0 40px 90px -30px rgba(0, 0, 0, 0.92), 0 0 0 1px rgba(0, 0, 0, 0.4);
+  /* His bubble is one flat clay wash (the nine screens' table), not a gradient. */
+  --studio-you-fill: rgba(200, 117, 85, 0.12);
+  --studio-you-edge: rgba(200, 117, 85, 0.42);
+  --studio-you-lift: inset 0 1px 0 rgba(255, 220, 200, 0.12), 0 14px 30px -18px rgba(0, 0, 0, 0.95);
+  --studio-eyebrow: #c87555;
+  --studio-number: #d9896a;
+  --studio-prose: #e6ddcf;
+  
+
+  --studio-glow-text: none;
+  --studio-tip-fill: #221c18;
+  
+
+  --studio-stage: radial-gradient(1200px 640px at 82% -12%, rgba(230, 210, 186, 0.045), transparent 62%), #0b0a09;
+  --studio-dock-band: transparent;
+  --studio-dock-rule: transparent;
+  --studio-box-fill: linear-gradient(180deg, rgba(40, 33, 28, 0.95), rgba(27, 23, 20, 0.95));
+  --studio-box-edge: rgba(200, 117, 85, 0.45);
+  /* The nine screens' table drops the box's clay halo and its drop. The message box is the bottom band, which keeps
+   * ship AL's lift in the dock's own scope (ComposerDock.module.css), so this value is for any other box. */
+  --studio-box-lift: inset 0 0.5px 0 rgba(245, 239, 230, 0.06);
+  
+
+  --band-al-btn-fill: #a0533a;
+  --band-al-box-lift: inset 0 1px 0 rgba(245, 239, 230, 0.06), 0 0 0 3px rgba(200, 117, 85, 0.08), 0 18px 36px -20px rgba(0, 0, 0, 0.95);
+  --studio-strip-fill: rgba(24, 20, 17, 0.9);
+  --studio-strip-sheen: linear-gradient(180deg, rgba(34, 28, 24, 0.9), rgba(24, 20, 17, 0.9));
+  --studio-strip-edge: rgba(245, 239, 230, 0.08);
+  --studio-strip-lift: inset 0 1px 0 rgba(245, 239, 230, 0.05);
+  --studio-strip-head: transparent;
+  /* THE FULL LOOK'S NEW TOKENS (9 Oct 2026; the nine screens' table, RECEIPT-ELEVATE.md, passed 8 Oct at 03:53Z).
+   * The lane status loses its clay text glow; control edges at 3.2 to 1; faces rest on a quiet hairline ground in
+   * place of the sand tile; project marks in the set's frame; the slim meters' track and tones; the working halo;
+   * one faint neutral glow under the pointer, never orange; and the PAPER and INK keys' own fills. */
+  --head-glow: none;
+  --edge-control: rgba(245, 239, 230, 0.40);
+  --face-fill: rgba(245, 239, 230, 0.035);
+  --face-edge: rgba(245, 239, 230, 0.13);
+  --face-fg: var(--t-mute);
+  --mark-frame: var(--t-ring);
+  --meter-track: #6a635b;
+  --meter-green: #4f9a61;
+  --meter-yellow: #c59b24;
+  --halo-work: 0 0 0 3px rgba(200, 117, 85, 0.16);
+  --ask-dot: #d4a72e;
+  --hover-glow: drop-shadow(0 0 3px rgba(245, 239, 230, 0.35));
+  --reg-fill: rgba(245, 239, 230, 0.03);
+  --reg-on-fill: rgba(245, 239, 230, 0.13);
+  --reg-on-fg: #f6f1ea;
+  --reg-on-edge: rgba(245, 239, 230, 0.32);
+   
+  --rail-guide: rgba(245, 239, 230, 0.11);
+  --t-ring: #6e6055;
+  --mark-dot: #c87555;
+  --clay: #c87555;
+  --mark-gold-fill: #d4a72e;
+  --mark-gold-edge: transparent;
+  --mark-gold-width: 0px;
+  --mark-gold-ping: #d4a72e;
+  --mark-gold-ping-a: 0.5;
+  --mark-gold-project-a: 0.4;
+  --work-arc: #c87555;
+  --work-arc-a: 0.8;
+  --work-track: 0.2;
+  --work-project-arc-a: 0.62;
+  --work-project-track: 0.16;
+  --fault-fill: #d26e68;
+  --open-dot-a: 0.55;
+  --theme-project-fg: #d2c8bb;
+  --theme-project-solid: #aba195;
+  --theme-project-line: rgba(245,239,230,0.10);
+  --theme-door-fill: #ece4d8;
+  --theme-door-fg: #15120f;
+  --theme-block: rgba(245,239,230,0.035);
+  --assistant-rim-1: rgba(255,232,206,0.55);
+  --assistant-rim-2: rgba(255,232,206,0.55);
+  --assistant-rim-3: rgba(255,232,206,0.55);
+  --assistant-rim-4: rgba(255,232,206,0.55);
+  --band-al-btn-fg: #fbf6eb;
+  --timeline-live: #c87555;
+  --timeline-wait: #d4a72e;
+}
+
+/* THE FULL LOOK'S SHARED MEASURES (9 Oct 2026): every hairline of the new look is one device pixel on a Retina screen,
+ * and the chat thread's top edge fades over 16px (the nine screens' table: it was 36px in the passed state, 72px in
+ * the app, and a first line under the fade read 4.23 to 1 on Paper; at 16px it reads 5.56 to 1). */
+:root,
+.registerScope {
+  --hair: 0.5px;
+  --thread-fade: 16px;
+}
+
+
+
+:root,
+.registerScope {
+  --lane-stage-card: var(--t-surface);
+  --lane-stage-edge: var(--t-line-2);
+  --lane-stage-lift: none;
+  
+
+  --lane-stage-strip: var(--t-surface);
+  --lane-stage-strip-edge: var(--t-line-2);
+}
+
+:root[data-register='ink'],
+.registerScope[data-register='ink'] {
+  --lane-stage-card: linear-gradient(180deg, rgba(245, 239, 230, 0.045), rgba(245, 239, 230, 0.018));
+  --lane-stage-edge: rgba(245, 239, 230, 0.1);
+  --lane-stage-lift: inset 0 0.5px 0 rgba(245, 239, 230, 0.08), 0 20px 44px -30px rgba(0, 0, 0, 0.95);
+  --lane-stage-strip: rgba(245, 239, 230, 0.035);
+  --lane-stage-strip-edge: rgba(245, 239, 230, 0.15);
+}
+
+:root[data-register='paper'],
+.registerScope[data-register='paper'] {
+  --lane-stage-card: #fffdf9;
+  --lane-stage-edge: rgba(160, 136, 104, 0.42);
+  --lane-stage-lift: 0 1px 2px rgba(21, 18, 16, 0.04), 0 16px 32px -24px rgba(58, 47, 37, 0.3);
+  --lane-stage-strip: rgba(255, 253, 249, 0.72);
+  --lane-stage-strip-edge: rgba(130, 110, 86, 0.38);
+}
+
+
+
+:root,
+.registerScope {
+  --timeline-band: var(--t-surface);
+  --timeline-band-edge: var(--t-line-2);
+  --timeline-done: var(--t-mute-2);
+  --timeline-next: var(--t-line-2);
+  --timeline-live: var(--t-accent-2);
+  --timeline-wait: var(--t-tone-yellow);
+  --timeline-sheet: var(--t-surface);
+  --timeline-sheet-edge: var(--t-line-2);
+  --timeline-view-lift: var(--lane-stage-lift);
+  --timeline-view-hover: var(--t-hover);
+  --timeline-band-hover: var(--t-line-2);
+}
+
+:root[data-register='ink'],
+.registerScope[data-register='ink'] {
+  --timeline-band: #151311;
+  --timeline-band-edge: rgba(245, 239, 230, 0.11);
+  --timeline-done: #8f8478;
+  --timeline-next: #6e645a;
+  --timeline-live: var(--clay);
+  --timeline-wait: #d4a72e;
+  --timeline-sheet: #0f0d0b;
+  --timeline-sheet-edge: rgba(245, 239, 230, 0.2);
+  --timeline-view-lift: 0 20px 44px rgba(0, 0, 0, 0.5);
+  --timeline-view-hover: rgba(245, 239, 230, 0.035);
+  --timeline-band-hover: rgba(245, 239, 230, 0.2);
+}
+
+:root[data-register='paper'],
+.registerScope[data-register='paper'] {
+  --timeline-band: var(--lane-stage-card);
+  --timeline-band-edge: var(--lane-stage-edge);
+  --timeline-done: var(--t-mute-2);
+  --timeline-next: var(--lane-stage-edge);
+  --timeline-live: var(--t-accent-2);
+  --timeline-wait: var(--t-tone-yellow);
+  --timeline-sheet: var(--lane-stage-card);
+  --timeline-sheet-edge: var(--lane-stage-strip-edge);
+  --timeline-view-lift: var(--lane-stage-lift);
+  --timeline-view-hover: rgba(58, 47, 37, 0.04);
+  --timeline-band-hover: var(--lane-stage-strip-edge);
+}
+
+
+
+:root,
+.registerScope {
+  --work-wide-track: 0.13;
+  --work-wide-arc-a: 0.56;
+  --work-wide-project-track: 0.11;
+  --work-wide-project-arc-a: 0.5;
+}
+
+:root[data-register='paper'],
+.registerScope[data-register='paper'] {
+  --work-wide-track: 0.11;
+  --work-wide-arc-a: 0.52;
+  --work-wide-project-track: 0.1;
+  --work-wide-project-arc-a: 0.48;
+}
+
+
+
+:root[data-register='ink'],
+.registerScope[data-register='ink'] {
+  --assistant-1: #ff8f4a;
+  --assistant-2: #ff5a55;
+  --assistant-3: #ff4b79;
+  --assistant-4: #ff3a9f;
+  --assistant-fill: linear-gradient(180deg, rgba(245, 239, 230, 0.066), rgba(245, 239, 230, 0.036));
+  --assistant-fill-over: linear-gradient(180deg, rgba(245, 239, 230, 0.098), rgba(245, 239, 230, 0.058));
+  --assistant-fill-down: linear-gradient(180deg, rgba(245, 239, 230, 0.026), rgba(245, 239, 230, 0.042));
+  --assistant-fill-on: linear-gradient(180deg, rgba(245, 239, 230, 0.088), rgba(245, 239, 230, 0.052));
+  --assistant-edge: rgba(245, 239, 230, 0.14);
+  --assistant-shine: inset 0 0.5px 0 rgba(255, 236, 222, 0.16);
+  --assistant-drop: 0 1px 1.5px rgba(0, 0, 0, 0.5), 0 8px 16px -12px rgba(0, 0, 0, 0.75);
+  --assistant-sink: inset 0 1px 2.5px rgba(0, 0, 0, 0.55);
+}
+
+:root[data-register='paper'],
+.registerScope[data-register='paper'] {
+  --assistant-1: #ff8f4a;
+  --assistant-2: #ff5a55;
+  --assistant-3: #ff4b79;
+  --assistant-4: #ff3a9f;
+  --assistant-fill: linear-gradient(180deg, #fffdf9, #fdf9f2);
+  --assistant-fill-over: linear-gradient(180deg, #ffffff, #fffdf9);
+  --assistant-fill-down: linear-gradient(180deg, #f3ecdf, #f7f1e7);
+  --assistant-fill-on: linear-gradient(180deg, #ffffff, #fffdf9);
+  --assistant-edge: rgba(160, 136, 104, 0.46);
+  --assistant-shine: inset 0 0.5px 0 #ffffff;
+  --assistant-drop: 0 1px 2px rgba(58, 47, 37, 0.1), 0 7px 14px -9px rgba(58, 47, 37, 0.22);
+  --assistant-sink: inset 0 1px 2.5px rgba(58, 47, 37, 0.2);
+}
+
+/* Her gradient as one line, and her plate's size when no dock is drawn to read it from (the dock's resting band is
+ * read from the live layout, lib/assistantDock; these two are only what stands before any dock exists). */
+:root {
+  --assistant-grad: linear-gradient(180deg, var(--assistant-1) 0%, var(--assistant-2) 55%, var(--assistant-3) 78%, var(--assistant-4) 100%);
+  --assistant-plate-h: 90px;
+  --assistant-plate-foot: 12px;
+}
+
+ 
+:root[data-look='studio'][data-theme='paper'],
+.registerScope[data-look='studio'][data-theme='paper'] {
+  --t-bg: #faf7f1;
+  --t-side: #f6f1e8;
+  --t-panel: #f6f1e8;
+  --t-band: #f6f1e8;
+  --t-surface: #faf7f1;
+  --t-popup: #fffdf9;
+  --t-active: #fffdf9;
+  --t-head-bg: #fffdf9;
+  --t-head-open: #fffdf9;
+  --t-pane: #fffdf9;
+  --t-pane-solid: #fffdf9;
+  --t-tip-bg: #fffdf9;
+  --t-text: #1c1712;
+  --t-text-2: #3b3229;
+  --t-mute: #65584b;
+  --t-mute-2: #6e6155;
+  --t-accent-2: #8f4a31;
+  --t-line: rgba(60,42,25,0.09);
+  --t-line-2: rgba(60,42,25,0.15);
+  --t-row-line: rgba(60,42,25,0.11);
+  --t-group-line: rgba(60,42,25,0.11);
+  --t-row-bg: transparent;
+  --t-row-hover: rgba(60,42,25,0.04);
+  --t-hover: rgba(60,42,25,0.04);
+  --t-ring: #8c7f72;
+  --t-tone-yellow: #7a5800;
+  --t-tone-red: #b03a2f;
+  --t-btn-bg: #a34f2e;
+  --t-btn-fg: #ffffff;
+  --t-btn-hover: none;
+  --t-mark-fill: #a34f2e;
+  --mark-dot: #8f4a31;
+  --mark-ai: #8f4a31;
+  --clay: #a34f2e;
+  --t-on-word: #8f4a31;
+  --studio-eyebrow: #8f4a31;
+  --studio-number: #8f4a31;
+  --studio-prose: #3b3229;
+  --studio-bar: #f6f1e8;
+  --studio-bar-edge: rgba(60,42,25,0.09);
+  --studio-bar-lift: none;
+  --studio-btn-fill: #a34f2e;
+  --studio-btn-fg: #ffffff;
+  --studio-btn-glow: none;
+  --studio-field-fill: rgba(255,255,255,0.6);
+  --studio-field-edge: rgba(60,42,25,0.14);
+  --studio-field-lift: none;
+  --studio-row-fill: transparent;
+  --studio-row-edge: rgba(60,42,25,0.09);
+  --studio-row-sheen: none;
+  --studio-row-lift: none;
+  --studio-active-fill: rgba(163,79,46,0.075);
+  --studio-active-edge: rgba(163,79,46,0.7);
+  --studio-active-sheen: none;
+  --studio-active-lift: none;
+  --studio-card-fill: #fffdf9;
+  --studio-card-edge: rgba(60,42,25,0.11);
+  --studio-sheet-fill: #fffdf9;
+  --studio-sheet-edge: rgba(60,42,25,0.11);
+  
+
+  --studio-you-fill: rgba(0, 0, 0, 0.055);
+  --studio-you-edge: rgba(60,42,25,0.14);
+  --studio-tip-fill: #fffdf9;
+  --studio-stage: #faf7f1;
+  --studio-dock-band: #f6f1e8;
+  --studio-dock-rule: rgba(60,42,25,0.09);
+  --studio-box-fill: #fffdf9;
+  --studio-box-edge: rgba(60,42,25,0.14);
+  --studio-box-lift: none;
+  --studio-strip-fill: #fffdf9;
+  --studio-strip-head: #fffdf9;
+  --studio-strip-edge: rgba(60,42,25,0.15);
+  --studio-strip-sheen: none;
+  --studio-strip-lift: none;
+  --edge-control: #8c7f72;
+  --face-fill: #fffdf9;
+  --face-edge: rgba(60,42,25,0.15);
+  --face-fg: var(--t-mute);
+  --mark-frame: #8c7f72;
+  --ask-dot: #a36f05;
+  --reg-fill: #fffdf9;
+  --reg-on-fill: #1c1712;
+  --reg-on-fg: #fffdf9;
+  --reg-on-edge: #1c1712;
+  --mark-gold-fill: #a36f05;
+  --mark-gold-edge: transparent;
+  --mark-gold-width: 0px;
+  --mark-gold-ping: #a36f05;
+  --mark-gold-ping-a: 0.55;
+  --mark-gold-project-a: 0.45;
+  --work-arc: #a34f2e;
+  --work-arc-a: 0.92;
+  --work-track: 0.18;
+  --work-project-arc-a: 0.78;
+  --work-project-track: 0.15;
+  --fault-fill: #b03a2f;
+  --open-dot-a: 0.62;
+  --theme-project-fg: #3b3229;
+  --theme-project-solid: #65584b;
+  --theme-project-line: rgba(60,42,25,0.11);
+  --theme-door-fill: #1c1712;
+  --theme-door-fg: #faf7f1;
+  --p-accent-soft: var(--studio-active-fill);
+  --theme-block: rgba(60,42,25,0.035);
+  --assistant-rim-1: rgba(163,79,46,0.5);
+  --assistant-rim-2: rgba(163,79,46,0.5);
+  --assistant-rim-3: rgba(163,79,46,0.5);
+  --assistant-rim-4: rgba(163,79,46,0.5);
+  --t-card-shadow: 0 0 0 1px rgba(0,0,0,0.10), 0 22px 56px -18px rgba(0,0,0,0.14);
+  --t-pane-shadow: 0 0 0 1px rgba(0,0,0,0.10), 0 22px 56px -18px rgba(0,0,0,0.14);
+  --t-group-shadow: 0 0 0 1px rgba(0,0,0,0.10), 0 22px 56px -18px rgba(0,0,0,0.14);
+  --t-row-shadow: 0 0 0 1px rgba(0,0,0,0.10), 0 22px 56px -18px rgba(0,0,0,0.14);
+  --studio-card-lift: 0 0 0 1px rgba(0,0,0,0.10), 0 22px 56px -18px rgba(0,0,0,0.14);
+  --studio-sheet-lift: 0 0 0 1px rgba(0,0,0,0.10), 0 22px 56px -18px rgba(0,0,0,0.14);
+  --studio-you-lift: 0 0 0 1px rgba(0,0,0,0.10), 0 22px 56px -18px rgba(0,0,0,0.14);
+  --t-sheen: none;
+  --t-frost-sheen: none;
+  --t-frost-edge: rgba(60,42,25,0.09);
+  --band-al-btn-fg: #ffffff;
+  --timeline-band: #fffdf9;
+  --timeline-band-edge: rgba(60,42,25,0.11);
+  --timeline-band-hover: rgba(163,79,46,0.7);
+  --timeline-live: #a34f2e;
+  --timeline-next: var(--t-mute-2);
+  --timeline-done: #65584b;
+  --timeline-wait: #a36f05;
+  --lane-stage-card: #fffdf9;
+  --lane-stage-edge: rgba(60,42,25,0.11);
+}
+
+ 
+:root[data-look='studio'][data-theme='grey'],
+.registerScope[data-look='studio'][data-theme='grey'] {
+  --t-bg: #edeae6;
+  --t-side: #e6e3de;
+  --t-panel: #e6e3de;
+  --t-band: #e6e3de;
+  --t-surface: #edeae6;
+  --t-popup: #f5f3f0;
+  --t-active: #f5f3f0;
+  --t-head-bg: #f5f3f0;
+  --t-head-open: #f5f3f0;
+  --t-pane: #f5f3f0;
+  --t-pane-solid: #f5f3f0;
+  --t-tip-bg: #f5f3f0;
+  --t-text: #181614;
+  --t-text-2: #33302c;
+  --t-mute: #58534d;
+  --t-mute-2: #625d56;
+  --t-accent-2: #8e4630;
+  --t-line: rgba(40,30,20,0.1);
+  --t-line-2: rgba(40,30,20,0.16);
+  --t-row-line: rgba(40,30,20,0.12);
+  --t-group-line: rgba(40,30,20,0.12);
+  --t-row-bg: transparent;
+  --t-row-hover: rgba(40,30,20,0.04);
+  --t-hover: rgba(40,30,20,0.04);
+  --t-ring: #857f77;
+  --t-tone-yellow: #7a5800;
+  --t-tone-red: #a6352b;
+  --t-btn-bg: #9a4a2b;
+  --t-btn-fg: #ffffff;
+  --t-btn-hover: none;
+  --t-mark-fill: #9a4a2b;
+  --mark-dot: #8e4630;
+  --mark-ai: #8e4630;
+  --clay: #9a4a2b;
+  --t-on-word: #8e4630;
+  --studio-eyebrow: #8e4630;
+  --studio-number: #8e4630;
+  --studio-prose: #33302c;
+  --studio-bar: #e6e3de;
+  --studio-bar-edge: rgba(40,30,20,0.1);
+  --studio-bar-lift: none;
+  --studio-btn-fill: #9a4a2b;
+  --studio-btn-fg: #ffffff;
+  --studio-btn-glow: none;
+  --studio-field-fill: rgba(255,255,255,0.45);
+  --studio-field-edge: rgba(40,30,20,0.14);
+  --studio-field-lift: none;
+  --studio-row-fill: transparent;
+  --studio-row-edge: rgba(40,30,20,0.1);
+  --studio-row-sheen: none;
+  --studio-row-lift: none;
+  --studio-active-fill: rgba(154,74,43,0.075);
+  --studio-active-edge: rgba(154,74,43,0.7);
+  --studio-active-sheen: none;
+  --studio-active-lift: none;
+  --studio-card-fill: #f5f3f0;
+  --studio-card-edge: rgba(40,30,20,0.1);
+  --studio-sheet-fill: #f5f3f0;
+  --studio-sheet-edge: rgba(40,30,20,0.1);
+  
+
+  --studio-you-fill: rgba(0, 0, 0, 0.055);
+  --studio-you-edge: rgba(40,30,20,0.14);
+  --studio-tip-fill: #f5f3f0;
+  --studio-stage: #edeae6;
+  --studio-dock-band: #e6e3de;
+  --studio-dock-rule: rgba(40,30,20,0.1);
+  --studio-box-fill: #f5f3f0;
+  --studio-box-edge: rgba(40,30,20,0.14);
+  --studio-box-lift: none;
+  --studio-strip-fill: #f5f3f0;
+  --studio-strip-head: #f5f3f0;
+  --studio-strip-edge: rgba(40,30,20,0.16);
+  --studio-strip-sheen: none;
+  --studio-strip-lift: none;
+  --edge-control: #857f77;
+  --face-fill: #f5f3f0;
+  --face-edge: rgba(40,30,20,0.16);
+  --face-fg: var(--t-mute);
+  --mark-frame: #857f77;
+  --ask-dot: #6f520a;
+  --reg-fill: #f5f3f0;
+  --reg-on-fill: #181614;
+  --reg-on-fg: #f5f3f0;
+  --reg-on-edge: #181614;
+  --mark-gold-fill: #c6941a;
+  --mark-gold-edge: #6f520a;
+  --mark-gold-width: 0.75px;
+  --mark-gold-ping: #6f520a;
+  --mark-gold-ping-a: 0.5;
+  --mark-gold-project-a: 0.42;
+  --work-arc: #9a4a2b;
+  --work-arc-a: 0.92;
+  --work-track: 0.18;
+  --work-project-arc-a: 0.78;
+  --work-project-track: 0.15;
+  --fault-fill: #a6352b;
+  --open-dot-a: 0.62;
+  --theme-project-fg: #33302c;
+  --theme-project-solid: #58534d;
+  --theme-project-line: rgba(40,30,20,0.12);
+  --theme-door-fill: #181614;
+  --theme-door-fg: #f5f3f0;
+  --p-accent-soft: var(--studio-active-fill);
+  --theme-block: rgba(40,30,20,0.035);
+  --assistant-rim-1: rgba(154,74,43,0.45);
+  --assistant-rim-2: rgba(154,74,43,0.45);
+  --assistant-rim-3: rgba(154,74,43,0.45);
+  --assistant-rim-4: rgba(154,74,43,0.45);
+  --t-card-shadow: 0 0 0 1px rgba(0,0,0,0.10), 0 22px 56px -18px rgba(0,0,0,0.14);
+  --t-pane-shadow: 0 0 0 1px rgba(0,0,0,0.10), 0 22px 56px -18px rgba(0,0,0,0.14);
+  --t-group-shadow: 0 0 0 1px rgba(0,0,0,0.10), 0 22px 56px -18px rgba(0,0,0,0.14);
+  --t-row-shadow: 0 0 0 1px rgba(0,0,0,0.10), 0 22px 56px -18px rgba(0,0,0,0.14);
+  --studio-card-lift: 0 0 0 1px rgba(0,0,0,0.10), 0 22px 56px -18px rgba(0,0,0,0.14);
+  --studio-sheet-lift: 0 0 0 1px rgba(0,0,0,0.10), 0 22px 56px -18px rgba(0,0,0,0.14);
+  --studio-you-lift: 0 0 0 1px rgba(0,0,0,0.10), 0 22px 56px -18px rgba(0,0,0,0.14);
+  --t-sheen: none;
+  --t-frost-sheen: none;
+  --t-frost-edge: rgba(40,30,20,0.1);
+  --band-al-btn-fg: #ffffff;
+  --timeline-band: #f5f3f0;
+  --timeline-band-edge: rgba(40,30,20,0.1);
+  --timeline-band-hover: rgba(154,74,43,0.7);
+  --timeline-live: #9a4a2b;
+  --timeline-next: var(--t-mute-2);
+  --timeline-done: #58534d;
+  --timeline-wait: #6f520a;
+  --lane-stage-card: #f5f3f0;
+  --lane-stage-edge: rgba(40,30,20,0.1);
+}
+
+ 
+:root[data-look='studio'][data-theme='night'],
+.registerScope[data-look='studio'][data-theme='night'] {
+  --t-bg: #08101c;
+  --t-side: #0a1322;
+  --t-panel: #0a1322;
+  --t-band: #0a1322;
+  --t-surface: #08101c;
+  --t-popup: #0f1a2c;
+  --t-active: #0f1a2c;
+  --t-head-bg: #0f1a2c;
+  --t-head-open: #0f1a2c;
+  --t-pane: #0f1a2c;
+  --t-pane-solid: #0f1a2c;
+  --t-tip-bg: #142036;
+  --t-text: #eef3fa;
+  --t-text-2: #d3dcea;
+  --t-mute: #94a3ba;
+  --t-mute-2: #8696ae;
+  --t-accent-2: #8ab4ef;
+  --t-line: rgba(238,243,250,0.07);
+  --t-line-2: rgba(238,243,250,0.13);
+  --t-row-line: rgba(238,243,250,0.1);
+  --t-group-line: rgba(238,243,250,0.1);
+  --t-row-bg: transparent;
+  --t-row-hover: rgba(238,243,250,0.035);
+  --t-hover: rgba(238,243,250,0.035);
+  --t-ring: #5e7090;
+  --t-tone-yellow: #e3bb52;
+  --t-tone-red: #f0716b;
+  --t-btn-bg: #6fa3e8;
+  --t-btn-fg: #04070d;
+  --t-btn-hover: none;
+  --t-mark-fill: #6fa3e8;
+  --mark-dot: #7aaaf0;
+  --mark-ai: #7aaaf0;
+  --clay: #6fa3e8;
+  --t-on-word: #7aaaf0;
+  --studio-eyebrow: #7aaaf0;
+  --studio-number: #8ab4ef;
+  --studio-prose: #d3dcea;
+  --studio-bar: #0a1322;
+  --studio-bar-edge: rgba(238,243,250,0.07);
+  --studio-bar-lift: none;
+  --studio-btn-fill: #6fa3e8;
+  --studio-btn-fg: #04070d;
+  --studio-btn-glow: none;
+  --studio-field-fill: rgba(238,243,250,0.025);
+  --studio-field-edge: rgba(238,243,250,0.13);
+  --studio-field-lift: none;
+  --studio-row-fill: transparent;
+  --studio-row-edge: rgba(238,243,250,0.07);
+  --studio-row-sheen: none;
+  --studio-row-lift: none;
+  --studio-active-fill: rgba(111,163,232,0.075);
+  --studio-active-edge: rgba(111,163,232,0.55);
+  --studio-active-sheen: none;
+  --studio-active-lift: none;
+  --studio-card-fill: #0f1a2c;
+  --studio-card-edge: rgba(238,243,250,0.12);
+  --studio-sheet-fill: #0f1a2c;
+  --studio-sheet-edge: rgba(238,243,250,0.12);
+  --studio-you-fill: #0f1a2c;
+  --studio-you-edge: rgba(238,243,250,0.13);
+  --studio-tip-fill: #142036;
+  --studio-stage: #08101c;
+  --studio-dock-band: #0a1322;
+  --studio-dock-rule: rgba(238,243,250,0.07);
+  --studio-box-fill: #0f1a2c;
+  --studio-box-edge: rgba(238,243,250,0.13);
+  --studio-box-lift: none;
+  --studio-strip-fill: #0f1a2c;
+  --studio-strip-head: #0f1a2c;
+  --studio-strip-edge: rgba(238,243,250,0.13);
+  --studio-strip-sheen: none;
+  --studio-strip-lift: none;
+  --edge-control: #5e7090;
+  --face-fill: #0f1a2c;
+  --face-edge: rgba(238,243,250,0.13);
+  --face-fg: var(--t-mute);
+  --mark-frame: #5e7090;
+  --ask-dot: #e8b931;
+  --reg-fill: #0f1a2c;
+  --reg-on-fill: rgba(238,243,250,0.13);
+  --reg-on-fg: #eef3fa;
+  --reg-on-edge: rgba(238,243,250,0.3);
+  --mark-gold-fill: #e8b931;
+  --mark-gold-edge: transparent;
+  --mark-gold-width: 0px;
+  --mark-gold-ping: #e8b931;
+  --mark-gold-ping-a: 0.5;
+  --mark-gold-project-a: 0.4;
+  --work-arc: #6fa3e8;
+  --work-arc-a: 0.8;
+  --work-track: 0.2;
+  --work-project-arc-a: 0.62;
+  --work-project-track: 0.16;
+  --fault-fill: #f0716b;
+  --open-dot-a: 0.55;
+  --theme-project-fg: #c9d3e3;
+  --theme-project-solid: #9fadc3;
+  --theme-project-line: rgba(238,243,250,0.1);
+  --theme-door-fill: #e6edf7;
+  --theme-door-fg: #0a1322;
+  --p-accent-soft: var(--studio-active-fill);
+  --theme-block: rgba(238,243,250,0.035);
+  --assistant-rim-1: rgba(196,220,255,0.55);
+  --assistant-rim-2: rgba(196,220,255,0.55);
+  --assistant-rim-3: rgba(196,220,255,0.55);
+  --assistant-rim-4: rgba(196,220,255,0.55);
+  --band-al-btn-fill: #6fa3e8;
+  --band-al-box-lift: none;
+  --band-al-btn-fg: #04070d;
+  --timeline-band: #0f1a2c;
+  --timeline-band-edge: rgba(238,243,250,0.12);
+  --timeline-band-hover: rgba(111,163,232,0.55);
+  --timeline-live: #6fa3e8;
+  --timeline-next: var(--t-mute-2);
+  --timeline-done: #94a3ba;
+  --timeline-wait: #e8b931;
+  --lane-stage-card: #0f1a2c;
+  --lane-stage-edge: rgba(238,243,250,0.12);
+}
+
+ 
+:root[data-look='studio'][data-theme='day'],
+.registerScope[data-look='studio'][data-theme='day'] {
+  --t-bg: #f9fbfd;
+  --t-side: #eef2f7;
+  --t-panel: #eef2f7;
+  --t-band: #eef2f7;
+  --t-surface: #f9fbfd;
+  --t-popup: #ffffff;
+  --t-active: #ffffff;
+  --t-head-bg: #ffffff;
+  --t-head-open: #ffffff;
+  --t-pane: #ffffff;
+  --t-pane-solid: #ffffff;
+  --t-tip-bg: #ffffff;
+  --t-text: #0e1621;
+  --t-text-2: #283445;
+  --t-mute: #4e5b6c;
+  --t-mute-2: #5a6779;
+  --t-accent-2: #285fa3;
+  --t-line: rgba(20,40,70,0.08);
+  --t-line-2: rgba(20,40,70,0.14);
+  --t-row-line: rgba(20,40,70,0.09);
+  --t-group-line: rgba(20,40,70,0.09);
+  --t-row-bg: transparent;
+  --t-row-hover: rgba(20,40,70,0.035);
+  --t-hover: rgba(20,40,70,0.035);
+  --t-ring: #7c8899;
+  --t-tone-yellow: #7a5800;
+  --t-tone-red: #c2303a;
+  --t-btn-bg: #2f6bb3;
+  --t-btn-fg: #ffffff;
+  --t-btn-hover: none;
+  --t-mark-fill: #2f6bb3;
+  --mark-dot: #285fa3;
+  --mark-ai: #285fa3;
+  --clay: #2f6bb3;
+  --t-on-word: #285fa3;
+  --studio-eyebrow: #285fa3;
+  --studio-number: #285fa3;
+  --studio-prose: #283445;
+  --studio-bar: #eef2f7;
+  --studio-bar-edge: rgba(20,40,70,0.08);
+  --studio-bar-lift: none;
+  --studio-btn-fill: #2f6bb3;
+  --studio-btn-fg: #ffffff;
+  --studio-btn-glow: none;
+  --studio-field-fill: #ffffff;
+  --studio-field-edge: rgba(20,40,70,0.12);
+  --studio-field-lift: none;
+  --studio-row-fill: transparent;
+  --studio-row-edge: rgba(20,40,70,0.08);
+  --studio-row-sheen: none;
+  --studio-row-lift: none;
+  --studio-active-fill: rgba(47,107,179,0.065);
+  --studio-active-edge: rgba(47,107,179,0.7);
+  --studio-active-sheen: none;
+  --studio-active-lift: none;
+  --studio-card-fill: #ffffff;
+  --studio-card-edge: rgba(20,40,70,0.1);
+  --studio-sheet-fill: #ffffff;
+  --studio-sheet-edge: rgba(20,40,70,0.1);
+  
+
+  --studio-you-fill: rgba(0, 0, 0, 0.055);
+  --studio-you-edge: rgba(20,40,70,0.12);
+  --studio-tip-fill: #ffffff;
+  --studio-stage: #f9fbfd;
+  --studio-dock-band: #eef2f7;
+  --studio-dock-rule: rgba(20,40,70,0.08);
+  --studio-box-fill: #ffffff;
+  --studio-box-edge: rgba(20,40,70,0.12);
+  --studio-box-lift: none;
+  --studio-strip-fill: #ffffff;
+  --studio-strip-head: #ffffff;
+  --studio-strip-edge: rgba(20,40,70,0.14);
+  --studio-strip-sheen: none;
+  --studio-strip-lift: none;
+  --edge-control: #7c8899;
+  --face-fill: #ffffff;
+  --face-edge: rgba(20,40,70,0.14);
+  --face-fg: var(--t-mute);
+  --mark-frame: #7c8899;
+  --ask-dot: #7e5c00;
+  --reg-fill: #ffffff;
+  --reg-on-fill: #0e1621;
+  --reg-on-fg: #ffffff;
+  --reg-on-edge: #0e1621;
+  --mark-gold-fill: #e3aa1c;
+  --mark-gold-edge: #7e5c00;
+  --mark-gold-width: 0.75px;
+  --mark-gold-ping: #7e5c00;
+  --mark-gold-ping-a: 0.5;
+  --mark-gold-project-a: 0.42;
+  --work-arc: #2f6bb3;
+  --work-arc-a: 0.92;
+  --work-track: 0.18;
+  --work-project-arc-a: 0.78;
+  --work-project-track: 0.15;
+  --fault-fill: #c2303a;
+  --open-dot-a: 0.62;
+  --theme-project-fg: #283445;
+  --theme-project-solid: #4e5b6c;
+  --theme-project-line: rgba(20,40,70,0.09);
+  --theme-door-fill: #0e1621;
+  --theme-door-fg: #ffffff;
+  --p-accent-soft: var(--studio-active-fill);
+  --theme-block: rgba(20,40,70,0.03);
+  --assistant-rim-1: rgba(47,107,179,0.45);
+  --assistant-rim-2: rgba(47,107,179,0.45);
+  --assistant-rim-3: rgba(47,107,179,0.45);
+  --assistant-rim-4: rgba(47,107,179,0.45);
+  --t-card-shadow: 0 0 0 1px rgba(0,0,0,0.10), 0 22px 56px -18px rgba(0,0,0,0.14);
+  --t-pane-shadow: 0 0 0 1px rgba(0,0,0,0.10), 0 22px 56px -18px rgba(0,0,0,0.14);
+  --t-group-shadow: 0 0 0 1px rgba(0,0,0,0.10), 0 22px 56px -18px rgba(0,0,0,0.14);
+  --t-row-shadow: 0 0 0 1px rgba(0,0,0,0.10), 0 22px 56px -18px rgba(0,0,0,0.14);
+  --studio-card-lift: 0 0 0 1px rgba(0,0,0,0.10), 0 22px 56px -18px rgba(0,0,0,0.14);
+  --studio-sheet-lift: 0 0 0 1px rgba(0,0,0,0.10), 0 22px 56px -18px rgba(0,0,0,0.14);
+  --studio-you-lift: 0 0 0 1px rgba(0,0,0,0.10), 0 22px 56px -18px rgba(0,0,0,0.14);
+  --t-sheen: none;
+  --t-frost-sheen: none;
+  --t-frost-edge: rgba(20,40,70,0.08);
+  --band-al-btn-fg: #ffffff;
+  --timeline-band: #ffffff;
+  --timeline-band-edge: rgba(20,40,70,0.1);
+  --timeline-band-hover: rgba(47,107,179,0.7);
+  --timeline-live: #2f6bb3;
+  --timeline-next: var(--t-mute-2);
+  --timeline-done: #4e5b6c;
+  --timeline-wait: #7e5c00;
+  --lane-stage-card: #ffffff;
+  --lane-stage-edge: rgba(20,40,70,0.1);
+}
+
+ 
+:root[data-look='studio'][data-theme='forest'],
+.registerScope[data-look='studio'][data-theme='forest'] {
+  --t-bg: #09100b;
+  --t-side: #0b130d;
+  --t-panel: #0b130d;
+  --t-band: #0b130d;
+  --t-surface: #09100b;
+  --t-popup: #101a13;
+  --t-active: #101a13;
+  --t-head-bg: #101a13;
+  --t-head-open: #101a13;
+  --t-pane: #101a13;
+  --t-pane-solid: #101a13;
+  --t-tip-bg: #16211a;
+  --t-text: #eef4ee;
+  --t-text-2: #d4e0d5;
+  --t-mute: #98ab9b;
+  --t-mute-2: #879b8a;
+  --t-accent-2: #93cf9f;
+  --t-line: rgba(238,244,238,0.07);
+  --t-line-2: rgba(238,244,238,0.13);
+  --t-row-line: rgba(238,244,238,0.1);
+  --t-group-line: rgba(238,244,238,0.1);
+  --t-row-bg: transparent;
+  --t-row-hover: rgba(238,244,238,0.035);
+  --t-hover: rgba(238,244,238,0.035);
+  --t-ring: #5c7261;
+  --t-tone-yellow: #e3bb52;
+  --t-tone-red: #ef7a6a;
+  --t-btn-bg: #7cc28a;
+  --t-btn-fg: #050906;
+  --t-btn-hover: none;
+  --t-mark-fill: #7cc28a;
+  --mark-dot: #86c793;
+  --mark-ai: #86c793;
+  --clay: #7cc28a;
+  --t-on-word: #86c793;
+  --studio-eyebrow: #86c793;
+  --studio-number: #93cf9f;
+  --studio-prose: #d4e0d5;
+  --studio-bar: #0b130d;
+  --studio-bar-edge: rgba(238,244,238,0.07);
+  --studio-bar-lift: none;
+  --studio-btn-fill: #7cc28a;
+  --studio-btn-fg: #050906;
+  --studio-btn-glow: none;
+  --studio-field-fill: rgba(238,244,238,0.025);
+  --studio-field-edge: rgba(238,244,238,0.13);
+  --studio-field-lift: none;
+  --studio-row-fill: transparent;
+  --studio-row-edge: rgba(238,244,238,0.07);
+  --studio-row-sheen: none;
+  --studio-row-lift: none;
+  --studio-active-fill: rgba(124,194,138,0.075);
+  --studio-active-edge: rgba(124,194,138,0.55);
+  --studio-active-sheen: none;
+  --studio-active-lift: none;
+  --studio-card-fill: #101a13;
+  --studio-card-edge: rgba(238,244,238,0.12);
+  --studio-sheet-fill: #101a13;
+  --studio-sheet-edge: rgba(238,244,238,0.12);
+  --studio-you-fill: #101a13;
+  --studio-you-edge: rgba(238,244,238,0.13);
+  --studio-tip-fill: #16211a;
+  --studio-stage: #09100b;
+  --studio-dock-band: #0b130d;
+  --studio-dock-rule: rgba(238,244,238,0.07);
+  --studio-box-fill: #101a13;
+  --studio-box-edge: rgba(238,244,238,0.13);
+  --studio-box-lift: none;
+  --studio-strip-fill: #101a13;
+  --studio-strip-head: #101a13;
+  --studio-strip-edge: rgba(238,244,238,0.13);
+  --studio-strip-sheen: none;
+  --studio-strip-lift: none;
+  --edge-control: #5c7261;
+  --face-fill: #101a13;
+  --face-edge: rgba(238,244,238,0.13);
+  --face-fg: var(--t-mute);
+  --mark-frame: #5c7261;
+  --ask-dot: #e2b53a;
+  --reg-fill: #101a13;
+  --reg-on-fill: rgba(238,244,238,0.13);
+  --reg-on-fg: #eef4ee;
+  --reg-on-edge: rgba(238,244,238,0.3);
+  --mark-gold-fill: #e2b53a;
+  --mark-gold-edge: transparent;
+  --mark-gold-width: 0px;
+  --mark-gold-ping: #e2b53a;
+  --mark-gold-ping-a: 0.5;
+  --mark-gold-project-a: 0.4;
+  --work-arc: #7cc28a;
+  --work-arc-a: 0.8;
+  --work-track: 0.2;
+  --work-project-arc-a: 0.62;
+  --work-project-track: 0.16;
+  --fault-fill: #ef7a6a;
+  --open-dot-a: 0.55;
+  --theme-project-fg: #cbd8cd;
+  --theme-project-solid: #a2b4a5;
+  --theme-project-line: rgba(238,244,238,0.1);
+  --theme-door-fill: #e7efe8;
+  --theme-door-fg: #0b130d;
+  --p-accent-soft: var(--studio-active-fill);
+  --theme-block: rgba(238,244,238,0.035);
+  --assistant-rim-1: rgba(208,240,214,0.5);
+  --assistant-rim-2: rgba(208,240,214,0.5);
+  --assistant-rim-3: rgba(208,240,214,0.5);
+  --assistant-rim-4: rgba(208,240,214,0.5);
+  --band-al-btn-fill: #7cc28a;
+  --band-al-box-lift: none;
+  --band-al-btn-fg: #050906;
+  --timeline-band: #101a13;
+  --timeline-band-edge: rgba(238,244,238,0.12);
+  --timeline-band-hover: rgba(124,194,138,0.55);
+  --timeline-live: #7cc28a;
+  --timeline-next: var(--t-mute-2);
+  --timeline-done: #98ab9b;
+  --timeline-wait: #e2b53a;
+  --lane-stage-card: #101a13;
+  --lane-stage-edge: rgba(238,244,238,0.12);
+}
+
+ 
+:root[data-look='studio'][data-theme='sand'],
+.registerScope[data-look='studio'][data-theme='sand'] {
+  --t-bg: #f5eee2;
+  --t-side: #ede3d2;
+  --t-panel: #ede3d2;
+  --t-band: #ede3d2;
+  --t-surface: #f5eee2;
+  --t-popup: #fbf7f0;
+  --t-active: #fbf7f0;
+  --t-head-bg: #fbf7f0;
+  --t-head-open: #fbf7f0;
+  --t-pane: #fbf7f0;
+  --t-pane-solid: #fbf7f0;
+  --t-tip-bg: #fbf7f0;
+  --t-text: #1f1810;
+  --t-text-2: #3d3124;
+  --t-mute: #645240;
+  --t-mute-2: #6b5946;
+  --t-accent-2: #9a4325;
+  --t-line: rgba(74,50,26,0.08);
+  --t-line-2: rgba(74,50,26,0.14);
+  --t-row-line: rgba(74,50,26,0.09);
+  --t-group-line: rgba(74,50,26,0.09);
+  --t-row-bg: transparent;
+  --t-row-hover: rgba(74,50,26,0.035);
+  --t-hover: rgba(74,50,26,0.035);
+  --t-ring: #8e7c66;
+  --t-tone-yellow: #7a5800;
+  --t-tone-red: #a3202f;
+  --t-btn-bg: #b04f2c;
+  --t-btn-fg: #ffffff;
+  --t-btn-hover: none;
+  --t-mark-fill: #b04f2c;
+  --mark-dot: #9a4325;
+  --mark-ai: #9a4325;
+  --clay: #b04f2c;
+  --t-on-word: #9a4325;
+  --studio-eyebrow: #9a4325;
+  --studio-number: #9a4325;
+  --studio-prose: #3d3124;
+  --studio-bar: #ede3d2;
+  --studio-bar-edge: rgba(74,50,26,0.08);
+  --studio-bar-lift: none;
+  --studio-btn-fill: #b04f2c;
+  --studio-btn-fg: #ffffff;
+  --studio-btn-glow: none;
+  --studio-field-fill: #fbf7f0;
+  --studio-field-edge: rgba(74,50,26,0.12);
+  --studio-field-lift: none;
+  --studio-row-fill: transparent;
+  --studio-row-edge: rgba(74,50,26,0.08);
+  --studio-row-sheen: none;
+  --studio-row-lift: none;
+  --studio-active-fill: rgba(176,79,44,0.08);
+  --studio-active-edge: rgba(176,79,44,0.7);
+  --studio-active-sheen: none;
+  --studio-active-lift: none;
+  --studio-card-fill: #fbf7f0;
+  --studio-card-edge: rgba(74,50,26,0.1);
+  --studio-sheet-fill: #fbf7f0;
+  --studio-sheet-edge: rgba(74,50,26,0.1);
+  
+
+  --studio-you-fill: rgba(0, 0, 0, 0.055);
+  --studio-you-edge: rgba(74,50,26,0.12);
+  --studio-tip-fill: #fbf7f0;
+  --studio-stage: #f5eee2;
+  --studio-dock-band: #ede3d2;
+  --studio-dock-rule: rgba(74,50,26,0.08);
+  --studio-box-fill: #fbf7f0;
+  --studio-box-edge: rgba(74,50,26,0.12);
+  --studio-box-lift: none;
+  --studio-strip-fill: #fbf7f0;
+  --studio-strip-head: #fbf7f0;
+  --studio-strip-edge: rgba(74,50,26,0.14);
+  --studio-strip-sheen: none;
+  --studio-strip-lift: none;
+  --edge-control: #8e7c66;
+  --face-fill: #fbf7f0;
+  --face-edge: rgba(74,50,26,0.14);
+  --face-fg: var(--t-mute);
+  --mark-frame: #8e7c66;
+  --ask-dot: #7d5a06;
+  --reg-fill: #fbf7f0;
+  --reg-on-fill: #1f1810;
+  --reg-on-fg: #fbf7f0;
+  --reg-on-edge: #1f1810;
+  --mark-gold-fill: #e0a51e;
+  --mark-gold-edge: #7d5a06;
+  --mark-gold-width: 0.75px;
+  --mark-gold-ping: #7d5a06;
+  --mark-gold-ping-a: 0.5;
+  --mark-gold-project-a: 0.42;
+  --work-arc: #b04f2c;
+  --work-arc-a: 0.92;
+  --work-track: 0.18;
+  --work-project-arc-a: 0.78;
+  --work-project-track: 0.15;
+  --fault-fill: #a3202f;
+  --open-dot-a: 0.62;
+  --theme-project-fg: #3d3124;
+  --theme-project-solid: #645240;
+  --theme-project-line: rgba(74,50,26,0.09);
+  --theme-door-fill: #1f1810;
+  --theme-door-fg: #fbf7f0;
+  --p-accent-soft: var(--studio-active-fill);
+  --theme-block: rgba(74,50,26,0.03);
+  --assistant-rim-1: rgba(176,79,44,0.5);
+  --assistant-rim-2: rgba(176,79,44,0.5);
+  --assistant-rim-3: rgba(176,79,44,0.5);
+  --assistant-rim-4: rgba(176,79,44,0.5);
+  --t-card-shadow: 0 0 0 1px rgba(0,0,0,0.10), 0 22px 56px -18px rgba(0,0,0,0.14);
+  --t-pane-shadow: 0 0 0 1px rgba(0,0,0,0.10), 0 22px 56px -18px rgba(0,0,0,0.14);
+  --t-group-shadow: 0 0 0 1px rgba(0,0,0,0.10), 0 22px 56px -18px rgba(0,0,0,0.14);
+  --t-row-shadow: 0 0 0 1px rgba(0,0,0,0.10), 0 22px 56px -18px rgba(0,0,0,0.14);
+  --studio-card-lift: 0 0 0 1px rgba(0,0,0,0.10), 0 22px 56px -18px rgba(0,0,0,0.14);
+  --studio-sheet-lift: 0 0 0 1px rgba(0,0,0,0.10), 0 22px 56px -18px rgba(0,0,0,0.14);
+  --studio-you-lift: 0 0 0 1px rgba(0,0,0,0.10), 0 22px 56px -18px rgba(0,0,0,0.14);
+  --t-sheen: none;
+  --t-frost-sheen: none;
+  --t-frost-edge: rgba(74,50,26,0.08);
+  --band-al-btn-fg: #ffffff;
+  --timeline-band: #fbf7f0;
+  --timeline-band-edge: rgba(74,50,26,0.1);
+  --timeline-band-hover: rgba(176,79,44,0.7);
+  --timeline-live: #b04f2c;
+  --timeline-next: var(--t-mute-2);
+  --timeline-done: #645240;
+  --timeline-wait: #7d5a06;
+  --lane-stage-card: #fbf7f0;
+  --lane-stage-edge: rgba(74,50,26,0.1);
+}

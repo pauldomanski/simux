@@ -1,0 +1,36 @@
+{
+  "schema": "dmux_models@1",
+  "claude": {
+    "tool": "Claude Code",
+    "readFrom": "2.1.283",
+    "models": [
+      { "id": "default", "label": "Default", "hint": "Claude Code chooses." },
+      { "id": "opus", "label": "Opus" },
+      { "id": "sonnet", "label": "Sonnet" },
+      { "id": "haiku", "label": "Haiku" }
+    ],
+    "commands": {
+      "status": ["auth", "status", "--json"],
+      "login": ["auth", "login", "--claudeai"],
+      "loginConsole": ["auth", "login", "--console"]
+    },
+    "permissionModes": { "ask": "default", "edits": "acceptEdits", "full": "bypassPermissions" }
+  },
+  "codex": {
+    "tool": "Codex",
+    "readFrom": "0.155.1",
+    "models": [
+      { "id": "default", "label": "Default", "hint": "Codex chooses." }
+    ],
+    "commands": {
+      "status": ["login", "status"],
+      "login": ["login"],
+      "loginDevice": ["login", "--device-auth"]
+    },
+    "permissionModes": {
+      "ask": ["-a", "on-request", "-s", "read-only"],
+      "edits": ["-a", "untrusted", "-s", "workspace-write"],
+      "full": ["-a", "never", "-s", "danger-full-access"]
+    }
+  }
+}

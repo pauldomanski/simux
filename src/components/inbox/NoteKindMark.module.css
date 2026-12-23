@@ -1,0 +1,42 @@
+/* The note kind's mark (components/inbox/NoteKindMark): a plate's square and a line in the kind's tone.
+ *
+ * TOKENS ONLY. The kind's own tone is not here: it is one token per kind in NoteKindMark's NOTE_KIND_TONES, set as the
+ * mark's colour, so the list a test checks against styles/tokens.css is the list the mark draws with. The resting tone
+ * below is a lane face's, for a kind with no tone of its own.
+ *
+ * Longhands only, the plate's own rule: no `background` shorthand.
+ */
+
+
+
+.mark {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  box-sizing: border-box;
+  line-height: 0;
+  color: var(--face-fg);
+}
+
+
+
+.ground {
+  overflow: hidden;
+  background-color: var(--face-fill);
+}
+
+.line {
+  position: absolute;
+  inset: 0;
+  display: block;
+  margin: auto;
+  line-height: 0;
+}
+
+.line > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}

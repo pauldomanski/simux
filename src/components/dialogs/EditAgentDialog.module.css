@@ -1,0 +1,48 @@
+
+
+
+/* The workspace and the launch line, read together: they are one block because
+ * reading them apart is exactly how an operator comes to believe the name they
+ * typed is what boots the seat. v2 rules it off rather than boxing it
+ * (`ov.ruled`, 14px above the rule), 12px between its rows. */
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* Shown, never offered. Not an input and not a disabled input: a greyed field is
+ * a promise that some other state would let you type in it. */
+.fixedValue {
+  font-size: var(--type-title);
+  color: var(--t-text);
+  word-break: break-word;
+}
+
+/* What the line resolves to, recomputed as the operator types. The label sits at
+ * the left edge and the value at the right, on one baseline, 12px apart.
+ *
+ * NOT CARRIED: the page fades the label to `opacity: .75`. --t-mute at .75 on
+ * the card ground (--t-popup) measures 4.00:1 in INK (src/lib/contrast.ts),
+ * under the 4.5:1 the contrast gate holds 9px text to. Since the card moved to
+ * the paper white on 2026-08-24 the PAPER figure is 5.45:1 and would now pass,
+ * but a fade carried in one register only is the --t-emblem defect wearing a
+ * new coat, so it stays off in both. Listed as owed in the round report. */
+.willRun {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* 8.5px on the page, down from 12px. */
+.willRunValue {
+  font-size: var(--type-caption-sm);
+  color: var(--t-text);
+  word-break: break-word;
+}
+
+
+

@@ -1,0 +1,315 @@
+/* THE ONE SHEET OVER THE CHAT CARD (the Hairline way, passed 14 Oct 2026; timeline-live.html `.sheet` and `.shd`). It
+ * lies over the whole chat card, in its own corners, on the deepest ground with a firmer edge (the timeline tokens in
+ * tokens.css, set in Ink and in Paper); a head 44 points high, then the body to the card's foot. It rises 10 points as
+ * it comes, by transform and opacity on the stage's entry length, and not at all under Reduce Motion. */
+
+.sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius-pane);
+  background: var(--timeline-sheet);
+  box-shadow: inset 0 0 0 1px var(--timeline-sheet-edge);
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+}
+
+.head {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  /* A size container, so a narrow chat card gives up the lane's name before any key (the rule at the foot). */
+  container: sheet-head / inline-size;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px 0 16px;
+  box-shadow: inset 0 -1px 0 var(--timeline-band-edge);
+}
+
+.mark {
+  /* A tile alone keeps its size; a browser's marker (a tile and a short project name, wave A step A5) may give way, so
+   * it never crowds the page's name or the Close key. */
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 30%;
+  display: inline-flex;
+  color: var(--t-text-2);
+}
+
+.name {
+  flex: none;
+  max-width: 40%;
+  font: 600 13.5px / 18px 'Inter Variable', Inter, system-ui, sans-serif;
+  color: var(--t-text);
+  white-space: normal;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+
+
+.address {
+  min-width: 0;
+  overflow: hidden;
+  font: 500 11px / 18px var(--font-mono);
+  color: var(--t-mute);
+  white-space: nowrap;
+}
+
+.address[data-lane-sheet-address-fit='none'] {
+  visibility: hidden;
+}
+
+/* BESIDE THE CHAT THE PAGE'S NAME IS ONE LINE, WHOLE OR NOT AT ALL (the browser beside the chat, 15 Nov 2026, ask ef3981;
+ * lib/stageHeadFit). The sheet beside the chat (./LaneSplit) may be as narrow as 400 points, where a title wrapped at 40%
+ * of the head ran past the head's 44 points and over the page bar. There the name is the part of the row that gives way,
+ * on its one line, and where it does not stand whole the head leaves it out (`data-lane-sheet-name-fit`, decided from
+ * its widths), its box keeping its room; the page bar under the head still reads the page. Over the chat card it is as
+ * before. */
+.sheet[data-lane-sheet-beside] > .head > .name {
+  flex: 0 1 auto;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* The mark there is the project marker's tile alone (browser/ProjectMarker.module.css), which never gives way. */
+.sheet[data-lane-sheet-beside] > .head > .mark {
+  flex: none;
+}
+
+.sheet[data-lane-sheet-beside] > .head > .name[data-lane-sheet-name-fit='none'] {
+  visibility: hidden;
+}
+
+.doors {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+
+
+
+.body {
+  position: absolute;
+  top: 44px;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.body > * {
+  flex: 1;
+  min-height: 0;
+}
+
+.blank {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 24px;
+  text-align: center;
+}
+
+.blankLead {
+  margin: 0;
+  font: 500 13px / 20px 'Inter Variable', Inter, system-ui, sans-serif;
+  color: var(--t-text-2);
+}
+
+.blankMore {
+  margin: 0;
+  font: 400 12px / 18px 'Inter Variable', Inter, system-ui, sans-serif;
+  color: var(--t-mute);
+}
+
+/* ---- ON THE DESIGN STAGE (lib/protoStage) ----
+ * The sheet fills the stage's place on the right edge to edge: no corners, no edge of its own, and no rise of its own,
+ * because the stage rises. Its head is the stage's one slim head, 56 points high on the column's own ground with the
+ * same hairline under it as the chat's head on its left (InboxScope.module.css `.panelHead`), so the two read as one
+ * line across the window: the way back first, a quiet rule, the page's mark and name, and the page's own doors at the
+ * right end. */
+.sheet.proto {
+  border-radius: 0;
+  box-shadow: none;
+  animation: none;
+}
+
+.protoHead {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  /* The head is a container, so a narrow stage gives up its quietest words first (components/kinds/page, `.changed`). */
+  container: proto-head / inline-size;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  /* Its lead is 12 points, or the room the design stage asks for while the inbox's handle stands out over its first
+   * points (components/terminal/Console.module.css, the column folded beside the page). */
+  padding: 0 14px 0 var(--proto-head-lead, 12px);
+  background: var(--t-side);
+  border-bottom: var(--hair) solid var(--t-line);
+}
+
+.proto > .body {
+  top: 56px;
+}
+
+
+
+.protoName {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: none;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.protoHead[data-proto-fit='none'] .protoWords {
+  display: none;
+}
+
+.protoGhost {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  visibility: hidden;
+  pointer-events: none;
+  white-space: normal;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+@keyframes laneSheetIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sheet {
+    animation: laneSheetIn var(--dur-lane-stage-in) var(--ease);
+  }
+}
+
+
+
+.slim {
+  bottom: auto;
+  height: 88px;
+}
+
+.gone {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0 16px;
+  font: 500 13px / 20px 'Inter Variable', Inter, system-ui, sans-serif;
+  color: var(--t-text-2);
+}
+
+/* ---- WHILE THE PAGE IS ON HIS OTHER SCREEN (lib/secondScreen) ----
+ * The stage folds behind the chat (components/terminal/Console `[data-proto-away]`) and this sheet keeps only its head's
+ * doors, as one slim line at the right end of the chat's own head, on the chat's ground: "On your other screen" and
+ * Bring back. The way back, the page's mark and its name stand down while the page is not here; the head sizes to its
+ * doors, so it is no container while it is a line. */
+[data-proto-away] .sheet.proto {
+  position: relative;
+  inset: auto;
+  overflow: visible;
+  background: transparent;
+}
+
+[data-proto-away] .sheet.proto > .protoHead {
+  position: relative;
+  container-type: normal;
+  background: transparent;
+  border-bottom: 0;
+}
+
+[data-proto-away] .protoHead > [data-proto-back],
+[data-proto-away] .protoHead > .mark,
+[data-proto-away] .protoHead > .name,
+[data-proto-away] .sheet.proto > .body {
+  display: none;
+}
+
+/* THE OPENED HEAD AS THE FOLDING INBOX PAGE DRAWS IT (13 Nov 2026, his rulings of 18:42Z and 20:32Z): the lane's own
+ * picture in its tile and its name, a quiet rule, then the kind's small mark just before the kind's word and time; the
+ * acts after it stay the quiet icon keys. */
+.whoPlate {
+  flex: none;
+  display: inline-flex;
+}
+
+.whoName {
+  flex: none;
+  max-width: 30%;
+  font: 650 var(--type-heading-sm) / 1.2 'Inter Variable', Inter, system-ui, sans-serif;
+  letter-spacing: var(--track-title);
+  color: var(--t-text);
+  overflow-wrap: break-word;
+}
+
+.whoRule {
+  flex: none;
+  width: 0;
+  height: 18px;
+  border-left: var(--hair) solid var(--t-line-2);
+}
+
+
+
+@container proto-head (max-width: 760px) {
+  .whoName,
+  .whoRule {
+    display: none;
+  }
+}
+
+/* THE SHEET OVER A CHAT CARD DOES THE SAME, WHILE ITS HEAD HOLDS A PAGE'S DOORS (the final sweep of 14 Nov 2026: at 1728
+ * points a read only page's head over the project chat, an agent's chat beside it, cut its Close key by 8 points). The
+ * lane's picture stays and names it; its name and rule step back, so Download, Copy, Save to folder and Close stand
+ * whole. A head with no doors of the page keeps the name. Plain container queries and :has(), which WebKit on macOS 13
+ * reads (Safari 16). */
+@container sheet-head (max-width: 760px) {
+  .head:has(> .doors > *) > .whoName,
+  .head:has(> .doors > *) > .whoRule {
+    display: none;
+  }
+}
+
+.whatName {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 450;
+  color: var(--t-text-2);
+}
+
+.whatGlyph {
+  flex: none;
+  display: inline-flex;
+}

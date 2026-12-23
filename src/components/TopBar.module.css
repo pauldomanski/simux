@@ -1,0 +1,435 @@
+
+
+
+/* Module-local mono face. Composed rather than repeated so the stack lives in
+ * exactly one place, and scoped so it cannot collide with another component. */
+.mono {
+  font-family: var(--font-mono);
+}
+
+.bar {
+  
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  /* The root grid already sizes this row; the explicit height keeps the bar
+   * correct if it is ever mounted outside that grid. Border-box means the 1px
+   * rule is inside the 46px, exactly as the grid row assumes. */
+  height: 46px;
+  padding: 0 14px;
+  background-color: var(--t-panel);
+  border-bottom: 1px solid var(--t-line);
+}
+
+
+
+.brand {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-self: stretch;
+  align-items: center;
+  gap: 12px;
+  padding-left: 0;
+  transform: translateX(var(--top-lead, 0px));
+  transition: transform var(--dur-layout) var(--ease);
+}
+
+:root:not([data-fullscreen]) .brand {
+  --top-lead: var(--mac-buttons-end);
+}
+
+.wordmark {
+  display: flex;
+  align-items: center;
+  color: var(--t-text);
+  pointer-events: none;
+}
+
+/* ALL MACS: a plain linear gradient on a 1px box, no blur, filter, glow or blend mode, so WebKit on macOS 13 draws it
+ * exactly as the newest does. */
+.sig {
+  position: absolute;
+  left: -14px;
+  right: -14px;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, var(--simux-si-1) 24%, var(--simux-si-2) 52%, var(--simux-si-3) 80%, transparent 100%);
+  pointer-events: none;
+}
+
+
+
+.sig {
+  background-repeat: no-repeat;
+  background-size: 0 0;
+}
+
+.sig::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: var(--sig-reach, 100%);
+  background: linear-gradient(90deg, transparent 0%, var(--simux-si-1) 24%, var(--simux-si-2) 52%, var(--simux-si-3) 80%, transparent 100%);
+  transform-origin: left center;
+  transform: scaleX(var(--sig-rest, 1));
+  animation: sigBreath var(--sig-period, 12s) ease-in-out infinite;
+}
+
+@keyframes sigBreath {
+  0% { transform: scaleX(var(--sig-rest, 1)); }
+  17% { transform: scaleX(calc(var(--sig-rest, 1) + (1 - var(--sig-rest, 1)) * 0.55)); }
+  31% { transform: scaleX(calc(var(--sig-rest, 1) + (1 - var(--sig-rest, 1)) * 0.3)); }
+  50% { transform: scaleX(1); }
+  66% { transform: scaleX(calc(var(--sig-rest, 1) + (1 - var(--sig-rest, 1)) * 0.45)); }
+  82% { transform: scaleX(calc(var(--sig-rest, 1) + (1 - var(--sig-rest, 1)) * 0.8)); }
+  100% { transform: scaleX(var(--sig-rest, 1)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sig::after { animation: none; }
+}
+
+.wordmark svg {
+  display: block;
+  height: 10.6px;
+  width: auto;
+}
+
+.spacer {
+  flex: 1;
+}
+
+/* ---- clock, the chat mode header's milled recess ----
+ *
+ * The clock sits in a slot cut into the bar: inset shadow, no border, the
+ * ground one step darker than the chrome around it (--t-side against the
+ * bar's --t-panel). This is the clock page's variant 1b at the chat mode
+ * header's numbers: a 25px slot at radius 6 where that page drew 22 at 5,
+ * and the chat mode header is the newer word. Digits 12.5px/600 tabular,
+ * local in t-text with UTC one step back in t-mute, zone words 8.5px/600 at
+ * 0.16em in t-mute-2, a 1px x 11px line between the readings, and the local
+ * colon in clay, blinking on the app's own second. What this replaced, both
+ * from this same day's first cut: three 12px hairlines framing a ruled pair
+ * at 13px, and before that a padded bordered box at 11px/650. */
+
+.slot {
+  composes: mono;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  height: 25px;
+  padding: 0 10px;
+  border-radius: var(--radius-control);
+  background: var(--t-side);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.34), inset 0 0 0 1px var(--t-line);
+}
+
+.group {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.digit {
+  font-size: var(--type-body-lg);
+  font-weight: 600;
+  /* Tabular figures: the minute must not shift the slot every time it ticks. */
+  font-variant-numeric: tabular-nums;
+  color: var(--t-text);
+}
+
+/* The blink is the page's own: clay, 1s step-end, the same cadence as the
+ * caret and the terminal cursor, so the whole surface ticks together. The
+ * animation moves opacity and never colour, so the audit reads the colon at
+ * its painted clay. */
+.colon {
+  font-size: var(--type-body-lg);
+  font-weight: 600;
+  color: var(--clay);
+  animation: clkBlink 1s step-end infinite;
+}
+
+@keyframes clkBlink {
+  0%, 50% { opacity: 1; }
+  50.01%, 100% { opacity: 0.18; }
+}
+
+/* THE COLON RESTS WHILE THE WINDOW IS HIDDEN OR NOT FOCUSED (speed pass, 14 Oct 2026; lib/windowAway sets the
+ * attribute). While the window is focused it blinks exactly as above. */
+:global(html[data-window-away]) .colon {
+  animation-play-state: paused;
+}
+
+
+
+:root[data-register='paper'] .colon {
+  color: var(--clay-deep);
+}
+
+/* The line between the readings, inside the slot: a filled 1px span on the
+ * page, kept as drawn. Aria-hidden in the markup for the reason the dock's
+ * rules are: furniture, not text. */
+.innerRule {
+  width: 1px;
+  height: 11px;
+  background: var(--t-line-2);
+}
+
+.utcTime {
+  font-size: var(--type-body-lg);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--t-mute);
+}
+
+.zone {
+  font-size: var(--type-caption-sm);
+  font-weight: 600;
+  letter-spacing: var(--track-caps);
+  color: var(--t-mute-2);
+}
+
+
+
+@media (max-width: 600px) {
+  .wordmark,
+  .sig {
+    display: none;
+  }
+}
+
+/* ---- the settings cog ---- */
+
+/* THE COG'S SLOT IS THE BAR'S OWN CHIP, the same 25px at radius 6 the mail
+ * slot uses, on the bar's one 16px gap: three controls, one rhythm, nothing
+ * riding on top of it. Icon only, so the padding closes to a near square.
+ * The design page gives it quiet ink and outline at rest, the rust outline
+ * and hover ink under the pointer, then the register fill when open. */
+.cog {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  height: 25px;
+  padding: 0 8px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-control);
+  background: var(--t-panel);
+  box-shadow: none;
+  color: var(--t-mute);
+  cursor: pointer;
+  /* The outline and fill ride the same transition as the register toggle. */
+  transition: color var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease),
+    background-color var(--dur-hover) var(--ease);
+}
+
+.cog:hover {
+  color: var(--t-text-2);
+  border-color: var(--clay);
+}
+
+.cogMark {
+  display: block;
+  flex: none;
+}
+
+
+
+.battery {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  height: 25px;
+  padding: 0 8px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-control);
+  background: var(--t-panel);
+  box-shadow: none;
+  color: var(--t-mute);
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease),
+    background-color var(--dur-hover) var(--ease);
+}
+
+.battery:hover {
+  color: var(--t-text-2);
+  border-color: var(--clay);
+}
+
+.batteryMark {
+  display: block;
+  flex: none;
+}
+
+/* The inbox drop's own stack: a transparent press-and-release backdrop at 50,
+ * the panel at 51, clamped inside the window. */
+.batteryVeil {
+  position: fixed;
+  inset: 0;
+  background: transparent;
+  z-index: 50;
+}
+
+.batteryDrop {
+  position: fixed;
+  z-index: 51;
+  
+
+  width: fit-content;
+  max-width: calc(100vw - 28px);
+  max-height: calc(100vh - 28px);
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-card);
+  
+
+  background-color: var(--t-surface);
+  border: 1px solid var(--t-line-2);
+  box-shadow: var(--t-shadow);
+  overflow: hidden auto;
+}
+
+/* The family eyebrow over each section, the drop head's own dress. */
+.batterySection {
+  flex: none;
+  padding: 8px 13px 5px;
+  font-size: var(--type-caption-lg);
+  font-weight: 600;
+  letter-spacing: var(--track-caps-xl);
+  color: var(--t-accent, var(--t-mute));
+  border-bottom: 1px solid var(--t-line);
+}
+
+
+
+.battery:active,
+.cog:active {
+  background: var(--t-btn-bg);
+  border-color: var(--t-btn-bg);
+  color: var(--t-btn-fg);
+  box-shadow: none;
+  transition-duration: var(--dur-press);
+}
+
+/* THE OPEN DOOR HOLDS THE FILL for as long as its drop or its sheet is on
+ * screen, so the bar always says which panel is the one he is looking at. */
+.battery[aria-expanded="true"],
+.cog[aria-expanded="true"] {
+  background: var(--t-btn-bg);
+  border-color: var(--t-btn-bg);
+  color: var(--t-btn-fg);
+  box-shadow: none;
+}
+
+/* The one shared foot under both family sections, the switcher's own foot
+ * grammar carried up to the drop. */
+.batteryFoot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 12px 8px;
+  font-size: var(--type-label);
+  letter-spacing: var(--track-label);
+  color: var(--t-mute);
+  border-top: 1px solid var(--t-line);
+}
+
+
+
+
+
+
+:root[data-look='studio'][data-register] .bar {
+  background: var(--studio-bar);
+  border-bottom-color: var(--studio-bar-edge);
+  box-shadow: var(--studio-bar-lift);
+}
+
+
+
+:root[data-look='studio'][data-register] .bar {
+  gap: 8px;
+  padding-right: 12px;
+}
+
+:root[data-look='studio'][data-register] .slot {
+  gap: 9px;
+  height: 28px;
+  padding: 0 12px;
+  background: var(--t-recess-bg);
+  box-shadow: var(--t-recess-shadow);
+}
+
+:root[data-look='studio'][data-register] .group {
+  gap: 0;
+  align-items: center;
+}
+
+:root[data-look='studio'][data-register] .digit,
+:root[data-look='studio'][data-register] .colon,
+:root[data-look='studio'][data-register] .utcTime,
+:root[data-look='studio'][data-register] .zone {
+  font-family: var(--font-mono);
+}
+
+:root[data-look='studio'][data-register] .digit {
+  font-size: var(--type-prose);
+  font-weight: 600;
+  letter-spacing: var(--track-name);
+  color: var(--t-text);
+}
+
+:root[data-look='studio'][data-register] .colon {
+  padding: 0 1px;
+  font-size: var(--type-prose);
+  color: var(--t-mute);
+}
+
+:root[data-look='studio'][data-register] .innerRule {
+  width: var(--hair);
+  height: 13px;
+}
+
+:root[data-look='studio'][data-register] .utcTime {
+  font-size: var(--type-title);
+  font-weight: 500;
+  color: var(--t-text-2);
+}
+
+:root[data-look='studio'][data-register] .zone {
+  margin-left: 9px;
+  font-size: var(--type-caption-sm);
+  font-weight: 500;
+  letter-spacing: var(--track-eyebrow-lg);
+  color: var(--t-mute-2);
+}
+
+:root[data-look='studio'][data-register] .cog {
+  width: 30px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: var(--studio-field-fill);
+  box-shadow: inset 0 0 0 var(--hair) var(--edge-control);
+  color: var(--t-mute);
+}
+
+:root[data-look='studio'][data-register] .cog:hover {
+  color: var(--t-text);
+  background: var(--t-hover);
+}
+
+:root[data-look='studio'][data-register] .cog:active,
+:root[data-look='studio'][data-register] .cog[aria-expanded="true"] {
+  color: var(--t-text);
+  background: var(--t-hover);
+  box-shadow: inset 0 0 0 var(--hair) var(--edge-control);
+}

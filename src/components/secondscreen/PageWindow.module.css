@@ -1,0 +1,96 @@
+/* THE PAGE'S OWN WINDOW, ON HIS OTHER SCREEN (components/secondscreen/PageWindow). The stage's own dress: one slim head
+ * on the side's ground with a hairline under it, the page edge to edge under it on the stage's ground. Its keys wear the
+ * stage head's door dress (components/kinds/page/Page.module.css). Tokens only. */
+.window {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+  background: var(--t-bg);
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+  animation: pageWindowIn var(--dur-lane-stage-in) var(--ease) both;
+}
+
+/* THE HEAD: the page's name on the left, its doors on the right, the stage head's height. */
+.head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 14px 8px 20px;
+  background: var(--t-side);
+  border-bottom: var(--hair) solid var(--t-line);
+}
+
+.name {
+  flex: 0 1 auto;
+  min-width: 0;
+  font: 600 13.5px / 18px 'Inter Variable', Inter, system-ui, sans-serif;
+  color: var(--t-text);
+  white-space: normal;
+  word-break: break-word;
+}
+
+.doors {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.back {
+  gap: 8px;
+}
+
+.chord {
+  padding: 0 5px;
+  border-radius: var(--radius-tag);
+  box-shadow: inset 0 0 0 1px var(--timeline-band-edge);
+  font: 500 10px / 16px var(--font-mono);
+  color: var(--t-mute);
+}
+
+/* THE PAGE, edge to edge under the head, scrolling inside itself. */
+.view {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--t-panel);
+}
+
+/* WAITING, OR HOME: one plain line in the middle of the window's ground. */
+.waiting {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--t-bg);
+}
+
+.waitingWords {
+  margin: 0;
+  font: 500 14px / 22px 'Inter Variable', Inter, system-ui, sans-serif;
+  color: var(--t-text-2);
+  text-align: center;
+}
+
+@keyframes pageWindowIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .window {
+    animation: none;
+  }
+}

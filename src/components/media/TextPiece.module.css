@@ -1,0 +1,74 @@
+/* A PIECE OF WRITING, in the gallery tile's own frame (2026-10-12). No new
+ * colour, size or font: every line below names the token it reads, and the
+ * tokens are the ones the chat's message body (ProjectChat.module.css .bubble)
+ * reads, so a piece is set in the face the app already reads in. */
+
+.frame {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  /* --t-panel is the tile frame's own ground (AskCard .tileFrame). */
+  background: var(--t-panel);
+}
+
+/* The frame in the hero of the full screen view: the caller sized it, the
+ * block scrolls inside it and sits at the same measure. */
+.frameFill {
+  position: absolute;
+  inset: 0;
+  align-items: flex-start;
+  overflow: auto;
+  padding: 18px;
+  box-sizing: border-box;
+}
+
+/* WHILE THE DOOR ANSWERS: a steady height and no words. Twelve lines of the
+ * block's own line height (font-size --type-prose, line-height 1.6). */
+.frameLoading {
+  min-height: calc(var(--type-prose) * 1.6 * 12 + 20px);
+}
+
+/* THE BLOCK. One fixed reading measure for every piece: about 62 characters,
+ * a `ch` width of the block's own face. The face is the chat bubble's:
+ *   font-size     --type-prose
+ *   line-height   1.6 (the bubble's)
+ *   color         --t-text
+ *   ground        --t-surface, edge --t-line (an inset hairline)
+ *   radius        --radius-sheet
+ * border-box, so the padding is outside the 62 characters and not inside them. */
+.block {
+  box-sizing: border-box;
+  flex: none;
+  width: calc(62ch + 28px);
+  max-width: 100%;
+  /* ABOUT FORTY LINES, THEN IT SCROLLS INSIDE ITS OWN TILE. */
+  max-height: calc(var(--type-prose) * 1.6 * 40 + 20px);
+  overflow-y: auto;
+  padding: 10px 14px;
+  border-radius: var(--radius-sheet);
+  background: var(--t-surface);
+  box-shadow: inset 0 0 0 1px var(--t-line);
+  font-size: var(--type-prose);
+  line-height: 1.6;
+  color: var(--t-text);
+  /* AS WRITTEN: breaks, blank lines and tabs kept, long words wrap. */
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+  word-break: break-word;
+}
+
+/* The same words as a sound tile's failure, set the way MediaTile's .refusal
+ * is (--type-label, --track-label, --t-accent-2) but in the flow of the frame,
+ * so the verdict keys under it stay where they are. */
+.refusal {
+  display: block;
+  padding: 14px;
+  text-align: center;
+  font-size: var(--type-label);
+  letter-spacing: var(--track-label);
+  color: var(--t-accent-2);
+}

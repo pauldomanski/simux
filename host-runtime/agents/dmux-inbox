@@ -1,0 +1,769 @@
+#!/usr/bin/env python3
+"""dmux-inbox: file notes in the DMUX inbox and read the answers.
+
+    dmux-inbox ask QUESTION [--option TEXT ...] [--body TEXT]   a decision (2 to 4 options) or a question
+        [--default N --deadline WHEN]                          a decision's default and when it is taken
+    dmux-inbox note HEADLINE [--body TEXT]                     an update
+    dmux-inbox file DRAFT                                      file a note written by hand
+    dmux-inbox check DRAFT                                     check a note without filing it (prints JSON)
+    dmux-inbox replies [--note FILE] [--new]                   the person's answers
+    dmux-inbox due [--wait]                                    decisions whose deadline passed unanswered
+    dmux-inbox ack REPLY | --all                               mark answers as read
+
+Every command takes --lane NAME; without it, the agent's own name from its
+launch is used. The rules a note must meet are in
+templates/inbox-convention.md, and this tool reads its limits from there.
+
+What it prints:
+- ask, note, file and replies are run by an agent from its own shell, so they
+  print plain text: ask, note and file print the filed note's path, and
+  replies prints the answers. With --json each prints exactly one JSON value
+  instead. A refusal in plain text is its sentence on stderr, one problem per
+  line after it, and exit 1.
+- due is run by the agent too and prints plain text the same way.
+- check and ack print exactly one JSON value on stdout, whatever their exit
+  code. A refusal is {"ok": false, "code": ..., "message": ...}. They take
+  --json too, and it changes nothing.
+- Nothing it prints depends on whether stdout is a terminal.
+"""
+
+import argparse
+import calendar
+import datetime
+import fcntl
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+
+sys.dont_write_bytecode = True
+
+
+def _agents_folder():
+    """This runtime's real folder, where dmuxrt.py, templates/ and models.json are.
+
+    The program may be started through a link or a copy in a bin folder, so the
+    folder is found from the resolved path: this program's own folder, or the
+    agents folder beside a bin folder.
+    """
+    here = os.path.dirname(os.path.realpath(__file__))
+    for folder in (here, os.path.join(here, os.pardir, "agents")):
+        if os.path.isfile(os.path.join(folder, "dmuxrt.py")):
+            return os.path.normpath(folder)
+    return here
+
+
+sys.path.insert(0, _agents_folder())
+import dmuxrt  # noqa: E402
+from dmuxrt import Refusal  # noqa: E402
+
+dmuxrt.entry(__file__)
+
+CONVENTION = os.path.join(dmuxrt.HERE, "templates", "inbox-convention.md")
+TYPES = ("decision", "qa", "bullets")
+KEYS = ("lane", "asked", "type", "question", "options", "supersedes", "default", "deadline")
+# The line due adds to a decision's front matter when it takes the default. The
+# card says the agent took it only when this line is there, so nobody else
+# writes it.
+TAKEN = "defaulted"
+DEADLINE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?Z$")
+FROM_NOW = re.compile(r"^(\d{1,5})(m|h|d)$")
+UNIT_SECONDS = {"m": 60, "h": 3600, "d": 86400}
+# How often due --wait looks again, in seconds.
+WAIT_STEP = 5
+ASKED = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?Z$")
+STEM = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+# An answer's name: the note's stem, -reply-, the minute, and a number when a
+# second answer came in the same minute.
+REPLY = re.compile(r"^(?P<stem>.+)-reply-(?P<stamp>\d{8}T\d{4}Z)(?:-(?P<n>\d{1,2}))?\.md$")
+OPTION = re.compile(r"^\s+-\s+(.+?)\s*$")
+KEY_LINE = re.compile(r"^([A-Za-z_][A-Za-z0-9_-]*):(.*)$")
+JSON_ALWAYS = ("check", "ack")
+
+
+def limits():
+    """The numbers in the convention's limits block."""
+    with open(CONVENTION, encoding="utf-8") as handle:
+        text = handle.read()
+    block = re.search(r"```limits\n(.*?)```", text, re.S)
+    values = {}
+    for line in (block.group(1) if block else "").splitlines():
+        key, _, value = line.partition(":")
+        if value.strip().isdigit():
+            values[key.strip()] = int(value.strip())
+    needed = ("head_lines", "body_bytes", "question_chars", "option_chars", "options_min", "options_max",
+              "note_stem_chars", "lane_chars", "deadline_min_minutes", "deadline_max_days")
+    missing = [key for key in needed if key not in values]
+    if missing:
+        raise Refusal("convention_broken", "The inbox convention is missing its limits: %s." % ", ".join(missing))
+    return values
+
+
+def field(lines, key):
+    """A front matter value, read the way DMUX's inbox reader reads it: the first line with the key."""
+    prefix = key + ":"
+    for line in lines:
+        if line.startswith(prefix):
+            return line[len(prefix):].lstrip(" \t\r\v\f")
+    return ""
+
+
+def check_name(name, limit):
+    problems = []
+    if not name.endswith(".md"):
+        problems.append("A note's file name ends in .md.")
+        return problems
+    stem = name[:-3]
+    if not STEM.match(stem):
+        problems.append("A note's file name uses letters, digits, dots, dashes and underscores, and starts with a"
+                        " letter or digit.")
+    if ".." in stem:
+        problems.append("A note's file name can't hold two dots in a row.")
+    if len(stem) > limit["note_stem_chars"]:
+        problems.append("A note's file name is at most %d characters before .md." % limit["note_stem_chars"])
+    if REPLY.match(name):
+        problems.append("A note's file name can't look like an answer's.")
+    return problems
+
+
+def utc_time(value):
+    """A deadline in the convention's form as epoch seconds, or None."""
+    match = DEADLINE.match(value or "")
+    if not match:
+        return None
+    parts = [int(part or 0) for part in match.groups()]
+    try:
+        moment = datetime.datetime(*parts, tzinfo=datetime.timezone.utc)
+    except ValueError:
+        return None
+    return calendar.timegm(moment.utctimetuple())
+
+
+def deadline_stamp(epoch):
+    """The deadline as the note writes it, to the minute: 2026-10-15T13:00Z."""
+    return datetime.datetime.fromtimestamp(epoch, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
+
+
+def deadline_problem(epoch, now, limit):
+    """Why this deadline is refused, in one sentence, or None."""
+    least, most = limit["deadline_min_minutes"], limit["deadline_max_days"]
+    if epoch <= now:
+        return "The deadline has already passed; give one in the future."
+    if epoch - now < least * 60:
+        return "The deadline is under %d minutes away; give the person at least %d minutes." % (least, least)
+    if epoch - now > most * 86400:
+        return "The deadline is more than %d days away; give one within %d days." % (most, most)
+    return None
+
+
+def read_options(fm):
+    """The options under options:, and whether a line under it is broken."""
+    if "options:" not in fm:
+        return [], False
+    options = []
+    for line in fm[fm.index("options:") + 1:]:
+        if line.strip() == "":
+            continue
+        if not re.match(r"^\s", line):
+            break
+        item = OPTION.match(line)
+        if not item:
+            return [], True
+        options.append(item.group(1))
+    return options, False
+
+
+def check(text, lane, name=None, now=None):
+    """Every problem DMUX's reader or card would have with this note, and what it would draw."""
+    limit = limits()
+    now = dmuxrt.now() if now is None else now
+    problems = []
+    raw = text.encode("utf-8")
+    if len(raw) > limit["body_bytes"]:
+        problems.append("The note is %d bytes; the most SIMUX shows at once is %d." % (len(raw), limit["body_bytes"]))
+    if "\r" in text or "\0" in text:
+        problems.append("The note has carriage returns or NUL characters; use plain new lines.")
+    lines = text.split("\n")
+    parsed = {"lane": None, "asked": None, "type": None, "question": None, "options": [], "supersedes": None,
+              "default": None, "deadline": None}
+    if name is not None:
+        problems.extend(check_name(name, limit))
+    if lines[0] != "---":
+        problems.append("A note opens with a --- line.")
+        return problems, parsed
+    closing = next((i for i in range(1, len(lines)) if lines[i].startswith("---")), None)
+    if closing is None or lines[closing] != "---":
+        problems.append("The front matter never closes with a --- line.")
+        return problems, parsed
+    if closing >= limit["head_lines"]:
+        problems.append("The front matter must close within %d lines." % limit["head_lines"])
+    fm = lines[1:closing]
+    # Every front matter line is a key at the start of its line or an option
+    # under options:, with nothing after it and no quotes around a value. That
+    # is what keeps the app's readers, which differ on indents, spaces and
+    # quotes, reading the same note from every line this checker passes.
+    seen = []
+    in_options = False
+    for number, line in enumerate(fm, start=2):
+        if line.strip() == "":
+            continue
+        if line != line.rstrip():
+            problems.append("Line %d of the front matter ends in spaces." % number)
+        match = KEY_LINE.match(line)
+        if match:
+            key, value = match.group(1), match.group(2).strip()
+            # The app's host side reader skips only spaces and tabs before a
+            # value; any other space would stay in what it shows.
+            after = match.group(2).lstrip(" \t")
+            if after != after.lstrip():
+                problems.append("Line %d of the front matter starts its value with a space SIMUX can't read." % number)
+            in_options = key == "options"
+            if key == TAKEN:
+                problems.append("%s is written by dmux-inbox due when it takes the default, never in a note." % key)
+            elif key not in KEYS:
+                problems.append("%s isn't a key this convention uses." % key)
+            elif key in seen:
+                problems.append("%s appears twice." % key)
+            seen.append(key)
+            if key == "options" and value:
+                problems.append("options: stands alone on its line, with each option on its own line under it.")
+            elif len(value) > 1 and value[0] == value[-1] and value[0] in "\"'":
+                problems.append("Write %s without quotes around it." % key)
+            continue
+        if in_options and OPTION.match(line):
+            continue
+        problems.append("Line %d of the front matter is neither a key nor an option under options:." % number)
+    for key in ("lane", "asked", "type", "question", "supersedes", "default", "deadline"):
+        value = field(fm, key).strip()
+        parsed[key] = value or None
+    if parsed["lane"] != lane:
+        problems.append("lane must be %s, the agent filing it." % lane)
+    if not parsed["asked"] or not ASKED.match(parsed["asked"]):
+        problems.append("asked must be a UTC time like 2026-09-26T10:40:12Z.")
+    kind = (parsed["type"] or "").lower()
+    if kind not in TYPES:
+        problems.append("type must be decision, qa or bullets.")
+    question = parsed["question"] or ""
+    if not question:
+        problems.append("question must say the question, or the update's headline.")
+    elif len(question) > limit["question_chars"]:
+        problems.append("question is at most %d characters." % limit["question_chars"])
+    if parsed["supersedes"]:
+        for target in parsed["supersedes"].split(","):
+            if check_name(target.strip(), limit):
+                problems.append("supersedes names a note by its file name.")
+                break
+    has_options = "options:" in fm
+    if kind == "decision":
+        options, broken = read_options(fm)
+        if broken:
+            problems.append("Each option is its own line, indented, starting with a dash.")
+            options = []
+        parsed["options"] = options
+        if not (limit["options_min"] <= len(options) <= limit["options_max"]):
+            problems.append("A decision offers %d to %d options under options:." % (
+                limit["options_min"], limit["options_max"]))
+        if any(len(option) > limit["option_chars"] for option in options):
+            problems.append("Each option is at most %d characters." % limit["option_chars"])
+        if len(set(option.lower() for option in options)) != len(options):
+            problems.append("Each option says something different.")
+    elif has_options or any(line.startswith("options:") for line in fm):
+        problems.append("Only a decision has options.")
+    problems.extend(terms_problems(parsed, kind, now, limit))
+    if kind:
+        parsed["type"] = kind
+    return problems, parsed
+
+
+def terms_problems(parsed, kind, now, limit):
+    """What is wrong with a note's default and deadline: both or neither, on a decision only."""
+    default, deadline = parsed["default"], parsed["deadline"]
+    if default is None and deadline is None:
+        return []
+    if kind != "decision":
+        return ["Only a decision has a default and a deadline."]
+    if default is None or deadline is None:
+        return ["A default and a deadline go together: give both or neither."]
+    problems = []
+    count = len(parsed["options"])
+    if not default.isdigit() or not 1 <= int(default) <= max(count, 1):
+        problems.append("default is the number of one of the options, counted from 1.")
+    else:
+        parsed["default"] = int(default)
+    epoch = utc_time(deadline)
+    if epoch is None:
+        problems.append("deadline must be a UTC time like 2026-10-15T13:00Z.")
+    else:
+        problem = deadline_problem(epoch, now, limit)
+        if problem:
+            problems.append(problem)
+    return problems
+
+
+def resolve_lane(given):
+    lane = given or os.environ.get("DMUX_AGENT")
+    if not lane and os.environ.get("TMUX"):
+        try:
+            lane = subprocess.run(["tmux", "display-message", "-p", "#S"], capture_output=True, text=True,
+                                  timeout=5).stdout.strip()
+        except (OSError, subprocess.SubprocessError):
+            lane = None
+    if not lane:
+        raise Refusal("no_lane", "SIMUX doesn't know which agent is filing. Run it with --lane NAME.")
+    return dmuxrt.check_lane(lane)
+
+
+def lane_dir(lane):
+    return os.path.join(dmuxrt.answers_root(), lane)
+
+
+def slug(text):
+    words = re.findall(r"[a-z0-9]+", text.lower())
+    out = ""
+    for word in words:
+        candidate = (out + "-" + word) if out else word
+        if len(candidate) > 60:
+            break
+        out = candidate
+    return out or "note"
+
+
+def file_note(text, lane, stem_hint, now=None):
+    """Check and file a note atomically, never over another file. Returns the path."""
+    limit = limits()
+    now = dmuxrt.now() if now is None else now
+    stamp = datetime.datetime.fromtimestamp(now, datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    base = ("%s-%s" % (stamp, stem_hint))[:limit["note_stem_chars"] - 3].rstrip("-.")
+    problems, parsed = check(text, lane, base + ".md", now)
+    if problems:
+        raise Refusal("note_refused", "The note wasn't filed: " + " ".join(problems), problems=problems)
+    folder = dmuxrt.ensure_dir(lane_dir(lane))
+    temporary = os.path.join(folder, ".dmux-tmp-%d" % os.getpid())
+    with open(temporary, "w", encoding="utf-8", newline="\n") as handle:
+        handle.write(text)
+        handle.flush()
+        os.fsync(handle.fileno())
+    os.chmod(temporary, 0o644)
+    try:
+        for number in range(1, 60):
+            name = base + (".md" if number == 1 else "-%d.md" % number)
+            path = os.path.join(folder, name)
+            try:
+                os.link(temporary, path)
+                return path, name, parsed
+            except FileExistsError:
+                continue
+        raise Refusal("name_taken", "Too many notes with the same name were filed this second.")
+    finally:
+        os.unlink(temporary)
+
+
+def front(lane, kind, question, options=None, default=None, deadline=None):
+    lines = ["---", "lane: " + lane, "asked: " + dmuxrt.utc_stamp(), "type: " + kind, "question: " + question]
+    if default is not None:
+        lines.append("default: %d" % default)
+        lines.append("deadline: " + deadline)
+    if options:
+        lines.append("options:")
+        lines.extend("  - " + option for option in options)
+    lines.append("---")
+    return "\n".join(lines) + "\n"
+
+
+def one_line(text, what):
+    text = (text or "").strip()
+    if not text or "\n" in text or "\r" in text:
+        raise Refusal("bad_text", "%s is one line of text." % what)
+    return text
+
+
+def report(path, name, lane, parsed, as_json):
+    if as_json:
+        dmuxrt.emit({"ok": True, "path": path, "file": name, "lane": lane, "type": parsed["type"],
+                     "question": parsed["question"], "options": parsed["options"],
+                     "default": parsed["default"], "deadline": parsed["deadline"]})
+    else:
+        sys.stdout.write(path + "\n")
+    return 0
+
+
+def ask_deadline(given, now):
+    """--deadline as epoch seconds, rounded up to the whole minute: 30m, 2h, 1d or a UTC time."""
+    given = (given or "").strip()
+    relative = FROM_NOW.match(given)
+    if relative:
+        epoch = now + int(relative.group(1)) * UNIT_SECONDS[relative.group(2)]
+    else:
+        epoch = utc_time(given)
+    if epoch is None:
+        raise Refusal("bad_deadline", "--deadline is a time from now like 30m, 2h or 1d, or a UTC time like"
+                                      " 2026-10-15T13:00Z.")
+    return -(-epoch // 60) * 60
+
+
+def cmd_ask(args):
+    lane = resolve_lane(args.lane)
+    question = one_line(args.question, "The question")
+    options = [one_line(option, "Each option") for option in (args.option or [])]
+    kind = "decision" if options else "qa"
+    default = deadline = None
+    now = dmuxrt.now()
+    if (args.default is None) != (args.deadline is None):
+        raise Refusal("default_alone", "A default and a deadline go together: give both --default and"
+                                       " --deadline, or neither.")
+    if args.default is not None:
+        if not options:
+            raise Refusal("default_alone", "Only a decision has a default and a deadline: give two to four"
+                                           " --option choices too.")
+        if not args.default.isdigit() or not 1 <= int(args.default) <= len(options):
+            raise Refusal("bad_default", "--default is the number of one of the options, from 1 to %d."
+                          % len(options))
+        epoch = ask_deadline(args.deadline, now)
+        problem = deadline_problem(epoch, now, limits())
+        if problem:
+            raise Refusal("bad_deadline", problem)
+        default, deadline = int(args.default), deadline_stamp(epoch)
+    body = (args.body or question).strip() + "\n"
+    text = front(lane, kind, question, options, default, deadline) + body
+    path, name, parsed = file_note(text, lane, slug(question), now)
+    return report(path, name, lane, parsed, args.json)
+
+
+def cmd_note(args):
+    lane = resolve_lane(args.lane)
+    headline = one_line(args.headline, "The headline")
+    body = (args.body or headline).strip() + "\n"
+    text = front(lane, "bullets", headline) + body
+    path, name, parsed = file_note(text, lane, slug(headline))
+    return report(path, name, lane, parsed, args.json)
+
+
+def read_draft(path):
+    # newline="" keeps a carriage return as it is on disk, so the checker sees
+    # the bytes the app's reader will see rather than lines Python tidied.
+    try:
+        with open(path, encoding="utf-8", newline="") as handle:
+            return handle.read()
+    except (OSError, UnicodeDecodeError):
+        raise Refusal("no_draft", "SIMUX couldn't read the draft %s." % path)
+
+
+def complete(text, lane):
+    """Add the lane and the time to a hand written draft that leaves them out."""
+    lines = text.split("\n")
+    if lines and lines[0] == "---":
+        closing = next((i for i in range(1, len(lines)) if lines[i].startswith("---")), None)
+        if closing is not None:
+            fm = lines[1:closing]
+            extra = []
+            if not any(line.startswith("lane:") for line in fm):
+                extra.append("lane: " + lane)
+            if not any(line.startswith("asked:") for line in fm):
+                extra.append("asked: " + dmuxrt.utc_stamp())
+            lines = lines[:1] + extra + lines[1:]
+    return "\n".join(lines)
+
+
+def cmd_file(args):
+    lane = resolve_lane(args.lane)
+    text = complete(read_draft(args.draft), lane)
+    _problems, parsed = check(text, lane)
+    hint = args.name or slug(parsed.get("question") or os.path.basename(args.draft))
+    if not re.match(r"^[a-z0-9][a-z0-9-]*$", hint):
+        raise Refusal("bad_name", "A note name uses lowercase letters, digits and dashes.")
+    path, name, parsed = file_note(text, lane, hint)
+    return report(path, name, lane, parsed, args.json)
+
+
+def cmd_check(args):
+    lane = resolve_lane(args.lane)
+    problems, parsed = check(read_draft(args.draft), lane, args.name)
+    result = {"ok": not problems, "problems": problems, "parsed": parsed}
+    if problems:
+        result.update(code="note_refused", message="SIMUX's inbox wouldn't file this note: " + " ".join(problems))
+    dmuxrt.emit(result)
+    return 0 if not problems else 1
+
+
+def seen_path(lane):
+    return os.path.join(lane_dir(lane), "replies", ".dmux-seen.json")
+
+
+def seen(lane):
+    value = dmuxrt.read_json(seen_path(lane), [])
+    return set(value) if isinstance(value, list) else set()
+
+
+def replies(lane):
+    folder = os.path.join(lane_dir(lane), "replies")
+    try:
+        names = sorted(os.listdir(folder))
+    except OSError:
+        return []
+    out = []
+    for name in names:
+        match = REPLY.match(name)
+        if not match:
+            continue
+        try:
+            with open(os.path.join(folder, name), encoding="utf-8") as handle:
+                text = handle.read()
+        except (OSError, UnicodeDecodeError):
+            continue
+        answer = text
+        lines = text.split("\n")
+        if lines and lines[0] == "---":
+            closing = next((i for i in range(1, len(lines)) if lines[i] == "---"), None)
+            if closing is not None:
+                answer = "\n".join(lines[closing + 1:])
+        # DMUX ends the file with one new line after the person's words; the
+        # words themselves are kept to the character.
+        if answer.endswith("\n"):
+            answer = answer[:-1]
+        out.append({"reply": name, "note": match.group("stem") + ".md", "stamp": match.group("stamp"),
+                    "path": os.path.join(folder, name), "answer": answer})
+    return out
+
+
+def taken_notes(lane):
+    """The notes whose default due has taken, by file name."""
+    return {terms["note"] for terms in decisions(lane) if terms["taken"]}
+
+
+def cmd_replies(args):
+    lane = resolve_lane(args.lane)
+    rows = replies(lane)
+    done = seen(lane)
+    taken = taken_notes(lane)
+    for row in rows:
+        row["read"] = row["reply"] in done
+        # Due takes a default only while a note has no answer, so every answer
+        # to a note whose default was taken came after it.
+        row["late"] = row["note"] in taken
+    if args.note:
+        rows = [row for row in rows if row["note"] == args.note]
+    if args.new:
+        rows = [row for row in rows if not row["read"]]
+    if args.json:
+        dmuxrt.emit({"ok": True, "lane": lane, "replies": rows})
+        return 0
+    if not rows:
+        sys.stdout.write("No answers yet.\n")
+    for row in rows:
+        late = ", late: you already took the default" if row["late"] else ""
+        sys.stdout.write("Answer to %s (%s%s):\n%s\n\n" % (row["note"], row["stamp"], late, row["answer"]))
+    return 0
+
+
+def head_lines(text):
+    """The front matter's lines and the index of its closing --- line, or None."""
+    lines = text.split("\n")
+    if not lines or lines[0] != "---":
+        return None
+    closing = next((i for i in range(1, len(lines)) if lines[i] == "---"), None)
+    return None if closing is None else (lines, closing)
+
+
+def decisions(lane):
+    """This agent's decisions that carry a default and a deadline, read off their own front matter.
+
+    A note that is moot, or that a later note supersedes, is no longer waiting
+    on the person and is left out.
+    """
+    folder = lane_dir(lane)
+    try:
+        names = sorted(name for name in os.listdir(folder) if name.endswith(".md") and not name.startswith("."))
+    except OSError:
+        return []
+    rows, superseded = [], set()
+    for name in names:
+        path = os.path.join(folder, name)
+        try:
+            with open(path, encoding="utf-8") as handle:
+                text = handle.read()
+        except (OSError, UnicodeDecodeError):
+            continue
+        head = head_lines(text)
+        if head is None:
+            continue
+        fm = head[0][1:head[1]]
+        for target in field(fm, "supersedes").split(","):
+            superseded.add(target.strip())
+        if field(fm, "type").strip().lower() != "decision" or field(fm, "moot").strip():
+            continue
+        options, broken = read_options(fm)
+        default, deadline = field(fm, "default").strip(), utc_time(field(fm, "deadline").strip())
+        if broken or not default.isdigit() or not 1 <= int(default) <= len(options) or deadline is None:
+            continue
+        rows.append({"note": name, "path": path, "question": field(fm, "question").strip(),
+                     "default": int(default), "option": options[int(default) - 1], "deadline": deadline,
+                     "taken": field(fm, TAKEN).strip() or None})
+    return [row for row in rows if row["note"] not in superseded]
+
+
+def answered_notes(lane):
+    return {row["note"] for row in replies(lane)}
+
+
+def lock(lane):
+    """Hold this agent's due lock until the returned file is closed, so a default is taken once."""
+    folder = dmuxrt.ensure_dir(lane_dir(lane))
+    handle = open(os.path.join(folder, ".dmux-due.lock"), "a")
+    fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
+    return handle
+
+
+def record_taken(path, stamp):
+    """Add the defaulted line to a note's front matter, in one rename, keeping its time and mode.
+
+    The time is kept because the app lists notes by it; the card reads the line.
+    """
+    with open(path, encoding="utf-8", newline="") as handle:
+        text = handle.read()
+    lines, closing = head_lines(text)
+    lines.insert(closing, "%s: %s" % (TAKEN, stamp))
+    status = os.stat(path)
+    temporary = os.path.join(os.path.dirname(path), ".dmux-due-tmp-%d" % os.getpid())
+    try:
+        with open(temporary, "w", encoding="utf-8", newline="") as handle:
+            handle.write("\n".join(lines))
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.chmod(temporary, status.st_mode & 0o777)
+        os.utime(temporary, ns=(status.st_atime_ns, status.st_mtime_ns))
+        os.replace(temporary, path)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
+
+
+def take_due(lane, now):
+    """Take the default of every unanswered decision whose deadline has passed, each once.
+
+    Under the lock the notes and the answers are read again, so of two callers
+    at once only the first records a default, and an answer that is there when
+    it looks wins over the default.
+    """
+    handle = lock(lane)
+    try:
+        answered = answered_notes(lane)
+        out = []
+        for row in decisions(lane):
+            if row["taken"] or row["note"] in answered or row["deadline"] > now:
+                continue
+            row["taken"] = dmuxrt.utc_stamp(now)
+            record_taken(row["path"], row["taken"])
+            out.append(row)
+        return out
+    finally:
+        handle.close()
+
+
+def waiting(lane):
+    """The decisions still waiting on the person: unanswered, default not taken."""
+    answered = answered_notes(lane)
+    return [row for row in decisions(lane) if not row["taken"] and row["note"] not in answered]
+
+
+def pause(seconds):
+    time.sleep(seconds)
+
+
+def due_row(row):
+    return {"note": row["note"], "question": row["question"], "deadline": deadline_stamp(row["deadline"]),
+            "default": row["default"], "option": row["option"], "taken": row["taken"]}
+
+
+def cmd_due(args):
+    lane = resolve_lane(args.lane)
+    before = {row["reply"] for row in replies(lane)}
+    while True:
+        now = dmuxrt.now()
+        taken = take_due(lane, now)
+        arrived = sorted({row["note"] for row in replies(lane) if row["reply"] not in before})
+        left = waiting(lane)
+        if taken or arrived or not args.wait or not left:
+            break
+        upcoming = min(row["deadline"] for row in left)
+        pause(max(1, min(WAIT_STEP, upcoming - now)))
+    following = min((row["deadline"] for row in left), default=None)
+    if args.json:
+        dmuxrt.emit({"ok": True, "lane": lane, "due": [due_row(row) for row in taken], "answered": arrived,
+                     "next": deadline_stamp(following) if following is not None else None})
+        return 0
+    for row in taken:
+        sys.stdout.write("No answer to %s by %s, so take the default and go on with option %d: %s\n" % (
+            row["note"], deadline_stamp(row["deadline"]), row["default"], row["option"]))
+    for note in arrived:
+        sys.stdout.write("An answer to %s came in. Read it with: %s replies --note %s\n" % (
+            note, dmuxrt.program("dmux-inbox"), note))
+    if not taken and not arrived:
+        if following is None:
+            sys.stdout.write("Nothing is due, and no decision is waiting on a deadline.\n")
+        else:
+            sys.stdout.write("Nothing is due. The next deadline is %s.\n" % deadline_stamp(following))
+    return 0
+
+
+def cmd_ack(args):
+    lane = resolve_lane(args.lane)
+    names = {row["reply"] for row in replies(lane)}
+    if args.all:
+        marked = names
+    else:
+        if not args.reply or os.path.basename(args.reply) not in names:
+            raise Refusal("no_reply", "There's no answer called %s." % (args.reply or ""))
+        marked = {os.path.basename(args.reply)}
+    done = seen(lane) | marked
+    dmuxrt.write_json_atomic(seen_path(lane), sorted(done), 0o600)
+    dmuxrt.emit({"ok": True, "lane": lane, "read": sorted(marked)})
+    return 0
+
+
+def main(argv):
+    parser = dmuxrt.Parser(prog="dmux-inbox", description=__doc__,
+                           formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = parser.add_subparsers(dest="command")
+    ask = sub.add_parser("ask")
+    ask.add_argument("question")
+    ask.add_argument("--option", action="append")
+    ask.add_argument("--body")
+    ask.add_argument("--default")
+    ask.add_argument("--deadline")
+    note = sub.add_parser("note")
+    note.add_argument("headline")
+    note.add_argument("--body")
+    filing = sub.add_parser("file")
+    filing.add_argument("draft")
+    filing.add_argument("--name")
+    checking = sub.add_parser("check")
+    checking.add_argument("draft")
+    checking.add_argument("--name")
+    listing = sub.add_parser("replies")
+    listing.add_argument("--note")
+    listing.add_argument("--new", action="store_true")
+    ack = sub.add_parser("ack")
+    ack.add_argument("reply", nargs="?")
+    ack.add_argument("--all", action="store_true")
+    due = sub.add_parser("due")
+    due.add_argument("--wait", action="store_true")
+    for command in (ask, note, filing, checking, listing, ack, due):
+        command.add_argument("--lane")
+        command.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    handlers = {"ask": cmd_ask, "note": cmd_note, "file": cmd_file, "check": cmd_check,
+                "replies": cmd_replies, "ack": cmd_ack, "due": cmd_due}
+    if args.command not in handlers:
+        raise dmuxrt.usage_refusal(parser)
+    return handlers[args.command](args)
+
+
+def plain(argv):
+    """Does this command line speak plain text? Every verb but check and ack, without --json."""
+    return (argv[0] if argv else "") not in JSON_ALWAYS and "--json" not in argv
+
+
+if __name__ == "__main__":
+    dmuxrt.run_main(main, plain)

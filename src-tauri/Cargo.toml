@@ -1,0 +1,95 @@
+[package]
+name = "dmux"
+description = "SIMUX: a macOS workbench for Claude Code and Codex agents."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+autobins = false
+
+[[bin]]
+name = "dmux"
+path = "src/app.rs"
+
+[build-dependencies]
+tauri-build = { version = "2.6.3", features = [] }
+
+[dependencies]
+# All PTY and status logic lives in the plain library so it compiles and tests
+# on Linux. This crate is the thin macOS shell around it: commands, events,
+# window. Nothing here may grow logic of its own.
+dmux-pty = { path = "../crates/dmux-pty" }
+dmux-presence = { path = "../crates/dmux-presence" }
+# Operator's browser tabs (2026-09-26): what a tab may load, what its new windows
+# become, which webviews read the asset protocol, and the WebKit calls tauri
+# does not wrap. See crates/dmux-webtab.
+dmux-webtab = { path = "../crates/dmux-webtab" }
+# The gallery's reveal hands a file's bytes over IPC as base64, because a Tauri
+# argument that is not the whole payload is JSON and a JSON array of thirty
+# million numbers is four times the size of the film it carries. Already in this
+# workspace's lock file at 0.22.1 through tauri's own reqwest, so it is a name
+# added here rather than a crate added to the build.
+base64 = "0.22"
+serde.workspace = true
+serde_json.workspace = true
+# `unstable` is tauri's multiwebview, and nothing else: `Window::add_child` is
+# how a browser tab is a real WebKit view laid over its pane (browser tabs,
+# stage 1). It adds no dependency; it un-gates the child webview API.
+tauri = { version = "2.11.5", features = ["protocol-asset", "unstable"] }
+# DMUX's own asset protocol (src/assetguard.rs) is tauri's, ported, with one
+# question added: which webview is asking. These four are what tauri's own copy
+# uses, all already in this workspace's lock file through tauri itself.
+getrandom = "0.3"
+http = "1"
+http-range = "0.1"
+percent-encoding = "2"
+tauri-plugin-dialog = "2.7.2"
+tauri-plugin-fs = "2.5.1"
+tauri-plugin-opener = "2.5.4"
+# THE IN APP UPDATER (ask 3c9f7c, 26 Oct 2026), the public edition's only: SIMUX finds its own new version, downloads it
+# in the background and offers Restart to update. Pinned exactly: 2.12.0 is the newest line that asks tauri ^2.10 and
+# reqwest ^0.13, which this lock already carries (2.13 and later ask tauri ^2.12 and rust 1.90). Registered only when
+# the public edition's config names an endpoint and a key (src/appupdate.rs), so Operator's edition never starts it.
+tauri-plugin-updater = "=2.12.0"
+# ONE SIMUX AT A TIME (stranger walk 3, 2 Nov 2026: coming back from Help's browser page started a second SIMUX). Pinned
+# exactly: 2.4.5 asks tauri ^2.10. Its socket is keyed on config.identifier, which every copy of this executable shares,
+# so app.rs registers it only when the running bundle's own plist identifier is config.identifier and no real walk runs.
+tauri-plugin-single-instance = "=2.4.5"
+
+# For one thing only: catching TERM/INT/HUP in `shutdown.rs` so a signal flushes
+# the estate instead of ending the process mid-write. Signal dispositions are
+# reset across exec, so nothing here reaches a PTY child.
+[target.'cfg(unix)'.dependencies]
+rustix = { version = "1.1", features = ["fs"] }
+libc = "0.2"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6.4"
+# NSWindow is here for ONE method, `windowNumber`, which is the identity
+# `screencapture -l` takes. Astra VERDICT-5 item 4: the shot used to be a
+# RECTANGLE of the display, so anything sitting over DMUX landed in a picture
+# Operator may send us. A rectangle cannot be made into a window capture by a flag.
+objc2-app-kit = { version = "0.3.2", default-features = false, features = ["NSApplication", "NSResponder", "NSWindow", "NSWorkspace"] }
+objc2-foundation = { version = "0.3.2", default-features = false, features = ["NSBundle", "NSString", "NSURL"] }
+
+[dev-dependencies]
+# Tauri parses menu accelerators through muda, and a malformed one is a failed
+# launch, not a cosmetic bug. Test-only: nothing in the binary links it
+# directly. Kept at the version tauri 2.11 already resolves.
+muda = "0.19"
+
+# The same tauri, with `test` on. That feature is empty (`test = []`), so it
+# pulls no dependency and changes no build; all it does is un-gate
+# `tauri::test::mock_app`, which is what lets `tests/readable_roots.rs` ask the
+# REAL scope engine about real files instead of reimplementing its glob rules.
+# `npm run check:rust` checks lib and bin only, so it never compiles this.
+tauri = { version = "2.11.5", features = ["test"] }
+
+[features]
+# Used by Tauri's CLI for `tauri dev`/`tauri build` custom protocol handling.
+custom-protocol = ["tauri/custom-protocol"]
+# A press build only, never in a shipped build: the onboarding press harness
+# (scripts/onboarding-press/press-build.sh) builds the press app with
+# `--features press`, and only then does the app honour DMUX_PRESS_HIDE.
+press = ["dmux-pty/press"]

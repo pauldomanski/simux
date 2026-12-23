@@ -1,0 +1,778 @@
+
+
+
+.cluster {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* The doors' capsule (the full look, 9 Oct 2026): in the standard look it is only a row with the instruments' own
+ * 4px between doors; the Studio rules below draw it as the nine screens' one quiet field. */
+.caps {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ---------- one pill ---------- */
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 25px;
+  padding: 0 7px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-control);
+  background: var(--t-panel);
+  color: var(--t-mute);
+  cursor: pointer;
+}
+
+.pill:hover {
+  border-color: var(--clay);
+  background: var(--t-panel);
+  color: var(--t-text-2);
+}
+
+.pill[aria-expanded='true'] {
+  border-color: var(--t-btn-bg);
+  background: var(--t-btn-bg);
+  color: var(--t-btn-fg);
+}
+
+.pill[data-tone='rest'] .live { color: var(--t-tone-green); }
+
+/* A DOOR'S MARK WEARS ITS TONE ONLY WHEN THERE IS SOMETHING TO SEE (the full look, 9 Oct 2026). The set's glyphs rest in
+ * the quiet tone as the nine screens draw them; a machine or a seat that is watching or faulted still colours its mark,
+ * so trouble in the estate still shows in the bar. */
+.pill[data-tone='watch'] .mark { color: var(--t-tone-yellow); }
+.pill[data-tone='fault'] .mark { color: var(--t-tone-red); }
+
+/* THE REQUESTS BUBBLE WEARS THE DOOR'S TONE, the dial's own rule: green at
+ * rest, yellow while an ask is stuck, unknown while the list is loading or
+ * cannot be read. It is never red: a stuck ask is something to look at, not a
+ * fault in the estate. */
+
+.value {
+  font-size: var(--type-small);
+  line-height: 1;
+  letter-spacing: var(--track-chip);
+}
+
+/* THE BLIND VALUE IS A DASHED EMPTY SLOT, the mail capsule's own idiom for
+ * "there is nothing this app can honestly draw here". Never a zero. */
+.blindValue {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 1px dashed var(--t-line-2);
+  border-radius: var(--radius-count);
+}
+
+/* ---------- the marks ----------
+ *
+ * THE SET'S GLYPHS (the full look, 9 Oct 2026): the dial, the envelope and the row of equal cells that stood here are
+ * replaced by the set's upload, inbox and meter marks, drawn inline in currentColor. */
+
+.mark { flex: none; }
+
+/* ---------- the machine glyphs ---------- */
+
+.machineGlyphs {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+/* No machine read yet: the empty row takes no room, so the door is its mark alone (the full look, 9 Oct 2026). */
+.machineGlyphs:empty {
+  display: none;
+}
+
+/* A laptop is a lid over a base; a rack is three stacked bays; an unknown kind
+ * is a plain slab, which is a shape that claims nothing. */
+.machineGlyph {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-hair);
+  color: var(--t-tone-unknown);
+}
+
+.machineGlyph[data-machine-kind='laptop'] { border-radius: var(--radius-hair) var(--radius-hair) var(--radius-mark) var(--radius-mark); border-bottom-width: 2px; }
+.machineGlyph[data-machine-kind='server'] { border-radius: var(--radius-hair); border-top-width: 2px; border-bottom-width: 2px; }
+.machineGlyph[data-tone='rest'] { color: var(--t-tone-green); }
+.machineGlyph[data-tone='watch'] { color: var(--t-tone-yellow); }
+.machineGlyph[data-tone='fault'] { color: var(--t-tone-red); }
+.machineGlyph[data-tone='blind'] { color: var(--t-tone-unknown); }
+
+/* ---------- the cell batteries ---------- */
+
+.cellsFive {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+}
+
+.cellsFive .cell { width: 3px; height: 8px; }
+
+.cell {
+  display: inline-block;
+  border-radius: var(--radius-hair);
+  background: var(--t-line-2);
+}
+
+.cell[data-lit] { background: currentColor; }
+
+.cellsDim .cell { background: var(--t-line); }
+
+
+.meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--t-tone-unknown);
+}
+
+.meter[data-tone='green'] { color: var(--t-tone-green); }
+.meter[data-tone='yellow'] { color: var(--t-tone-yellow); }
+.meter[data-tone='red'] { color: var(--t-tone-red); }
+.meter b { font-size: var(--type-label); font-weight: 400; color: inherit; }
+.meter b[data-zero],
+.meter b[data-scoped] { color: var(--t-mute); }
+.meter .cellsFive { width: 36px; height: auto; flex: none; }
+
+/* ---------- the live pip ---------- */
+
+.live {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-round);
+  background: var(--t-line-2);
+}
+
+.live[data-live] {
+  background: var(--t-tone-green);
+  animation: estatePip 2s step-end infinite;
+}
+
+@keyframes estatePip {
+  0%, 60% { opacity: 1; }
+  61%, 100% { opacity: 0.45; }
+}
+
+/* THE PIP RESTS WHILE THE WINDOW IS HIDDEN OR NOT FOCUSED (speed pass, 14 Oct 2026; lib/windowAway sets the
+ * attribute). While the window is focused it blinks exactly as above. */
+:global(html[data-window-away]) .live[data-live] {
+  animation-play-state: paused;
+}
+
+/* ---------- the waiting count beside the inbox (⌘J) ----------
+ *
+ * A pill in the cluster's own dress with the attention yellow as its pip, the
+ * same tone the banner's edge and the rail's flash wear. Drawn only while a
+ * lane is waiting, so it never sits in the bar as a zero. */
+.waiting .value { color: var(--t-text-2); }
+
+.waitPip {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-round);
+  background: var(--t-tone-yellow);
+}
+
+
+
+
+.sep {
+  display: inline-block;
+  width: 1px;
+  height: 16px;
+  margin: 0 10px;
+  background: var(--t-line);
+}
+
+/* ---------- the drawer ---------- */
+
+/* THE DESIGN'S OWN NUMBERS: right 14, top 44 and a width per tray, clamped to
+ * the window with 28px of air. They are read off estate.css lines 158 to 162 of
+ * the board's served bytes rather than measured off a screenshot. The one change
+ * is the top: this app's bar is 46px and the design page's is 44. */
+.slab {
+  position: absolute;
+  top: 46px;
+  right: 14px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  max-width: calc(100vw - 28px);
+  max-height: var(--drawer-max, calc(100vh - 140px));
+  border: 1px solid var(--t-line-2);
+  border-top: 0;
+  border-radius: 0 0 var(--radius-field) var(--radius-field);
+  
+
+  background: var(--t-surface);
+  box-shadow: 0 14px 34px rgb(0 0 0 / 28%);
+  animation: estateDrawer var(--dur-overlay) var(--ease) both;
+  overflow: hidden;
+}
+
+.slab[data-estate-drawer='machines'] { width: 1440px; }
+.slab[data-estate-drawer='seats'] {
+  
+
+  /* FITS THE PANEL IT HOSTS, rather than pinning a number beside it. This slab held 944px and
+   * the panel inside it stretches to its host, so the slab's literal DECIDED the tray's width
+   * while its own comment said `panelWidth` did. That is the two copies one answer fault, and
+   * the copy that answered was the one nobody was editing. The panel's width is data dependent
+   * now (the reset track is 220 or 292 by what the rows draw), so a literal here cannot be
+   * right in both cases; fitting the content is the only answer that stays true. */
+  width: fit-content;
+  top: 54px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-card);
+  font-family: var(--font-mono);
+}
+
+.slab[data-estate-drawer='seats'] .slabHead {
+  padding: 0;
+  border: 0;
+}
+
+.slab[data-estate-drawer='seats'] .close {
+  position: absolute;
+  top: 17px;
+  right: 20px;
+  z-index: 1;
+}
+
+.slab[data-estate-drawer='seats'] .slabBody { padding: 0; }
+/* WAY A OF THE USAGE PANEL (14 Oct 2026) is 1030 wide and about 958 tall with its door: taller than the general 140px of
+ * air allows, so the seats slab keeps 80px (the drawing hangs it at 50 and ends 76 above the window's foot). */
+.slab[data-estate-drawer='seats'] { --drawer-max: calc(100vh - 80px); }
+.slab[data-estate-drawer='seats'] .slabFoot {
+  padding: 14px 24px;
+  letter-spacing: var(--track-label);
+}
+.slab[data-estate-drawer='inbox'] { width: 740px; }
+/* THE REQUESTS TRAY IS THE INBOX TRAY'S WIDTH: its rows are the inbox rows, by
+ * import, and without a rule here the slab would have no width at all. */
+.slab[data-estate-drawer='running'] { width: 880px; }
+
+
+.slab[data-estate-drawer='update'] {
+  width: max-content;
+  min-width: 400px;
+  max-width: min(520px, calc(100vw - 28px));
+}
+.slab[data-estate-drawer='update'] .slabBody { padding: 0; }
+
+@keyframes estateDrawer {
+  from { transform: translateY(-8px); max-height: 0; }
+  to { transform: translateY(0); max-height: var(--drawer-max, calc(100vh - 140px)); }
+}
+
+.slabHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--t-line);
+}
+
+.eyebrow {
+  font-size: var(--type-label);
+  letter-spacing: var(--track-eyebrow-sm);
+  color: var(--t-text-2);
+}
+
+.headLine {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--type-body);
+  color: var(--t-mute);
+}
+
+/* The machines and inbox headlines ARE the trays' answers, so they read at full ink. */
+.headLine[data-estate-headline='machines'],
+.headLine[data-estate-headline='inbox'],
+
+.headRead,
+.headKey {
+  font-size: var(--type-label);
+  letter-spacing: var(--track-notice);
+  color: var(--t-mute);
+}
+
+.headKey {
+  padding: 1px 5px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-count);
+}
+
+.close {
+  border: 0;
+  background: none;
+  color: var(--t-mute);
+  font-size: var(--type-heading-sm);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.close:hover { color: var(--t-text-2); }
+
+.slabBody {
+  flex: 1;
+  min-height: 0;
+  padding: 12px;
+  overflow: auto;
+}
+
+.slabFoot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 12px;
+  border-top: 1px solid var(--t-line);
+  font-size: var(--type-label);
+  color: var(--t-mute);
+}
+
+.legend {
+  display: inline-flex;
+  gap: 10px;
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.legendItem i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-hair);
+}
+
+.legendItem i[data-tone='rest'] { background: var(--t-tone-green); }
+.legendItem i[data-tone='watch'] { background: var(--t-tone-yellow); }
+.legendItem i[data-tone='fault'] { background: var(--t-tone-red); }
+
+.prov { flex: 1; }
+
+.footRight { color: var(--t-mute); }
+
+/* ---------- the machines tray ---------- */
+
+.machinesTray {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 10px;
+}
+
+/* The running tray's vertical table container. */
+.table {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* ---------- the vertical row lists ---------- */
+
+.listRow {
+  display: grid;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 4px;
+  border-radius: var(--radius-tag);
+  font-size: var(--type-body);
+  color: var(--t-text-2);
+}
+
+.listRow:hover { background: var(--t-panel-2, var(--t-panel)); }
+
+.runningRow { grid-template-columns: 26px minmax(80px, 130px) minmax(80px, 130px) 1fr 96px 72px 10px; }
+
+.rowName { font-size: var(--type-small); color: var(--t-text-2); }
+.rowSub { font-size: var(--type-small); color: var(--t-mute); }
+
+.rowTask {
+  min-width: 0;
+  color: var(--t-mute);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* AN UNKNOWN SAYS SO IN ITS OWN DRESS: the dashed underline the app already
+ * uses for a value nobody measured, never a dimmed real number. */
+.rowSub[data-estate-unknown],
+.rowTask[data-estate-unknown] {
+  color: var(--t-tone-unknown);
+  text-decoration: underline dashed var(--t-line-2) 1px;
+  text-underline-offset: 3px;
+}
+
+.plate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-tag);
+  font-size: var(--type-caption);
+  letter-spacing: var(--track-note);
+  color: var(--t-mute);
+}
+
+/* ---------- a blind line ---------- */
+
+.blindLine {
+  margin: 0 0 8px;
+  font-size: var(--type-body);
+  color: var(--t-tone-unknown);
+}
+
+.slab[data-estate-drawer='inbox'] .slabBody {
+  padding: 6px;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+}
+
+
+
+
+
+:root[data-look='studio'][data-register] .cluster {
+  gap: 8px;
+}
+
+:root[data-look='studio'][data-register] .caps {
+  display: inline-flex;
+  align-items: stretch;
+  height: 28px;
+  border-radius: var(--radius-control);
+  background: var(--studio-field-fill);
+  box-shadow: inset 0 0 0 var(--hair) var(--edge-control);
+}
+
+:root[data-look='studio'][data-register] .caps > * {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 32px;
+  height: 28px;
+  margin: 0;
+  padding: 0 9px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  box-shadow: none;
+  color: var(--t-mute);
+}
+
+:root[data-look='studio'][data-register] .caps > :where(:not(:first-child))::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 7px;
+  bottom: 7px;
+  width: var(--hair);
+  background: var(--t-line-2);
+}
+
+:root[data-look='studio'][data-register] .caps > *:hover {
+  border-color: transparent;
+  background: transparent;
+  color: var(--t-text);
+}
+
+:root[data-look='studio'][data-register] .caps > *:hover::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  z-index: -1;
+  border-radius: var(--radius-control);
+  background: var(--t-hover);
+}
+
+:root[data-look='studio'][data-register] .caps > *[aria-expanded='true'] {
+  border-color: transparent;
+  background: var(--t-hover);
+  box-shadow: none;
+  color: var(--t-text);
+}
+
+:root[data-look='studio'][data-register] .caps .value {
+  font-family: var(--font-mono);
+  font-size: var(--type-label-lg);
+  font-weight: 600;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--t-text);
+}
+
+:root[data-look='studio'][data-register] .pill.search {
+  justify-content: flex-start;
+  gap: 8px;
+  width: 196px;
+  height: 28px;
+  padding: 0 6px 0 10px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--studio-field-fill);
+  box-shadow: inset 0 0 0 var(--hair) var(--edge-control);
+  color: var(--t-mute);
+  font-size: var(--type-body-lg);
+}
+
+:root[data-look='studio'][data-register] .pill.search:hover,
+:root[data-look='studio'][data-register] .pill.search[aria-expanded='true'] {
+  border-color: transparent;
+  background: var(--t-hover);
+  color: var(--t-text);
+}
+
+.searchWord {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.kcap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-button);
+  font-size: var(--type-label);
+  font-weight: 500;
+  letter-spacing: var(--track-chip);
+  color: var(--t-mute);
+  box-shadow: inset 0 0 0 var(--hair) var(--edge-control);
+}
+
+:root[data-look='studio'][data-register] .sep {
+  width: var(--hair);
+  height: 16px;
+  margin: 0 4px;
+  background: var(--t-line-2);
+}
+
+/* EVERY TRAY IS ONE FLAT NEUTRAL GLASS SHEET (the full look, 9 Oct 2026; tiles 3 and 7 of the nine screens, passed 8 Oct
+ * 2026 at 03:53Z). The sheet floats a step under the bar with every corner rounded, one hairline edge drawn inside it and
+ * the look's deep soft drop; the window behind it is blurred and drained of colour, so nothing warm shows through behind
+ * a word or a button. Its head is the tray's name in plain words, its sentence in the quiet tone, and a close in the
+ * set's thin line on a hairline key. */
+:root[data-look='studio'][data-register] .slab {
+  top: 52px;
+  right: 12px;
+  border: 0;
+  border-radius: var(--radius-sheet);
+  background: var(--studio-sheet-fill);
+  box-shadow: inset 0 0 0 var(--hair) var(--studio-sheet-edge), var(--studio-sheet-lift);
+  -webkit-backdrop-filter: blur(26px) saturate(0.6);
+  backdrop-filter: blur(26px) saturate(0.6);
+}
+
+:root[data-look='studio'][data-register] .slab[data-estate-drawer='inbox'] {
+  width: 648px;
+}
+
+:root[data-look='studio'][data-register] .slabHead {
+  gap: 12px;
+  padding: 14px 16px 13px 20px;
+  border-bottom: var(--hair) solid var(--t-line-2);
+}
+
+:root[data-look='studio'][data-register] .eyebrow {
+  flex: none;
+  font-family: var(--font-sans);
+  font-size: var(--type-heading-sm);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: var(--track-row-name);
+  color: var(--t-text);
+}
+
+:root[data-look='studio'][data-register] .headLine {
+  font-size: var(--type-title);
+  color: var(--t-mute);
+}
+
+:root[data-look='studio'][data-register] .close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin-left: auto;
+  padding: 0;
+  border-radius: var(--radius-button);
+  color: var(--t-mute);
+  box-shadow: inset 0 0 0 var(--hair) var(--edge-control);
+}
+
+:root[data-look='studio'][data-register] .close:hover {
+  background: var(--t-hover);
+  color: var(--t-text);
+}
+
+:root[data-look='studio'][data-register] .slabFoot {
+  padding: 11px 16px 11px 20px;
+  border-top: var(--hair) solid var(--t-line-2);
+  color: var(--t-mute-2);
+}
+
+
+
+:root[data-look='studio'][data-register] .slab[data-estate-drawer='seats'] .slabHead {
+  padding: 0;
+  border: 0;
+}
+
+:root[data-look='studio'][data-register] .slab[data-estate-drawer='seats'] .slabFoot {
+  padding: 14px 24px;
+}
+
+/* The inbox's notes run edge to edge across the sheet, each with its own hairline (tile 3). */
+:root[data-look='studio'][data-register] .slab[data-estate-drawer='inbox'] .slabBody {
+  padding: 0;
+}
+
+/* The next update card's foot, when it installs, starts at the head's own inset, as the card's rows do. */
+:root[data-look='studio'][data-register] .slab[data-estate-drawer='update'] .slabFoot {
+  padding: 12px 20px 13px;
+}
+
+
+
+.quietDoors {
+  display: inline-flex;
+  flex: none;
+  align-items: stretch;
+  height: 28px;
+  border-radius: var(--radius-pill);
+  background: var(--studio-field-fill);
+  box-shadow: inset 0 0 0 var(--hair) var(--edge-control);
+}
+
+.quietDoor {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 12px 0 11px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--t-mute);
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease);
+}
+
+.quietDoor::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  z-index: -1;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  transition: background var(--dur-hover) var(--ease);
+}
+
+.quietDoor:hover {
+  color: var(--t-text);
+}
+
+.quietDoor:hover::after,
+.quietDoor[aria-expanded='true']::after {
+  background: var(--t-hover);
+}
+
+.quietDoor[aria-expanded='true'] {
+  color: var(--t-text);
+}
+
+.quietDoor:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-inset);
+}
+
+.quietDoor:active {
+  transform: translateY(0.5px);
+  transition-duration: var(--dur-press);
+}
+
+.quietRule {
+  flex: none;
+  align-self: center;
+  width: var(--hair);
+  height: 14px;
+  background: var(--t-line-2);
+}
+
+.quietFigure {
+  font-family: var(--font-mono);
+  font-size: var(--type-body-lg);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: var(--track-name);
+  font-variant-numeric: tabular-nums;
+  color: var(--t-text);
+}
+
+
+
+.quietFigure[data-tone='green'] { color: var(--t-tone-green); }
+.quietFigure[data-tone='yellow'] { color: var(--t-tone-yellow); }
+.quietFigure[data-tone='red'] { color: var(--t-tone-red); }
+.quietFigure[data-quiet] { color: var(--t-mute-2); }
+.quietFigure[data-top-usage-room] { white-space: nowrap; }
+
+/* YOUR NEXT UPDATE, the capsule's first door while an update is on its way (lib/nextUpdate). Its mark rests in the quiet
+ * tone with the other doors while the update moves; it wears the usage tray's red while the update is held, and green
+ * when it is ready for his Mac, so either news shows in the bar before a press. It comes in by opacity alone, at the
+ * pills' own beat, with the hairline after it; the doors right of it never move. */
+.updateDoor,
+.updateRule {
+  animation: updateDoorIn var(--dur-pills-in) var(--ease) both;
+}
+
+.quietDoor[data-update-tone='held'] .updateMark { color: var(--t-tone-red); }
+.quietDoor[data-update-tone='ready'] .updateMark { color: var(--t-tone-green); }
+
+/* This module's own copy of the fade, as every module owns the keyframes it runs (tests/animationScope.test.ts). */
+@keyframes updateDoorIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* The inbox panel's own gold dot (InboxPanelLook.module.css), while any note waits on him. */
+.quietAsk {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-right: -1px;
+  border-radius: var(--radius-round);
+  background: var(--ask-dot);
+}

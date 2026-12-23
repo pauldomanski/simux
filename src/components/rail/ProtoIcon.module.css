@@ -1,0 +1,46 @@
+/* THE PROTOTYPE'S ICON ON A LANE'S ROW (components/rail/ProtoIcon).
+ *
+ * The set's glyph drawn bare at 15 in an 18 point press, the state slot's size, with no tile and no ground: a face's
+ * rule on this side (RailMarks.module.css). It rests in the face's quiet tone and lights under the pointer; the row
+ * lights it too (AgentRow.module.css, Assistant's row in AssistantCorner.module.css). The app's one focus ring is its focus state
+ * (base.css). */
+.icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-button);
+  background: transparent;
+  color: var(--face-fg, var(--t-mute));
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease);
+}
+
+.icon:hover {
+  color: var(--t-text);
+}
+
+/* On Assistant's own row it stands at the row's end, centred on her two lines. */
+.assistant {
+  align-self: center;
+}
+
+
+
+.arrive {
+  animation: protoArrive var(--dur-lane-stage-up) var(--ease) both;
+}
+
+@keyframes protoArrive {
+  from {
+    opacity: 0;
+    transform: translateY(3px) scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

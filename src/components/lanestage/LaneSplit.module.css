@@ -1,0 +1,67 @@
+
+
+.side {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  width: var(--lane-split-w, calc((100% - 12px) / 2));
+  min-width: 400px;
+  max-width: calc(100% - 12px - 360px);
+  min-height: 0;
+  margin-top: calc(var(--lane-stage-bar-row, 0px) * -1);
+  border-radius: var(--radius-pane);
+  box-shadow: var(--chat-card-lift);
+}
+
+
+
+.edge {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  bottom: 0;
+  left: -12px;
+  width: 12px;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.edge::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 5px;
+  width: 2px;
+  background: var(--t-mute-2);
+  opacity: 0;
+  transition: opacity var(--dur-hover) var(--ease);
+}
+
+.edge:hover::after {
+  opacity: 1;
+  transition: opacity var(--dur-hover) var(--ease) var(--dur-hover);
+}
+
+.edge[data-lane-split-edge='dragging']::after {
+  opacity: 1;
+  background: var(--clay);
+  transition: opacity var(--dur-hover) var(--ease);
+}
+
+.edge:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-inset);
+}
+
+/* While he drags, the page takes its width at once with nothing trailing his pointer, nothing under the pointer is
+ * selected, and the pointer stays the resize pointer wherever it goes. */
+:global(html[data-lane-split-resizing]),
+:global(html[data-lane-split-resizing]) * {
+  cursor: col-resize !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}

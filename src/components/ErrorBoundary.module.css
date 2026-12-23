@@ -1,0 +1,105 @@
+/* The quiet panel a region draws when it could not draw (ErrorBoundary.tsx).
+ *
+ * It takes the failed region's place and nothing else: a grid cell on the
+ * stage, the dock layer, a tray body, or the window at the root. Opaque panel
+ * ground, because the dock layer lies over the terminals; the pane step of the
+ * radius scale and the ordinary line, so it reads as DMUX and not as an alarm.
+ * The error sits in mono under the sentence, and the stack below it in the
+ * caption size, quiet ink. No motion and no focus rule of its own: the shared
+ * ring draws the button's focus. */
+
+.panel {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+  max-height: 100%;
+  overflow: auto;
+  padding: 12px 14px;
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-pane);
+  background-color: var(--t-panel);
+  color: var(--t-text-2);
+}
+
+/* A pane that spanned the tri layout's bottom row. */
+.span {
+  grid-column: 1 / -1;
+}
+
+/* The root: the whole window, the panel centred on the app's own ground. */
+.window {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background-color: var(--t-bg);
+}
+
+.rootPanel {
+  width: min(640px, 100%);
+  max-height: calc(100% - 48px);
+}
+
+.words {
+  margin: 0;
+  font-size: var(--type-body);
+  line-height: 1.55;
+  color: var(--t-text);
+}
+
+.rest {
+  margin: 0;
+  font-size: var(--type-small);
+  color: var(--t-mute);
+}
+
+.message {
+  margin: 0;
+  font-size: var(--type-small);
+  color: var(--t-tone-red);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.stack {
+  margin: 0;
+  max-width: 100%;
+  font-size: var(--type-caption-sm);
+  line-height: 1.5;
+  color: var(--t-mute);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.again {
+  padding: 4px 10px;
+  border: 1px solid var(--clay);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--t-text);
+  font-size: var(--type-label);
+  letter-spacing: var(--track-label);
+  cursor: pointer;
+}
+
+.again:hover {
+  background-color: var(--t-hover);
+}
+
+/* A quiet region inside a region that still works (the pills row inside the
+ * dock): one line in the row's own caption size and quiet ink, no box, no
+ * button. It tries again by itself, so there is nothing to press. */
+.quiet {
+  min-width: 0;
+  font-size: var(--type-small);
+  color: var(--t-mute);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}

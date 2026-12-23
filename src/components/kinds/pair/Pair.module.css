@@ -1,0 +1,256 @@
+
+
+
+.plain,
+.round {
+  display: contents;
+}
+
+/* ---------------- THE ROOM: NO DARK BOX, TWO SHEETS ON THE STAGE'S OWN GROUND ---------------- */
+
+.round [data-eval-hero]:has([data-eval-pair]) {
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+.round [data-eval-pair] {
+  gap: 16px;
+  background: transparent;
+}
+
+/* The screen's hover arrows would stand over the words of a sheet; a round of pairs steps by its numbered pills and
+ * the Left and Right keys instead, so they are not drawn here. */
+.round [data-eval-hero]:has([data-eval-pair]) [data-eval-step] {
+  display: none;
+}
+
+/* ONE SHEET A SIDE, the full height of the room: the raised ground a card stands on (--t-active), the sheet radius,
+ * an inset hairline so a ring never needs room outside it. A press anywhere on it picks it (index.tsx). */
+.round [data-eval-pair-side] {
+  position: relative;
+  background: var(--t-active);
+  border-radius: var(--radius-sheet);
+  box-shadow: inset 0 0 0 1px var(--t-line-2);
+  cursor: pointer;
+  transition:
+    box-shadow var(--dur-hover) var(--ease),
+    opacity var(--dur-layout) var(--ease);
+}
+
+.round [data-eval-pair-side]:hover {
+  box-shadow: inset 0 0 0 1px var(--t-mute-2);
+}
+
+/* THE LETTER, IN A DISC AT THE SHEET'S HEAD. Its words beside it ("Pick A" on a hover, "Your pick" once chosen) are
+ * drawn by ::after, quiet capitals in the mono face, so the letter itself stays the only word the side owns. */
+.round [data-eval-pair-letter] {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  margin: 18px 0 0 22px;
+  padding: 0;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-round);
+  font-size: var(--type-title);
+  font-weight: 600;
+  line-height: 1;
+  text-align: center;
+  color: var(--t-text-2);
+  transition:
+    background-color var(--dur-hover) var(--ease),
+    border-color var(--dur-hover) var(--ease),
+    color var(--dur-hover) var(--ease);
+}
+
+.round [data-eval-pair-letter]::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 10px);
+  transform: translateY(-50%);
+  white-space: nowrap;
+  /* The subhead role (tokens.css, THE EYEBROW SET): its own tracking, one size step down and its weight. */
+  font-family: var(--eyebrow-subhead-face);
+  font-size: var(--eyebrow-subhead-size);
+  font-weight: var(--eyebrow-subhead-weight);
+  letter-spacing: var(--eyebrow-subhead-track);
+  text-transform: uppercase;
+  color: var(--t-mute);
+}
+
+.round [data-eval-pair-side]:hover [data-eval-pair-letter] {
+  border-color: var(--t-accent-2);
+  color: var(--t-accent-2);
+}
+
+.round [data-eval-pair-side='A']:hover [data-eval-pair-letter]::after { content: 'Pick A'; }
+.round [data-eval-pair-side='B']:hover [data-eval-pair-letter]::after { content: 'Pick B'; }
+
+/* THE PIECE, AS A LETTER READS: no box of its own (the sheet is its box), at the lane chat's reading size
+ * (--type-heading, LaneChat's --chat-type before its step), a reading measure of about 64 characters, from the
+ * letter's own left edge. The frame still scrolls by itself, so a long piece moves alone. */
+.round [data-eval-pair-side] [data-text-frame] {
+  justify-content: flex-start;
+  padding: 14px 22px 26px;
+  background: transparent;
+  /* A piece longer than its sheet fades out at the foot rather than cut through a line; it scrolls on by itself. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+}
+
+.round [data-eval-pair-side] [data-text-piece] {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  max-width: 64ch;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: var(--type-heading);
+  line-height: 1.65;
+  color: var(--t-text);
+  cursor: pointer;
+}
+
+/* ---------------- THE PICK, ON THE SHEET ITSELF ---------------- */
+
+.round:has([data-eval-word='A'][aria-pressed='true']) [data-eval-pair-side='A'],
+.round:has([data-eval-word='B'][aria-pressed='true']) [data-eval-pair-side='B'] {
+  box-shadow: inset 0 0 0 2px var(--t-accent-2);
+}
+
+.round:has([data-eval-word='A'][aria-pressed='true']) [data-eval-pair-side='A'] [data-eval-pair-letter],
+.round:has([data-eval-word='B'][aria-pressed='true']) [data-eval-pair-side='B'] [data-eval-pair-letter] {
+  border-color: var(--t-btn-bg);
+  background: var(--t-btn-bg);
+  color: var(--t-btn-fg);
+}
+
+.round:has([data-eval-word='A'][aria-pressed='true']) [data-eval-pair-side='A'] [data-eval-pair-letter]::after,
+.round:has([data-eval-word='B'][aria-pressed='true']) [data-eval-pair-side='B'] [data-eval-pair-letter]::after {
+  content: 'Your pick';
+  color: var(--t-accent-2);
+}
+
+/* The one not chosen recedes; Neither quiets both, and its note under them asks what is wrong with both. */
+.round:has([data-eval-word='A'][aria-pressed='true']) [data-eval-pair-side='B'],
+.round:has([data-eval-word='B'][aria-pressed='true']) [data-eval-pair-side='A'] {
+  opacity: 0.5;
+}
+
+.round:has([data-eval-word='Neither'][aria-pressed='true']) [data-eval-pair-side] {
+  opacity: 0.62;
+}
+
+/* ---------------- THE TASK, ABOVE BOTH ---------------- */
+
+.round [data-eval-pair-task] [data-eval-item-ask] {
+  font-size: var(--type-heading-lg);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.round [data-eval-pair-task] > p + p {
+  margin-top: 5px;
+  font-size: var(--type-prose);
+  line-height: 1.45;
+  color: var(--t-mute);
+}
+
+/* ---------------- THE KEYS: A UNDER A, B UNDER B, NEITHER BELOW THEM ---------------- */
+
+.round [data-eval-verdict-bar] > [role='group'] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 16px;
+  row-gap: 4px;
+  width: 100%;
+  max-width: none;
+}
+
+.round [data-eval-verdict-bar] [data-eval-word] {
+  justify-self: center;
+  width: 176px;
+  max-width: 100%;
+}
+
+.round [data-eval-verdict-bar] [data-eval-word='A'] { grid-column: 1; grid-row: 1; }
+.round [data-eval-verdict-bar] [data-eval-word='B'] { grid-column: 2; grid-row: 1; }
+
+/* A PICKED KEY WEARS THE SHEET'S CLAY, an edge and its word, so the chosen sheet and its key read as one and the only
+ * filled clay on the screen stays Send. One step more specific than the screen's own on rules, Ink's included. */
+.round [data-eval-verdict-bar] > [role='group'] > [data-eval-word='A'][aria-pressed='true'],
+.round [data-eval-verdict-bar] > [role='group'] > [data-eval-word='B'][aria-pressed='true'] {
+  border-color: var(--t-accent-2);
+  background: transparent;
+  color: var(--t-accent-2);
+}
+
+/* NEITHER IS QUIETER: no ground and no edge until it is the answer, then the fail tone's word and ring. */
+.round [data-eval-verdict-bar] > [role='group'] > [data-eval-word='Neither'] {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  width: auto;
+  height: 32px;
+  border-color: transparent;
+  background: transparent;
+  font-weight: 500;
+  color: var(--t-mute);
+}
+
+.round [data-eval-verdict-bar] > [role='group'] > [data-eval-word='Neither']:hover:not(:disabled) {
+  border-color: var(--t-line-2);
+  color: var(--t-text-2);
+}
+
+.round [data-eval-verdict-bar] > [role='group'] > [data-eval-word='Neither'][aria-pressed='true'] {
+  border-color: var(--t-tone-red);
+  background: transparent;
+  color: var(--t-tone-red);
+}
+
+/* ---------------- THE ROUND'S PLACE: SMALL NUMBERED PILLS THAT CARRY EACH PICK ---------------- */
+
+.round [data-eval-strip-cell] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: auto;
+  min-width: 34px;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: var(--radius-pill);
+  background: transparent;
+}
+
+.round [data-eval-strip-cell] > span:not([data-eval-strip-words]) {
+  display: none;
+}
+
+.round [data-eval-strip-cell] [data-eval-strip-words] {
+  font-family: var(--font-mono);
+  font-size: var(--type-small);
+  letter-spacing: 0;
+  color: var(--t-mute);
+}
+
+.round [data-eval-strip-cell]:not([data-eval-strip-mark=''])::after {
+  content: attr(data-eval-strip-mark);
+  font-size: var(--type-small-lg);
+  font-weight: 600;
+  color: var(--t-accent-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .round [data-eval-pair-side],
+  .round [data-eval-pair-letter] {
+    transition: none;
+  }
+}

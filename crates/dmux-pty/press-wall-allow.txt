@@ -1,0 +1,18 @@
+# Test copies may run only the command templates listed below.
+# Each row contains a command family, a tab, and the complete remote command.
+# A literal token must match exactly, including its quotes. Special tokens:
+#   '@sha256:<hex>' matches one shell argument by its unquoted SHA-256 digest.
+#   '@word' matches one single-quoted argument containing no single quote.
+#   '@word...' matches zero or more such arguments before a literal suffix.
+# The runner checks the configured SSH program and target. Its options
+# are only -o (BatchMode, ConnectTimeout, ControlMaster, ControlPath, ControlPersist,
+# ServerAliveInterval, ServerAliveCountMax, LogLevel, Compression), -i and -p.
+# A local command uses /bin/bash -c. Only a ControlPath value may contain spaces.
+# SSH-O-KEYS: BatchMode ConnectTimeout ControlMaster ControlPath ControlPersist ServerAliveInterval ServerAliveCountMax LogLevel Compression
+# The reply writer verifies the resolved target lies under the test tree before writing.
+# PRESS-GUARD-SHA256: 064b9125ebc4269775d57b7504610e0203a39341b492d059757ea64d428dfc82
+lane.folder	python3 ~/.dmux/runtime/current/scripts/lane-lifecycle.py folder '@word'
+lane.folder	python3 ~/.dmux/runtime/current/scripts/lane-lifecycle.py folder '@word' --match '@word'
+lane.folder	python3 ~/.dmux/runtime/current/scripts/lane-lifecycle.py folder '@word' --match '@word' --match '@word'
+lane.folder	python3 ~/.dmux/runtime/current/scripts/lane-lifecycle.py folder '@word' --match '@word' --match '@word' --match '@word'
+answers.reply_write	/bin/sh -c '@sha256:36f54896b484622e5134e5436f4108d0a10a6e783c5e321cfbc70a68f2037be1' dmux-press '@word' '@word' '@word' '@word' '@word'

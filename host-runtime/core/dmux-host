@@ -1,0 +1,2278 @@
+#!/bin/sh
+# dmux-host: find, plan, install, verify and remove DMUX's tools on a machine.
+''':'
+# POSIX preamble. A fresh Mac has no Python until Apple's command line tools
+# are installed, and /usr/bin/python3 there is a stub that opens Apple's
+# install window. So this part finds a Python 3.8 or later that runs without
+# asking macOS for anything, and hands the file to it. With none, it answers
+# the one question it can (probe, by PATH lookups) and starts Apple's
+# installer for apply, and refuses the rest in JSON.
+PYTHONDONTWRITEBYTECODE=1
+export PYTHONDONTWRITEBYTECODE
+dh_os=$(uname -s 2>/dev/null)
+case "${DMUX_HOST_PLATFORM:-}" in darwin-*) dh_os=Darwin ;; linux-*) dh_os=Linux ;; esac
+dh_dev=""
+if command -v xcode-select >/dev/null 2>&1; then
+  dh_dev=$(xcode-select -p 2>/dev/null)
+fi
+dh_apple=no
+if [ -n "$dh_dev" ] && [ -x "$dh_dev/usr/bin/git" ]; then dh_apple=yes; fi
+# Two verbs are the shell's alone, because each only starts a program in the
+# visible terminal the person types into (DESIGN.md S7 and S8), and neither
+# may need Python: a server without it is exactly where admin runs.
+#   copy-key --key PUB [--port N] TARGET  put a public key on a server
+#   admin python|git|linger               the one administrator command for
+#                                          this system, run with sudo
+dh_pm() {
+  for dh_p in apt-get dnf yum zypper apk pacman; do
+    if command -v "$dh_p" >/dev/null 2>&1; then printf '%s' "$dh_p"; return 0; fi
+  done
+  printf 'apt-get'
+}
+dh_admin() {
+  case "$1" in
+    python) dh_pkg=python3 ;;
+    git) dh_pkg=git ;;
+    linger) printf 'sudo loginctl enable-linger %s' "${USER:-${LOGNAME:-$(id -un 2>/dev/null)}}"; return 0 ;;
+    *) return 1 ;;
+  esac
+  case "$(dh_pm)" in
+    dnf) printf 'sudo dnf install -y %s' "$dh_pkg" ;;
+    yum) printf 'sudo yum install -y %s' "$dh_pkg" ;;
+    zypper) printf 'sudo zypper --non-interactive install %s' "$dh_pkg" ;;
+    apk) printf 'sudo apk add %s' "$dh_pkg" ;;
+    pacman) printf 'sudo pacman -S --noconfirm %s' "$dh_pkg" ;;
+    *) printf 'sudo apt-get install -y %s' "$dh_pkg" ;;
+  esac
+}
+if [ "${1:-}" = admin ]; then
+  dh_cmd=$(dh_admin "${2:-}") || { printf 'dmux-host admin runs only python, git or linger.\n' >&2; exit 2; }
+  printf '$ %s\n' "$dh_cmd"
+  # The words are DMUX's own (a package name, a user name), never typed text.
+  exec $dh_cmd
+fi
+if [ "${1:-}" = copy-key ]; then
+  shift
+  dh_key=""; dh_port=22
+  while [ $# -gt 1 ]; do
+    case "$1" in
+      --key) dh_key=$2; shift 2 ;;
+      --port) dh_port=$2; shift 2 ;;
+      *) break ;;
+    esac
+  done
+  dh_target=${1:-}
+  case "$dh_port" in ''|*[!0-9]*) dh_target="" ;; esac
+  case "$dh_target" in ''|-*) printf 'dmux-host copy-key --key PUB [--port N] TARGET\n' >&2; exit 2 ;; esac
+  case "$dh_key" in *.pub) ;; *) printf 'The key to copy must be a .pub file.\n' >&2; exit 2 ;; esac
+  [ -f "$dh_key" ] || { printf 'There is no key at %s.\n' "$dh_key" >&2; exit 2; }
+  if command -v ssh-copy-id >/dev/null 2>&1; then
+    exec ssh-copy-id -i "$dh_key" -p "$dh_port" "$dh_target"
+  fi
+  dh_line=$(head -n 1 "$dh_key" | tr -d "'")
+  exec ssh -p "$dh_port" "$dh_target" "umask 077; mkdir -p ~/.ssh && touch ~/.ssh/authorized_keys && { grep -qxF '$dh_line' ~/.ssh/authorized_keys || printf '%s\\n' '$dh_line' >> ~/.ssh/authorized_keys; }"
+fi
+dh_old_ifs=$IFS
+IFS=:
+for dh_dir in $PATH; do
+  IFS=$dh_old_ifs
+  dh_py="$dh_dir/python3"
+  [ -x "$dh_py" ] || continue
+  if [ "$dh_os" = Darwin ] && [ "$dh_py" = /usr/bin/python3 ] && [ "$dh_apple" != yes ]; then continue; fi
+  if "$dh_py" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 8) else 1)' >/dev/null 2>&1; then
+    exec "$dh_py" -B "$0" "$@"
+  fi
+done
+IFS=$dh_old_ifs
+dh_clean() { printf '%s' "$1" | tr -d '"\\' | tr -c 'A-Za-z0-9 ._()/+:@~-' ' ' | head -c 200; }
+dh_row() {
+  dh_path=$(command -v "$2" 2>/dev/null)
+  if [ -n "$dh_path" ]; then
+    dh_ver=$("$dh_path" $3 2>/dev/null | head -n 1)
+    printf '{"id":"%s","found":true,"reachable":true,"where":"%s","version_line":"%s","state":"found"}' \
+      "$1" "$(dh_clean "$dh_path")" "$(dh_clean "$dh_ver")"
+  else
+    printf '{"id":"%s","found":false,"reachable":false,"state":"missing"}' "$1"
+  fi
+}
+dh_words() {
+  dh_first=yes
+  for dh_w in $1; do
+    if [ "$dh_first" = yes ]; then dh_first=no; else printf ','; fi
+    printf '"%s"' "$(dh_clean "$dh_w")"
+  done
+}
+dh_verb=${1:-}
+if [ "$dh_verb" = probe ] && [ "$dh_os" = Linux ]; then
+  # A Linux server with no Python yet (a minimal Debian): the system, every
+  # tool by PATH, Python and Git with the administrator command that adds
+  # them, and whether the lane heal could run with nobody signed in. The PATH
+  # is the one an agent gets: DMUX's own folders first, whatever the ssh
+  # command carried (AGENT_DIRS in the Python part says why).
+  dh_root="$HOME/.dmux"
+  PATH="$dh_root/runtime/current/bin:$dh_root/bin:$HOME/.local/bin:$PATH"
+  dh_free=$(df -Pk "$HOME" 2>/dev/null | awk 'NR==2 {print $4 * 1024}')
+  dh_rel=${DMUX_HOST_OS_RELEASE:-/etc/os-release}
+  dh_osv() { awk -F= -v k="$1" '$1==k {v=$2; gsub(/^"|"$/, "", v); print v; exit}' "$dh_rel" 2>/dev/null; }
+  dh_name=$(dh_osv NAME); dh_ver=$(dh_osv VERSION_ID)
+  dh_mach=${DMUX_HOST_MACHINE:-$(uname -m 2>/dev/null)}
+  case "$dh_mach" in
+    x86_64|amd64) dh_sup=true; dh_arch=x64 ;;
+    aarch64|arm64) dh_sup=true; dh_arch=arm64 ;;
+    *) dh_sup=false; dh_arch=$dh_mach ;;
+  esac
+  dh_state=ready; [ "$dh_sup" = true ] || dh_state=unsupported
+  printf '{"schema":"dmux_host@1","verb":"probe","ok":true,"python":false,"platform":"linux-%s","items":[' "$(dh_clean "$dh_arch")"
+  printf '{"id":"system","found":true,"distribution":"%s","version":"%s","arch":"%s","supported":%s,"state":"%s"},' \
+    "$(dh_clean "${dh_name:-Linux}")" "$(dh_clean "$dh_ver")" "$(dh_clean "$dh_mach")" "$dh_sup" "$dh_state"
+  dh_row tmux tmux -V; printf ','
+  dh_row claude-code claude --version; printf ','
+  dh_row codex codex --version; printf ','
+  if command -v git >/dev/null 2>&1; then dh_row git git --version; else
+    printf '{"id":"git","found":false,"reachable":false,"state":"missing","visible_terminal":true,"command":[%s]}' "$(dh_words "$(dh_admin git)")"
+  fi
+  printf ','
+  printf '{"id":"python","found":false,"reachable":false,"state":"missing","minimum":"3.8","visible_terminal":true,"command":[%s]},' "$(dh_words "$(dh_admin python)")"
+  printf '{"id":"host-tools","found":false,"reachable":false,"state":"missing"},'
+  printf '{"id":"disk","found":true,"free_bytes":%s,"state":"found"},' "${dh_free:-null}"
+  if command -v systemctl >/dev/null 2>&1 && systemctl --user show-environment >/dev/null 2>&1; then
+    if [ "$(loginctl show-user "${USER:-}" -p Linger 2>/dev/null)" = Linger=yes ]; then
+      printf '{"id":"background","found":true,"scheduler":"systemd","linger":true,"state":"ready"}'
+    else
+      printf '{"id":"background","found":true,"scheduler":"systemd","linger":false,"state":"off","visible_terminal":true,"command":[%s]}' "$(dh_words "$(dh_admin linger)")"
+    fi
+  elif command -v crontab >/dev/null 2>&1; then
+    printf '{"id":"background","found":true,"scheduler":"cron","linger":null,"state":"ready"}'
+  else
+    printf '{"id":"background","found":false,"scheduler":null,"linger":null,"state":"missing"}'
+  fi
+  printf ']}\n'
+  exit 0
+fi
+if [ "$dh_verb" = probe ]; then
+  dh_free=$(df -Pk "$HOME" 2>/dev/null | awk 'NR==2 {print $4 * 1024}')
+  printf '{"schema":"dmux_host@1","verb":"probe","ok":true,"python":false,"items":['
+  printf '{"id":"apple-tools","found":false,"reachable":false,"state":"missing"},'
+  printf '{"id":"git","found":false,"reachable":false,"state":"needs-apple-tools"},'
+  printf '{"id":"python","found":false,"reachable":false,"state":"needs-apple-tools"},'
+  dh_row tmux tmux -V; printf ','
+  dh_row claude-code claude --version; printf ','
+  dh_row codex codex --version; printf ','
+  printf '{"id":"host-tools","found":false,"reachable":false,"state":"missing"},'
+  printf '{"id":"disk","found":true,"free_bytes":%s,"state":"found"}' "${dh_free:-null}"
+  printf ']}\n'
+  exit 0
+fi
+if [ "$dh_verb" = apply ] && [ "$dh_os" = Darwin ]; then
+  case " $* " in
+    *" apple-tools "*|*",apple-tools"*|*"apple-tools,"*)
+      xcode-select --install >/dev/null 2>&1
+      printf '{"schema":"dmux_host@1","verb":"apply","ok":true,"python":false,"started":["apple-tools"],"detail":"Apple'"'"'s installer is open. The rest installs once Apple'"'"'s tools answer."}\n'
+      exit 0 ;;
+  esac
+fi
+if [ "$dh_os" = Linux ]; then
+  printf '{"schema":"dmux_host@1","verb":"%s","ok":false,"python":false,"error":"needs-python","detail":"DMUX needs Python 3 on this server before it can do this."}\n' "$(dh_clean "$dh_verb")"
+  exit 3
+fi
+printf '{"schema":"dmux_host@1","verb":"%s","ok":false,"python":false,"error":"needs-python","detail":"DMUX needs Apple'"'"'s command line tools before it can do this."}\n' "$(dh_clean "$dh_verb")"
+exit 3
+'''
+
+# ---------------------------------------------------------------------------
+# From here on this file is Python 3.8 or later, standard library only.
+#
+# Verbs, each printing exactly one JSON value on stdout (host-runtime/README.md):
+#
+#   probe            one row per tool: found, version, where, reachable through
+#                    the explicit PATH, too old
+#   plan             what would be installed: source, size, destination; sudo
+#                    is never planned silently
+#   apply            install into the home folder; --detach runs it in its own
+#                    process and returns at once; --use records a found program
+#   status           the progress of the last apply
+#   stop             stop a running apply; what finished stays installed
+#   verify           run every tool DMUX relies on, check the installed
+#                    runtime (pins, links, entry points, the scheduled heal,
+#                    the lane registry, the agent booter) and what it owns
+#   uninstall-owned  remove only what DMUX installed and nobody changed since,
+#                    and the seat folders whose own record says SIMUX made them
+#
+# The host tools install (T1.4) lays the runtime out as runtime/<version>/ with
+# core/, agents/, lib/ (the app's lane scripts), bin/ (the programs) and
+# scripts/ (the entry points the app calls), points runtime/current at it,
+# makes the lane registry and the answers tree, puts the entry points where the
+# app already looks, and schedules dmux-lane heal (launchd on a Mac; a systemd
+# user timer on Linux, or a cron line where there is none). Every write goes
+# through the ownership manifest. Nothing installs on a machine another setup
+# runs (estate_markers).
+#
+# This program runs with the PATH an agent gets: DMUX's own folders first
+# (AGENT_DIRS), then the PATH it was started with. On This Mac the app hands
+# it exactly that; a server's ssh command hands it the system's folders alone,
+# and main() puts DMUX's first. So "found" means "an agent can find it".
+# ---------------------------------------------------------------------------
+
+import errno
+import fcntl
+import glob
+import hashlib
+import json
+import os
+import re
+import shutil
+import signal
+import socket
+import stat
+import subprocess
+import sys
+import tarfile
+import tempfile
+import time
+import urllib.error
+import urllib.request
+
+sys.dont_write_bytecode = True
+
+SCHEMA = "dmux_host@1"
+HOME = os.environ.get("HOME") or os.path.expanduser("~")
+# DMUX's root folder in the home folder, spelled as a bare name; the public
+# tree renames it.
+ROOT = os.path.join(HOME, ".dmux")
+ROOT_BIN = os.path.join(ROOT, "bin")
+RUNTIME = os.path.join(ROOT, "runtime")
+STATE = os.path.join(ROOT, "state", "host")
+OWNED = os.path.join(STATE, "owned.json")
+PROGRESS = os.path.join(STATE, "progress.json")
+DOWNLOADS = os.path.join(STATE, "downloads")
+LOCAL_BIN = os.path.join(HOME, ".local", "bin")
+# The seat folders dmux-account makes, one per Claude or Codex sign in, and the
+# record it writes in each (host-runtime/agents: dmuxrt.seats_root, SEAT_NAME,
+# seat_record_path; dmux-account RECORD_SCHEMA). uninstall-owned removes a seat
+# folder only when that record is there and names the folder.
+SEATS = os.path.join(HOME, "ai-accounts", "homes")
+SEAT_NAME = re.compile(r"^(claude|codex)-[a-z0-9][a-z0-9_-]{0,31}$")
+SEAT_RECORD = ".dmux-seat.json"
+SEAT_SCHEMA = "dmux_seat@1"
+HERE = os.path.dirname(os.path.realpath(__file__))
+BUNDLE = os.path.dirname(HERE)
+MANIFEST = os.environ.get("DMUX_HOST_MANIFEST") or os.path.join(HERE, "manifest.json")
+LOW_DISK = 3 * 1000 ** 3
+PROFILE_MARK = "# Added by SIMUX"
+# Every mark a build of the app has put on its .zprofile line, newest first. A
+# Mac set up by an older build carries "# Added by DMUX", so every matcher reads
+# both and uninstall still finds that line.
+PROFILE_MARKS = (PROFILE_MARK, "# Added by DMUX")
+POLL = float(os.environ.get("DMUX_HOST_POLL_SECONDS") or 5)
+APPLE_WAIT = float(os.environ.get("DMUX_HOST_APPLE_WAIT_SECONDS") or 3 * 3600)
+ORDER = ["apple-tools", "host-tools", "tmux", "claude-code", "codex", "git", "python"]
+
+# ---- the installed runtime (T1.4) ----
+LANES = os.path.join(ROOT, "lanes")
+REGISTRY = os.path.join(LANES, "lanes.conf")
+ANSWERS = os.path.join(ROOT, "answers")
+LANE_STATE = os.path.join(ROOT, "state", "lanes")
+CURRENT = os.path.join(RUNTIME, "current")
+# THE PATH AN AGENT GETS STARTS WITH DMUX'S OWN FOLDERS: the runtime's
+# programs, DMUX's own bin folder (the tmux it installs, a USE THIS ONE
+# wrapper) and ~/.local/bin (the Claude Code and Codex it installs). On This
+# Mac the app hands this program that PATH (transport.rs local_path). A server
+# is reached by one ssh command that sets no PATH, and sshd gives a command
+# that is not a login shell only the system's folders; the agents DMUX starts
+# there get these folders from the lifecycle's entry point and the scheduled
+# heal. So main() puts them first on this program's own PATH, ahead of
+# whatever it was started with, exactly as the entry point does. Without it,
+# press P5 on Debian (29 Sep 2026) read the tmux and Claude Code S8 had just
+# installed as missing at S9.
+AGENT_DIRS = (os.path.join(CURRENT, "bin"), ROOT_BIN, LOCAL_BIN)
+
+
+def with_agent_dirs(path):
+    """PATH with DMUX's own folders first, then every other folder of PATH in
+    its order (the lifecycle's entry point, runtime_env, builds the same)."""
+    rest = [folder for folder in (path or "").split(os.pathsep) if folder and folder not in AGENT_DIRS]
+    return os.pathsep.join(list(AGENT_DIRS) + rest)
+
+# The folder the app already reads its host scripts from, relative to the
+# home folder (PLAN.md A6). The public tree's scrub turns it into the
+# runtime's own scripts folder through current, which the installer then
+# recognises as its own and places nothing extra.
+APP_SCRIPTS = os.path.join(HOME, ".dmux/runtime/current/scripts")
+CORE_PROGRAMS = ("dmux-host", "dmux-lane")
+AGENT_PROGRAMS = ("dmux-account", "dmux-agent", "dmux-inbox", "dmux-usage")
+AGENT_BOOT = "dmux-agent-boot"
+# The plain name guard every Claude seat runs before an agent starts a
+# sub-agent (dmuxrt.seed_name_guard writes the hook); verify runs it once.
+NAME_GUARD = "plain-name-guard.py"
+# What runtime/current/bin holds: the six programs the app runs, and the
+# booter a lane's registry row runs.
+BIN_PROGRAMS = CORE_PROGRAMS + AGENT_PROGRAMS + (AGENT_BOOT,)
+# The app's own lane scripts, installed into lib/ from the copy beside
+# host-runtime in the app (the repository's scripts/ in a development build).
+BUNDLED_SCRIPTS = ("lane-lifecycle.py", "recent-files.py")
+# The entry points in runtime/<version>/scripts: name, what it runs, and
+# whether an install without it is incomplete.
+ENTRY_POINTS = (
+    ("lane-lifecycle.py", os.path.join("..", "core", "entry", "lane-lifecycle.py"), True),
+    ("recent-files.py", os.path.join("..", "lib", "recent-files.py"), True),
+    ("seat-usage.py", os.path.join("..", "agents", "seat-usage.py"), False),
+)
+EXECUTABLE = {
+    "core": ("dmux-host", "dmux-lane", "lane-heal", os.path.join("entry", "lane-lifecycle.py")),
+    "agents": AGENT_PROGRAMS + (AGENT_BOOT, "seat-usage.py", NAME_GUARD),
+    "lib": BUNDLED_SCRIPTS,
+}
+HEAL_LABEL = "si.domanski.dmux.lane-heal"
+# A PRESS ONLY LABEL. A press installs the host tools into a throwaway home
+# inside a real person's login session, where the scheduled heal it loads must
+# never carry DMUX's own label. DMUX_PRESS_HEAL_LABEL names another label,
+# which must start si.domanski.dmux.press. and be one plain word after it.
+# Unset, which is every real install, nothing here changes; set to anything
+# else, every verb refuses before it reads or writes anything.
+PRESS_HEAL_LABEL = os.environ.get("DMUX_PRESS_HEAL_LABEL")
+if PRESS_HEAL_LABEL is not None:
+    HEAL_LABEL = PRESS_HEAL_LABEL if re.match(
+        r"si\.dovetail\.dmux\.press\.[A-Za-z0-9][A-Za-z0-9._-]{0,39}\Z", PRESS_HEAL_LABEL) \
+        and ".." not in PRESS_HEAL_LABEL else None
+HEAL_UNIT = "dmux-lane-heal"
+HEAL_INTERVAL = 300
+HEAL_CRON_MARK = "# DMUX lane heal (%s)" % HEAL_LABEL
+REGISTRY_HEADER = (
+    "# DMUX's lane registry on this machine. One row per lane, written by DMUX's\n"
+    "# lane lifecycle when the app creates a lane:\n"
+    "#   name|folder|seat folder|-|boot verb\n"
+    "# dmux-lane heal starts every lane listed here that is not running,\n"
+    "# archived or paused.\n"
+)
+# A machine another setup runs is never DMUX's to install on (PLAN.md G9).
+# dmux-lane keeps the same list; tests/hostRuntime/estateRefusal holds the two
+# to it.
+ESTATE_MARKERS = (
+    os.path.join(ROOT, "estate"),
+    os.path.join(ROOT, "client-box"),
+    os.path.join(HOME, "bin", "lane-heal.sh"),
+    os.path.join(HOME, ".lanes.conf"),
+)
+ESTATE_SHIPPED = os.path.join(HOME, ".dmux/shipped")
+
+# Programs outside the explicit PATH that an agent would not find: Node version
+# managers, per user package folders, older native installs.
+ELSEWHERE = [
+    "~/.local/bin", "~/.claude/local", "~/.volta/bin", "~/.bun/bin", "~/.npm-global/bin",
+    "~/.npm/bin", "~/.yarn/bin", "~/Library/pnpm", "~/.local/share/pnpm", "~/.asdf/shims",
+    "~/.local/share/mise/shims", "~/.cargo/bin", "~/n/bin", "/opt/local/bin", "/opt/homebrew/bin",
+    "/usr/local/bin", "~/.nvm/versions/node/*/bin", "~/.fnm/node-versions/*/installation/bin",
+    "~/.local/share/fnm/node-versions/*/installation/bin", "~/Library/Application Support/fnm/node-versions/*/installation/bin",
+]
+
+
+class Refusal(Exception):
+    """A refusal with a code the app maps to its sentence."""
+
+    def __init__(self, code, detail, **extra):
+        Exception.__init__(self, detail)
+        self.code = code
+        self.detail = detail
+        self.extra = extra
+
+
+class Stopped(Exception):
+    pass
+
+
+# ---------- small helpers ----------
+
+def emit(value, code=0):
+    sys.stdout.write(json.dumps(value, sort_keys=True) + "\n")
+    sys.stdout.flush()
+    return code
+
+
+def answer(verb, ok, **fields):
+    out = {"schema": SCHEMA, "verb": verb, "ok": ok}
+    out.update(fields)
+    return out
+
+
+def now():
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def write_json(path, value):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path), prefix=".tmp-")
+    with os.fdopen(fd, "w") as handle:
+        json.dump(value, handle, indent=1, sort_keys=True)
+        handle.write("\n")
+    os.replace(tmp, path)
+
+
+def read_json(path, default):
+    try:
+        with open(path) as handle:
+            return json.load(handle)
+    except (OSError, ValueError):
+        return default
+
+
+def sha256_file(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for block in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def fingerprint(path):
+    """What is at a path now: a link's target, a file's sha256, a tree's
+    digest, or None."""
+    if os.path.islink(path):
+        return "link:" + os.readlink(path)
+    if os.path.isfile(path):
+        return sha256_file(path)
+    if os.path.isdir(path):
+        digest = hashlib.sha256()
+        for base, dirs, files in sorted(os.walk(path)):
+            dirs.sort()
+            for name in sorted(files):
+                full = os.path.join(base, name)
+                rel = os.path.relpath(full, path)
+                mark = "link:" + os.readlink(full) if os.path.islink(full) else sha256_file(full)
+                digest.update((rel + "\0" + mark + "\n").encode())
+        return "tree:" + digest.hexdigest()
+    return None
+
+
+def tilde(path):
+    return "~" + path[len(HOME):] if path == HOME or path.startswith(HOME + "/") else path
+
+
+def manifest():
+    with open(MANIFEST) as handle:
+        return json.load(handle)
+
+
+def platform_key():
+    forced = os.environ.get("DMUX_HOST_PLATFORM")
+    if forced:
+        return forced
+    system = "darwin" if sys.platform == "darwin" else "linux"
+    machine = os.uname().machine.lower()
+    arch = "arm64" if machine in ("arm64", "aarch64") else "x64" if machine in ("x86_64", "amd64") else machine
+    if system == "darwin" and arch == "x64":
+        try:
+            translated = subprocess.run(["sysctl", "-n", "sysctl.proc_translated"], capture_output=True, text=True, timeout=5)
+            if translated.stdout.strip() == "1":
+                arch = "arm64"
+        except (OSError, subprocess.SubprocessError):
+            pass
+    return system + "-" + arch
+
+
+def is_darwin():
+    return platform_key().startswith("darwin")
+
+
+def version_tuple(text):
+    parts = re.findall(r"\d+|[a-z]+", (text or "").lower())
+    out = []
+    for part in parts:
+        out.append((0, int(part)) if part.isdigit() else (-1, part))
+    return tuple(out)
+
+
+def older(found, minimum):
+    return bool(found and minimum) and version_tuple(found) < version_tuple(minimum)
+
+
+VERSION_RE = re.compile(r"(\d+\.\d+(?:\.\d+)?[a-z]?)")
+
+
+def which(name, path=None):
+    for folder in (path if path is not None else os.environ.get("PATH", "")).split(os.pathsep):
+        if not folder:
+            continue
+        candidate = os.path.join(folder, name)
+        if os.path.isfile(candidate) and os.access(candidate, os.X_OK):
+            return candidate
+    return None
+
+
+def run_version(program, flag, extra_path=None):
+    """Run `program flag`; its first line and version, or the reason it did
+    not answer."""
+    env = dict(os.environ)
+    if extra_path:
+        env["PATH"] = extra_path + os.pathsep + env.get("PATH", "")
+    try:
+        done = subprocess.run([program, flag], capture_output=True, text=True, timeout=20,
+                              stdin=subprocess.DEVNULL, env=env)
+    except (OSError, subprocess.SubprocessError) as err:
+        return {"ran": False, "output": str(err)}
+    text = (done.stdout or "") + (done.stderr or "")
+    first = text.strip().splitlines()[0] if text.strip() else ""
+    match = VERSION_RE.search(first)
+    if done.returncode != 0 or not match:
+        return {"ran": False, "output": text.strip()[-2000:], "exit": done.returncode}
+    return {"ran": True, "line": first, "version": match.group(1)}
+
+
+# ---------- probe ----------
+
+TOOLS = {
+    # id: (command, version flag)
+    "tmux": ("tmux", "-V"),
+    "claude-code": ("claude", "--version"),
+    "codex": ("codex", "--version"),
+    "git": ("git", "--version"),
+    "python": ("python3", "--version"),
+}
+
+
+def apple_tools():
+    row = {"id": "apple-tools", "found": False, "reachable": False, "state": "missing"}
+    selector = which("xcode-select")
+    if not selector:
+        return row
+    try:
+        done = subprocess.run([selector, "-p"], capture_output=True, text=True, timeout=10, stdin=subprocess.DEVNULL)
+    except (OSError, subprocess.SubprocessError):
+        return row
+    dev = done.stdout.strip()
+    if done.returncode != 0 or not dev or not os.path.isfile(os.path.join(dev, "usr", "bin", "git")):
+        return row
+    row.update(found=True, reachable=True, where=dev, state="ready", version=None)
+    if ".app/" in dev:
+        row["version"] = "Xcode"
+    else:
+        pkgutil = which("pkgutil")
+        if pkgutil:
+            try:
+                info = subprocess.run([pkgutil, "--pkg-info=com.apple.pkg.CLTools_Executables"], capture_output=True,
+                                      text=True, timeout=10, stdin=subprocess.DEVNULL)
+                match = re.search(r"^version:\s*(\S+)", info.stdout, re.M)
+                if match:
+                    row["version"] = match.group(1)
+            except (OSError, subprocess.SubprocessError):
+                pass
+    return row
+
+
+def elsewhere(command):
+    """The same program outside the explicit PATH, where agents cannot see it.
+    DMUX_HOST_ELSEWHERE replaces the list, for tests."""
+    on_path = set(os.path.realpath(d) for d in os.environ.get("PATH", "").split(os.pathsep) if d)
+    patterns = os.environ["DMUX_HOST_ELSEWHERE"].split(os.pathsep) if "DMUX_HOST_ELSEWHERE" in os.environ else ELSEWHERE
+    for pattern in [p for p in patterns if p]:
+        for folder in sorted(glob.glob(os.path.expanduser(pattern)), reverse=True):
+            if os.path.realpath(folder) in on_path:
+                continue
+            candidate = os.path.join(folder, command)
+            if os.path.isfile(candidate) and os.access(candidate, os.X_OK):
+                return candidate
+    return None
+
+
+def probe_tool(item, spec, apple_ready):
+    command, flag = TOOLS[item]
+    minimum = (spec.get(item) or {}).get("minimum") if item in ("tmux", "claude-code", "codex") else None
+    if item == "python":
+        minimum = "3.8"
+    row = {"id": item, "found": False, "reachable": False, "where": None, "version": None,
+           "minimum": minimum, "too_old": False, "state": "missing"}
+    path = which(command)
+    stubs = os.environ.get("DMUX_HOST_APPLE_STUB_DIR") or "/usr/bin"
+    if path and is_darwin() and os.path.dirname(path) == stubs and not apple_ready:
+        # Apple's stubs: running one opens Apple's install window.
+        row["state"] = "needs-apple-tools"
+        return row
+    if path:
+        ran = run_version(path, flag)
+        row.update(found=True, reachable=True, where=path)
+        if not ran["ran"]:
+            row.update(state="broken", output=ran.get("output", ""))
+            return row
+        row["version"] = ran["version"]
+        row["too_old"] = older(ran["version"], minimum)
+        row["state"] = "too-old" if row["too_old"] else "ready"
+        return row
+    other = elsewhere(command)
+    if other:
+        ran = run_version(other, flag, extra_path=os.path.dirname(other))
+        row.update(found=True, reachable=False, where=other, state="unreachable",
+                   version=ran.get("version"))
+        row["too_old"] = older(ran.get("version"), minimum)
+    return row
+
+
+def own_version():
+    try:
+        with open(os.path.join(HERE, "VERSION")) as handle:
+            return handle.read().strip()
+    except OSError:
+        return None
+
+
+def host_tools():
+    bundled = own_version()
+    current = os.path.join(RUNTIME, "current")
+    installed = None
+    try:
+        with open(os.path.join(current, "core", "VERSION")) as handle:
+            installed = handle.read().strip()
+    except OSError:
+        pass
+    row = {"id": "host-tools", "found": installed is not None, "reachable": installed is not None,
+           "where": current if installed else None, "version": installed, "bundled": bundled,
+           "state": "missing"}
+    if installed:
+        row["state"] = "update" if bundled and older(installed, bundled) else "ready"
+        if row["state"] == "ready" and installed == bundled:
+            missing = runtime_missing()
+            if missing:
+                row.update(state="repair", missing=missing)
+    return row
+
+
+SUPPORTED_MACHINES = ("x86_64", "amd64", "aarch64", "arm64")
+
+
+def machine():
+    return (os.environ.get("DMUX_HOST_MACHINE") or os.uname().machine).lower()
+
+
+def os_release():
+    """/etc/os-release as a dict (DMUX_HOST_OS_RELEASE replaces the path, for tests)."""
+    values = {}
+    try:
+        with open(os.environ.get("DMUX_HOST_OS_RELEASE") or "/etc/os-release") as handle:
+            for line in handle:
+                key, sep, value = line.strip().partition("=")
+                if sep:
+                    values[key] = value.strip().strip('"').strip("'")
+    except OSError:
+        pass
+    return values
+
+
+def system_row():
+    """S8's System row on a Linux server: the distribution, its version and the
+    architecture. DMUX supports 64-bit Linux only for now (DESIGN.md S8)."""
+    release = os_release()
+    arch = machine()
+    supported = arch in SUPPORTED_MACHINES
+    return {"id": "system", "found": True, "distribution": release.get("NAME") or "Linux",
+            "version": release.get("VERSION_ID") or "", "arch": arch, "supported": supported,
+            "state": "ready" if supported else "unsupported"}
+
+
+def refuse_unsupported():
+    if not is_darwin() and machine() not in SUPPORTED_MACHINES:
+        raise Refusal("unsupported-system", "SIMUX supports 64-bit Linux servers for now.", arch=machine())
+
+
+PACKAGE_MANAGERS = ("apt-get", "dnf", "yum", "zypper", "apk", "pacman")
+
+
+def admin_command(what):
+    """The one administrator command for this system, as words, run only by a
+    person in a terminal they can see (DESIGN.md S8). The shell preamble's
+    dh_admin says the same."""
+    if what == "linger":
+        user = os.environ.get("USER") or os.environ.get("LOGNAME") or "$USER"
+        return ["sudo", "loginctl", "enable-linger", user]
+    package = {"python": "python3", "git": "git"}[what]
+    manager = next((m for m in PACKAGE_MANAGERS if which(m)), "apt-get")
+    return {
+        "dnf": ["sudo", "dnf", "install", "-y", package],
+        "yum": ["sudo", "yum", "install", "-y", package],
+        "zypper": ["sudo", "zypper", "--non-interactive", "install", package],
+        "apk": ["sudo", "apk", "add", package],
+        "pacman": ["sudo", "pacman", "-S", "--noconfirm", package],
+    }.get(manager, ["sudo", "apt-get", "install", "-y", package])
+
+
+def background():
+    """S8's Background checks row, on a Linux server: whether DMUX's lane heal
+    can run on a schedule, and whether it keeps running with nobody connected."""
+    kind = scheduler()
+    row = {"id": "background", "found": kind is not None, "scheduler": kind, "linger": None, "state": "missing"}
+    if kind == "cron":
+        row["state"] = "ready"
+    elif kind == "systemd":
+        row["linger"] = linger()
+        row["state"] = "ready" if row["linger"] else "off"
+        if not row["linger"]:
+            user = os.environ.get("USER") or os.environ.get("LOGNAME") or "$USER"
+            row.update(command=["sudo", "loginctl", "enable-linger", user], visible_terminal=True)
+    return row
+
+
+def disk():
+    try:
+        free = shutil.disk_usage(HOME).free
+    except OSError:
+        free = None
+    return {"id": "disk", "found": free is not None, "free_bytes": free,
+            "low": free is not None and free < LOW_DISK, "state": "low" if free is not None and free < LOW_DISK else "ready"}
+
+
+def probe_rows():
+    spec = manifest()
+    rows = []
+    apple_ready = True
+    if is_darwin():
+        apple = apple_tools()
+        apple_ready = apple["state"] == "ready"
+        rows.append(apple)
+    else:
+        rows.append(system_row())
+    rows.append(probe_tool("tmux", spec, apple_ready))
+    rows.append(probe_tool("claude-code", spec, apple_ready))
+    rows.append(probe_tool("codex", spec, apple_ready))
+    for item in ("git", "python"):
+        row = probe_tool(item, spec, apple_ready)
+        if not is_darwin() and row["state"] in ("missing", "too-old", "broken"):
+            row.update(command=admin_command(item), visible_terminal=True)
+        rows.append(row)
+    rows.append(host_tools())
+    rows.append(disk())
+    if not is_darwin():
+        rows.append(background())
+    return rows
+
+
+def cmd_probe(args):
+    return emit(answer("probe", True, python=True, platform=platform_key(),
+                       path=os.environ.get("PATH", "").split(os.pathsep), items=probe_rows(),
+                       estate=estate_markers()))
+
+
+# ---------- plan ----------
+
+def bundled_tmux():
+    """The tmux inside the app: its folder, binary and pinned sha256."""
+    key = platform_key()
+    folder = os.environ.get("DMUX_BUNDLED_TMUX") or os.path.join(
+        os.path.dirname(BUNDLE), "tmux", "darwin-universal" if key.startswith("darwin") else key)
+    binary = os.path.join(folder, "tmux")
+    sums = os.path.join(folder, "SHA256SUMS")
+    if not os.path.isfile(binary) or not os.path.isfile(sums):
+        return None
+    pinned = None
+    with open(sums) as handle:
+        for line in handle:
+            parts = line.split()
+            if len(parts) == 2 and parts[1].lstrip("*") == "tmux":
+                pinned = parts[0].lower()
+    return {"folder": folder, "binary": binary, "sha256": pinned, "size": os.path.getsize(binary)}
+
+
+def runtime_files():
+    """The bundle's host runtime, every file checked against its folder's
+    SHA256SUMS: (part, relative path, full path, pinned sha256). Refuses on one
+    mismatch or one unpinned file."""
+    files = []
+    for part in ("core", "agents"):
+        folder = os.path.join(BUNDLE, part)
+        sums = os.path.join(folder, "SHA256SUMS")
+        if not os.path.isdir(folder):
+            continue
+        if not os.path.isfile(sums):
+            raise Refusal("runtime-unpinned", "The host tools in this copy of SIMUX carry no checksums.")
+        pins = {}
+        with open(sums) as handle:
+            for line in handle:
+                parts = line.split()
+                if len(parts) == 2:
+                    pins[parts[1].lstrip("*")] = parts[0].lower()
+        present = set()
+        for base, dirs, names in os.walk(folder):
+            for name in names:
+                rel = os.path.relpath(os.path.join(base, name), folder)
+                if rel != "SHA256SUMS":
+                    present.add(rel)
+        if present != set(pins):
+            raise Refusal("runtime-unpinned", "The host tools in this copy of SIMUX don't match their checksums.",
+                          unpinned=sorted(present - set(pins)), missing=sorted(set(pins) - present))
+        for rel in sorted(pins):
+            full = os.path.join(folder, rel)
+            got = sha256_file(full)
+            if got != pins[rel]:
+                raise Refusal("checksum", "The host tools in this copy of SIMUX don't match their checksums.",
+                              file=part + "/" + rel, expected=pins[rel], got=got)
+            files.append((part, rel, full, pins[rel]))
+    return files
+
+
+def bundled_scripts():
+    """The app's lane scripts: (name, full path, sha256 when read).
+
+    From an installed runtime they are in its own lib/; from the app, in the
+    scripts folder beside host-runtime. The sha256 is the pin the installed
+    copy is read back against before anything is made executable."""
+    found = []
+    for name in BUNDLED_SCRIPTS:
+        for folder in (os.path.join(BUNDLE, "lib"), os.path.join(os.path.dirname(BUNDLE), "scripts")):
+            full = os.path.join(folder, name)
+            if os.path.isfile(full):
+                found.append((name, full, sha256_file(full)))
+                break
+        else:
+            raise Refusal("runtime-incomplete", "This copy of SIMUX is missing its lane scripts.", missing=name)
+    return found
+
+
+def plan_items(rows, with_codex, spec):
+    key = platform_key()
+    items = []
+    needs_you = []
+    by_id = {row["id"]: row for row in rows}
+    for item_id in ORDER:
+        row = by_id.get(item_id)
+        if not row:
+            continue
+        state = row["state"]
+        if state == "unreachable":
+            needs_you.append({"id": item_id, "where": row.get("where"), "version": row.get("version")})
+            continue
+        if state in ("ready", "needs-apple-tools"):
+            continue
+        if item_id == "codex" and state == "missing" and not with_codex:
+            continue
+        action = {"missing": "install", "repair": "repair"}.get(state, "update")
+        if item_id == "apple-tools":
+            apple = spec.get("apple-tools", {})
+            items.append({"id": item_id, "action": action, "source": "apple", "version": None,
+                          "size": apple.get("approx_bytes"), "approx": True,
+                          "destination": "/Library/Developer/CommandLineTools",
+                          "command": ["xcode-select", "--install"], "sudo": False, "asks": "apple-window"})
+        elif item_id == "host-tools":
+            size = sum(os.path.getsize(entry[2]) for entry in runtime_files()) + \
+                sum(os.path.getsize(full) for _, full, _ in bundled_scripts())
+            items.append({"id": item_id, "action": action, "source": "dmux", "version": own_version(),
+                          "size": size, "destination": ROOT, "sudo": False})
+        elif item_id == "tmux":
+            found = bundled_tmux()
+            entry = {"id": item_id, "action": action, "source": "dmux",
+                     "version": spec.get("tmux", {}).get("version"), "size": found["size"] if found else None,
+                     "destination": ROOT_BIN, "sudo": False, "available": bool(found)}
+            items.append(entry)
+        elif item_id in ("claude-code", "codex"):
+            pins = spec.get(item_id, {})
+            platform = (pins.get("platforms") or {}).get(key)
+            entry = {"id": item_id, "action": action, "source": "anthropic" if item_id == "claude-code" else "openai",
+                     "version": pins.get("version"), "destination": LOCAL_BIN, "sudo": False,
+                     "available": bool(platform)}
+            if platform:
+                entry.update(url=platform["url"], sha256=platform["sha256"], size=platform["size"])
+            items.append(entry)
+        elif item_id in ("git", "python") and not is_darwin():
+            # A system package on a server: only ever run by a person, in a
+            # terminal they can see (DESIGN.md S8).
+            items.append({"id": item_id, "action": action, "source": "system", "version": None, "size": None,
+                          "destination": "/usr", "sudo": True, "visible_terminal": True,
+                          "command": admin_command(item_id)})
+    return items, needs_you
+
+
+FACTOR = {"codex": 3, "apple-tools": 3}
+
+
+def profile_file():
+    return os.path.join(HOME, ".zprofile" if is_darwin() else ".profile")
+
+
+def profile_line(mark=PROFILE_MARK):
+    return 'export PATH="$HOME/.local/bin:$PATH"  ' + mark
+
+
+def line_forms(line):
+    """The forms an owned line may take on disk: the line as recorded, and, for
+    the .zprofile line, the same line under each mark any build has used."""
+    for mark in PROFILE_MARKS:
+        if line.endswith("  " + mark):
+            stem = line[:-len(mark)]
+            return [line] + [stem + other for other in PROFILE_MARKS if other != mark]
+    return [line]
+
+
+def profile_present():
+    forms = line_forms(profile_line())
+    try:
+        with open(profile_file()) as handle:
+            return any(line.rstrip("\n") in forms or ".local/bin" in line and "PATH" in line
+                       for line in handle)
+    except OSError:
+        return False
+
+
+def build_plan(with_codex):
+    spec = manifest()
+    rows = probe_rows()
+    items, needs_you = plan_items(rows, with_codex, spec)
+    free = next((row.get("free_bytes") for row in rows if row["id"] == "disk"), None)
+    total = sum(item.get("size") or 0 for item in items)
+    need = sum((item.get("size") or 0) * FACTOR.get(item["id"], 1) for item in items)
+    return {
+        "platform": platform_key(),
+        "items": items,
+        "needs_you": needs_you,
+        "probe": rows,
+        "total_bytes": total,
+        "need_bytes": need,
+        "free_bytes": free,
+        "fits": free is None or free >= need,
+        "short_bytes": max(0, need - free) if free is not None else 0,
+        "profile": {"file": profile_file(), "line": profile_line(), "present": profile_present()},
+    }
+
+
+def cmd_plan(args):
+    refuse_unsupported()
+    return emit(answer("plan", True, python=True, **build_plan(args.with_codex)))
+
+
+# ---------- ownership ----------
+
+def owned():
+    return read_json(OWNED, {"schema": "dmux_host_owned@1", "entries": []})
+
+
+def own(path, kind, item, before, after, **extra):
+    record = owned()
+    entries = [e for e in record["entries"] if e["path"] != path]
+    previous = next((e for e in record["entries"] if e["path"] == path), None)
+    entry = {"path": path, "kind": kind, "item": item, "before": previous["before"] if previous else before,
+             "after": after, "at": now()}
+    entry.update(extra)
+    entries.append(entry)
+    record["entries"] = entries
+    write_json(OWNED, record)
+
+
+def owns(path):
+    """True when DMUX owns the path and nobody changed it since."""
+    entry = next((e for e in owned()["entries"] if e["path"] == path), None)
+    return bool(entry) and fingerprint(path) == entry["after"]
+
+
+def place_link(target, link, item):
+    """A link DMUX owns. Never replaces a file it does not own: returns the
+    path it used, which is `link` or its place in DMUX's own bin folder."""
+    if os.path.lexists(link) and not owns(link):
+        if os.path.islink(link) and os.readlink(link) == target:
+            return link
+        link = os.path.join(ROOT_BIN, os.path.basename(link))
+        if os.path.lexists(link) and not owns(link):
+            raise Refusal("foreign", "A file SIMUX didn't install is already at " + tilde(link) + ".", path=link)
+    before = fingerprint(link)
+    os.makedirs(os.path.dirname(link), exist_ok=True)
+    tmp = link + ".dmux-new"
+    if os.path.lexists(tmp):
+        os.unlink(tmp)
+    os.symlink(target, tmp)
+    os.replace(tmp, link)
+    own(link, "link", item, before, fingerprint(link))
+    return link
+
+
+# ---------- progress ----------
+
+class Progress:
+    def __init__(self, ids):
+        self.value = {"job": now(), "pid": os.getpid(), "started": now(), "done": False,
+                      "items": [{"id": i, "state": "waiting"} for i in ids]}
+        self.last = 0.0
+        self.save(force=True)
+
+    def item(self, item_id):
+        return next(i for i in self.value["items"] if i["id"] == item_id)
+
+    def set(self, item_id, force=True, **fields):
+        self.item(item_id).update(fields)
+        self.save(force)
+
+    def save(self, force=False):
+        moment = time.time()
+        if force or moment - self.last > 0.25:
+            self.last = moment
+            write_json(PROGRESS, self.value)
+
+
+STOP = {"asked": False, "reading": False}
+
+
+def on_term(signum, frame):
+    STOP["asked"] = True
+    # A download waiting on a slow socket stops at once; anything else stops
+    # at its next safe point.
+    if STOP["reading"]:
+        STOP["reading"] = False
+        raise Stopped()
+
+
+def check_stop():
+    if STOP["asked"]:
+        raise Stopped()
+
+
+# ---------- installers ----------
+
+def download(item, progress):
+    """Fetch an item's pinned file, checking its sha256 as it arrives. Returns
+    the path of the verified file; nothing is executable yet."""
+    os.makedirs(DOWNLOADS, exist_ok=True)
+    part = os.path.join(DOWNLOADS, "%s-%s.part" % (item["id"], item["version"]))
+    total = item.get("size") or 0
+    progress.set(item["id"], state="downloading", bytes=0, total=total)
+    digest = hashlib.sha256()
+    got_bytes = 0
+    try:
+        with urllib.request.urlopen(item["url"], timeout=30) as response, open(part, "wb") as out:
+            while True:
+                check_stop()
+                STOP["reading"] = True
+                block = response.read(1 << 20)
+                STOP["reading"] = False
+                if not block:
+                    break
+                out.write(block)
+                digest.update(block)
+                got_bytes += len(block)
+                progress.set(item["id"], bytes=got_bytes)
+    except Stopped:
+        STOP["reading"] = False
+        remove(part)
+        raise
+    except urllib.error.URLError as err:
+        remove(part)
+        reason = getattr(err, "reason", err)
+        text = str(reason)
+        offline = isinstance(reason, socket.gaierror) or getattr(reason, "errno", None) in (
+            errno.ENETUNREACH, errno.EHOSTUNREACH, errno.ENETDOWN)
+        raise Refusal("offline" if offline else "download", text)
+    except OSError as err:
+        STOP["reading"] = False
+        remove(part)
+        if err.errno == errno.ENOSPC:
+            raise Refusal("disk-full", str(err), short_bytes=max(0, total - got_bytes))
+        raise Refusal("download", str(err))
+    progress.set(item["id"], state="checking", bytes=got_bytes)
+    got = digest.hexdigest()
+    if got != item["sha256"] or (total and got_bytes != total):
+        remove(part)
+        raise Refusal("checksum", "The download didn't match the pinned checksum.", expected=item["sha256"], got=got,
+                      bytes=got_bytes)
+    return part
+
+
+def remove(path):
+    try:
+        if os.path.isdir(path) and not os.path.islink(path):
+            shutil.rmtree(path)
+        else:
+            os.unlink(path)
+    except FileNotFoundError:
+        pass
+
+
+def explicit_version(program, flag):
+    ran = run_version(program, flag)
+    if not ran["ran"]:
+        raise Refusal("didnt-start", "It was installed but didn't answer.", output=ran.get("output", ""),
+                      exit=ran.get("exit"))
+    return ran["version"]
+
+
+def install_claude(item, progress):
+    part = download(item, progress)
+    progress.set(item["id"], state="installing")
+    versions = os.path.join(HOME, ".local", "share", "claude", "versions")
+    target = os.path.join(versions, item["version"])
+    os.makedirs(versions, exist_ok=True)
+    if os.path.lexists(target) and not owns(target):
+        if os.path.isfile(target) and sha256_file(target) == item["sha256"]:
+            remove(part)
+        else:
+            remove(part)
+            raise Refusal("foreign", "A file SIMUX didn't install is already at " + tilde(target) + ".", path=target)
+    else:
+        before = fingerprint(target)
+        os.chmod(part, 0o755)
+        os.replace(part, target)
+        own(target, "file", item["id"], before, fingerprint(target))
+    used = place_link(target, os.path.join(LOCAL_BIN, "claude"), item["id"])
+    progress.set(item["id"], state="checking-version", where=used)
+    version = explicit_version(used, "--version")
+    return {"where": used, "version": version, "beside": used != os.path.join(LOCAL_BIN, "claude")}
+
+
+def safe_members(archive, into):
+    root = os.path.realpath(into)
+    for member in archive.getmembers():
+        name = member.name
+        if name.startswith("/") or ".." in name.split("/"):
+            raise Refusal("checksum", "The archive holds a path outside its folder.", path=name)
+        if member.isdev() or member.isfifo():
+            raise Refusal("checksum", "The archive holds a device file.", path=name)
+        if member.issym() or member.islnk():
+            dest = os.path.realpath(os.path.join(into, os.path.dirname(name), member.linkname))
+            if not (dest == root or dest.startswith(root + os.sep)):
+                raise Refusal("checksum", "The archive links outside its folder.", path=name)
+        yield member
+
+
+def install_codex(item, progress):
+    part = download(item, progress)
+    progress.set(item["id"], state="installing")
+    releases = os.path.join(HOME, ".codex", "packages", "standalone", "releases")
+    target = os.path.join(releases, "%s-%s" % (item["version"], platform_key()))
+    binary = os.path.join(target, "bin", "codex")
+    if os.path.lexists(target) and not owns(target):
+        remove(part)
+        raise Refusal("foreign", "A folder SIMUX didn't install is already at " + tilde(target) + ".", path=target)
+    stage = target + ".dmux-stage"
+    remove(stage)
+    os.makedirs(stage)
+    try:
+        with tarfile.open(part, "r:gz") as archive:
+            options = {"filter": "data"} if hasattr(tarfile, "data_filter") else {}
+            archive.extractall(stage, members=list(safe_members(archive, stage)), **options)
+    except (tarfile.TarError, OSError) as err:
+        remove(stage)
+        remove(part)
+        if isinstance(err, OSError) and err.errno == errno.ENOSPC:
+            raise Refusal("disk-full", str(err), short_bytes=item.get("size") or 0)
+        raise Refusal("download", "The download couldn't be unpacked: %s" % err)
+    remove(part)
+    if not os.path.isfile(os.path.join(stage, "bin", "codex")):
+        remove(stage)
+        raise Refusal("download", "The download has no codex program in it.")
+    for rel in ("bin/codex", "bin/codex-code-mode-host", "codex-path/rg", "codex-resources/bwrap"):
+        full = os.path.join(stage, rel)
+        if os.path.isfile(full):
+            os.chmod(full, 0o755)
+    before = fingerprint(target)
+    remove(target)
+    os.rename(stage, target)
+    own(target, "tree", item["id"], before, fingerprint(target))
+    used = place_link(binary, os.path.join(LOCAL_BIN, "codex"), item["id"])
+    progress.set(item["id"], state="checking-version", where=used)
+    version = explicit_version(used, "--version")
+    return {"where": used, "version": version, "beside": used != os.path.join(LOCAL_BIN, "codex")}
+
+
+def install_tmux(item, progress):
+    found = bundled_tmux()
+    if not found:
+        raise Refusal("not-in-this-build", "This copy of SIMUX doesn't include tmux.")
+    progress.set(item["id"], state="checking")
+    got = sha256_file(found["binary"])
+    if not found["sha256"] or got != found["sha256"]:
+        raise Refusal("checksum", "The tmux inside SIMUX doesn't match its checksum.", expected=found["sha256"], got=got)
+    progress.set(item["id"], state="installing")
+    target = os.path.join(ROOT_BIN, "tmux")
+    if os.path.lexists(target) and not owns(target):
+        raise Refusal("foreign", "A file SIMUX didn't install is already at " + tilde(target) + ".", path=target)
+    os.makedirs(ROOT_BIN, exist_ok=True)
+    before = fingerprint(target)
+    tmp = target + ".dmux-new"
+    shutil.copyfile(found["binary"], tmp)
+    if sha256_file(tmp) != found["sha256"]:
+        remove(tmp)
+        raise Refusal("checksum", "The copy of tmux didn't match its checksum.", expected=found["sha256"])
+    os.chmod(tmp, 0o755)
+    os.replace(tmp, target)
+    own(target, "file", item["id"], before, fingerprint(target))
+    version = explicit_version(target, "-V")
+    return {"where": target, "version": version}
+
+
+def install_host_tools(item, progress):
+    """Install the runtime (PLAN.md A5 and A6) and everything around it.
+
+    runtime/<version>/ is staged whole and renamed into place: core/ and
+    agents/ as released, lib/ with the app's lane scripts, bin/ with the
+    programs and scripts/ with the entry points. Every copied file is read back
+    against its pin, and nothing is made executable until all of them match.
+    Then runtime/current moves to it, and the machine's parts are placed: the
+    lane registry, the answers tree, the entry points at the app's own path and
+    the scheduled heal."""
+    refuse_estate()
+    progress.set(item["id"], state="checking")
+    files = runtime_files()
+    scripts = bundled_scripts()
+    version = own_version()
+    target = os.path.join(RUNTIME, version)
+    progress.set(item["id"], state="installing")
+    if not (os.path.isdir(target) and owns(target)):
+        if os.path.lexists(target):
+            raise Refusal("foreign", "A folder SIMUX didn't install is already at " + tilde(target) + ".", path=target)
+        stage_runtime(target, files, scripts)
+        own(target, "tree", item["id"], None, fingerprint(target))
+    place_current(version, item["id"])
+    parts = place_machine_parts(item["id"])
+    return dict(parts, where=CURRENT, version=version)
+
+
+def stage_runtime(target, files, scripts):
+    stage = target + ".dmux-stage"
+    remove(stage)
+    try:
+        for part, rel, full, pin in files:
+            dest = os.path.join(stage, part, rel)
+            os.makedirs(os.path.dirname(dest), exist_ok=True)
+            shutil.copyfile(full, dest)
+            os.chmod(dest, 0o644)
+            if sha256_file(dest) != pin:
+                raise Refusal("checksum", "A host tool didn't match its checksum after it was copied.",
+                              file=part + "/" + rel, expected=pin)
+        for part in ("core", "agents"):
+            sums = os.path.join(BUNDLE, part, "SHA256SUMS")
+            if os.path.isfile(sums):
+                shutil.copyfile(sums, os.path.join(stage, part, "SHA256SUMS"))
+        lib = os.path.join(stage, "lib")
+        os.makedirs(lib)
+        pins = []
+        for name, full, pin in scripts:
+            dest = os.path.join(lib, name)
+            shutil.copyfile(full, dest)
+            os.chmod(dest, 0o644)
+            if sha256_file(dest) != pin:
+                raise Refusal("checksum", "A lane script didn't match its checksum after it was copied.",
+                              file="lib/" + name, expected=pin)
+            pins.append("%s  %s\n" % (pin, name))
+        with open(os.path.join(lib, "SHA256SUMS"), "w") as handle:
+            handle.write("".join(sorted(pins, key=lambda line: line.split()[1])))
+        # Every pin has been read back; only now is anything executable.
+        for part, names in EXECUTABLE.items():
+            for rel in names:
+                path = os.path.join(stage, part, rel)
+                if os.path.isfile(path):
+                    os.chmod(path, 0o755)
+        os.makedirs(os.path.join(stage, "bin"))
+        for name in BIN_PROGRAMS:
+            part = "core" if name in CORE_PROGRAMS else "agents"
+            if os.path.isfile(os.path.join(stage, part, name)):
+                os.symlink(os.path.join("..", part, name), os.path.join(stage, "bin", name))
+        os.makedirs(os.path.join(stage, "scripts"))
+        for name, points_at, _ in ENTRY_POINTS:
+            if os.path.isfile(os.path.normpath(os.path.join(stage, "scripts", points_at))):
+                os.symlink(points_at, os.path.join(stage, "scripts", name))
+        os.rename(stage, target)
+    except BaseException:
+        remove(stage)
+        raise
+
+
+def place_current(version, item_id):
+    link = CURRENT
+    if os.path.lexists(link) and not owns(link) and not os.path.islink(link):
+        raise Refusal("foreign", "A file SIMUX didn't install is already at " + tilde(link) + ".", path=link)
+    if os.path.islink(link) and os.readlink(link) == version and owns(link):
+        return
+    before = fingerprint(link)
+    tmp = link + ".dmux-new"
+    remove(tmp)
+    os.symlink(version, tmp)
+    os.replace(tmp, link)
+    own(link, "link", item_id, before, fingerprint(link))
+
+
+# ---------- the machine's parts (T1.4) ----------
+
+def estate_markers():
+    """What says another setup runs this machine; empty on a machine of DMUX's."""
+    found = []
+    runtime = os.environ.get("DMUX_MACHINE_RUNTIME", "")
+    if runtime and runtime != "dmux":
+        found.append("DMUX_MACHINE_RUNTIME=" + runtime)
+    found.extend(path for path in ESTATE_MARKERS if os.path.lexists(path))
+    if os.path.lexists(ESTATE_SHIPPED) and not owned_entry(ESTATE_SHIPPED):
+        found.append(ESTATE_SHIPPED)
+    return found
+
+
+def refuse_estate():
+    found = estate_markers()
+    if found:
+        raise Refusal("estate", "Another setup runs this machine, so SIMUX doesn't install its tools here.",
+                      markers=found)
+
+
+def owned_entry(path):
+    return next((e for e in owned()["entries"] if e["path"] == path), None)
+
+
+def ensure_dir(path, item):
+    """A folder DMUX needs. Each folder it makes is owned, so uninstall takes it
+    away again when it is empty. A file in the way is never replaced."""
+    if os.path.isdir(path):
+        return
+    if os.path.lexists(path):
+        raise Refusal("foreign", "A file SIMUX didn't install is already at " + tilde(path) + ".", path=path)
+    parent = os.path.dirname(path)
+    if parent and parent != path:
+        ensure_dir(parent, item)
+    os.mkdir(path)
+    own(path, "dir", item, None, "dir")
+
+
+def place_owned_file(path, text, kind, item, mode=0o644):
+    """DMUX's own file at a fixed path.
+
+    Absent: written and owned. Owned and nobody changed it: rewritten when
+    DMUX's text changed. Owned and changed since: a local edit, kept. Not
+    DMUX's: never replaced; DMUX's copy goes beside it as <path>.dmux and the
+    answer says so."""
+    data = text.encode()
+    want = hashlib.sha256(data).hexdigest()
+    entry = owned_entry(path)
+    if os.path.lexists(path):
+        current = fingerprint(path)
+        if entry is None:
+            if current == want:
+                return {"path": path, "state": "present"}
+            beside = path + ".dmux"
+            write_file(beside, data, mode)
+            own(beside, kind, item, None, fingerprint(beside))
+            return {"path": path, "state": "beside", "beside": beside,
+                    "why": "a file SIMUX didn't install is already there"}
+        if current == want:
+            return {"path": path, "state": "unchanged"}
+        if current != entry["after"]:
+            return {"path": path, "state": "kept", "why": "changed since SIMUX installed it"}
+    before = fingerprint(path)
+    ensure_dir(os.path.dirname(path), item)
+    write_file(path, data, mode)
+    own(path, kind, item, before, fingerprint(path))
+    return {"path": path, "state": "written"}
+
+
+def write_file(path, data, mode):
+    tmp = path + ".dmux-new"
+    remove(tmp)
+    with open(tmp, "wb") as handle:
+        handle.write(data)
+    os.chmod(tmp, mode)
+    os.replace(tmp, path)
+
+
+def place_machine_parts(item_id):
+    """The lane registry, the answers tree, the entry points at the app's own
+    path and the scheduled heal. Each is left alone when it is already right."""
+    notes = {"beside": [], "kept": []}
+
+    def note(result):
+        if result.get("state") == "beside":
+            notes["beside"].append({"path": result["path"], "beside": result["beside"], "why": result["why"]})
+        elif result.get("state") == "kept":
+            notes["kept"].append({"path": result["path"], "why": result["why"]})
+
+    if not os.path.lexists(REGISTRY):
+        note(place_owned_file(REGISTRY, REGISTRY_HEADER, "registry", item_id))
+    ensure_dir(ANSWERS, item_id)
+    for result in place_app_scripts(item_id):
+        note(result)
+    schedule = install_heal_schedule(item_id)
+    for result in schedule.pop("files", []):
+        note(result)
+    notes["schedule"] = schedule
+    return notes
+
+
+def app_scripts_are_current():
+    """True when the app's own scripts path is the runtime's scripts folder
+    itself (the public tree), so there is nothing extra to place."""
+    return os.path.realpath(APP_SCRIPTS) == os.path.realpath(os.path.join(CURRENT, "scripts"))
+
+
+def place_app_scripts(item_id):
+    """A link at the app's own path for every entry point, through current."""
+    if app_scripts_are_current():
+        return []
+    results = []
+    ensure_dir(APP_SCRIPTS, item_id)
+    for name, _, _ in ENTRY_POINTS:
+        if not os.path.isfile(os.path.join(CURRENT, "scripts", name)):
+            continue
+        target = os.path.join(CURRENT, "scripts", name)
+        link = os.path.join(APP_SCRIPTS, name)
+        want = "link:" + target
+        entry = owned_entry(link)
+        if os.path.lexists(link):
+            current = fingerprint(link)
+            if entry is None and current != want:
+                beside = link + ".dmux"
+                if not os.path.lexists(beside) or owned_entry(beside):
+                    remove(beside)
+                    os.symlink(target, beside)
+                    own(beside, "link", item_id, None, fingerprint(beside))
+                results.append({"path": link, "state": "beside", "beside": beside,
+                                "why": "a file SIMUX didn't install is already there"})
+                continue
+            if current == want:
+                continue
+            if entry is not None and current != entry["after"]:
+                results.append({"path": link, "state": "kept", "why": "changed since SIMUX installed it"})
+                continue
+        before = fingerprint(link)
+        tmp = link + ".dmux-new"
+        remove(tmp)
+        os.symlink(target, tmp)
+        os.replace(tmp, link)
+        own(link, "link", item_id, before, fingerprint(link))
+        results.append({"path": link, "state": "written"})
+    return results
+
+
+# ---------- the scheduled heal ----------
+
+def agent_path():
+    """The PATH an agent gets (transport.rs local_path): the runtime's programs,
+    DMUX's own bin folder, ~/.local/bin, then Homebrew and the system."""
+    return os.pathsep.join(list(AGENT_DIRS) + ["/opt/homebrew/bin", "/usr/local/bin", "/usr/bin", "/bin",
+                                               "/usr/sbin", "/sbin"])
+
+
+def heal_extra_env():
+    """A PRESS's heal (DMUX_PRESS_HEAL_LABEL) is a launchd job, which starts with
+    only the environment its plist names. It carries the press's TMUX_TMPDIR when
+    dmux-host was given one, so the lanes it starts land on the run's own tmux
+    server, never the hub's default socket (3 Oct 2026, run p8m9). DMUX's own heal
+    is written exactly as before."""
+    tmpdir = os.environ.get("TMUX_TMPDIR")
+    if PRESS_HEAL_LABEL is None or not tmpdir:
+        return ""
+    return "\n    <key>TMUX_TMPDIR</key>\n    <string>%s</string>" % xml_text(tmpdir)
+
+
+def heal_program():
+    return os.path.join(CURRENT, "bin", "dmux-lane")
+
+
+def template(name, **values):
+    with open(os.path.join(HERE, "templates", name)) as handle:
+        text = handle.read()
+    for key, value in values.items():
+        text = text.replace("{{%s}}" % key, str(value))
+    return text
+
+
+def xml_text(value):
+    return value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def launch_agent_path():
+    return os.path.join(HOME, "Library", "LaunchAgents", HEAL_LABEL + ".plist")
+
+
+def systemd_unit_paths():
+    folder = os.path.join(HOME, ".config", "systemd", "user")
+    return os.path.join(folder, HEAL_UNIT + ".service"), os.path.join(folder, HEAL_UNIT + ".timer")
+
+
+def quiet(argv, timeout=20, stdin=None):
+    """Run a scheduler command; (exit code, stdout). Never raises."""
+    try:
+        done = subprocess.run(argv, capture_output=True, text=True, timeout=timeout,
+                              input=stdin, stdin=None if stdin is not None else subprocess.DEVNULL)
+        return done.returncode, done.stdout
+    except (OSError, subprocess.SubprocessError):
+        return None, ""
+
+
+def systemd_user():
+    systemctl = which("systemctl")
+    if not systemctl:
+        return None
+    code, _ = quiet([systemctl, "--user", "show-environment"])
+    return systemctl if code == 0 else None
+
+
+def scheduler():
+    """launchd on a Mac; a systemd user timer on Linux, or cron where systemd
+    user units are unavailable; None when this machine has none of them."""
+    if is_darwin():
+        return "launchd" if which("launchctl") else None
+    if systemd_user():
+        return "systemd"
+    if which("crontab"):
+        return "cron"
+    return None
+
+
+def cron_line():
+    quote = lambda value: "'" + value.replace("'", "'\\''") + "'"
+    return "*/%d * * * * PATH=%s HOME=%s %s heal >/dev/null 2>&1 %s" % (
+        max(1, HEAL_INTERVAL // 60), quote(agent_path()), quote(HOME), quote(heal_program()), HEAL_CRON_MARK)
+
+
+def read_crontab():
+    crontab = which("crontab")
+    if not crontab:
+        return None
+    code, out = quiet([crontab, "-l"])
+    return out if code == 0 else ""
+
+
+def install_heal_schedule(item_id):
+    kind = scheduler()
+    if kind is None:
+        return {"scheduler": None, "state": "unavailable",
+                "detail": "This machine has no way to run SIMUX's lane heal on a schedule."}
+    os.makedirs(LANE_STATE, exist_ok=True)
+    if kind == "launchd":
+        path = launch_agent_path()
+        text = template("lane-heal.plist", LABEL=HEAL_LABEL, PROGRAM=xml_text(heal_program()),
+                        HOME=xml_text(HOME), PATH=xml_text(agent_path()), EXTRA_ENV=heal_extra_env(), INTERVAL=HEAL_INTERVAL,
+                        ERRORS=xml_text(os.path.join(LANE_STATE, "heal-errors.log")))
+        result = place_owned_file(path, text, "file", "heal-schedule")
+        launchctl = which("launchctl")
+        domain = "gui/%d" % os.getuid()
+        if result["state"] == "written":
+            quiet([launchctl, "bootout", domain + "/" + HEAL_LABEL])
+            quiet([launchctl, "bootstrap", domain, path])
+        elif result["state"] in ("unchanged", "present"):
+            if quiet([launchctl, "print", domain + "/" + HEAL_LABEL])[0] != 0:
+                quiet([launchctl, "bootstrap", domain, path])
+        return {"scheduler": kind, "state": result["state"], "files": [result], "path": path}
+    if kind == "systemd":
+        service, timer = systemd_unit_paths()
+        values = dict(HOME=HOME, PATH=agent_path(), PROGRAM=heal_program(), INTERVAL=HEAL_INTERVAL, UNIT=HEAL_UNIT)
+        results = [place_owned_file(service, template(HEAL_UNIT + ".service", **values), "file", "heal-schedule"),
+                   place_owned_file(timer, template(HEAL_UNIT + ".timer", **values), "file", "heal-schedule")]
+        systemctl = systemd_user()
+        if any(r["state"] == "written" for r in results):
+            quiet([systemctl, "--user", "daemon-reload"])
+        if all(r["state"] in ("written", "unchanged", "present") for r in results):
+            if quiet([systemctl, "--user", "is-enabled", HEAL_UNIT + ".timer"])[0] != 0 or \
+                    quiet([systemctl, "--user", "is-active", HEAL_UNIT + ".timer"])[0] != 0:
+                quiet([systemctl, "--user", "enable", "--now", HEAL_UNIT + ".timer"])
+        state = "written" if any(r["state"] == "written" for r in results) else results[0]["state"]
+        return {"scheduler": kind, "state": state, "files": results, "path": timer}
+    before = read_crontab() or ""
+    line = cron_line()
+    if line in before.split("\n"):
+        return {"scheduler": kind, "state": "unchanged", "path": "crontab"}
+    after = before + ("" if before.endswith("\n") or not before else "\n") + line + "\n"
+    code, _ = quiet([which("crontab"), "-"], stdin=after)
+    if code != 0:
+        return {"scheduler": kind, "state": "failed", "detail": "crontab didn't take SIMUX's line.", "path": "crontab"}
+    own("crontab", "cron", "heal-schedule", hashlib.sha256(before.encode()).hexdigest(),
+        hashlib.sha256(after.encode()).hexdigest(), line=line)
+    return {"scheduler": kind, "state": "written", "path": "crontab"}
+
+
+def linger():
+    """Does this Linux user's systemd manager run without a login? None when
+    it can't be read."""
+    loginctl = which("loginctl")
+    if not loginctl:
+        return None
+    user = os.environ.get("USER") or os.environ.get("LOGNAME") or ""
+    code, out = quiet([loginctl, "show-user", user, "-p", "Linger"] if user else [loginctl, "show-user", "-p", "Linger"])
+    if code != 0:
+        return None
+    return out.strip().lower() == "linger=yes"
+
+
+def heal_schedule_check():
+    """The scheduled heal as S8 and S9 read it: which scheduler, whether it is
+    loaded, whether it keeps running with nobody connected, and the last heal."""
+    entries = [e for e in owned()["entries"] if e.get("item") == "heal-schedule"]
+    last = read_json(os.path.join(LANE_STATE, "last-heal.json"), None)
+    check = {"id": "heal-schedule", "ok": False, "scheduler": None, "loaded": False, "background": "off",
+             "last_heal": (last or {}).get("at"), "last_heal_ok": (last or {}).get("ok")}
+    cron_entries = [e for e in entries if e["kind"] == "cron"]
+    if cron_entries or (not is_darwin() and scheduler() == "cron"):
+        crontab = read_crontab() or ""
+        line = cron_entries[0]["line"] if cron_entries else cron_line()
+        check.update(scheduler="cron", loaded=line in crontab.split("\n"))
+        check.update(ok=check["loaded"], background="on" if check["loaded"] else "off")
+        return check
+    if is_darwin():
+        path = launch_agent_path()
+        launchctl = which("launchctl")
+        loaded = bool(launchctl) and os.path.isfile(path) and \
+            quiet([launchctl, "print", "gui/%d/%s" % (os.getuid(), HEAL_LABEL)])[0] == 0
+        check.update(scheduler="launchd", path=path, loaded=loaded, ok=loaded, background="on" if loaded else "off")
+        return check
+    service, timer = systemd_unit_paths()
+    systemctl = systemd_user()
+    if os.path.isfile(timer) or systemctl:
+        loaded = bool(systemctl) and os.path.isfile(timer) and \
+            quiet([systemctl, "--user", "is-active", HEAL_UNIT + ".timer"])[0] == 0
+        lingers = linger()
+        check.update(scheduler="systemd", path=timer, loaded=loaded, ok=loaded, linger=lingers,
+                     background="on" if loaded and lingers else "off")
+        if loaded and not lingers:
+            user = os.environ.get("USER") or os.environ.get("LOGNAME") or "$USER"
+            check.update(warning="background-off", command=["sudo", "loginctl", "enable-linger", user])
+        return check
+    check["state"] = "unavailable"
+    return check
+
+
+def remove_heal_schedule(entries):
+    """Stop the scheduled heal before its files go. Only DMUX's own label."""
+    kinds = {e["kind"] for e in entries if e.get("item") == "heal-schedule"}
+    paths = {e["path"] for e in entries if e.get("item") == "heal-schedule"}
+    if launch_agent_path() in paths and which("launchctl"):
+        quiet([which("launchctl"), "bootout", "gui/%d/%s" % (os.getuid(), HEAL_LABEL)])
+    if systemd_unit_paths()[1] in paths:
+        systemctl = systemd_user()
+        if systemctl:
+            quiet([systemctl, "--user", "disable", "--now", HEAL_UNIT + ".timer"])
+    return kinds
+
+
+def runtime_missing():
+    """What an installed runtime of this version lacks, so probe can offer a
+    repair: its programs, its entry points, the registry, the answers tree,
+    the entry points at the app's path and the scheduled heal."""
+    missing = []
+    for name in BIN_PROGRAMS:
+        part = "core" if name in CORE_PROGRAMS else "agents"
+        if os.path.isfile(os.path.join(CURRENT, part, name)) and not os.path.isfile(os.path.join(CURRENT, "bin", name)):
+            missing.append(os.path.join(CURRENT, "bin", name))
+    for name, points_at, required in ENTRY_POINTS:
+        entry = os.path.join(CURRENT, "scripts", name)
+        if (required or os.path.isfile(os.path.normpath(os.path.join(CURRENT, "scripts", points_at)))) \
+                and not os.path.isfile(entry):
+            missing.append(entry)
+        elif not app_scripts_are_current() and os.path.isfile(entry) and \
+                not os.path.lexists(os.path.join(APP_SCRIPTS, name)):
+            missing.append(os.path.join(APP_SCRIPTS, name))
+    for path in (REGISTRY, ANSWERS):
+        if not os.path.lexists(path):
+            missing.append(path)
+    kind = scheduler()
+    entries = [e for e in owned()["entries"] if e.get("item") == "heal-schedule"]
+    if kind == "launchd" and not os.path.lexists(launch_agent_path()):
+        missing.append(launch_agent_path())
+    elif kind == "systemd" and not all(os.path.lexists(p) for p in systemd_unit_paths()):
+        missing.append(systemd_unit_paths()[1])
+    elif kind == "cron" and not any(e["kind"] == "cron" and e["line"] in (read_crontab() or "").split("\n")
+                                    for e in entries):
+        missing.append("crontab")
+    return missing
+
+
+def apple_installer_running():
+    pgrep = which("pgrep")
+    if not pgrep:
+        return True
+    try:
+        done = subprocess.run([pgrep, "-f", "Install Command Line Developer Tools"], capture_output=True, timeout=10,
+                              stdin=subprocess.DEVNULL)
+    except (OSError, subprocess.SubprocessError):
+        return True
+    return done.returncode == 0
+
+
+def install_apple(item, progress):
+    selector = which("xcode-select")
+    if not selector:
+        raise Refusal("apple-missing", "This Mac has no xcode-select.")
+    subprocess.run([selector, "--install"], capture_output=True, timeout=60, stdin=subprocess.DEVNULL)
+    progress.set(item["id"], state="waiting-for-apple", since=now())
+    started = time.time()
+    gone = 0
+    while True:
+        check_stop()
+        if apple_tools()["state"] == "ready":
+            return {"where": apple_tools().get("where")}
+        if time.time() - started > APPLE_WAIT:
+            raise Refusal("apple-closed", "Apple's installer didn't finish in time.")
+        gone = 0 if apple_installer_running() else gone + 1
+        if gone >= 2:
+            raise Refusal("apple-closed", "Apple's installer was closed before it finished.")
+        time.sleep(POLL)
+
+
+INSTALLERS = {
+    "apple-tools": install_apple,
+    "host-tools": install_host_tools,
+    "tmux": install_tmux,
+    "claude-code": install_claude,
+    "codex": install_codex,
+}
+
+
+def use_found(item_id, path):
+    """USE THIS ONE (DESIGN.md S3): a small wrapper in DMUX's own bin folder that
+    runs the found program with its own folder on PATH. No profile is edited."""
+    command = {"claude-code": "claude", "codex": "codex", "tmux": "tmux"}.get(item_id)
+    if not command:
+        raise Refusal("usage", "Only Claude Code, Codex and tmux can be chosen by path.")
+    if not (os.path.isfile(path) and os.access(path, os.X_OK)):
+        raise Refusal("usage", "There's no program at " + path + ".")
+    target = os.path.join(ROOT_BIN, command)
+    if os.path.lexists(target) and not owns(target):
+        raise Refusal("foreign", "A file SIMUX didn't install is already at " + tilde(target) + ".", path=target)
+    folder = os.path.dirname(path)
+    body = "#!/bin/sh\n# Written by DMUX: runs the %s you chose.\nPATH='%s':\"$PATH\"\nexport PATH\nexec '%s' \"$@\"\n" % (
+        command, folder.replace("'", "'\\''"), path.replace("'", "'\\''"))
+    before = fingerprint(target)
+    os.makedirs(ROOT_BIN, exist_ok=True)
+    tmp = target + ".dmux-new"
+    with open(tmp, "w") as handle:
+        handle.write(body)
+    os.chmod(tmp, 0o755)
+    os.replace(tmp, target)
+    own(target, "wrapper", item_id, before, fingerprint(target), chosen=path)
+    version = explicit_version(target, TOOLS[item_id][1])
+    return {"id": item_id, "where": target, "chosen": path, "version": version}
+
+
+def add_profile_line():
+    path = profile_file()
+    if profile_present():
+        return None
+    before = fingerprint(path)
+    with open(path, "a") as handle:
+        handle.write("\n" + profile_line() + "\n")
+    own(path, "line", "profile", before, fingerprint(path), line=profile_line())
+    return path
+
+
+def clear_partials():
+    """An interrupted apply leaves partial files; they are removed and every
+    item is fetched again (DESIGN.md S4)."""
+    removed = []
+    for part in glob.glob(os.path.join(DOWNLOADS, "*.part")):
+        remove(part)
+        removed.append(part)
+    for stage in glob.glob(os.path.join(HOME, ".codex", "packages", "standalone", "releases", "*.dmux-stage")) + \
+            glob.glob(os.path.join(RUNTIME, "*.dmux-stage")):
+        remove(stage)
+        removed.append(stage)
+    return removed
+
+
+def run_apply(args):
+    refuse_estate()
+    os.makedirs(STATE, exist_ok=True)
+    lock = open(os.path.join(STATE, "apply.lock"), "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        return answer("apply", False, error="busy", detail="Another install is already running.")
+    signal.signal(signal.SIGTERM, on_term)
+    results = []
+    if args.use:
+        for choice in args.use:
+            item_id, _, path = choice.partition("=")
+            try:
+                results.append(dict(use_found(item_id, path), state="installed"))
+            except Refusal as err:
+                results.append(dict(err.extra, id=item_id, state="failed", error=err.code, detail=err.detail))
+        ok = all(r["state"] == "installed" for r in results)
+        return answer("apply", ok, items=results)
+    cleared = clear_partials()
+    plan = build_plan(args.with_codex)
+    wanted = set(args.items.split(",")) if args.items else None
+    items = [i for i in plan["items"] if wanted is None or i["id"] in wanted]
+    progress = Progress([i["id"] for i in items])
+    for item in items:
+        if STOP["asked"]:
+            progress.set(item["id"], state="stopped")
+            results.append({"id": item["id"], "state": "stopped"})
+            continue
+        if item.get("sudo"):
+            fields = {"state": "failed", "error": "needs-sudo", "command": item.get("command"),
+                      "detail": "This needs the machine's administrator, in a terminal they can see."}
+            progress.set(item["id"], **fields)
+            results.append(dict(fields, id=item["id"]))
+            continue
+        if item.get("available") is False:
+            code = "not-in-this-build" if item["id"] == "tmux" else "no-platform"
+            fields = {"state": "failed", "error": code, "detail": "This copy of SIMUX has nothing to install here."}
+            progress.set(item["id"], **fields)
+            results.append(dict(fields, id=item["id"]))
+            continue
+        try:
+            done = INSTALLERS[item["id"]](item, progress)
+            fields = dict(done, state="installed")
+        except Stopped:
+            fields = {"state": "stopped"}
+        except Refusal as err:
+            fields = dict(err.extra, state="failed", error=err.code, detail=err.detail)
+        except OSError as err:
+            code = "disk-full" if err.errno == errno.ENOSPC else "failed"
+            fields = {"state": "failed", "error": code, "detail": str(err)}
+        progress.set(item["id"], **fields)
+        results.append(dict(fields, id=item["id"]))
+    profile = None
+    if args.terminal_path and not STOP["asked"]:
+        profile = add_profile_line()
+    ok = all(r["state"] == "installed" for r in results)
+    final = answer("apply", ok, items=results, profile=profile, cleared=cleared, stopped=STOP["asked"])
+    progress.value.update(done=True, result=final)
+    progress.save(force=True)
+    return final
+
+
+def cmd_apply(args):
+    refuse_estate()
+    refuse_unsupported()
+    if not args.detach:
+        final = run_apply(args)
+        return emit(final, 0 if final["ok"] else 1)
+    running = job_status()
+    if running.get("running"):
+        return emit(answer("apply", False, error="busy", detail="Another install is already running."), 1)
+    remove(PROGRESS)
+    read_end, write_end = os.pipe()
+    pid = os.fork()
+    if pid == 0:
+        os.close(read_end)
+        os.setsid()
+        if os.fork() != 0:
+            os._exit(0)
+        devnull = os.open(os.devnull, os.O_RDWR)
+        for fd in (0, 1, 2):
+            os.dup2(devnull, fd)
+        try:
+            write_json(PROGRESS, {"job": now(), "pid": os.getpid(), "started": now(), "done": False, "items": []})
+            os.write(write_end, b"go")
+            os.close(write_end)
+            run_apply(args)
+        except BaseException as err:  # the job still ends with an answer
+            value = read_json(PROGRESS, {}) or {}
+            value.update(done=True, result=answer("apply", False, error="internal", detail="%s: %s" % (type(err).__name__, err)))
+            try:
+                write_json(PROGRESS, value)
+            except OSError:
+                pass
+        os._exit(0)
+    os.close(write_end)
+    os.read(read_end, 2)
+    os.close(read_end)
+    os.waitpid(pid, 0)
+    for _ in range(100):
+        if os.path.exists(PROGRESS):
+            break
+        time.sleep(0.05)
+    return emit(answer("apply", True, detached=True, progress=read_json(PROGRESS, None)))
+
+
+def alive(pid):
+    try:
+        os.kill(pid, 0)
+        return True
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+
+
+def job_status():
+    value = read_json(PROGRESS, None)
+    if not value:
+        return {"job": None, "running": False, "interrupted": False, "items": []}
+    running = not value.get("done") and alive(int(value.get("pid") or 0))
+    interrupted = not value.get("done") and not running
+    items = value.get("items", [])
+    if interrupted:
+        for item in items:
+            if item.get("state") not in ("installed", "failed", "stopped"):
+                item["state"] = "interrupted"
+    return {"job": value.get("job"), "running": running, "interrupted": interrupted, "items": items,
+            "result": value.get("result")}
+
+
+def cmd_status(args):
+    return emit(answer("status", True, **job_status()))
+
+
+def cmd_stop(args):
+    value = read_json(PROGRESS, None)
+    status = job_status()
+    if not value or not status["running"]:
+        return emit(answer("stop", True, running=False))
+    os.kill(int(value["pid"]), signal.SIGTERM)
+    for _ in range(200):
+        if not job_status()["running"]:
+            break
+        time.sleep(0.05)
+    return emit(answer("stop", True, running=job_status()["running"]))
+
+
+# ---------- verify and uninstall ----------
+
+def cmd_verify(args):
+    checks = []
+    for row in probe_rows():
+        if row["id"] == "disk":
+            checks.append({"id": "disk", "ok": not row["low"], "free_bytes": row["free_bytes"]})
+            continue
+        if row["id"] == "background" or (row["id"] == "codex" and row["state"] == "missing"):
+            continue
+        checks.append({"id": row["id"], "ok": row["state"] == "ready", "state": row["state"],
+                       "version": row.get("version"), "where": row.get("where"), "output": row.get("output")})
+    checks.extend(runtime_checks())
+    for entry in owned()["entries"]:
+        checks.append(owned_check(entry))
+    ok = all(check["ok"] for check in checks)
+    warnings = [check["warning"] for check in checks if check.get("warning")]
+    return emit(answer("verify", ok, checks=checks, warnings=warnings), 0 if ok else 1)
+
+
+def read_pins(path):
+    pins = {}
+    with open(path) as handle:
+        for line in handle:
+            parts = line.split()
+            if len(parts) == 2:
+                pins[parts[1].lstrip("*")] = parts[0].lower()
+    return pins
+
+
+def pins_check(version_dir):
+    """Every installed file read back against its folder's own SHA256SUMS."""
+    check = {"id": "pins", "ok": False, "checked": 0, "mismatched": [], "unpinned": [], "missing": []}
+    if not version_dir:
+        check["state"] = "missing"
+        return check
+    for part in ("core", "agents", "lib"):
+        folder = os.path.join(version_dir, part)
+        if not os.path.isdir(folder):
+            if part != "agents":
+                check["missing"].append(part + "/")
+            continue
+        sums = os.path.join(folder, "SHA256SUMS")
+        if not os.path.isfile(sums):
+            check["unpinned"].append(part + "/")
+            continue
+        pins = read_pins(sums)
+        present = set()
+        for base, _, names in os.walk(folder):
+            for name in names:
+                rel = os.path.relpath(os.path.join(base, name), folder)
+                if rel != "SHA256SUMS":
+                    present.add(rel)
+        check["unpinned"].extend(part + "/" + rel for rel in sorted(present - set(pins)))
+        check["missing"].extend(part + "/" + rel for rel in sorted(set(pins) - present))
+        for rel in sorted(present & set(pins)):
+            check["checked"] += 1
+            if sha256_file(os.path.join(folder, rel)) != pins[rel]:
+                check["mismatched"].append(part + "/" + rel)
+    check["ok"] = check["checked"] > 0 and not (check["mismatched"] or check["unpinned"] or check["missing"])
+    return check
+
+
+def run_json(argv, timeout=20):
+    try:
+        done = subprocess.run(argv, capture_output=True, text=True, timeout=timeout, stdin=subprocess.DEVNULL)
+    except (OSError, subprocess.SubprocessError) as err:
+        return None, str(err)
+    try:
+        value = json.loads(done.stdout.strip().splitlines()[-1]) if done.stdout.strip() else None
+    except ValueError:
+        value = None
+    return value, (done.stderr or "").strip()[-500:]
+
+
+def runtime_checks():
+    """The installed runtime, one result per check: its pins, its links, the
+    entry points at the app's path, the scheduled heal, the lane registry, and
+    the agent booter an agent's PATH finds."""
+    version_dir = os.path.realpath(CURRENT) if os.path.islink(CURRENT) and os.path.isdir(CURRENT) else None
+    checks = [pins_check(version_dir)]
+
+    programs, missing = {}, []
+    for name in BIN_PROGRAMS:
+        path = os.path.join(CURRENT, "bin", name)
+        found = os.path.isfile(path) and os.access(path, os.X_OK)
+        programs[name] = path if found else None
+        if not found:
+            missing.append(name)
+    checks.append({"id": "links", "ok": bool(version_dir) and not missing,
+                   "current": os.readlink(CURRENT) if os.path.islink(CURRENT) else None,
+                   "programs": programs, "missing": missing})
+
+    entries, ok = [], bool(version_dir)
+    for name, _, required in ENTRY_POINTS:
+        path = os.path.join(APP_SCRIPTS, name)
+        row = {"name": name, "path": path, "present": os.path.isfile(path), "required": required}
+        if name == "lane-lifecycle.py" and row["present"]:
+            # The entry point runs the real lifecycle with the runtime's
+            # environment: a read of a name no lane can have answers from
+            # DMUX's own registry, which is readable and does not list it.
+            value, errors = run_json([sys.executable, "-B", path, "status", "dmux.verify"])
+            row["answered"] = isinstance(value, dict)
+            row["registry"] = value.get("registry") if isinstance(value, dict) else None
+            row["ok"] = row["registry"] == "unregistered"
+            if not row["ok"]:
+                row["output"] = errors
+        else:
+            row["ok"] = row["present"] or not required
+        ok = ok and row["ok"]
+        entries.append(row)
+    checks.append({"id": "entry-points", "ok": ok, "entries": entries})
+
+    checks.append(heal_schedule_check())
+
+    lane = os.path.join(CURRENT, "bin", "dmux-lane")
+    listed, errors = run_json([sys.executable, "-B", lane, "list"]) if os.path.isfile(lane) else \
+        (None, "dmux-lane isn't installed.")
+    registry = {"id": "registry", "path": REGISTRY, "ok": False}
+    if isinstance(listed, dict):
+        registry.update(ok=bool(listed.get("ok")) and bool((listed.get("registry") or {}).get("present")),
+                        lanes=len(listed.get("lanes") or []), unreadable=listed.get("unreadable") or [])
+    else:
+        registry["output"] = errors
+    checks.append(registry)
+
+    boot = which(AGENT_BOOT, agent_path())
+    checks.append({"id": "agent-boot", "ok": bool(boot) and boot == os.path.join(CURRENT, "bin", AGENT_BOOT),
+                   "where": boot})
+    checks.append(name_guard_check())
+    return checks
+
+
+def name_guard_check():
+    """The plain name guard, run the way a seat's hook runs it: it must refuse a
+    code as a sub-agent's name and pass a plain sentence. It runs with an empty
+    home of its own, so the person's own words file and log are never read or
+    written."""
+    guard = os.path.join(CURRENT, "agents", NAME_GUARD)
+    check = {"id": "name-guard", "ok": False, "where": guard if os.path.isfile(guard) else None,
+             "refuses": False, "allows": False}
+    if not check["where"]:
+        return check
+    with tempfile.TemporaryDirectory(prefix="dmux-name-guard-") as scratch:
+        env = {key: value for key, value in os.environ.items()
+               if key not in ("PLAIN_NAME_GUARD_WORDS_FILE", "DMUX_CLIENT_HOME")}
+        env.update(HOME=scratch, PLAIN_NAME_GUARD_LOG=os.path.join(scratch, "guard.log"))
+        for key, name, deny in (("refuses", "rt-s6", True),
+                                ("allows", "Check the new inbox button works on the hub", False)):
+            payload = json.dumps({"tool_name": "Agent", "tool_input": {"description": name}})
+            try:
+                done = subprocess.run([sys.executable, "-B", guard, "--hook"], input=payload, text=True,
+                                      capture_output=True, timeout=20, env=env)
+            except (OSError, subprocess.SubprocessError) as err:
+                check["output"] = str(err)
+                return check
+            try:
+                decision = json.loads(done.stdout)["hookSpecificOutput"]["permissionDecision"] \
+                    if done.stdout.strip() else None
+            except (ValueError, KeyError, TypeError):
+                decision = "unreadable"
+            check[key] = done.returncode == 0 and decision == ("deny" if deny else None)
+    check["ok"] = check["refuses"] and check["allows"]
+    return check
+
+
+def owned_check(entry):
+    """One owned path. Folders, the registry, a profile line and a cron line
+    are checked for being there, because what is in them is the person's."""
+    path, kind = entry["path"], entry["kind"]
+    check = {"id": "owned", "path": path, "kind": kind}
+    if kind == "dir":
+        present = os.path.isdir(path) and not os.path.islink(path)
+        return dict(check, ok=present, state="present" if present else "missing")
+    if kind == "registry":
+        present = os.path.isfile(path)
+        return dict(check, ok=present, state="present" if present else "missing")
+    if kind == "line":
+        try:
+            with open(path) as handle:
+                lines = handle.read().split("\n")
+            present = any(form in lines for form in line_forms(entry["line"]))
+        except OSError:
+            present = False
+        return dict(check, ok=present, state="present" if present else "missing")
+    if kind == "cron":
+        present = entry["line"] in (read_crontab() or "").split("\n")
+        return dict(check, ok=present, state="present" if present else "missing")
+    current = fingerprint(path)
+    return dict(check, ok=current == entry["after"], state="unchanged" if current == entry["after"] else "changed")
+
+
+def registry_has_lanes(path):
+    try:
+        with open(path, encoding="utf-8", errors="replace") as handle:
+            return any("|" in line and not line.lstrip().startswith("#") for line in handle)
+    except OSError:
+        return False
+
+
+def made_seat(path, name):
+    """True when SIMUX's own record in this seat folder says SIMUX made it."""
+    record_path = os.path.join(path, SEAT_RECORD)
+    if not SEAT_NAME.match(name) or os.path.islink(path) or not os.path.isdir(path):
+        return False
+    if os.path.islink(record_path) or not os.path.isfile(record_path):
+        return False
+    record = read_json(record_path, None)
+    return isinstance(record, dict) and record.get("schema") == SEAT_SCHEMA and record.get("seat") == name
+
+
+def uninstall_seats():
+    """The seat folders SIMUX made for Claude and Codex sign ins. A folder goes
+    only when its own record says SIMUX made it; any other folder stays, and
+    so do the folders above them unless removing SIMUX's seats left them
+    empty."""
+    removed, kept = [], []
+    try:
+        names = sorted(os.listdir(SEATS))
+    except OSError:
+        return removed, kept
+    for name in names:
+        path = os.path.join(SEATS, name)
+        if made_seat(path, name):
+            remove(path)
+            removed.append(path)
+        else:
+            kept.append({"path": path, "why": "SIMUX didn't make it"})
+    if removed and not kept:
+        for folder in (SEATS, os.path.dirname(SEATS)):
+            try:
+                os.rmdir(folder)
+            except OSError:
+                break
+            removed.append(folder)
+    return removed, kept
+
+
+def cmd_uninstall(args):
+    refuse_estate()
+    record = owned()
+    remove_heal_schedule(record["entries"])
+    removed, kept = [], []
+    units = False
+    for entry in reversed(record["entries"]):
+        path, kind = entry["path"], entry["kind"]
+        if kind == "line":
+            try:
+                with open(path) as handle:
+                    lines = handle.read().split("\n")
+            except OSError:
+                removed.append(path)
+                continue
+            found = next((form for form in line_forms(entry["line"]) if form in lines), None)
+            if found is not None:
+                index = lines.index(found)
+                if index > 0 and lines[index - 1] == "":
+                    del lines[index - 1]
+                    index -= 1
+                del lines[index]
+                with open(path, "w") as handle:
+                    handle.write("\n".join(lines))
+            removed.append(path)
+            continue
+        if kind == "cron":
+            content = read_crontab()
+            if content is not None:
+                rest = [line for line in content.split("\n") if line != entry["line"]]
+                text = "\n".join(rest).strip("\n")
+                crontab = which("crontab")
+                if text:
+                    quiet([crontab, "-"], stdin=text + "\n")
+                else:
+                    quiet([crontab, "-r"])
+            removed.append(path)
+            continue
+        if kind == "dir":
+            if not os.path.isdir(path) or os.path.islink(path):
+                removed.append(path)
+            elif os.listdir(path):
+                kept.append({"path": path, "why": "holds files SIMUX didn't put there"})
+            else:
+                os.rmdir(path)
+                removed.append(path)
+            continue
+        if kind == "registry":
+            if not os.path.lexists(path):
+                removed.append(path)
+            elif registry_has_lanes(path):
+                kept.append({"path": path, "why": "lists lanes"})
+            else:
+                remove(path)
+                removed.append(path)
+            continue
+        current = fingerprint(path)
+        if current is None:
+            removed.append(path)
+        elif current == entry["after"]:
+            remove(path)
+            removed.append(path)
+            units = units or path in systemd_unit_paths()
+        else:
+            kept.append({"path": path, "why": "changed since SIMUX installed it"})
+    if units and systemd_user():
+        quiet([systemd_user(), "--user", "daemon-reload"])
+    record["entries"] = [e for e in record["entries"] if e["path"] in {k["path"] for k in kept}]
+    seats_removed, seats_kept = uninstall_seats()
+    removed.extend(seats_removed)
+    kept.extend(seats_kept)
+    write_json(OWNED, record)
+    return emit(answer("uninstall-owned", True, removed=removed, kept=kept))
+
+
+# ---------- arguments ----------
+
+class Args:
+    def __init__(self):
+        self.with_codex = False
+        self.items = None
+        self.use = []
+        self.terminal_path = False
+        self.detach = False
+
+
+def parse(argv):
+    args = Args()
+    rest = list(argv)
+    while rest:
+        word = rest.pop(0)
+        if word == "--with" and rest:
+            args.with_codex = rest.pop(0) == "codex" or args.with_codex
+        elif word == "--items" and rest:
+            args.items = rest.pop(0)
+        elif word == "--use" and rest:
+            args.use.append(rest.pop(0))
+        elif word == "--terminal-path":
+            args.terminal_path = True
+        elif word == "--detach":
+            args.detach = True
+        else:
+            raise Refusal("usage", "dmux-host doesn't know " + word + ".")
+    return args
+
+
+VERBS = {
+    "probe": cmd_probe,
+    "plan": cmd_plan,
+    "apply": cmd_apply,
+    "status": cmd_status,
+    "stop": cmd_stop,
+    "verify": cmd_verify,
+    "uninstall-owned": cmd_uninstall,
+}
+
+
+def main(argv):
+    # Every verb looks tools up, runs them and starts its own jobs with the
+    # PATH an agent gets (AGENT_DIRS).
+    os.environ["PATH"] = with_agent_dirs(os.environ.get("PATH", ""))
+    verb = argv[0] if argv else ""
+    if verb not in VERBS:
+        return emit(answer(verb, False, error="usage", detail="Use one of: " + ", ".join(VERBS) + "."), 2)
+    if HEAL_LABEL is None:
+        return emit(answer(verb, False, error="press-label",
+                           detail="DMUX_PRESS_HEAL_LABEL must be si.domanski.dmux.press. and one plain word."), 1)
+    try:
+        return VERBS[verb](parse(argv[1:]))
+    except Refusal as err:
+        return emit(answer(verb, False, error=err.code, detail=err.detail, **err.extra), 1)
+    except Exception as err:  # every path answers in JSON
+        return emit(answer(verb, False, error="internal", detail="%s: %s" % (type(err).__name__, err)), 1)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

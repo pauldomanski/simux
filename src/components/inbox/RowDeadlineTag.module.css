@@ -1,0 +1,14 @@
+/* The small quiet tag beside a decision row's time. The stamp's own measure in
+ * the muted ink; under fifteen minutes left it takes the attention accent the
+ * open card's deadline line wears (AskCard .deadlineSoon), never the fault red,
+ * because a deadline coming is news and not a failure. */
+.tag {
+  flex: none;
+  font-size: var(--type-caption);
+  color: var(--t-mute-2);
+  white-space: nowrap;
+}
+
+.soon {
+  color: var(--t-accent-2);
+}

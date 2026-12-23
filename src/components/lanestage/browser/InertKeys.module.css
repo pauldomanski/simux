@@ -1,0 +1,112 @@
+
+
+
+.key {
+  flex: none;
+  height: 30px;
+  min-width: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+  font-size: var(--type-body-lg);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--t-mute-2);
+  cursor: default;
+}
+
+.key svg {
+  display: block;
+  flex: none;
+}
+
+/* Saved places: quiet, at the end of the sheet's head, its words and a chevron. */
+.places {
+  height: 26px;
+  gap: 5px;
+  padding: 0 6px 0 8px;
+  font-size: var(--type-body);
+}
+
+/* The star, at the end of the address field. */
+.star {
+  height: 26px;
+  min-width: 26px;
+}
+
+.downloads {
+  min-width: 30px;
+}
+
+.rule {
+  flex: none;
+  width: var(--hair);
+  height: 18px;
+  margin: 0 6px;
+  background: var(--t-line-2);
+}
+
+/* The send key: the lane's face and its words, in the sheet's hairline ring. */
+.send {
+  padding: 0 13px 0 10px;
+  box-shadow: inset 0 0 0 var(--hair) var(--t-line-2);
+}
+
+.face {
+  flex: none;
+  display: inline-flex;
+}
+
+.words {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The words of the send key go first (the face stays), then the downloads key with its rule. */
+@container (max-width: 600px) {
+  .words {
+    display: none;
+  }
+  .send {
+    padding: 0 10px;
+  }
+}
+
+@container (max-width: 480px) {
+  .downloads,
+  .downloadsRule {
+    display: none;
+  }
+}
+
+/* BESIDE THE CHAT AT ITS NARROWEST (the browser beside the chat, 15 Nov 2026, ask ef3981): the page may be as narrow as 400
+ * points, where the address's 240 left the send key cut at the sheet's edge. So under 420 points of bar, after the
+ * downloads key, the send key and its rule step back too; the key is inert (it comes in a later build), and the bar keeps
+ * the address and its own keys whole. */
+@container (max-width: 420px) {
+  .send,
+  .sendRule {
+    display: none;
+  }
+}
+
+/* BESIDE THE CHAT AT ITS NARROWEST (the browser beside the chat, 15 Nov 2026, ask ef3981): the sheet may be as narrow as
+ * 400 points, where the head's keys need the room before any word. Under 430 points of head the saved places key gives up
+ * its words and keeps its chevron, its name and its tip, as the send key in the page bar gives up its words and keeps its
+ * face. A plain size query on the sheet head's own container (LaneSheet.module.css `.head`). */
+@container sheet-head (max-width: 430px) {
+  .placesWords {
+    display: none;
+  }
+  .places {
+    padding: 0 6px;
+  }
+}

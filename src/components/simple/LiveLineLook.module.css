@@ -1,0 +1,116 @@
+
+
+
+.line {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+/* The ring's box: the rail's ring (rail/RailMarks `OneDot`, 7 px across round its 5 px box), centred on the line. */
+.mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 7px;
+  height: 100%;
+}
+
+/* The words' own box: the rest of the line, clipped to it, so the roll never reaches outside it.
+ * WEBKIT, MEASURED IN THE FILMS OF 22 OCT 2026: words that roll are drawn in layers of their own, and a layer made for a
+ * roll and dropped at its end let WebKit show the roll's first picture again, the old words in place, for 200 to 320 ms
+ * after the new had come; a box that was not a layer of its own let the rising words show above it. So the box is a
+ * layer of its own that clips, and every word keeps one layer for its whole life: nothing is made or dropped at a roll's
+ * end, and the box clips what rises. */
+.words {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.word {
+  display: block;
+  white-space: nowrap;
+  will-change: transform, opacity;
+}
+
+/* The old words leave over the new, in the same box. Their resting state is the end of their leaving, gone, so a layer
+ * drawn a moment without its animation shows nothing; and they fade out before they rise far. */
+.wordOut {
+  position: absolute;
+  inset: 0 auto auto 0;
+  opacity: 0;
+  transform: translateY(-60%);
+}
+
+/* ---- THE HEADER LINE: the line under the lane's name (AgentHeader `.meta`, 10 high). Its box keeps that 10, and its
+ * words' box reaches 3 above and below it, so the step's words sit where "Claude Code" sat, one size up in the head's
+ * sans, a step back from the name in the project's tone; the ring stands where the harness's first letter stood. */
+.head {
+  flex: 1 1 auto;
+  gap: 7px;
+  height: 10px;
+  font: 450 var(--type-body-lg) / 16px 'Inter Variable', Inter, system-ui, sans-serif;
+  letter-spacing: normal;
+  color: var(--t-text-2);
+}
+
+.head .words {
+  height: 16px;
+  margin: -3px 0;
+}
+
+/* At rest, the harness exactly as the header draws it: the mono at 10, 500, tracked as a label, in the quiet tone. */
+.runtime {
+  font: 500 var(--type-label) / 16px var(--font-mono);
+  letter-spacing: var(--track-label);
+  color: var(--t-mute-2);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wordIn {
+    animation: liveLineIn var(--dur-layout) var(--ease) both;
+  }
+
+  .wordOut {
+    animation: liveLineOut var(--dur-layout) var(--ease) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wordOut {
+    visibility: hidden;
+  }
+}
+
+@keyframes liveLineIn {
+  from {
+    opacity: 0;
+    transform: translateY(60%);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes liveLineOut {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+
+  55% {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(-60%);
+  }
+}

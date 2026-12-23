@@ -1,0 +1,815 @@
+/* A project module: a card that CONTAINS its agents.
+ *
+ * Structural, not decorative: the rows live inside the card so that nothing
+ * floats loose in the rail and a collapsed project reads as one object.
+ */
+
+.module {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-module);
+  background-color: var(--t-group-bg);
+  border: 1px solid var(--t-group-line);
+  box-shadow: var(--t-group-shadow);
+  transition: border-color var(--dur-hover) var(--ease);
+}
+
+/* Clay at .4, the active module's border. No token carries this alpha. */
+.moduleActive {
+  border-color: rgba(200, 117, 85, 0.4);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  /* 44 at the end: the calm head's fold zone (`.foldZone` below) lies over it. */
+  padding: 8px 44px 8px 3px;
+  border-radius: var(--radius-card);
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  color: var(--t-text-2);
+  background-color: var(--t-head-bg);
+  border: 1px solid var(--t-row-line);
+  transition: background-color var(--dur-hover) var(--ease);
+}
+
+.headOpen {
+  background-color: var(--t-head-open);
+}
+
+/* The calm head's fold zone (`.foldZone` below) is placed against the head's own box. (The fold key laid over the
+ * whole head from 9 Nov 2026, `.headKey`, left with the calm head of 10 Nov 2026: the fold's own key is the key now.) */
+.head {
+  position: relative;
+}
+
+.headActive {
+  color: var(--t-text);
+}
+
+
+
+.headChatOn,
+.headChatOn:hover {
+  color: var(--t-accent-2);
+  border-color: var(--clay);
+  background-color: var(--p-accent-soft);
+}
+
+.head:hover {
+  border-color: var(--clay);
+}
+
+:root[data-register='paper'] .head {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+/* The disclosure box MUST be block-level: a bare inline span ignores transform
+ * and the arrow never rotates. That bug cost a round in the prototype. */
+.arrow {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(0deg);
+  transition: transform var(--dur-layout) var(--ease);
+}
+
+.arrowOpen {
+  transform: rotate(90deg);
+}
+
+.tri {
+  display: block;
+  width: 0;
+  height: 0;
+  border-left: 7.5px solid var(--t-text-2);
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  transition: border-left-color var(--dur-hover) var(--ease);
+}
+
+.arrowOpen .tri {
+  border-left-color: var(--t-accent-2);
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--type-prose);
+  font-weight: 700;
+  letter-spacing: var(--track-title-lg);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* THE PER-HOST BLIND EMBLEM. One fixed square per module, because blindness is
+ * a failed host reading and not one failure per seat. It uses the same muted
+ * graphic tone as the crew mark: quiet enough for a dropped connection, and
+ * still above the 3:1 graphic floor on both module head grounds. */
+.blind {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  color: var(--t-mute-2);
+}
+
+/* THE QUIET DOT that replaced the warning triangle (2026-09-24). Six pixels in
+ * the blind emblem's own muted grey, centred in the same fixed 14px square so
+ * the name's ellipsis does not move when it comes and goes. */
+.blindDot {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-round);
+  background-color: currentColor;
+}
+
+/* `.fault` AND `.faultGlyph` STOOD HERE AND THEY MOVED, verbatim, to
+ * components/FaultMark.module.css on 2026-08-24, with the reasoning they depend
+ * on: the fixed 14px square that keeps `.name` the one flexible column in this
+ * head, and --t-tone-red rather than the `.blind` emblem's --t-mute-2, because
+ * a host read that failed is an unknown and a host field the core will not
+ * parse is a project where no seat can ever attach. The rail draws the same
+ * mark it always did; it just no longer owns the only copy of it. */
+
+
+
+
+
+
+/* A rename field exists only while it is focused and its clay frame is
+ * its edge, so the app's ring is suppressed on purpose (tests/focusRing.test.ts
+ * lists it). */
+.nameField:focus {
+  outline: none;
+}
+
+.nameField {
+  min-width: 0;
+  padding: 1px 4px;
+  margin: -2px 0;
+  border: 1px solid var(--clay);
+  border-radius: var(--radius-button);
+  background-color: var(--t-surface);
+  color: var(--t-text);
+  font: inherit;
+  letter-spacing: inherit;
+  outline: none;
+}
+
+
+
+.surfaces {
+  flex: none;
+  display: flex;
+  align-items: center;
+}
+
+.door {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 6px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-row);
+  background: transparent;
+  color: var(--t-mute-2);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-hover) var(--ease),
+    border-color var(--dur-hover) var(--ease),
+    color var(--dur-hover) var(--ease);
+}
+
+/* NO FILL ON HOVER, which is the whole of rule 1 above: a clay edge and the
+ * brighter word, and the ground stays the head's. */
+.door:hover {
+  border-color: var(--clay);
+  color: var(--t-text-2);
+}
+
+/* THE STANDING WORKSPACE, in the app's one pressed dress: --t-btn-bg carrying
+ * --t-btn-fg, the same pair the register toggle, the mail slot and the battery
+ * wear (tests/tokens.contrast.test.ts pins them together). The border takes the
+ * fill rather than `transparent` because the design names the fill twice, and a
+ * named edge cannot be lost to a later background-clip. Both selectors are
+ * stated together so moving the pointer onto a standing door cannot lift the
+ * press. */
+.doorOn,
+.doorOn:hover {
+  background: var(--t-btn-bg);
+  border-color: var(--t-btn-bg);
+  color: var(--t-btn-fg);
+  box-shadow: none;
+}
+
+
+
+
+
+.workingSlot {
+  --wd-ink: var(--t-mark-fill);
+  --wd-track: var(--t-line-2);
+  flex: none;
+  position: relative;
+  display: grid;
+  place-items: center;
+  
+
+  width: 22px;
+  height: 22px;
+  margin-right: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--wd-ink);
+  cursor: pointer;
+  border-radius: var(--radius-round);
+}
+
+.workingOrbit {
+  position: absolute;
+  inset: 1px;
+  border-radius: var(--radius-round);
+  border: 2px solid var(--wd-track);
+  border-top-color: var(--wd-ink);
+  animation: wdOrbit 2.4s linear infinite;
+}
+
+/* THE NUMBER, heavy now, because "bigger and bolder" named it as much as the
+ * ring. `line-height: 1` because a label's own leading would push the glyph
+ * off the ring's centre by half a pixel and a circle makes that visible. */
+.workingCount {
+  font-size: var(--type-small);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--wd-ink);
+}
+
+/* THE LIST OF WHO IS BUSY, under the ring, through a portal so no rail
+ * scroller can clip it. Right aligned to the ring's right edge (the rail is
+ * 296px and a list opening to the right would leave the window), so it never
+ * covers the ring it belongs to. One row per working seat: plate and name. */
+.workingList {
+  position: fixed;
+  z-index: 60;
+  transform: translateX(-100%);
+  min-width: 168px;
+  max-width: 240px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: var(--t-popup);
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-card);
+  box-shadow: var(--t-shadow);
+}
+
+.workingRow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 4px 8px 4px 5px;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: transparent;
+  color: var(--t-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.workingRow:hover {
+  background: var(--t-head-open);
+}
+
+.workingName {
+  font-size: var(--type-body-lg);
+  font-weight: 600;
+  letter-spacing: var(--track-title-lg);
+  white-space: normal;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.chatSlot {
+  --wd-ink: var(--t-mark-fill);
+  --wd-track: var(--t-line-2);
+  flex: none;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+}
+
+/* On the fill, the ink is the door's own figure and the ring's TRACK has
+ * nowhere to live: a line token on --t-btn-bg is mud, which is the same fact
+ * .doorRuleOn states two rules down. So the track steps aside and the lead is
+ * what turns, which is the one thing the track was there to make visible. */
+.chatSlotOn {
+  --wd-ink: var(--t-btn-fg);
+  --wd-track: transparent;
+}
+
+
+
+.orbit {
+  position: absolute;
+  inset: 1px;
+  border-radius: var(--radius-round);
+  border: 1px solid var(--wd-track);
+  border-top-color: var(--wd-ink);
+  animation: wdOrbit 2.4s linear infinite;
+}
+
+@keyframes wdOrbit {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* THE DOT ITSELF, one shape for both drawn states: what changes between them is
+ * the breath, never the size or the colour, so a turn ending does not move
+ * anything the eye is tracking. */
+.chatDot {
+  width: 5px;
+  height: 5px;
+  border-radius: var(--radius-round);
+  background: var(--wd-ink);
+}
+
+
+
+.chatDotThinking {
+  animation: wdThinking 1.8s ease-in-out infinite;
+}
+
+@keyframes wdThinking {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.45;
+    transform: scale(0.7);
+  }
+}
+
+/* DONE THINKING, SOMETHING UNREAD: "a subtle pulse", so it is opacity alone and
+ * the orbit's slower 2.4s period. The dot holds its size, which is what keeps
+ * the difference between the two states the RING and not the dot. */
+.chatDotUnread {
+  animation: wdUnread 2.4s ease-in-out infinite;
+}
+
+@keyframes wdUnread {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* REDUCED MOTION KEEPS EVERY FACT AND DROPS EVERY MOTION, which is the orbit's
+ * own rule copied with it. The ring becomes a solid ring in the mark's ink,
+ * because base.css's global flatten would otherwise strand a stationary track
+ * with one lead arc, and a lopsided ring reads as a broken drawing rather than a
+ * fact. The dots settle at full opacity: which state is drawn is still the
+ * difference between a ring and no ring. */
+@media (prefers-reduced-motion: reduce) {
+  .orbit,
+  .workingOrbit {
+    animation: none;
+    border-color: var(--wd-ink);
+  }
+
+  .chatDotThinking,
+  .chatDotUnread {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.door > svg {
+  flex: none;
+}
+
+/* THE PLATE'S HOLD: a box the plate's own size, so the summons circle has a
+ * corner point to sit on. Layout neutral on purpose - inline-flex, no padding,
+ * flex: none - the head reads exactly as it did whenever nothing is waiting. */
+/* NOT A POSITIONED BOX since 9 Nov 2026: the summons it gave a corner to left the head long ago and every mark stands in
+ * its own (RailMarks `.col`). The fold key it held from 9 Nov 2026 (and the head's corners it passed that key) left
+ * with the calm head of 10 Nov 2026; the fold's key stands at the head's end (`.foldZone`). */
+.plateHold {
+  flex: none;
+  display: inline-flex;
+}
+
+/* THE SEAT COUNT since the 2026-08-22 rail states polish: the crew mark and a
+ * bare number, no disc. The page's board says why the old 21px badge went -
+ * beside the plate summons it was a second filled-disc grammar on one head -
+ * and why the join to the doors is SPACING rather than a rule: "cd-rule is
+ * --t-line-2, near invisible on this head's ground, so it widened the gap
+ * without explaining it. The count now sits 6px from the doors' 3px, because a
+ * bare mark has no border box and its ink starts further in than a chip's
+ * does." That 6px is this -3px against the head's 9px gap.
+ *
+ * `flex: none` is load-bearing exactly as it was on the disc: the NAME is the
+ * head's one flexible column (railScrollbars.test.ts holds it), so the cluster
+ * comes off the name's ellipsis and never pushes past the head's edge.
+ *
+ * The robot rides currentColor from this wrapper's --t-mute-2, a GRAPHIC on
+ * the head's grounds (4.55:1 on --t-head-bg, 4.30:1 open - the blind emblem's
+ * own measured numbers, clear of the 3:1 a graphic owes); the numeral is TEXT
+ * in --t-text-2, the same ink the disc's numeral wore, on grounds it clears by
+ * a wide margin in both registers. tests/tokens.contrast.test.ts holds both. */
+ 
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 1px 0;
+  animation: dmuxExpand var(--dur-layout) var(--ease);
+}
+
+
+
+.add {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px dashed var(--t-line-2);
+  border-radius: var(--radius-card);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  color: var(--t-mute);
+  transition: color var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease);
+}
+
+.add:hover {
+  color: var(--t-text);
+  border-color: var(--clay);
+}
+
+/* Sized to the compact plate's 26px so the label starts on the same x as a
+ * seat's name does, at either density. */
+.addPlus {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  font-size: var(--type-prose-lg);
+  line-height: 1;
+}
+
+.addLabel {
+  font-family: var(--font-mono);
+  font-size: var(--type-caption-lg);
+  font-weight: 600;
+  letter-spacing: var(--track-caps);
+}
+
+/* LOCAL COPY OF THE ESTATE'S dmuxExpand (base.css carries the originals).
+ * CSS modules hash animation names per file, so a reference to keyframes
+ * declared in another file points at nothing in the built sheet: this exact
+ * animation was DEAD in every shipped build until 2026-08-22, when the dist
+ * grep showed twelve of fourteen module animation references hashed away
+ * from their keyframes. tests/animationScope.test.ts now holds the law:
+ * a module owns the keyframes it animates. */
+
+@keyframes dmuxExpand {
+  from {
+    opacity: 0;
+    transform: translateY(-7px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+
+
+
+:root[data-look='studio'][data-register] .module {
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+:root[data-look='studio'][data-register] .head,
+:root[data-look='studio'][data-register] .headOpen {
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+:root[data-look='studio'][data-register] .head:hover {
+  background-color: var(--t-hover);
+}
+
+
+
+:root[data-look='studio'][data-register] .module {
+  gap: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+:root[data-look='studio'][data-register] .head,
+:root[data-look='studio'][data-register] .headOpen {
+   
+  min-height: 28px;
+  gap: 8px;
+  /* 44 px at the end, the calm head's fold zone (`.foldZone`), whose key keeps the fold's glyph on the lane rows' dot
+   * column as 1b draws it (it stood 11 px from the end with its 14 px box before, so its centre is 18 px in either way). */
+  padding: 3px 44px 3px 5px;
+  margin-bottom: 1px;
+  border: 0;
+  border-radius: var(--radius-control);
+}
+
+:root[data-look='studio'][data-register] .name {
+  flex: 0 1 auto;
+  font-size: var(--type-prose);
+  font-weight: 650;
+  line-height: 18px;
+  letter-spacing: -0.008em;
+  color: var(--t-text);
+}
+
+:root[data-look='studio'][data-register] .list {
+  gap: 0;
+  padding: 0;
+}
+
+
+
+:root[data-look='studio'][data-register] .workingSlot {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: auto;
+  height: 16px;
+  margin-right: 0;
+  border-radius: var(--radius-tag);
+  color: var(--t-mute);
+}
+
+:root[data-look='studio'][data-register] .workingOrbit {
+  position: static;
+  width: 5px;
+  height: 5px;
+  border: 0;
+  background-color: var(--live, var(--clay));
+  animation: none;
+}
+
+:root[data-look='studio'][data-register] .workingCount {
+  font-size: var(--type-label);
+  font-weight: 500;
+  color: var(--t-mute);
+}
+
+/* THE QUIET PLUS on the head (`.addLane`, 9 Oct 2026) left with the calm head of 10 Nov 2026; its act is the quiet
+ * "Add agent" row at the foot of an open project's agents (`.addAgent` below). */
+
+/* THE FOLD AT THE RIGHT END: the set's glyph, down while open and turned to the right while folded. It stands inside
+ * the fold's own key (`.foldKey`), which centres it, since the calm head of 10 Nov 2026; until then it took the line's
+ * spare room itself with an auto start margin. */
+:root[data-look='studio'][data-register] .arrow {
+  width: 14px;
+  height: 14px;
+  color: var(--t-mute-2);
+  transform: rotate(-90deg);
+}
+
+:root[data-look='studio'][data-register] .arrowOpen {
+  transform: none;
+}
+
+/* A one lane project is its one row: nothing around it. */
+.moduleSingle {
+  gap: 0;
+}
+
+
+
+[data-rail-still] .orbit,
+[data-rail-still] .chatDotThinking,
+[data-rail-still] .chatDotUnread,
+[data-rail-still] .list {
+  animation: none;
+}
+
+/* THE HEAD SHOWS ONLY WHAT IS ALIVE, STILL: the working count is a still clay dot and its number in every look, as the
+ * slim heads draw it (the studio dress above, here under the attribute too), so no ring is drawn round the number on
+ * the left side. The dot keeps `data-working-orbit`, the machine field the real app walk reads (step 38). */
+[data-rail-still] .workingSlot {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: auto;
+  height: 16px;
+  margin-right: 0;
+  border-radius: var(--radius-tag);
+  color: var(--t-mute);
+}
+
+[data-rail-still] .workingOrbit {
+  position: static;
+  width: 5px;
+  height: 5px;
+  border: 0;
+  border-radius: var(--radius-round);
+  background-color: var(--live, var(--clay));
+  animation: none;
+}
+
+[data-rail-still] .workingCount {
+  font-size: var(--type-label);
+  font-weight: 500;
+  color: var(--t-mute);
+}
+
+
+
+
+.blindDotOne {
+  width: 5px;
+  height: 5px;
+}
+
+/* AT THE END, AS HE PASSED IT: the dot stands just before the fold, which stands on the lane rows' dot column, so the
+ * head dots make one column of their own a step inside it. The dot takes the line's spare room and the fold follows
+ * it. */
+.headDot {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+
+:root[data-look='studio'][data-register] .headDotAfter {
+  margin-left: -1px;
+}
+
+
+
+.headProjectChat,
+.headProjectChat:hover {
+  border-color: var(--clay);
+  background-color: var(--p-accent-soft);
+}
+
+:root[data-look='studio'][data-register] .headProjectChat,
+:root[data-look='studio'][data-register] .headProjectChat:hover {
+  background-color: var(--studio-active-fill);
+  background-image: none;
+  box-shadow: inset 0 0 0 var(--hair) var(--studio-active-edge), var(--studio-active-lift);
+}
+
+
+
+.foldZone {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 4px;
+  cursor: default;
+}
+
+.foldKey {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-button);
+  cursor: pointer;
+  
+
+  opacity: 0;
+  transition: opacity var(--dur-hover) var(--ease);
+}
+
+.head:hover .foldKey,
+.head:focus-within .foldKey,
+.headOpen .foldKey,
+.foldKey:focus,
+.foldKey:focus-visible {
+  opacity: 1;
+}
+
+/* The name as the chat's key keeps the name's type. The app's one focused edge (base.css, at --ring-offset) draws its
+ * keyboard focus, with the hairline corner (tests/focusRing: no focus rule draws an edge of its own). */
+.nameKey {
+  border-radius: var(--radius-hair);
+}
+
+/* THE QUIET ADD AGENT ROW at the foot of an open project's agents: a lane row's own slim line (AgentRow.module.css, slim
+ * line 2: 22 points, the 20 point face column, 9 between, the name's type), in the quiet words' tone, lit as a row is
+ * under the pointer. No edge and no box, so it reads as the list's last line and not as a button. */
+.addAgent {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 22px;
+  padding: 1px 10px 1px 6px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background-color: transparent;
+  color: var(--t-mute);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease);
+}
+
+.addAgent:hover {
+  background-color: var(--t-hover);
+  color: var(--t-text);
+}
+
+.addAgentPlus {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+}
+
+.addAgentWords {
+  min-width: 0;
+  font-size: var(--type-title);
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: -0.003em;
+}
+
+.headDotEnd,
+:root[data-look='studio'][data-register] .headDotEnd {
+  margin-left: auto;
+}
+
+
+
+:root[data-look='studio'][data-register] :global([data-rail-column]) .headProjectChat,
+:root[data-look='studio'][data-register] :global([data-rail-column]) .headProjectChat:hover {
+  background-color: var(--t-hover);
+  background-image: none;
+  box-shadow: none;
+}
+
+
+
+:root[data-look='studio'][data-register] :global([data-rail-column][data-rail-scope='all']) .headProjectChat,
+:root[data-look='studio'][data-register] :global([data-rail-column][data-rail-scope='assistant']) .headProjectChat {
+  background-color: transparent;
+}
+
+:root[data-look='studio'][data-register] :global([data-rail-column][data-rail-scope='all']) .headProjectChat:hover,
+:root[data-look='studio'][data-register] :global([data-rail-column][data-rail-scope='assistant']) .headProjectChat:hover {
+  background-color: var(--t-hover);
+}

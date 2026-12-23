@@ -1,0 +1,115 @@
+
+
+.card {
+  position: fixed;
+  z-index: 52;
+  box-sizing: border-box;
+  width: 300px;
+  max-width: calc(100vw - 16px);
+  padding: 11px 13px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-radius: var(--radius-card);
+  background-color: var(--t-popup);
+  border: 1px solid var(--t-line-2);
+  box-shadow: var(--t-shadow);
+  color: var(--t-text-2);
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+  animation: quickLookIn var(--dur-overlay) var(--ease);
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 8px;
+  row-gap: 2px;
+  min-width: 0;
+}
+
+.name {
+  font-size: var(--type-title);
+  font-weight: 600;
+  letter-spacing: var(--track-title);
+  line-height: 18px;
+  color: var(--t-text);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.project {
+  font-size: var(--type-small-lg);
+  line-height: 16px;
+  color: var(--t-mute);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.reply {
+  margin: 0;
+  font-size: var(--type-body);
+  line-height: 18px;
+  color: var(--t-text-2);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.replyQuiet {
+  color: var(--t-mute);
+}
+
+.when {
+  font-family: var(--font-mono);
+  font-size: var(--type-caption);
+  letter-spacing: var(--track-label);
+  line-height: 14px;
+  color: var(--t-mute-2);
+}
+
+.now {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 2px;
+  padding-top: 8px;
+  border-top: var(--hair) solid var(--t-line);
+  font-size: var(--type-small-lg);
+  line-height: 16px;
+  color: var(--t-mute);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.now[data-quick-look-now='working'] {
+  color: var(--t-text-2);
+}
+
+.now[data-quick-look-now='asking'] {
+  color: var(--t-text-2);
+}
+
+.dot {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+@keyframes quickLookIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    animation: none;
+  }
+}

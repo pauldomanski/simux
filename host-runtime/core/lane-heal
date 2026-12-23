@@ -1,0 +1,6 @@
+#!/bin/sh
+# lane-heal NAME [--respawn]: the healer DMUX's lane lifecycle calls after it
+# creates a lane (its DMUX_LANE_HEAL). It is dmux-lane heal for one lane, and
+# prints the same one JSON value.
+here=${0%/*}
+exec "$here/dmux-lane" heal "$@"

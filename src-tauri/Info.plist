@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  MERGED INTO THE BUNDLE'S Info.plist BY THE TAURI BUNDLER on macOS.
+
+  ONE KEY, NOT THREE, AND THE OTHER TWO ARE NOT OVERSIGHTS. The Astra desk needs
+  three TCC services and only ONE of them is driven by a usage string:
+
+    Automation (AppleEvents)  NEEDS NSAppleEventsUsageDescription. Without it
+                              macOS does not show the consent prompt, so the
+                              first AppleEvent fails with -1712 and there is no
+                              way for Operator to say yes.
+    Accessibility             NO key exists. Granted in System Settings,
+                              Privacy and Security, Accessibility.
+    Screen Recording          NO key exists. Granted the same way.
+
+  Adding invented keys for the other two would look like diligence and do
+  nothing, so they are named here instead.
+
+  THE STRING IS SHOWN TO OPERATOR IN THE PROMPT, so it says what is asking and why
+  rather than the usual vendor sentence.
+
+  THE PUBLIC APP HAS ITS OWN WORDS for every usage sentence here, in
+  Info.public.plist, which only tauri.public.conf.json names (fix three, 26 Oct
+  2026). A new usage key here needs its public form there too.
+-->
+<plist version="1.0">
+<dict>
+  <!-- THE NAME A PERSON READS (15 Oct 2026). The menu bar, About and the process name say SIMUX.
+       THE APP'S FILE SAYS SIMUX TOO (18 Oct 2026). The
+       Dock, Finder, the Applications folder and Spotlight show the bundle's FILE name, not these keys, so the 15 Oct
+       build still read DMUX there. tauri.conf.json's productName is SIMUX now: the bundler names the folder SIMUX.app
+       and the dmg SIMUX_<version>_<arch>.dmg from it, and writes these two keys from it before this file merges in.
+       TWO NAMES STAY DMUX ON PURPOSE. mainBinaryName is DMUX, so the executable is SIMUX.app/Contents/MacOS/DMUX and
+       the process is still called DMUX: every `pgrep -x DMUX`, `pkill -x DMUX` and exact path match in the estate and
+       in these scripts keeps working. The identifier is si.domanski.dmux, so his app data, WebKit storage, TCC grants
+       and keychain rows are the same app's. scripts/mac-install.sh moves the old DMUX.app onto the rollback shelf once
+       SIMUX.app is proved running. The hub copy overwrites both keys with DMUX-HISCOPY (make-bundle.sh). -->
+  <key>CFBundleName</key>
+  <string>SIMUX</string>
+  <key>CFBundleDisplayName</key>
+  <string>SIMUX</string>
+  <key>NSAppleEventsUsageDescription</key>
+  <string>SIMUX runs your Astra desk inside this app. Allowing this lets it work in your apps for you, starting with Premiere Pro, and in others you name later.</string>
+  <!-- A CALL IN THE BROWSER (the basics batch, 15 Nov 2026, ask ef3981). A site in a browser tab, a video call above
+       all, asks for the camera and the microphone through WebKit, and macOS asks in the name of the app the page runs in.
+       Without these two sentences macOS ends the app the moment a page asks, instead of asking him. -->
+  <key>NSCameraUsageDescription</key>
+  <string>A site you open in SIMUX's browser can ask to use your camera for a call.</string>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>A site you open in SIMUX's browser can ask to use your microphone for a call.</string>
+  <!-- PRINTING ASKS FOR THE LOCAL NETWORK (17 Nov 2026, measured on the hub: File > Print starts Apple's PrintKit, which
+       browses Bonjour for printers, and macOS 15 and later ask once per app). Without this sentence macOS shows its
+       generic words; with it, the ask says why. Don't Allow only means no network printers are listed. -->
+  <key>NSLocalNetworkUsageDescription</key>
+  <string>SIMUX looks for printers on your network when you print a page. Pages on your network that you open in its browser need this too.</string>
+</dict>
+</plist>

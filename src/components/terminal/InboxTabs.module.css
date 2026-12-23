@@ -1,0 +1,97 @@
+/* THE LANE INBOX'S TWO TABS, as round 2 drew them (1 Oct, design.css "the Queue
+ * tabs, round 1"): the tab he is on in full ink over a 2px clay line, the other
+ * in mute, each with its count in a small mono chip. Tokens only.
+ *
+ * THEY STAND AT THE LEFT OF THE LANE INBOX'S ONE HEAD ROW since audit cut 10
+ * (4 Oct 2026), so the band, the rule under it and the gutter are the row's
+ * (AnswersPane.module.css .laneHead) and not drawn twice here. Each tab still
+ * sits one pixel over that rule, so the clay line covers it. */
+
+.tabs {
+  flex: none;
+  align-self: stretch;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  margin: 0 0 -1px;
+  padding: 0 10px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  font: inherit;
+  font-size: var(--type-title);
+  font-weight: 600;
+  color: var(--t-mute);
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: var(--t-text-2);
+}
+
+.on,
+.on:hover {
+  color: var(--t-text);
+  border-bottom-color: var(--clay);
+}
+
+/* THE ALL MESSAGES VIEW'S ONE TAB (ship W, 4 Oct 2026) is the tab he is on,
+ * drawn still: nothing to switch to, so no pointer. */
+.still {
+  cursor: default;
+}
+
+.n {
+  padding: 1px 6px;
+  border-radius: var(--radius-tag);
+  background: var(--t-badge);
+  font-size: var(--type-label);
+  font-weight: 600;
+  color: var(--t-mute);
+}
+
+.on .n {
+  color: var(--t-on-word);
+  background: var(--t-press-wash);
+}
+
+/* ---- THE FULL LOOK (9 Oct 2026): the inbox's count as tile 4 of the nine screens draws it (passed 8 Oct at 03:53Z) ----
+ * A quiet segment, not a tab: 30px, the chosen one on the faint wash with a hairline, never a clay underline; its count
+ * in mono in the segment's own tone. */
+:root[data-look='studio'][data-register] .tabs {
+  align-items: center;
+  gap: 2px;
+}
+
+:root[data-look='studio'][data-register] .tab {
+  height: 30px;
+  margin: 0;
+  padding: 0 10px;
+  gap: 7px;
+  border-bottom: 0;
+  border-radius: var(--radius-button);
+  font-weight: 550;
+}
+
+:root[data-look='studio'][data-register] .on,
+:root[data-look='studio'][data-register] .on:hover {
+  color: var(--t-text);
+  background: var(--t-hover);
+  box-shadow: inset 0 0 0 var(--hair) var(--t-line-2);
+}
+
+:root[data-look='studio'][data-register] .n,
+:root[data-look='studio'][data-register] .on .n {
+  padding: 0;
+  background: transparent;
+  font-size: var(--type-label-lg);
+  font-weight: 500;
+  color: inherit;
+}

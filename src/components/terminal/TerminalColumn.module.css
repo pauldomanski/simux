@@ -1,0 +1,51 @@
+/* The column is the only child of the middle grid track that is allowed to
+ * grow, so both min-* zeros are load-bearing: without them the tab strip's
+ * overflow-x and the stage's grid push the whole window wider than the frame. */
+.terminalColumn {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--t-bg);
+}
+
+
+
+.simpleRow {
+  flex: 1;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* THE ISLAND'S COLUMN: a FIXED 384px, the left border in the theme's line
+ * token, and a width that never animates, because the terminal beside it is
+ * fitted to whatever width is left and every change of that width refits xterm
+ * and resizes the remote lane.
+ *
+ * THE BOTTOM CLEARANCE IS THE TERMINAL'S OWN. The message box layer
+ * (Console.module.css, `.dockLayer`) lies opaque over the bottom of the whole
+ * console, left 0 to right 0, so it covers this column too. A pane card ends
+ * at the stage's 12px bottom padding plus `max(0px, --dock-band - 2px)`
+ * (PaneStage.module.css), 10px of ground above the dock's top. The island has
+ * no PTY grid, so it reserves against the LIVE band exactly as a doc card does:
+ * a growing draft lifts the island's foot with the dock and its last card is
+ * never under the message box. The scroller inside ends on that line, so a
+ * long island scrolls above the dock instead of running beneath it. */
+.island {
+  flex: none;
+  width: 384px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-left: 1px solid var(--t-line);
+  padding-bottom: calc(max(0px, calc(var(--dock-band, 0px) - 2px)) + 12px);
+}
+
+.islandScroll {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}

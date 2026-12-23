@@ -1,0 +1,123 @@
+
+
+
+/* ------------------------------------------------------------------------------------------------------------ the fixes */
+
+/* THE READINGS STAND 14 APART WITH THE BAR'S OWN RULE BETWEEN THEM, the gap every other rule on the row keeps on each of
+ * its sides (the account, the model). The Hairline sheet's 24 was the air of a row with no rule in it. */
+[data-status-strip][data-bottom-bar-way] .readFixed {
+  gap: 14px;
+}
+
+/* THE ACCOUNT DOOR READS AS PART OF THE BAR: the model door's own dress beside it, no ring at rest, dashed or solid, the
+ * door's hover ground and edge under the pointer, and the accent while the tray it opens is out. The spark keeps its
+ * own orange. Four attributes, so it outweighs the pill dress of ComposerDock.module.css whichever sheet loads last.
+ * The account's reading without its door (StatusStrip `plain`, Assistant's bar) has no tray behind it and says none, and wears
+ * the same dress at rest. */
+[data-status-strip][data-bottom-bar-way] [data-account-dress='bar'][aria-haspopup],
+[data-status-strip][data-bottom-bar-way] [data-account-dress='bar'][data-door-plain] {
+  height: 19px;
+  margin: 0 -3px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-button);
+  color: var(--t-text-2);
+}
+
+[data-status-strip][data-bottom-bar-way] [data-account-dress='bar'][aria-haspopup]:hover:not(:disabled) {
+  background: var(--t-hover);
+  border-color: var(--t-line-2);
+}
+
+/* OPEN IS THE ACCENT WORD ON THE PRESSED WASH, AND STILL NO RING. The model door's open dress draws a clay edge; on this
+ * door an edge would be the ring he asked to lose, drawn solid, so while the tray it opened is out the word turns clay
+ * and the door sits on the pressed wash, and the edge stays clear. */
+[data-status-strip][data-bottom-bar-way] [data-account-dress='bar'][aria-expanded='true'],
+[data-status-strip][data-bottom-bar-way] [data-account-dress='bar'][aria-expanded='true']:hover:not(:disabled) {
+  background: var(--t-press-wash);
+  border-color: transparent;
+  color: var(--t-accent-2);
+}
+
+/* THE WORKING DOT BREATHES BY OPACITY AND SCALE wherever the bar still draws it, in place of the halo it swelled by,
+ * because the bar now moves by transform and opacity only. His question keeps its flash, by opacity alone. */
+[data-status-strip][data-bottom-bar-way] [data-dot='working'] {
+  animation: dotBreath 1.8s ease-in-out infinite alternate;
+}
+
+[data-status-strip][data-bottom-bar-way] [data-dot-asking] {
+  animation: dotAsk 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes dotBreath {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0.5; transform: scale(0.78); }
+}
+
+@keyframes dotAsk {
+  from { opacity: 1; }
+  to { opacity: 0.35; }
+}
+
+/* ------------------------------------------------------------------------------------------------------- B, Presence */
+
+
+
+.presence {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  width: 24px;
+  height: 24px;
+}
+
+.presencePulse {
+  position: absolute;
+  inset: 0;
+  display: none;
+  border: 1px solid var(--t-accent-2);
+  border-radius: var(--radius-button);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.presence[data-bar-state='working'] .presencePulse {
+  display: block;
+  animation: presencePulse 3s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* The ring comes up on the mark's edge in the first tenth of a beat, so it never pops on, then grows and fades. */
+@keyframes presencePulse {
+  0% { opacity: 0; transform: scale(1); }
+  8% { opacity: 0.65; transform: scale(1.02); }
+  72% { opacity: 0; transform: scale(1.4); }
+  100% { opacity: 0; transform: scale(1.4); }
+}
+
+/* THE LANE'S NAME IN ITS OWN CASE AND IN THE PROSE FACE, at the title step: the one word on the row that is not an
+ * instrument reading. */
+[data-status-strip] .presenceName {
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+  font-size: var(--type-title);
+  font-weight: 600;
+  letter-spacing: var(--track-row-name);
+  color: var(--t-text);
+}
+
+/* ---------------------------------------------------------------------------------------------------------- still */
+
+/* While the window is not in front nothing on the bar turns, pulses or breathes. Each selector outweighs every state's own
+ * animation above, so the hold wins whatever the lane is doing. */
+[data-status-strip][data-bottom-bar-way][data-bar-held] .presence[data-bar-state] .presencePulse,
+[data-status-strip][data-bottom-bar-way][data-bar-held] [data-dot][data-dot] {
+  animation-play-state: paused;
+}
+
+/* Under Reduce Motion nothing moves at all: no pulse leaves the mark; the dot keeps its fill and his question its gold.
+ * The same weight as the hold, for the same reason. */
+@media (prefers-reduced-motion: reduce) {
+  [data-status-strip][data-bottom-bar-way] .presence[data-bar-state] .presencePulse,
+  [data-status-strip][data-bottom-bar-way] [data-dot][data-dot] {
+    animation: none;
+  }
+}

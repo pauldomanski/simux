@@ -1,0 +1,117 @@
+/* An agent starting under its project, and one that did not start. Sized to
+ * sit between the last seat row and the greyed Add agent row. */
+
+.start {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 7px 9px;
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-card);
+  color: var(--t-text-2);
+}
+
+.failed {
+  border-color: color-mix(in srgb, var(--clay) 45%, var(--t-line));
+  background: color-mix(in srgb, var(--clay) 8%, transparent);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: 0 9px;
+  border-radius: var(--radius-round);
+  background: var(--t-mute-2);
+  animation: startPulse 1.4s var(--ease) infinite;
+}
+
+.failed .dot {
+  background: var(--clay);
+  animation: none;
+}
+
+.face {
+  flex: none;
+  display: inline-flex;
+  margin-left: -9px;
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.mark {
+  font-family: var(--font-mono);
+  font-size: var(--type-caption);
+  letter-spacing: var(--track-caps);
+  color: var(--t-mute-2);
+}
+
+.dismiss {
+  flex: none;
+  border: 0;
+  background: transparent;
+  color: var(--t-mute-2);
+  cursor: pointer;
+}
+
+.dismiss:hover {
+  color: var(--t-text);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding-left: 35px;
+}
+
+.sentence {
+  font-size: var(--type-caption-lg);
+  line-height: 1.45;
+  color: var(--t-text-2);
+}
+
+.retry {
+  padding: 4px 10px;
+  border: 1px solid var(--clay);
+  border-radius: var(--radius-row);
+  background: transparent;
+  color: var(--clay);
+  font-family: var(--font-mono);
+  font-size: var(--type-caption);
+  font-weight: 600;
+  letter-spacing: var(--track-caps);
+  cursor: pointer;
+}
+
+@keyframes startPulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot {
+    animation: none;
+  }
+}
+
+
+
+[data-rail-still] .dot {
+  animation: none;
+  opacity: 1;
+}

@@ -1,0 +1,205 @@
+/* THE BROWSER'S OWN WINDOW, ITS BODY, AND THE KEY THAT PULLS A PAGE OUT (browser build C, prototype step 2 and step 2 of
+ * the real window, 25 Oct 2026).
+ *
+ * Every value is the app's own, and every one a token where the app's own rule names one, so Ink and Paper both read.
+ * The window's ground is the browser sheet's (LaneSheet.module.css .sheet, the timeline tokens in tokens.css); its bar is
+ * SIMUX's own window bar (TopBar.module.css .bar and .lights, as the prototype's frame drew it); its head is the sheet's
+ * head, 44 points high with the same hairline under it, its marker and name in the sheet's dress (.mark, .name), and its
+ * put back key in the sheet's Close dress (.close), here with words only. The window's edge, corners and lift are the
+ * Mac's own.
+ *
+ * OLDEST WEBKIT (macOS 11.0, the WebKit of Safari 14.0): the sheet's 10 points between the head's parts are margins here,
+ * never a flex gap, which that WebKit does not draw; and there is no :has(), nesting, container query, dvh or svh, or
+ * inset shorthand. Words wrap whole and are never cut: the name grows the head, and the put back key grows with its words. */
+
+.window {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--timeline-sheet);
+  color: var(--t-text);
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+}
+
+/* THE BAR, TopBar's own (.bar: 46 points, --t-panel over its --t-line, and the look's bar, edge and lift under the Studio
+ * look SIMUX always wears). The Mac's own lights stand over its left end, with
+ * nothing drawn under them: drawn dots sat beside the real ones (Evals' press, 4 Dec 2026). */
+.bar {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  box-sizing: border-box;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  background-color: var(--t-panel);
+  border-bottom: 1px solid var(--t-line);
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+:root[data-look='studio'][data-register] .bar {
+  background: var(--studio-bar);
+  border-bottom-color: var(--studio-bar-edge);
+  box-shadow: var(--studio-bar-lift);
+}
+
+/* The page's title, where SIMUX's own bar sets its mark: one quiet line that wraps whole and grows the bar. Its 13 points
+ * above and below keep a bar of one line at TopBar's own 46, its hairline inside. */
+.title {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 13px 0;
+  /* 14 points after the zoom button, where main's bar sets its mark (lib/windowChrome); the bar's own 14 in full screen. */
+  margin-left: var(--mac-buttons-end, 0px);
+  font: 500 var(--type-body-lg) / 18px 'Inter Variable', Inter, system-ui, sans-serif;
+  color: var(--t-text-2);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+:root[data-fullscreen] .title {
+  margin-left: 0;
+}
+
+.head {
+  flex: none;
+  box-sizing: border-box;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  padding: 0 10px 0 16px;
+  box-shadow: inset 0 -1px 0 var(--timeline-band-edge);
+}
+
+/* The project marker: a tile alone keeps its size, and its name gives way first, as in the sheet. */
+.mark {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 30%;
+  margin-right: 10px;
+  display: inline-flex;
+  color: var(--t-text-2);
+}
+
+.name {
+  flex: none;
+  max-width: 40%;
+  min-width: 0;
+  margin-right: 10px;
+  padding: 13px 0;
+  font: 600 13.5px / 18px 'Inter Variable', Inter, system-ui, sans-serif;
+  color: var(--t-text);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.doors {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
+}
+
+/* PUT BACK ON THE STAGE, in the sheet's Close dress: 26 points on one line, the ring of the head's hairline, the quiet
+ * ink that strengthens under the pointer. A line that wraps grows the key, and the head with it. */
+.putBack {
+  flex: none;
+  box-sizing: border-box;
+  min-height: 26px;
+  display: inline-flex;
+  align-items: center;
+  margin-left: 10px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: var(--radius-row);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--timeline-band-edge);
+  font: 500 12px / 18px 'Inter Variable', Inter, system-ui, sans-serif;
+  color: var(--t-text-2);
+  text-align: left;
+  white-space: normal;
+  cursor: pointer;
+}
+
+.putBack:hover {
+  color: var(--t-text);
+}
+
+.body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.body > * {
+  flex: 1;
+  min-height: 0;
+}
+
+/* OPEN IN ITS OWN WINDOW, in the sheet head's doors slot after Saved places: a glyph key at the head's 26 points, in the
+ * Saved places key's live dress (InertKeys.module.css .key and .places, SavedPlacesList.module.css .placesKey): the
+ * control radius, the quiet ink, and under the pointer the row's wash and the strong ink. */
+.openKey {
+  flex: none;
+  box-sizing: border-box;
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--t-text-2);
+  cursor: pointer;
+  transition: background-color var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease);
+}
+
+.openKey:hover {
+  background: var(--t-row-hover);
+  color: var(--t-text);
+}
+
+.openKey svg {
+  display: block;
+  flex: none;
+}
+
+/* THE WINDOW'S WHOLE PAGE (components/browserWindow/BrowserWindowApp): the body fills it, on the sheet's ground. */
+.app {
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--timeline-sheet);
+}
+
+.app > .window {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* A window with no page says so in one plain line, in the body's quiet ink. */
+.noPage {
+  margin: 0;
+  padding: 60px 24px 0;
+  font: 500 var(--type-body-lg) / 20px 'Inter Variable', Inter, system-ui, sans-serif;
+  color: var(--t-text-2);
+  text-align: center;
+}

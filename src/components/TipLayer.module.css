@@ -1,0 +1,56 @@
+
+
+.tip {
+  position: fixed;
+  z-index: 1000;
+  pointer-events: none;
+  max-width: 360px;
+  padding: 5px 8px;
+  border: 1px solid var(--t-row-line);
+  border-radius: var(--radius-control);
+  /* Opaque, so nothing under the tip shows through its words (ops-scribe, 30 Sep). */
+  background: var(--t-tip-bg);
+  color: var(--t-mute);
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  line-height: 1.45;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+
+
+
+:root[data-look='studio'][data-register] .tip {
+  background: var(--studio-tip-fill);
+  padding: 6px 10px 6px 11px;
+  border: 0;
+  border-radius: var(--radius-control);
+  font-family: var(--font-sans);
+  font-size: var(--type-body);
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--t-text);
+  box-shadow: inset 0 0 0 var(--hair) var(--studio-sheet-edge), 0 12px 30px -12px rgba(0, 0, 0, 0.8);
+}
+
+:root[data-look='studio'][data-register] .tip::before {
+  content: '';
+  position: absolute;
+  left: var(--tip-ax, 50%);
+  width: 9px;
+  height: 9px;
+  margin-left: -4.5px;
+  transform: rotate(45deg);
+  background: var(--studio-tip-fill);
+}
+
+:root[data-look='studio'][data-register] .tip[data-side='below']::before {
+  top: -5px;
+  box-shadow: inset var(--hair) var(--hair) 0 var(--studio-sheet-edge);
+}
+
+:root[data-look='studio'][data-register] .tip[data-side='above']::before {
+  bottom: -5px;
+  box-shadow: inset calc(-1 * var(--hair)) calc(-1 * var(--hair)) 0 var(--studio-sheet-edge);
+}

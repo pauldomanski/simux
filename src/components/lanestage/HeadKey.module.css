@@ -1,0 +1,52 @@
+
+
+
+.key {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-button);
+  background: none;
+  color: var(--t-mute);
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease);
+}
+
+.key:hover,
+.key[aria-pressed='true'] {
+  color: var(--t-text);
+}
+
+.key:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-inset);
+}
+
+.key[aria-busy='true'] {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.key:disabled:not([aria-busy='true']) {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.glyph {
+  flex: none;
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+/* The keys of one head, 8 points apart. */
+.row {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}

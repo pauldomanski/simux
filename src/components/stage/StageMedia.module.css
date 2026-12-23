@@ -1,0 +1,164 @@
+/* THE NOTE'S MEDIA, FULL ON THE STAGE (ask 644bc9). The media is the hero and stands on the sheet's own ground; the
+ * chrome is one quiet caption under it and the doors in the sheet's head. Every colour is a register token, so Ink and
+ * Paper each draw it in their own light; the only fixed tone is the dark under a picture's own edge. */
+
+.media {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* THE ROOM THE MEDIA STANDS IN. A flex box with the media's own margin set to auto, so a picture shown at true size
+ * that is larger than the room scrolls from its own corner rather than being cut at the top and left. */
+.room {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  padding: 28px 28px 0;
+  overflow: hidden;
+}
+
+.roomScroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding-bottom: 28px;
+}
+
+.room > * {
+  margin: auto;
+  flex: none;
+}
+
+/* ---- a picture ---- */
+
+.picture {
+  display: block;
+  border-radius: 6px;
+  background: #0d0b09;
+  box-shadow: 0 0 0 1px var(--t-line), 0 18px 48px rgba(0, 0, 0, 0.28);
+  user-select: none;
+  animation: stageMediaIn var(--dur-overlay) var(--ease);
+}
+
+.pictureIn { cursor: zoom-in; }
+.pictureOut { cursor: zoom-out; }
+
+/* ---- a PDF: every page, filling the stage (components/stage/PdfView, ask 083851) ---- */
+
+.pdfRoom {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+}
+
+.pdfRoom > * {
+  flex: 1 1 auto;
+}
+
+/* ---- a page: the document view fills the sheet, as a page the lane opens does ---- */
+
+.page {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.page > * {
+  flex: 1;
+  min-height: 0;
+}
+
+/* ---- the caption: what the note says the media is, and its facts ---- */
+
+.caption {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 18px;
+  min-height: 52px;
+  padding: 14px 28px 16px;
+}
+
+.captionWords {
+  min-width: 0;
+  max-width: 640px;
+  margin: 0;
+  font: 400 13px / 20px 'Inter Variable', Inter, system-ui, sans-serif;
+  color: var(--t-text-2);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.captionFacts {
+  flex: none;
+  margin: 0;
+  font: 500 10.5px / 20px var(--font-mono);
+  letter-spacing: var(--track-count);
+  text-transform: uppercase;
+  color: var(--t-mute);
+}
+
+/* ---- waiting and missing ---- */
+
+.waiting {
+  display: block;
+  width: 180px;
+  height: 2px;
+  border-radius: var(--radius-hair);
+  background: linear-gradient(90deg, transparent, var(--t-accent-2), transparent);
+  background-size: 200% 100%;
+  animation: stageMediaWait 1.4s linear infinite;
+}
+
+.miss {
+  max-width: 460px;
+  margin: auto;
+  font: 400 13px / 20px 'Inter Variable', Inter, system-ui, sans-serif;
+  color: var(--t-text-2);
+  text-align: center;
+}
+
+/* ---- the doors, in the sheet's head beside Close ---- */
+
+.door {
+  flex: none;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-row);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--timeline-band-edge);
+  font: 500 12px / 26px 'Inter Variable', Inter, system-ui, sans-serif;
+  color: var(--t-text-2);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.door:hover {
+  color: var(--t-text);
+}
+
+@keyframes stageMediaIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes stageMediaWait {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .picture,
+  .waiting {
+    animation: none;
+  }
+}

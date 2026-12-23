@@ -1,0 +1,1219 @@
+
+
+
+
+
+.table {
+  --task-h: 22px;
+  --left-h: 84px;
+  --right-h: 88px;
+  --bar-h: max(var(--left-h), var(--right-h));
+  --reserve: calc(var(--task-h) + 16px + 14px + var(--bar-h));
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 28px 18px;
+  box-sizing: border-box;
+  color: var(--t-text);
+  outline: none;
+}
+
+.table[data-help] { --task-h: 47px; }
+.table[data-rail='plain'] { --left-h: 144px; }
+.table[data-rail='labels'] { --left-h: 160px; }
+.table[data-send] { --right-h: 140px; }
+
+.body {
+  flex: 1 1 auto;
+  min-height: 0;
+  container-type: size;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.column {
+  --room-h: max(160px, calc(100cqh - var(--reserve)));
+  --wide-w: min(100cqw, calc(var(--room-h) * var(--ratio-wide, 1.6)));
+  flex: none;
+  width: min(100cqw, max(600px, var(--wide-w)));
+  /* Centred both ways; the auto margins give way to the top when the column is taller than the stage. */
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* On the pick (the stage's last stop, when the inbox holds no place for it) the column is the stage's height, and the
+ * pick scrolls inside it above the rail. */
+.column[data-on-pick] {
+  height: 100%;
+  margin: 0 auto;
+}
+
+/* ---------------- THE TASK, OVER THE PICTURE ---------------- */
+
+/* THE TASK'S ROOM: every task of the note in the one grid cell, the one in front seen and the rest unseen
+ * (.taskUnseen), so the room is as tall as the tallest of them and nothing under it moves between pictures. Its height
+ * is what the table measures into --task-h (above). Grid stacking and visibility: in every WebKit SIMUX runs on. */
+.taskRoom {
+  flex: none;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.taskRoom > .task {
+  grid-area: 1 / 1;
+}
+
+.task {
+  flex: none;
+  min-width: 0;
+}
+
+.taskUnseen {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.taskTitle,
+.taskHelp {
+  margin: 0;
+  white-space: normal;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* The pair's own task (Pair.module.css, THE TASK, ABOVE BOTH): the heading's size and weight, the help quiet under it.
+ * Each is as tall as its own lines, never a fixed box its words could run out of (THE TASK'S HEIGHT, above). */
+.taskTitle {
+  font-size: var(--type-heading-lg);
+  font-weight: 600;
+  line-height: 22px;
+  letter-spacing: var(--track-title);
+  color: var(--t-text);
+}
+
+.taskHelp {
+  margin-top: 5px;
+  font-size: var(--type-prose);
+  line-height: 20px;
+  color: var(--t-mute);
+}
+
+/* ---------------- THE PICTURE ---------------- */
+
+/* Its box is set from the note's own numbers before a byte lands, so nothing moves when it does: as wide as the
+ * column, or as tall as the room, whichever binds.
+ *
+ * ONE LEFT EDGE (7 Nov 2026, the same neatening as THE TASK'S HEIGHT): the picture stands at the column's left, where
+ * the task's words over it and its name, its line and the strip under it all start, so a picture narrower than the
+ * column (a portrait poster in its 600 points) no longer sits inset from the words around it. A picture as wide as the
+ * column stands exactly where it did. */
+.frame,
+.scroller {
+  flex: none;
+  align-self: flex-start;
+  width: min(100%, calc(var(--room-h) * var(--ratio)));
+  aspect-ratio: var(--ratio);
+  margin-top: 16px;
+  border-radius: var(--radius-card);
+  background: var(--t-active);
+}
+
+.frame {
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--t-line-2), 0 28px 56px -34px rgba(0, 0, 0, 0.75);
+  cursor: zoom-in;
+}
+
+/* The thumb he has already seen in the strip stands in the frame at once; the picture comes up over it. */
+.under {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.picture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  opacity: 0;
+  transition: opacity var(--dur-overlay) var(--ease);
+}
+
+.picture[data-landed='yes'] { opacity: 1; }
+
+/* True size: the picture at its own pixels in the very box it was fitted to, looked around by scrolling; a press puts
+ * it back. */
+.scroller {
+  display: flex;
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 0 0 1px var(--t-line-2);
+  cursor: zoom-out;
+}
+
+.scroller .picture {
+  position: static;
+  flex: none;
+  width: auto;
+  height: auto;
+  max-width: none;
+  margin: auto;
+  opacity: 1;
+}
+
+/* Waiting, with no thumb to stand in: the frame's own quiet sheen, never words. */
+.waiting {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, var(--t-row-bg) 50%, transparent 70%) 0 0 / 200% 100%;
+  animation: galleryWait 1.4s linear infinite;
+}
+
+@keyframes galleryWait {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+/* THE WAITING SHEEN RESTS WHILE NOBODY IS LOOKING (speed pass, 17 Oct 2026; lib/windowAway sets the attribute): a loop on
+ * a background position repaints every frame, so it pauses with the window hidden or not focused and runs again as it
+ * was the moment he is back. */
+:global(html[data-window-away]) .waiting {
+  animation-play-state: paused;
+}
+
+/* ---------------- UNDER THE PICTURE: ITS WORDS AND THE STRIP, AND HIS VERDICT BESIDE THEM ---------------- */
+
+.itemBar {
+  flex: none;
+  height: var(--bar-h);
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  column-gap: 24px;
+  align-items: start;
+}
+
+.itemLeft {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.itemWords {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+/* The strip stands straight under the words, so the words, the pictures and the verdict read as one group. */
+.stripRow {
+  min-width: 0;
+  margin-top: 12px;
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+}
+
+/* The name (its letter first, when the lane gave one), then its line under it at the column's own left edge: no
+ * indent. Each is at most two lines. */
+.itemName {
+  max-width: 100%;
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: var(--type-heading-sm);
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: var(--track-title);
+  color: var(--t-text);
+}
+
+.itemNameText,
+.itemLine {
+  min-width: 0;
+  margin: 0;
+  display: block;
+  overflow-wrap: break-word;
+  white-space: normal;
+  word-break: break-word;
+}
+
+/* A name that has a line under it keeps to one line; a caption that is all name may take three. */
+.itemBar[data-has-line] .itemNameText { white-space: normal; min-width: 0; overflow-wrap: break-word; word-break: break-word; }
+.itemBar:not([data-has-line]) .itemNameText { white-space: normal; min-width: 0; overflow-wrap: break-word; word-break: break-word; }
+
+.itemLine {
+  font-size: var(--type-prose);
+  line-height: 20px;
+  color: var(--t-text-2);
+}
+
+.facts {
+  height: 16px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-mono);
+  font-size: var(--type-small);
+  line-height: 16px;
+  color: var(--t-mute-2);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease);
+}
+
+.facts:hover { color: var(--t-text-2); }
+
+.letter,
+.letterSmall {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  border-radius: var(--radius-control);
+  background: var(--t-active);
+  box-shadow: inset 0 0 0 1px var(--t-line-2);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--t-text);
+}
+
+.letter {
+  width: 22px;
+  height: 20px;
+  border-radius: var(--radius-tag);
+  font-size: var(--type-small);
+  line-height: 1;
+}
+
+.letterSmall {
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-tag);
+  font-size: var(--type-label);
+  line-height: 1;
+}
+
+.judge {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.keys {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-field);
+  background: var(--t-active);
+  font-family: inherit;
+  font-size: var(--type-title);
+  font-weight: 600;
+  color: var(--t-text-2);
+  cursor: pointer;
+  transition:
+    border-color var(--dur-hover) var(--ease),
+    color var(--dur-hover) var(--ease),
+    background-color var(--dur-hover) var(--ease),
+    transform var(--dur-press) var(--ease);
+}
+
+.key:active:not(:disabled) { transform: translateY(1px); }
+
+.keyDot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid currentColor;
+  border-radius: var(--radius-round);
+}
+
+.keyPass .keyDot { border-color: var(--t-tone-green); }
+.keyFail .keyDot { border-color: var(--t-tone-red); }
+.keyPass:hover:not(:disabled) { border-color: var(--t-tone-green); color: var(--t-text); }
+.keyFail:hover:not(:disabled) { border-color: var(--t-tone-red); color: var(--t-text); }
+
+.keyOn.keyPass {
+  border-color: var(--c-cell-green);
+  background: var(--c-cell-green);
+  color: #fbf6eb;
+}
+
+.keyOn.keyFail {
+  border-color: var(--c-cell-red);
+  background: var(--c-cell-red);
+  color: #fbf6eb;
+}
+
+.keyOn .keyDot {
+  border-color: currentColor;
+  background: currentColor;
+}
+
+.key:disabled { cursor: default; }
+.key:disabled:not(.keyOn) { color: var(--t-mute-2); border-color: var(--t-line); }
+
+.cap,
+.capQuiet,
+.sendCap {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-tag);
+  box-shadow: inset 0 0 0 1px var(--t-line-2);
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  font-weight: 500;
+  color: var(--t-mute);
+}
+
+.keyOn .cap {
+  box-shadow: inset 0 0 0 1px currentColor;
+  color: inherit;
+}
+
+.noteFrame {
+  position: relative;
+  display: block;
+}
+
+.note,
+.words,
+.panelField {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  resize: none;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-field);
+  background: transparent;
+  font-family: inherit;
+  font-size: var(--type-title);
+  line-height: 1.45;
+  color: var(--t-text);
+  transition: border-color var(--dur-hover) var(--ease);
+}
+
+/* His note grows to two lines inside the bar's own height, so nothing under it moves; past that it scrolls. */
+.note {
+  min-height: 40px;
+  max-height: 56px;
+  padding: 10px 38px 10px 12px;
+}
+
+.words {
+  min-height: 40px;
+  padding: 10px 12px;
+}
+
+.note::placeholder,
+.words::placeholder,
+.panelField::placeholder { color: var(--t-mute); }
+
+/* A field he is writing in takes the estate's one ring (base.css), as every control does. */
+
+.capQuiet {
+  position: absolute;
+  top: 11px;
+  right: 10px;
+  pointer-events: none;
+}
+
+/* ---------------- THE STRIP; AND UNDER THE PICK ON THE STAGE, THE RAIL OF THE STRIP AND SEND ---------------- */
+
+.rail {
+  flex: none;
+  margin-top: 16px;
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  min-width: 0;
+}
+
+.railRoom { flex: 1 1 auto; }
+
+.count {
+  flex: none;
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: var(--type-small);
+  color: var(--t-mute);
+  font-variant-numeric: tabular-nums;
+}
+
+.strip {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 20px;
+  padding: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.group {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.groupLabel {
+  margin: 0;
+  height: 12px;
+  line-height: 12px;
+  white-space: nowrap;
+  font-family: var(--eyebrow-kicker-face);
+  font-size: var(--eyebrow-kicker-size);
+  font-weight: var(--eyebrow-kicker-weight);
+  letter-spacing: var(--eyebrow-kicker-track);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+}
+
+.cells {
+  display: flex;
+  gap: 8px;
+}
+
+.cell {
+  position: relative;
+  flex: none;
+  height: 44px;
+  aspect-ratio: var(--ratio);
+  max-width: 96px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  overflow: hidden;
+  background: var(--t-active);
+  box-shadow: 0 0 0 1px var(--t-line-2);
+  opacity: 0.78;
+  cursor: pointer;
+  transition:
+    opacity var(--dur-hover) var(--ease),
+    box-shadow var(--dur-hover) var(--ease),
+    transform var(--dur-press) var(--ease);
+}
+
+.cell img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cell:hover { opacity: 1; }
+.cell:active { transform: translateY(1px); }
+
+.cell[aria-current='true'] {
+  opacity: 1;
+  box-shadow: 0 0 0 2px var(--t-accent-2);
+}
+
+.cellLetter {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-tag);
+  background: rgba(13, 11, 9, 0.7);
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  font-weight: 600;
+  color: #f5efe6;
+}
+
+.dot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 9px;
+  height: 9px;
+  box-sizing: border-box;
+  border: 1.5px solid rgba(245, 239, 230, 0.78);
+  border-radius: var(--radius-round);
+  background: rgba(13, 11, 9, 0.45);
+}
+
+.dotPass { border-color: var(--c-cell-green); background: var(--c-cell-green); }
+.dotFail { border-color: var(--c-cell-red); background: var(--c-cell-red); }
+
+.pickCell {
+  width: 72px;
+  aspect-ratio: auto;
+  display: grid;
+  place-items: center;
+}
+
+.pickMark {
+  font-family: var(--font-mono);
+  font-size: var(--type-heading-sm);
+  font-weight: 600;
+  color: var(--t-mute);
+}
+
+.pickTick {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-round);
+  background: var(--t-accent-2);
+  color: #fbf6eb;
+}
+
+.pickTick .tick { width: 10px; height: 10px; }
+
+/* ---------------- THE PICK ON THE STAGE (when the inbox holds no place for it) ---------------- */
+
+.eyebrow {
+  margin: 0;
+  font-family: var(--eyebrow-kicker-face);
+  font-size: var(--eyebrow-kicker-size);
+  font-weight: var(--eyebrow-kicker-weight);
+  letter-spacing: var(--eyebrow-kicker-track);
+  text-transform: uppercase;
+  color: var(--t-mute);
+}
+
+.pick {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px 2px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.ask {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.askTitle {
+  margin: 0;
+  font-size: var(--type-heading-lg);
+  font-weight: 600;
+  letter-spacing: var(--track-title);
+  line-height: 1.3;
+  color: var(--t-text);
+}
+
+.askTitleSmall {
+  margin: 0;
+  font-size: var(--type-heading-sm);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--t-text);
+}
+
+.askHelp {
+  margin: 0;
+  font-size: var(--type-prose);
+  line-height: 1.45;
+  color: var(--t-mute);
+}
+
+.ask .words { margin-top: 6px; }
+
+.options {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 12px;
+}
+
+.option {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 8px 12px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-card);
+  background: var(--t-active);
+  font-family: inherit;
+  text-align: left;
+  color: var(--t-text);
+  cursor: pointer;
+  transition:
+    border-color var(--dur-hover) var(--ease),
+    box-shadow var(--dur-hover) var(--ease),
+    transform var(--dur-press) var(--ease);
+}
+
+.option:hover:not(:disabled) { border-color: var(--t-ring); }
+.option:active:not(:disabled) { transform: translateY(1px); }
+.option:disabled { cursor: default; }
+
+.optionOn,
+.optionOn:hover:not(:disabled) {
+  border-color: var(--t-accent-2);
+  box-shadow: 0 0 0 1px var(--t-accent-2);
+}
+
+.optionPicture {
+  position: relative;
+  display: block;
+  aspect-ratio: var(--ratio);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+  background: var(--t-bg);
+  box-shadow: 0 0 0 1px var(--t-line);
+}
+
+.optionPicture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.optionLetterOnly {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: var(--type-display-lg);
+  font-weight: 600;
+  color: var(--t-mute);
+}
+
+.optionKey {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-tag);
+  background: rgba(13, 11, 9, 0.7);
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  font-weight: 500;
+  color: #f5efe6;
+}
+
+.optionCheck {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-round);
+  background: var(--t-accent-2);
+  color: #fbf6eb;
+}
+
+.optionHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 4px 0;
+  font-size: var(--type-title);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.optionName { min-width: 0; }
+
+.optionGloss {
+  padding: 0 4px;
+  font-size: var(--type-body-lg);
+  line-height: 1.45;
+  color: var(--t-text-2);
+}
+
+.optionFoot {
+  margin-top: auto;
+  padding: 2px 4px 0;
+  min-height: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.said {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--type-small);
+  font-weight: 500;
+}
+
+.said .dot {
+  position: static;
+  width: 8px;
+  height: 8px;
+}
+
+.saidPass { color: var(--t-tone-green); }
+.saidFail { color: var(--t-tone-red); }
+
+.recommend {
+  font-size: var(--type-small);
+  font-weight: 500;
+  color: var(--t-on-word);
+}
+
+.chips {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chips .words { flex: 1 0 100%; }
+
+.chip {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 9px 14px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-field);
+  background: var(--t-active);
+  font-family: inherit;
+  text-align: left;
+  color: var(--t-text);
+  cursor: pointer;
+  transition: border-color var(--dur-hover) var(--ease), box-shadow var(--dur-hover) var(--ease);
+}
+
+.chip:hover:not(:disabled) { border-color: var(--t-ring); }
+
+.chipOn,
+.chipOn:hover:not(:disabled) {
+  border-color: var(--t-accent-2);
+  box-shadow: 0 0 0 1px var(--t-accent-2);
+}
+
+.chipLabel {
+  font-size: var(--type-title);
+  font-weight: 600;
+}
+
+.chipGloss {
+  font-size: var(--type-body);
+  color: var(--t-text-2);
+}
+
+.next {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 16px;
+  border-top: 1px solid var(--t-line);
+}
+
+.nextLine {
+  margin: 0;
+  font-size: var(--type-prose);
+  line-height: 1.5;
+  color: var(--t-mute);
+}
+
+/* ---------------- THE ONE SEND, AT THE RAIL'S END, WHEN THE STAGE HOLDS THE PICK ---------------- */
+
+.sendSide {
+  flex: none;
+  margin-left: auto;
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+/* Under Pass and Fail, Send stands at the column's right edge. */
+.judge .sendSide {
+  margin-top: 4px;
+  justify-content: flex-end;
+}
+
+.sendWords {
+  max-width: 240px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 2px;
+  text-align: right;
+}
+
+.summary,
+.sentLine,
+.failedLine {
+  margin: 0;
+  font-size: var(--type-body-lg);
+  line-height: 1.45;
+}
+
+.summary { color: var(--t-mute); }
+
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.sentLine {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  font-size: var(--type-heading-sm);
+  font-weight: 600;
+  color: var(--t-tone-green);
+}
+
+.failedLine { color: var(--t-tone-red); }
+
+.tick { flex: none; }
+
+.send {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 14px 0 18px;
+  border: 0;
+  border-radius: var(--radius-field);
+  background: var(--t-btn-bg);
+  font-family: inherit;
+  font-size: var(--type-title);
+  font-weight: 600;
+  color: var(--t-btn-fg);
+  cursor: pointer;
+  transition: filter var(--dur-hover) var(--ease), transform var(--dur-press) var(--ease);
+}
+
+.send:hover:not(:disabled) { filter: var(--t-btn-hover); }
+.send:active:not(:disabled) { transform: translateY(1px); }
+
+.send:disabled {
+  background: var(--t-active);
+  box-shadow: inset 0 0 0 1px var(--t-line-2);
+  color: var(--t-mute);
+  cursor: default;
+}
+
+.sendCap {
+  box-shadow: inset 0 0 0 1px currentColor;
+  color: inherit;
+}
+
+.quiet {
+  flex: none;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-field);
+  background: transparent;
+  font-family: inherit;
+  font-size: var(--type-title);
+  font-weight: 500;
+  color: var(--t-text-2);
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease);
+}
+
+.quiet:hover { color: var(--t-text); border-color: var(--t-ring); }
+
+/* ---------------- YOUR PICK, IN THE INBOX, UNDER ITS EVAL'S ROW (./PanelPick) ----------------
+ * In the row's own measure: it stands under the row's words (the press's 14 + 6 + 12 + 22 + 12 points in, the inbox
+ * panel's own row, InboxPanelLook.module.css), on the open row's ground, and every option is one press. */
+.panelPick {
+  margin: -3px 16px 0 66px;
+  padding: 0 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: default;
+}
+
+.panelHead {
+  margin: 0;
+  font-family: var(--eyebrow-kicker-face);
+  font-size: var(--eyebrow-kicker-size);
+  font-weight: var(--eyebrow-kicker-weight);
+  letter-spacing: var(--eyebrow-kicker-track);
+  text-transform: uppercase;
+  color: var(--t-mute);
+}
+
+.panelPick[data-ready] .panelHead { color: var(--t-accent-2); }
+
+.panelAsk {
+  margin: -2px 0 0;
+  font-size: var(--type-title);
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--t-text);
+}
+
+.panelHelp {
+  margin: -4px 0 0;
+  font-size: var(--type-body);
+  line-height: 17px;
+  color: var(--t-mute);
+}
+
+.panelOptions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.panelOption {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 30px 6px 6px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-field);
+  background: var(--t-side);
+  font-family: inherit;
+  text-align: left;
+  color: var(--t-text);
+  cursor: pointer;
+  transition:
+    border-color var(--dur-hover) var(--ease),
+    box-shadow var(--dur-hover) var(--ease),
+    transform var(--dur-press) var(--ease);
+}
+
+.panelOption:hover:not(:disabled) { border-color: var(--t-ring); }
+.panelOption:active:not(:disabled) { transform: translateY(1px); }
+.panelOption:disabled { cursor: default; }
+
+/* Every picture judged and nothing picked yet: the options' edges turn clay, the cue that the pick is what is left. */
+.panelPick[data-ready] .panelOption { border-color: color-mix(in srgb, var(--t-accent-2) 45%, var(--t-line-2)); }
+
+.panelOptionOn,
+.panelOptionOn:hover:not(:disabled),
+.panelPick[data-ready] .panelOptionOn {
+  border-color: var(--t-accent-2);
+  box-shadow: 0 0 0 1px var(--t-accent-2);
+}
+
+.panelThumb {
+  flex: none;
+  height: 40px;
+  aspect-ratio: var(--thumb-ratio);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+  background: var(--t-active);
+  box-shadow: 0 0 0 1px var(--t-line);
+}
+
+/* An option with no picture of its own (None of these) keeps the picture's room, so every name stands on one edge. */
+.panelThumbNone {
+  background: transparent;
+  box-shadow: none;
+}
+
+.panelThumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.panelWords {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 2px 0;
+}
+
+.panelName {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--type-title);
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.panelGloss {
+  display: block;
+  font-size: var(--type-body);
+  line-height: 17px;
+  color: var(--t-text-2);
+  white-space: normal;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.panelFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  margin-top: 1px;
+}
+
+.panelCheck {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  width: 18px;
+  height: 18px;
+  margin-top: -9px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-round);
+  background: var(--t-accent-2);
+  color: #fbf6eb;
+}
+
+.panelCheck .tick { width: 11px; height: 11px; }
+
+.panelField {
+  min-height: 36px;
+  max-height: 96px;
+  padding: 8px 10px;
+  font-size: var(--type-body-lg);
+}
+
+.panelLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+
+.panelLine .sentLine {
+  justify-content: flex-start;
+  font-size: var(--type-title);
+}
+
+.panelLine .failedLine { font-size: var(--type-body); }
+
+.panelQuiet {
+  margin: 0;
+  font-size: var(--type-body);
+  font-weight: 400;
+  line-height: 17px;
+  color: var(--t-mute);
+}
+
+.panelChange {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-field);
+  background: transparent;
+  font-family: inherit;
+  font-size: var(--type-body);
+  font-weight: 500;
+  color: var(--t-text-2);
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease);
+}
+
+.panelChange:hover { color: var(--t-text); border-color: var(--t-ring); }
+
+/* ---------------- DOWNLOAD, IN THE SHEET'S HEAD ---------------- */
+
+.door {
+  flex: none;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-row);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--t-line-2);
+  font-family: inherit;
+  font-size: var(--type-body);
+  font-weight: 500;
+  color: var(--t-text-2);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease);
+}
+
+.door:hover { color: var(--t-text); }
+.door:disabled { cursor: default; color: var(--t-mute); }
+
+/* A NARROW STAGE: the verdict goes under the picture's words, and the column scrolls when it must. */
+@container (max-width: 599px) {
+  .itemBar {
+    height: auto;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .picture,
+  .key,
+  .cell,
+  .option,
+  .panelOption {
+    transition: none;
+  }
+
+  .waiting { animation: none; }
+}

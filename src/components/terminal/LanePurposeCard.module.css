@@ -1,0 +1,81 @@
+/* WHAT A LANE IS FOR, ITS CARD (components/terminal/LanePurposeCard; ask 6d6f2d, 28 Oct 2026). The Files panel's own
+ * dress (laneFiles/LaneFiles.module.css): the band's ground and edge, the view's lift, the dialog's corner, and its fade.
+ * No colour of its own and nothing else that moves. */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: transparent;
+}
+
+/* Placed under the lane's name by the component (top, left and width), so it stands where the press was. */
+.card {
+  position: fixed;
+  z-index: 51;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 20px 12px 20px;
+  border-radius: var(--radius-dialog);
+  background: var(--timeline-band);
+  box-shadow: inset 0 0 0 1px var(--timeline-band-edge), var(--timeline-view-lift);
+  color: var(--t-text);
+  animation: purposeFade var(--dur-overlay) var(--ease);
+}
+
+.card:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-inset);
+}
+
+.title {
+  font-size: var(--type-title);
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--t-text);
+}
+
+.paragraph {
+  margin: 0;
+  font-size: var(--type-body-lg);
+  line-height: 1.5;
+  color: var(--t-text-2);
+  text-wrap: pretty;
+}
+
+/* The one key, in the panel's quiet key dress (the Files panel's Show older). */
+.edit {
+  align-self: flex-start;
+  margin: 0 0 0 -12px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: var(--radius-row);
+  background: transparent;
+  font: inherit;
+  font-size: var(--type-body);
+  line-height: 18px;
+  color: var(--t-mute);
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease), background-color var(--dur-hover) var(--ease);
+}
+
+.edit:hover {
+  color: var(--t-text-2);
+  background: var(--timeline-view-hover);
+}
+
+.edit:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-inset);
+}
+
+/* This module's own copy of the fade, as every module owns the keyframes it runs (tests/animationScope.test.ts). */
+@keyframes purposeFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

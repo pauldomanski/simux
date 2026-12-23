@@ -1,0 +1,1 @@
+{"spec":{"run":"run_fixture","host":"seat.example","seat":"gmail","cwd":"/workspace","project":"DMUX","lane":"operations","model":"claude-sonnet-4-5","effort":"high","resume":"123e4567-e89b-12d3-a456-426614174000","system":"System context.","prompt":"Reply with ok."}}

@@ -1,0 +1,1 @@
+(function(){if(window.top===window||window.__simuxFrameEscape)return;window.__simuxFrameEscape=1;addEventListener("keydown",function(e){if(e.key!=="Escape"||e.isComposing||e.repeat||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;setTimeout(function(){if(!e.defaultPrevented){try{parent.postMessage("simux:escape","*")}catch(_){}}},0)});})();

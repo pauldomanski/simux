@@ -1,0 +1,822 @@
+/* THE SOUND TYPE'S OWN SHEET (components/kinds/sound). The sound board: one calm list of sounds, in the inbox under
+ * its row and, when it stands there, on the stage in one column. SIMUX's own tokens throughout, Inter and JetBrains
+ * Mono, Ink and Paper alike; motion on the estate's --dur and --ease, short and calm; the one focus ring is base.css's. */
+
+/* ---- WHERE IT STANDS ---- */
+
+/* Under its row in the inbox: the board sits inside the row's own width, on the panel's ground. */
+.inline {
+  padding: 0 12px 14px;
+}
+
+/* On the stage: one column at a reading measure, never a black box the size of a film. */
+.stage {
+  box-sizing: border-box;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  padding: 24px 24px 20px;
+}
+
+/* The board is as tall as its sounds and never taller than the stage: past that its list scrolls, and its foot, with
+ * Send, stays in sight at every size. */
+.column {
+  width: 100%;
+  max-width: 760px;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.column > .board {
+  max-height: 100%;
+  min-height: 0;
+}
+
+.column .groups {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+
+
+.cardColumn {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+/* A CARD'S SOUNDS, AS THE BOARD DRAWS THEM (./SoundRows CardSounds): the board's own panel, head and rows, inside the
+ * card in its gallery's place, the question's words above it on the card. */
+.board.inCard {
+  margin-top: 2px;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.intro {
+  margin: -4px 0 0;
+  padding: 0 4px;
+  font-size: var(--type-prose);
+  line-height: 19px;
+  color: var(--t-mute);
+}
+
+/* ---- THE BOARD ---- */
+
+.board {
+  --wave-h: 18px;
+  --heard: 0;
+  /* The sound in hand's playhead and the spans of it he heard, written on its row as it plays (./SoundRows heardAt);
+   * every other row reads these: nothing heard, nothing drawn bright. */
+  --at: 0;
+  --heard-mask: linear-gradient(transparent, transparent);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 10px 10px;
+  border-radius: var(--radius-card);
+  background: var(--t-panel);
+  box-shadow: inset 0 0 0 1px var(--t-line);
+  color: var(--t-text);
+  outline-offset: var(--ring-inset);
+}
+
+.board[data-where='stage'] {
+  --wave-h: 26px;
+  gap: 10px;
+  padding: 18px 18px 14px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 4px;
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  min-width: 0;
+  font-family: var(--eyebrow-head-face);
+  font-size: var(--eyebrow-head-size);
+  font-weight: var(--eyebrow-head-weight);
+  letter-spacing: var(--eyebrow-head-track);
+  line-height: 16px;
+  text-transform: uppercase;
+  color: var(--t-mute);
+  white-space: nowrap;
+}
+
+.eyebrow svg { flex: none; color: var(--t-accent-2); }
+.dot { opacity: 0.6; }
+
+.playAll {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px 0 9px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-module);
+  background: transparent;
+  font: inherit;
+  font-size: var(--type-body);
+  font-weight: 600;
+  color: var(--t-text-2);
+  cursor: pointer;
+  transition:
+    border-color var(--dur-hover) var(--ease),
+    color var(--dur-hover) var(--ease),
+    background-color var(--dur-hover) var(--ease);
+}
+
+.playAll:hover { border-color: var(--t-accent-2); color: var(--t-text); }
+.playAll[aria-pressed='true'] { border-color: var(--t-accent-2); color: var(--t-accent-2); }
+
+.ask {
+  margin: 0;
+  padding: 0 4px;
+  font-size: var(--type-prose);
+  line-height: 19px;
+  color: var(--t-text);
+}
+
+.board[data-where='stage'] .ask {
+  font-size: var(--type-heading);
+  line-height: 23px;
+  font-weight: 600;
+}
+
+/* ---- THE SOUNDS, BY THE PLACE THEY PLAY ---- */
+
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+}
+
+.place {
+  display: flex;
+  gap: 6px;
+  margin: 4px 0 2px;
+  padding: 0 4px;
+  font-family: var(--eyebrow-group-face);
+  font-size: var(--eyebrow-group-size);
+  font-weight: var(--eyebrow-group-weight);
+  letter-spacing: var(--eyebrow-group-track);
+  line-height: 16px;
+  text-transform: uppercase;
+  color: var(--t-mute);
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+}
+
+.row {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  /* A caption too long for one line grows its row rather than running into the next (ask 8bbbe5); one line is 34. */
+  min-height: 34px;
+  padding: 3px 4px;
+  border-radius: var(--radius-field);
+  cursor: pointer;
+  user-select: none;
+  transition: background-color var(--dur-hover) var(--ease);
+}
+
+.board[data-where='stage'] .row {
+  gap: 14px;
+  min-height: 36px;
+  padding: 3px 8px 3px 6px;
+}
+
+/* The keys rest on the caret's row, so the estate's one ring marks the sound he is on, inside the row's own edge. */
+.row { outline-offset: var(--ring-inset); }
+.row:hover { background: var(--t-row-hover); }
+.row[data-caret] { background: var(--t-active); }
+
+.play {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-round);
+  background: transparent;
+  color: var(--t-text-2);
+  cursor: pointer;
+  transition:
+    border-color var(--dur-hover) var(--ease),
+    color var(--dur-hover) var(--ease),
+    background-color var(--dur-hover) var(--ease);
+}
+
+.board[data-where='stage'] .play {
+  width: 30px;
+  height: 30px;
+}
+
+.play:hover:not(:disabled) { border-color: var(--t-accent-2); color: var(--t-text); }
+
+/* THE PART HEARD, as a ring round the play key, filled by the row's --heard as it plays. */
+.play::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: var(--radius-round);
+  background: conic-gradient(var(--t-accent-2) calc(var(--heard) * 360deg), transparent 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px));
+  pointer-events: none;
+}
+.row[data-playing] .play { border-color: var(--t-accent-2); background: var(--t-accent-2); color: var(--t-bg); }
+.play:disabled { cursor: default; color: var(--t-mute-2); border-color: var(--t-line); }
+
+.moment {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--type-prose);
+  line-height: 18px;
+  color: var(--t-text-2);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.board[data-where='stage'] .moment {
+  font-size: var(--type-heading-sm);
+  line-height: 20px;
+}
+
+.row[data-caret] .moment,
+.row[data-playing] .moment { color: var(--t-text); }
+
+/* A named sound: its name first, what the lane says of it after, quieter. */
+.name { color: var(--t-text); font-weight: 600; }
+.about { color: var(--t-mute); }
+
+
+
+.row[data-scrub] { padding-bottom: 25px; }
+
+.scrub {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: 4px;
+  display: flex;
+  align-items: center;
+  height: 16px;
+  animation: scrubIn var(--dur-overlay) var(--ease) both;
+}
+
+.scrub[data-sound-scrub='leaving'] {
+  animation: scrubOut var(--dur-exit) var(--ease) both;
+  pointer-events: none;
+}
+
+@keyframes scrubIn {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes scrubOut {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+}
+
+.scrubAt,
+.scrubLength {
+  flex: none;
+  min-width: 30px;
+  font-family: var(--font-mono);
+  font-size: var(--type-small);
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  color: var(--t-text-2);
+}
+
+.scrubLength {
+  text-align: right;
+  color: var(--t-mute);
+}
+
+/* The line he presses and drags: a target as tall as the line, a 2 point hairline in its middle. The focused line
+ * wears the app's one ring, drawn by base.css's `:root :focus-visible`. */
+.scrubTrack {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 16px;
+  margin: 0 8px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.scrubRail,
+.scrubHeard {
+  position: absolute;
+  top: 7px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  border-radius: var(--radius-hair);
+}
+
+.scrubRail { background: var(--t-line-2); }
+
+/* The part heard: clay through the row's --heard-mask, bright over each span he heard and clear over what he skipped. */
+.scrubHeard {
+  background: var(--t-accent-2);
+  -webkit-mask-image: var(--heard-mask);
+  mask-image: var(--heard-mask);
+}
+
+/* The playhead: round, where the sound is (the row's --at), a size larger under his pointer and while he drags it. */
+.scrubKnob {
+  position: absolute;
+  top: 3px;
+  left: calc(var(--at) * 100%);
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: var(--radius-round);
+  background: var(--t-text);
+  pointer-events: none;
+  transition: transform var(--dur-hover) var(--ease);
+}
+
+.scrubTrack:hover .scrubKnob,
+.scrub[data-dragging] .scrubKnob { transform: scale(1.2); }
+
+@media (prefers-reduced-motion: reduce) {
+  .scrub,
+  .scrub[data-sound-scrub='leaving'] { animation: none; }
+}
+
+.noted {
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--t-accent-2);
+}
+
+/* ---- ITS WAVEFORM: as wide as the sound is long, the part heard in the accent ---- */
+
+.waveSlot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  height: var(--wave-h);
+}
+
+/* A press on a waveform moves its sound there and a drag moves it along (ask 3c71d3); the sound in hand's waveform is
+ * its slider, and wears the app's one ring when the keys are on it. */
+.wave {
+  position: relative;
+  display: block;
+  height: var(--wave-h);
+  cursor: pointer;
+  touch-action: none;
+}
+
+/* The sound in hand's playhead on its waveform: round, on the waveform's middle, where the sound is. */
+.waveKnob {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--at) * 100%);
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: var(--radius-round);
+  background: var(--t-text);
+  pointer-events: none;
+}
+
+.waveBars {
+  position: absolute;
+  inset: 0;
+  display: block;
+  height: 100%;
+  fill: color-mix(in srgb, var(--t-text) 30%, transparent);
+}
+
+.waveLine {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  border-radius: var(--radius-hair);
+  background: color-mix(in srgb, var(--t-text) 22%, transparent);
+}
+
+/* The part heard: the same drawing over the quiet one, through the row's --heard-mask, set as it plays: bright over each
+ * span he heard, and quiet over what he skipped. */
+.waveHeard {
+  -webkit-mask-image: var(--heard-mask);
+  mask-image: var(--heard-mask);
+}
+
+.waveBars.waveHeard { fill: var(--t-accent-2); }
+.waveLine.waveHeard { background: var(--t-accent-2); }
+
+.length {
+  flex: none;
+  width: 44px;
+  font-family: var(--font-mono);
+  font-size: var(--type-small-lg);
+  line-height: 16px;
+  text-align: right;
+  color: var(--t-mute);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- PASS AND FAIL, against the sound they judge ---- */
+
+.verdicts {
+  flex: none;
+  display: flex;
+  gap: 4px;
+}
+
+.verdict {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 26px;
+  min-width: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-row);
+  background: transparent;
+  font: inherit;
+  font-size: var(--type-body-lg);
+  font-weight: 600;
+  color: var(--t-mute);
+  cursor: pointer;
+  transition:
+    border-color var(--dur-hover) var(--ease),
+    color var(--dur-hover) var(--ease),
+    background-color var(--dur-hover) var(--ease),
+    transform var(--dur-press) var(--ease);
+}
+
+.board[data-where='stage'] .verdict {
+  height: 30px;
+  min-width: 74px;
+  padding: 0 12px;
+}
+
+.verdict:active:not(:disabled) { transform: translateY(1px); }
+.pass:hover:not(:disabled) { border-color: var(--t-tone-green); color: var(--t-tone-green); }
+.fail:hover:not(:disabled) { border-color: var(--t-tone-red); color: var(--t-tone-red); }
+
+.pass[aria-pressed='true'] {
+  border-color: var(--c-cell-green);
+  background: var(--c-cell-green);
+  color: #fbf6eb;
+}
+
+.fail[aria-pressed='true'] {
+  border-color: var(--c-cell-red);
+  background: var(--c-cell-red);
+  color: #fbf6eb;
+}
+
+/* On Ink the cream reads thin on the bright cells, so the mark's word is the register's verdict word there, as the eval
+ * screen's keys are. */
+:root[data-register='ink'] .verdict[aria-pressed='true'] { color: var(--t-verdict-fg); }
+
+.verdict:disabled { cursor: default; }
+.verdict:disabled:not([aria-pressed='true']) { color: var(--t-mute-2); border-color: var(--t-line); }
+
+/* ---- HIS NOTE ON ONE SOUND ---- */
+
+.noteField {
+  box-sizing: border-box;
+  height: 30px;
+  margin: 2px 4px 6px 37px;
+  padding: 0 10px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-field);
+  background: var(--t-surface);
+  font: inherit;
+  font-size: var(--type-title);
+  color: var(--t-text);
+}
+
+.board[data-where='stage'] .noteField { margin-left: 50px; }
+
+.noteField::placeholder { color: var(--t-mute-2); }
+
+.noteLine {
+  display: block;
+  margin: 0 4px 6px 37px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--type-body-lg);
+  line-height: 17px;
+  text-align: left;
+  color: var(--t-text-2);
+  cursor: text;
+}
+
+.board[data-where='stage'] .noteLine { margin-left: 50px; font-size: var(--type-prose); }
+
+/* ---- THE PICK A SET MAY END ON: one choice, said as a short list of rows ---- */
+
+.choice {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  margin: 2px 0 0;
+  padding: 10px 0 0;
+  border: 0;
+  border-top: 1px solid var(--t-line);
+}
+
+.choiceAsk {
+  float: left;
+  width: 100%;
+  margin: 0 0 4px;
+  padding: 0 4px;
+  font-size: var(--type-prose);
+  line-height: 19px;
+  font-weight: 600;
+  color: var(--t-text);
+}
+
+.option {
+  clear: both;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 30px;
+  padding: 6px 6px 6px 4px;
+  border: 0;
+  border-radius: var(--radius-field);
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  color: var(--t-text-2);
+  cursor: pointer;
+  outline-offset: var(--ring-inset);
+  transition: background-color var(--dur-hover) var(--ease);
+}
+
+.option:hover:not(:disabled) { background: var(--t-row-hover); }
+.option:disabled { cursor: default; }
+
+.optionDot {
+  position: relative;
+  flex: none;
+  align-self: center;
+  width: 12px;
+  height: 12px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--t-line-2);
+  border-radius: var(--radius-round);
+  transition: border-color var(--dur-hover) var(--ease);
+}
+
+/* The thick ring of a chosen option grows in by transform and opacity, so the box never changes size. */
+.optionDot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  border: 2.5px solid var(--t-accent-2);
+  border-radius: var(--radius-round);
+  opacity: 0;
+  transform: scale(0.4);
+  transition: opacity var(--dur-hover) var(--ease), transform var(--dur-hover) var(--ease);
+}
+
+.option[aria-checked='true'] .optionDot { border-color: var(--t-accent-2); }
+.option[aria-checked='true'] .optionDot::after { opacity: 1; transform: scale(1); }
+.option[aria-checked='true'] .optionLabel { color: var(--t-text); }
+
+.optionLabel {
+  flex: none;
+  font-size: var(--type-prose);
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--t-text-2);
+}
+
+.optionGloss {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--type-body-lg);
+  line-height: 17px;
+  color: var(--t-mute);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.optionHint {
+  flex: none;
+  font-size: var(--type-small-lg);
+  line-height: 16px;
+  color: var(--t-accent-2);
+}
+
+.option .cap { flex: none; align-self: center; margin-left: auto; }
+
+/* ---- THE FOOT: the tally, anything else, and the one Send ---- */
+
+.foot {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 4px;
+  padding: 11px 4px 0;
+  border-top: 1px solid var(--t-line);
+}
+
+.tally {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.cells {
+  flex: none;
+  display: flex;
+  gap: 2px;
+}
+
+.cell {
+  width: 7px;
+  height: 10px;
+  border-radius: var(--radius-mark);
+  background: var(--t-line-2);
+  transition: background-color var(--dur-hover) var(--ease);
+}
+
+.cell[data-verdict='Pass'] { background: var(--c-cell-green); }
+.cell[data-verdict='Fail'] { background: var(--c-cell-red); }
+
+.tallyWords {
+  min-width: 0;
+  font-size: var(--type-body-lg);
+  line-height: 17px;
+  color: var(--t-text-2);
+}
+
+.anything {
+  box-sizing: border-box;
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-field);
+  background: var(--t-surface);
+  font: inherit;
+  font-size: var(--type-title);
+  color: var(--t-text);
+}
+
+.anything::placeholder { color: var(--t-mute-2); }
+.anything:disabled { opacity: 0.6; }
+
+.sendRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.onSend {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--type-body);
+  line-height: 16px;
+  color: var(--t-mute);
+}
+
+.send {
+  flex: none;
+  height: 32px;
+  padding: 0 18px;
+  border: 1px solid var(--t-accent-2);
+  border-radius: var(--radius-field);
+  background: var(--t-accent-2);
+  font: inherit;
+  font-size: var(--type-title);
+  font-weight: 600;
+  color: var(--t-bg);
+  cursor: pointer;
+  transition:
+    opacity var(--dur-hover) var(--ease),
+    transform var(--dur-press) var(--ease);
+}
+
+.send:active:not(:disabled) { transform: translateY(1px); }
+.send:disabled { cursor: default; border-color: var(--t-line-2); background: transparent; color: var(--t-mute-2); }
+
+.answered {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.answeredWord {
+  font-size: var(--type-title);
+  font-weight: 600;
+  color: var(--t-text-2);
+}
+
+.quiet {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--type-body-lg);
+  color: var(--t-accent-2);
+  cursor: pointer;
+}
+
+/* The keys, said once and quietly, so he knows the board is played from the keyboard. */
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  font-size: var(--type-small-lg);
+  line-height: 16px;
+  color: var(--t-mute);
+}
+
+.keyPair {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.cap {
+  display: inline-grid;
+  place-items: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-tag);
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  line-height: 1;
+  color: var(--t-text-2);
+}
+
+/* A REFUSED SOUND SAYS SO (3 Dec 2026): one quiet line under its row, in the board's own muted ink. */
+.refused {
+  margin: 2px 0 6px;
+  padding-left: 36px;
+  font-size: var(--type-body);
+  line-height: 16px;
+  color: var(--t-mute);
+}

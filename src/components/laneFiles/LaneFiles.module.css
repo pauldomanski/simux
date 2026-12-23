@@ -1,0 +1,628 @@
+
+
+
+/* ------------------------------------------------------------------ the key's one dot */
+
+/* AN EVAL OF THIS LANE WAITS FOR HIM: one dot, never a count, in the inbox's own waiting colour, at the corner of the
+ * mark (way A's dot on its Pages key). The key's clay replaces it while the panel is open. */
+.keyDot {
+  position: absolute;
+  top: 3px;
+  right: 1px;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-round);
+  background: var(--ask-dot, var(--t-tone-yellow));
+}
+
+/* ------------------------------------------------------------------ the panel */
+
+/* THE PRESS OUTSIDE IS THE BACKDROP'S, as for the app's one menu (rail/RowMenu): clear, never a scrim, and it swallows
+ * the press so the row under it is not chosen by the same click that closed the panel. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: transparent;
+}
+
+/* Placed under the key by the component (top, right, width and the height it may reach), so it ends above the message
+ * box whatever the window's size. */
+.panel {
+  position: fixed;
+  z-index: 51;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--radius-dialog);
+  background: var(--timeline-band);
+  box-shadow: inset 0 0 0 1px var(--timeline-band-edge), var(--timeline-view-lift);
+  color: var(--t-text);
+  animation: filesFade var(--dur-overlay) var(--ease);
+}
+
+.panel:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-inset);
+}
+
+/* The field, the reason line and the rows' times all end 20 points in from the panel's edge (the body's 6 and a row's 14),
+ * as the title, the keys' words and the rows' names all begin 26 in. */
+.head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 20px 0 26px;
+}
+
+.title {
+  flex: none;
+  font-size: var(--type-title);
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--t-text);
+}
+
+/* ------------------------------------------------------------------ the search, in the inbox's own field */
+
+.find {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  margin-left: auto;
+  max-width: 280px;
+}
+
+.findMark {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--t-mute);
+  pointer-events: none;
+}
+
+/* A plain text field in the panel's own dress, so no WebKit draws its search field's own frame over it. */
+.findField {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  margin: 0;
+  padding: 0 10px 0 31px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--studio-field-fill, var(--t-surface));
+  box-shadow: inset 0 0 0 var(--hair) var(--edge-control, var(--t-line));
+  font: inherit;
+  font-size: var(--type-body-lg);
+  line-height: 28px;
+  color: var(--t-text);
+}
+
+.findField::placeholder {
+  color: var(--t-mute);
+  opacity: 1;
+}
+
+.findField:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-offset);
+}
+
+/* ------------------------------------------------------------------ the filters: the inbox's quiet segments */
+
+/* Each key's word stands on the title's and the rows' left edge: 26 points in, less the key's own 9. */
+.filters {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding: 12px 14px 0 17px;
+}
+
+.filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  margin: 0;
+  padding: 0 9px;
+  border: 0;
+  border-radius: var(--radius-button);
+  background: transparent;
+  font: inherit;
+  font-size: var(--type-body);
+  font-weight: 550;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--t-mute);
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease), background-color var(--dur-hover) var(--ease);
+}
+
+.filter:hover {
+  color: var(--t-text-2);
+}
+
+/* The one he is on: the faint wash with a hairline, never a clay underline (InboxTabs, the full look). */
+.filter[aria-pressed='true'],
+.filter[aria-pressed='true']:hover {
+  color: var(--t-text);
+  background: var(--t-hover);
+  box-shadow: inset 0 0 0 var(--hair) var(--t-line-2);
+}
+
+.count {
+  font-family: var(--font-mono);
+  font-size: var(--type-label-lg);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: inherit;
+  opacity: 0.8;
+}
+
+.filter:focus-visible,
+.scope:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-inset);
+}
+
+/* ------------------------------------------------------------------ the scope: a quieter row, and why it opened here */
+
+.when {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 6px 20px 8px 18px;
+  border-bottom: var(--hair) solid var(--t-line);
+}
+
+.scopes {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.scope {
+  height: 22px;
+  margin: 0;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-button);
+  background: transparent;
+  font: inherit;
+  font-size: var(--type-small-lg);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--t-mute-2);
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease), background-color var(--dur-hover) var(--ease);
+}
+
+.scope:hover {
+  color: var(--t-text-2);
+}
+
+.scope[aria-pressed='true'],
+.scope[aria-pressed='true']:hover {
+  color: var(--t-text-2);
+  background: var(--t-hover);
+}
+
+/* WHY IT OPENED HERE, or that the list runs newest first: one quiet line at the row's end. */
+.why {
+  min-width: 0;
+  margin-left: auto;
+  font-size: var(--type-small-lg);
+  line-height: 16px;
+  text-align: right;
+  text-wrap: pretty;
+  color: var(--t-mute-2);
+}
+
+/* MORE BELOW READS AS MORE BELOW (way A): the list fades into the ground at its foot rather than ending on a clean edge
+ * that looks like the whole list, and its last rows clear the fade when he scrolls to them. */
+.body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px 6px 30px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 44px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 44px), transparent);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ------------------------------------------------------------------ one row: its name, one quiet line, when it came */
+
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 16px;
+  align-items: start;
+  width: 100%;
+  padding: 9px 14px 10px 20px;
+  border: 0;
+  border-radius: var(--radius-row);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-hover) var(--ease);
+}
+
+.row:hover {
+  background: var(--timeline-view-hover);
+}
+
+/* The rows scroll inside the panel, so the app's one ring is drawn inside the row, where the list cannot cut it. */
+.row:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-inset);
+}
+
+.words {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* NOTHING IS CUT: a name or a line that does not fit wraps, because cut off words read as broken (way A). */
+.name {
+  min-width: 0;
+  text-wrap: pretty;
+  font-size: var(--type-prose);
+  font-weight: 600;
+  line-height: 19px;
+  color: var(--t-text);
+}
+
+.line {
+  min-width: 0;
+  text-wrap: pretty;
+  font-size: var(--type-body-lg);
+  line-height: 18px;
+  color: var(--t-mute);
+}
+
+/* THE ROW'S RIGHT: when it came, and under it, for a prototype or a website, the one press it is. */
+.side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.came {
+  padding-top: 1px;
+  font-family: var(--font-mono);
+  font-size: var(--type-small);
+  font-weight: 500;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  color: var(--t-mute-2);
+  white-space: nowrap;
+  /* It gives a prototype's pin key its place under the pointer (pin in Files, below). */
+  transition: opacity var(--dur-hover) var(--ease);
+}
+
+.door {
+  font-size: var(--type-small);
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+  color: var(--t-mute);
+  transition: color var(--dur-hover) var(--ease);
+}
+
+.row:hover .door,
+.row:focus-visible .door {
+  color: var(--t-text);
+}
+
+/* PIN IN FILES (ask 8b9ff3): a prototype's row stands in a box with its pin key, which sits where the row says when it came,
+ * at the row's top right. At rest the key is not seen and takes no press, so the row is exactly as it was; under the
+ * pointer, or while the key itself holds the keyboard, the time fades out and the key fades in, on opacity alone. A
+ * pinned row wears a small clay pin before its name. :has() is in WebKit from macOS 12.3, under SIMUX's floor of macOS
+ * 13; where it is missing, a key reached by the keyboard stands over the time instead of taking its place. */
+.item {
+  position: relative;
+}
+
+.pin {
+  position: absolute;
+  top: 6px;
+  right: 9px;
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--t-mute);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease);
+}
+
+.pin svg {
+  display: block;
+}
+
+.item:hover .pin,
+.pin:focus {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.pin:hover {
+  color: var(--t-text);
+}
+
+.pin[aria-pressed='true'],
+.pin[aria-pressed='true']:hover {
+  color: var(--clay);
+}
+
+.pin:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-inset);
+}
+
+.item[data-lane-files-pinnable]:hover .came,
+.item:has(.pin:focus) .came {
+  opacity: 0;
+}
+
+.pinMark {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  vertical-align: -1px;
+  color: var(--clay);
+}
+
+.pinMark svg {
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pin,
+  .came {
+    transition: none;
+  }
+}
+
+/* OPEN NOW: the clay bar the header's keys wear for what they have up, at the row's own edge. */
+.openBar {
+  position: absolute;
+  top: 11px;
+  bottom: 11px;
+  left: 2px;
+  width: 2px;
+  border-radius: var(--radius-hair);
+  background-color: var(--clay);
+}
+
+/* AN EVAL THAT WAITS FOR HIM: the inbox's waiting dot in the row's gutter, before its name (InboxPanelLook `.dot`). */
+.dot {
+  position: absolute;
+  top: 16px;
+  left: 8px;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-round);
+  background: var(--ask-dot, var(--t-tone-yellow));
+}
+
+/* ------------------------------------------------------------------ the quiet ends of a group */
+
+.older {
+  align-self: flex-start;
+  margin: 2px 0 0 8px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: var(--radius-row);
+  background: transparent;
+  font: inherit;
+  font-size: var(--type-body-lg);
+  line-height: 18px;
+  color: var(--t-mute);
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease), background-color var(--dur-hover) var(--ease);
+}
+
+.older:hover {
+  color: var(--t-text-2);
+  background: var(--timeline-view-hover);
+}
+
+.older:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-inset);
+}
+
+
+
+.kind {
+  margin-right: 6px;
+  font-weight: 600;
+  color: var(--t-text-2);
+}
+
+/* THE READ'S ONE LINE under the head: that it is reading, or that it could not, in plain words; never a blank. */
+.status {
+  margin: 0;
+  padding: 2px 18px 6px 26px;
+  font-size: var(--type-body-lg);
+  line-height: 18px;
+  color: var(--t-mute);
+}
+
+.empty {
+  margin: 0;
+  padding: 4px 20px 8px;
+  font-size: var(--type-body-lg);
+  line-height: 18px;
+  color: var(--t-mute);
+}
+
+/* ------------------------------------------------------------------ his folder (ask eac10a, 5 Nov 2026)
+ * The same key and the same panel; the panel holds only what he kept (LaneFiles `FolderKey`, `FolderPanel`). */
+
+/* HOW MANY THINGS HE KEPT, on the folder mark's top right corner, where the key's dot stood: the project plate's summons,
+ * value for value (AnswersSummons.module.css: a filled circle 16 points tall that widens into a short pill for two
+ * digits, the notification fill and its numeral, cut from what stands under it by a ring of the ground, here the stage's
+ * own ground the header stands on). Nothing at nought. It takes no press: the key under it does. */
+.keyCount {
+  position: absolute;
+  top: -4px;
+  right: -5px;
+  display: grid;
+  place-items: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: var(--radius-field);
+  background-color: var(--t-mark-fill);
+  box-shadow: 0 0 0 2px var(--t-bg);
+  font-size: var(--type-caption-lg);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--t-btn-fg);
+  pointer-events: none;
+}
+
+/* The title stands alone in the folder's head (no search and no filters), with the list's own room under it. */
+.folderHead {
+  padding-bottom: 4px;
+}
+
+
+
+.keptRow {
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: start;
+  padding: 10px 44px 11px 20px;
+}
+
+.keptMark {
+  margin-top: 3px;
+  transition: color var(--dur-hover) var(--ease);
+}
+
+/* A long word (an address, a name with no spaces) breaks rather than runs out of the row; `break-word`, which every WebKit
+ * draws (tests/nothingCut). */
+.keptName {
+  overflow-wrap: break-word;
+}
+
+/* The quiet line: the kind's word a shade stronger, a centred dot, then when he saved it. The dot is drawn, not written,
+ * so a screen reader hears the row's own words alone. */
+.keptLine {
+  display: block;
+  font-size: var(--type-body);
+  line-height: 17px;
+}
+
+.keptKind {
+  font-weight: 550;
+  color: var(--t-text-2);
+}
+
+.keptWhen::before {
+  content: '\00B7';
+  display: inline-block;
+  margin: 0 6px;
+  font-weight: 700;
+  color: var(--t-mute-2);
+}
+
+/* Under the pointer the whole row lights, the remove key's corner included, and its mark comes up a shade. */
+.keptItem:hover > .keptRow {
+  background: var(--timeline-view-hover);
+}
+
+.keptItem:hover .keptMark,
+.keptRow:focus-visible .keptMark {
+  color: var(--t-text);
+}
+
+/* A ROW'S REMOVE KEY: the pin key's own box (26 points, its corner, the quiet ink, the text tone under the pointer), at
+ * the row's right, always there and quiet, never inside the row's own button. The row keeps its room clear of it. Its
+ * centre stands on the mark's: the row's 10, the mark's 3 and half the mark's 32, less half its own 26. */
+.item[data-lane-folder-item] > .row {
+  padding-right: 44px;
+}
+
+.item[data-lane-folder-item] > .remove {
+  top: 16px;
+  margin-top: 0;
+}
+
+.remove {
+  position: absolute;
+  top: 50%;
+  right: 9px;
+  width: 26px;
+  height: 26px;
+  margin-top: -13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--t-mute-2);
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease), background-color var(--dur-hover) var(--ease);
+}
+
+.remove:hover {
+  color: var(--t-text);
+  background: var(--timeline-view-hover);
+}
+
+.remove:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-inset);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .remove {
+    transition: none;
+  }
+}
+
+/* THIS MODULE OWNS THE KEYFRAMES IT ANIMATES (tests/animationScope): the estate's fade, by opacity alone. */
+@keyframes filesFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

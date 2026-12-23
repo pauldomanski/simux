@@ -1,0 +1,151 @@
+/* THE WHAT'S NEW CARD. Top left, under the top bar, over the project list.
+ *
+ * WHY THERE. The brief's first layout promise is that the card never covers
+ * the composer or an inbox reply box. The composer sits at the foot of the
+ * console and reply boxes sit in the inbox panes and trays; the project list
+ * (the 296px rail column in App.module.css) holds neither. So the card is
+ * sized to sit inside that column, 12px in from each edge, and App draws it
+ * only while the rail is drawn. The trays in the top bar open above it
+ * (z-index 50 and 51), and so does every dialog (40 to 48), so a reply box in
+ * a tray is never under it either.
+ *
+ * One quiet panel on the app's floating ground, the NoticeArea's recipe:
+ * --t-popup, the panel's own line, --t-shadow. No new colour and no serif. */
+
+.card {
+  position: absolute;
+  top: calc(46px + 10px);
+  left: 12px;
+  z-index: 35;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 272px;
+  max-height: calc(100% - 46px - 22px);
+  overflow-y: auto;
+  padding: 14px 16px 12px;
+  background: var(--t-popup);
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-pane);
+  box-shadow: var(--t-shadow);
+  animation: dmuxFade var(--dur-overlay) var(--ease);
+}
+
+.title {
+  flex-shrink: 0;
+  margin: 0;
+  font-size: var(--type-heading-sm);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--t-text);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* EVERY BUILD SINCE HIS LAST CLOSE (14 Oct 2026): each build's lines are one list, newest first, and the lists share
+ * this one region. It is the part of the card that gives way: the card keeps its own frame (the width and the
+ * max-height above), and when the lists would be taller than the frame allows, this region scrolls inside it while
+ * the title, the thing to try and Close stay in view. One build's lines never need it. */
+.builds {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* A build before this one: set off from the build above it by the panel's own line, as the thing to try is. */
+.later {
+  padding-top: 10px;
+  border-top: 1px solid var(--t-line);
+}
+
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Each line carries a small mute dot rather than a list marker, so the text
+ * keeps one left edge however many lines it wraps to. */
+.line {
+  position: relative;
+  padding-left: 12px;
+  font-size: var(--type-body);
+  line-height: 1.45;
+  color: var(--t-text-2);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.line::before {
+  content: '';
+  position: absolute;
+  top: 0.6em;
+  left: 0;
+  width: 4px;
+  height: 4px;
+  border-radius: var(--radius-round);
+  background-color: var(--t-mute-2);
+}
+
+.try {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-top: 10px;
+  border-top: 1px solid var(--t-line);
+}
+
+.tryLabel {
+  font-size: var(--type-label);
+  font-weight: 600;
+  color: var(--t-mute);
+}
+
+.tryText {
+  font-size: var(--type-body);
+  line-height: 1.45;
+  color: var(--t-text);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.foot {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.close {
+  padding: 4px 12px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-button);
+  background: transparent;
+  color: var(--t-text-2);
+  font: inherit;
+  font-size: var(--type-body);
+  cursor: pointer;
+  transition: background-color var(--dur-hover) var(--ease);
+}
+
+.close:hover {
+  background-color: var(--t-hover);
+}
+
+/* LOCAL COPY OF THE ESTATE'S dmuxFade (base.css carries the original). CSS
+ * modules hash animation names per file, so a module owns the keyframes it
+ * animates (tests/animationScope.test.ts). */
+@keyframes dmuxFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

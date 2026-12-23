@@ -1,0 +1,201 @@
+/* THE ONE TILE'S SHEET. See MediaTile.tsx for the rules it holds.
+ *
+ * The load-bearing part is `.box`. It is the box that exists BEFORE the media,
+ * and everything inside it is laid out against it rather than the other way
+ * round, so nothing under a tile moves when the bytes land (rule seven). The
+ * picture takes the whole box and is contained inside it, which is why the
+ * image element carries no width or height of its own anywhere in this file:
+ * an intrinsic size reaching the layout is the defect.
+ */
+
+.tile {
+  display: block;
+  min-width: 0;
+}
+
+/* The press that opens the lightbox. It is the whole tile, because the picture
+ * IS the door (rule one: never a bare path where a picture could stand), and
+ * it draws no chrome of its own. The focused edge is the app's one ring, drawn
+ * by base.css on :focus-visible; nothing here touches the outline. */
+.door {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.box {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--t-surface);
+}
+
+/* The caller's box, already fixed, taken whole: a viewer pane. */
+.boxFill {
+  height: 100%;
+  border-radius: 0;
+  background: none;
+}
+
+.picture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  /* A dragged picture inside a door is a drag of the file into another app,
+   * which is not what a press on a door means. */
+  user-select: none;
+}
+
+.waiting,
+.refusal {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  text-align: center;
+  font-size: var(--type-label);
+  letter-spacing: var(--track-label);
+}
+
+.waiting {
+  color: var(--t-mute-2);
+}
+
+/* A read that failed says so in the tile's own box rather than leaving a hole
+ * the operator has to guess at. The words are the item's own. */
+.refusal {
+  color: var(--t-accent-2);
+}
+
+/* A FILM'S FRAME. The film fills it and keeps its own transport; the door to the
+ * lightbox is a corner press rather than the whole surface, because a door over
+ * a film eats the play button. */
+.filmFrame {
+  position: relative;
+  display: block;
+}
+
+/* Small, cornered, and out of the transport's way: WebKit draws its controls
+ * along the bottom, so this sits top right. */
+.openBig {
+  position: absolute;
+  top: var(--space-2, 8px);
+  right: var(--space-2, 8px);
+  padding: 2px 8px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--t-scrim, rgb(0 0 0 / 55%));
+  color: var(--t-on-scrim, #fff);
+  font: inherit;
+  font-size: var(--type-body);
+  line-height: 1.6;
+  cursor: zoom-in;
+}
+
+/* A SOUND HAS NO PICTURE, so its tile is the transport and nothing else.
+   Centred in the box the grid already holds, rather than stretched into a
+   letterbox that would say a shape the clip does not have. */
+.sound {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 8px;
+}
+
+.soundPlayer {
+  width: 100%;
+  max-width: 320px;
+}
+
+/* A FILM STILL ARRIVING, over its own poster (2026-09-25). The whole frame is
+ * the press, so a tap anywhere asks it to play the moment it lands; the line at
+ * the foot says how much of it is in, in megabytes, and the bar is that same
+ * number drawn. The scrim is the one `.openBig` already wears. */
+.filmLoading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.filmPlayMark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-pill);
+  background: var(--t-scrim, rgb(0 0 0 / 55%));
+  color: var(--t-on-scrim, #fff);
+  font-size: var(--type-display);
+  line-height: 1;
+}
+
+.filmPlayMark:empty {
+  display: none;
+}
+
+.filmLoadingBar {
+  position: absolute;
+  left: var(--space-2, 8px);
+  right: var(--space-2, 8px);
+  bottom: var(--space-2, 8px);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: var(--radius-tag);
+  background: var(--t-scrim, rgb(0 0 0 / 55%));
+  color: var(--t-on-scrim, #fff);
+  text-align: left;
+}
+
+.filmLoadingWords {
+  font-size: var(--type-small);
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+.filmTrack {
+  position: relative;
+  display: block;
+  height: 3px;
+  border-radius: var(--radius-pill);
+  background: rgb(255 255 255 / 25%);
+  overflow: hidden;
+}
+
+/* THE SHARE ARRIVED, drawn by scale rather than width, so the bar moves on
+ * the app's one curve and never reflows the line it sits in. */
+.filmFill {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background: var(--clay);
+  transform-origin: left center;
+  transition: transform var(--dur-hover) var(--ease);
+}
+
+/* The full picture while it arrives over its thumbnail: present, loading,
+ * and not yet drawn, so a half painted picture never covers the whole soft one. */
+.pictureArriving {
+  opacity: 0;
+}

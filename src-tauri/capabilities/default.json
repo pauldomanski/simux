@@ -1,0 +1,218 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "DMUX reads. Everything granted here is read-only except writing estate.json and the avatar and logo files into ~/Library/Application Support/DMUX, and deleting superseded artwork inside that folder's images/ directory, which is the one delete DMUX may perform and it can reach nothing else. READING REACHES TWO ROOTS AND ONLY TWO. $HOME is one. $TEMP is the other: Tauri resolves it from the OS, through std::env::temp_dir, to the per-user temporary directory macOS hands every process as TMPDIR, which is the same directory clipboard_save_image writes a pasted screenshot into. Without that second root DMUX writes a screenshot and then refuses to draw it, which is the fault Operator hit over and over on 2026-08-20. WRITING IS NOT WIDENED by it: every write, rename, delete and mkdir below still names the DMUX support folder and reaches nothing outside it. The text-file commands serve estate.json with its one sibling temp file, and the per project tree under the support folder's projects/ directory, where chat threads, context snapshots, tasks and activity live as jsonl and json files (FAULT 6, 2026-08-23: the chat tree was outside this grant, so the platform refused the first write of every send on the Mac and the chat could never answer). The temp file discipline holds for both: a save is built beside its file and renamed over it, so a save is never written into the live file and an interrupted save can never truncate it. `rename` is granted for exactly those two paths and nothing else, and `remove` still cannot reach either of them: a leftover estate.json.tmp is harmless, whereas a delete that could reach estate.json would not be. Chat may create only the native chat-* webview windows and may show, focus and destroy them so detach and reattach are real window acts. Detached chat tab docking may additionally read native window bounds and the cursor, start the native window drag, and position or size only those chat-* windows during a confirmed handoff. Destroy also closes the main window after its close-requested listener saves the estate. TWO DOCK COMMANDS ARE GRANTED AND NOTHING ELSE IN THE WINDOW NAMESPACE (ATTENTION EVERYWHERE, Operator 2026-08-25: an interaction a lane needs from him must reach him wherever he is). set-badge-count carries the number of lanes waiting on an answer on the Dock icon and clears it at zero; request-user-attention bounces that icon once as each new ask arrives, and only while the window is not focused. Neither is in core:window:default, so each is named here; neither reads anything, neither reaches a file, and no notification plugin is added, because tauri-plugin-notification is in neither this crate's dependencies nor its lockfile and a notification would be a new dependency rather than a grant. A page-* window is the page on his other screen (ask ab4209, Operator's pick B, To other screen, 26 Oct 2026): its own page is SIMUX's, drawing only the stage's page, and is granted the same as main's; the main window opens it at the other display's place and size and set-fullscreen puts it full screen there, the one window command it adds. Reading the displays (available-monitors, current-monitor, scale-factor, outer-position, outer-size) and the app's events (emit-to, listen) are already in core:default, so nothing else is named for it. A webwin-* window is the one window a browser page may be moved into (browser build C, 25 Oct 2026): its own page is SIMUX's, like main's and the chat windows', and is granted the same and nothing more; a browser page moved into it is still a remote page that no grant here names, and the browser tab commands answer that window only for the one page it holds (dmux_webtab::may_drive). ONE COLOUR COMMAND IS GRANTED FOR THAT WINDOW (browser build C, step 3, 25 Oct 2026): set-background-color lets a webwin-* window give its own Mac window the ground its page paints in the running look (lib/browserWindowLook), so the Mac never draws its own grey or white there before the page paints or at the edge of a resize; it sets one colour on a window, reads nothing and reaches no file.",
+  "windows": [
+    "main",
+    "chat-*",
+    "page-*",
+    "webwin-*"
+  ],
+  "permissions": [
+    "core:default",
+    "core:webview:allow-create-webview-window",
+    "core:window:allow-destroy",
+    "core:window:allow-set-badge-count",
+    "core:window:allow-request-user-attention",
+    "core:window:allow-show",
+    "core:window:allow-set-focus",
+    "core:window:allow-start-dragging",
+    "core:window:allow-cursor-position",
+    "core:window:allow-outer-position",
+    "core:window:allow-outer-size",
+    "core:window:allow-set-position",
+    "core:window:allow-set-size",
+    "core:window:allow-set-fullscreen",
+    "core:window:allow-set-background-color",
+    "dialog:default",
+    "opener:default",
+    {
+      "identifier": "opener:allow-open-path",
+      "allow": [
+        {
+          "path": "$HOME/**"
+        },
+        {
+          "path": "$TEMP/**"
+        }
+      ],
+      "deny": [
+        {
+          "path": "$HOME/.ssh/**"
+        },
+        {
+          "path": "$HOME/.aws/**"
+        },
+        {
+          "path": "$HOME/.gnupg/**"
+        },
+        {
+          "path": "$HOME/.config/**"
+        },
+        {
+          "path": "$HOME/.claude/**"
+        },
+        {
+          "path": "$HOME/.codex/**"
+        },
+        {
+          "path": "$HOME/Library/Keychains/**"
+        },
+        {
+          "path": "**/.env"
+        },
+        {
+          "path": "**/.env.*"
+        }
+      ]
+    },
+    "fs:default",
+    {
+      "identifier": "fs:allow-read-file",
+      "allow": [
+        {
+          "path": "$HOME/**"
+        },
+        {
+          "path": "$TEMP/**"
+        }
+      ],
+      "deny": [
+        {
+          "path": "$HOME/.ssh/**"
+        },
+        {
+          "path": "$HOME/.aws/**"
+        },
+        {
+          "path": "$HOME/.gnupg/**"
+        },
+        {
+          "path": "$HOME/.config/**"
+        },
+        {
+          "path": "$HOME/.claude/**"
+        },
+        {
+          "path": "$HOME/.codex/**"
+        },
+        {
+          "path": "$HOME/Library/Keychains/**"
+        },
+        {
+          "path": "**/.env"
+        },
+        {
+          "path": "**/.env.*"
+        }
+      ]
+    },
+    {
+      "identifier": "fs:allow-write-file",
+      "allow": [
+        {
+          "path": "$HOME/Library/Application Support/DMUX/*"
+        },
+        {
+          "path": "$HOME/Library/Application Support/DMUX/**"
+        },
+        {
+          "path": "$HOME/Downloads/*"
+        }
+      ]
+    },
+    {
+      "identifier": "fs:allow-read-text-file",
+      "allow": [
+        {
+          "path": "$HOME/Library/Application Support/DMUX/estate.json"
+        },
+        {
+          "path": "$HOME/Library/Application Support/DMUX/projects/**"
+        }
+      ]
+    },
+    {
+      "identifier": "fs:allow-write-text-file",
+      "allow": [
+        {
+          "path": "$HOME/Library/Application Support/DMUX/estate.json"
+        },
+        {
+          "path": "$HOME/Library/Application Support/DMUX/estate.json.tmp"
+        },
+        {
+          "path": "$HOME/Library/Application Support/DMUX/projects/**"
+        }
+      ]
+    },
+    {
+      "identifier": "fs:allow-rename",
+      "allow": [
+        {
+          "path": "$HOME/Library/Application Support/DMUX/estate.json"
+        },
+        {
+          "path": "$HOME/Library/Application Support/DMUX/estate.json.tmp"
+        },
+        {
+          "path": "$HOME/Library/Application Support/DMUX/projects/**"
+        }
+      ]
+    },
+    {
+      "identifier": "fs:allow-mkdir",
+      "allow": [
+        {
+          "path": "$HOME/Library/Application Support/DMUX"
+        },
+        {
+          "path": "$HOME/Library/Application Support/DMUX/**"
+        },
+        {
+          "path": "$HOME/Downloads"
+        }
+      ]
+    },
+    {
+      "identifier": "fs:allow-exists",
+      "allow": [
+        {
+          "path": "$HOME/Library/Application Support/DMUX"
+        },
+        {
+          "path": "$HOME/Library/Application Support/DMUX/**"
+        }
+      ]
+    },
+    {
+      "identifier": "fs:allow-stat",
+      "allow": [
+        {
+          "path": "$HOME/**"
+        },
+        {
+          "path": "$TEMP/**"
+        }
+      ]
+    },
+    {
+      "identifier": "fs:allow-read-dir",
+      "allow": [
+        {
+          "path": "$HOME/Library/Application Support/DMUX/images"
+        }
+      ]
+    },
+    {
+      "identifier": "fs:allow-remove",
+      "allow": [
+        {
+          "path": "$HOME/Library/Application Support/DMUX/images/*"
+        }
+      ]
+    },
+    "fs:allow-applocaldata-read-recursive",
+    "fs:allow-applocaldata-write-recursive"
+  ]
+}

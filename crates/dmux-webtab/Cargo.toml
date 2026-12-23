@@ -1,0 +1,70 @@
+[package]
+name = "dmux-webtab"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+
+# OPERATOR'S BROWSER TABS, THE PART THAT DECIDES (2026-09-26). Which addresses load
+# inside a tab, what a page's request for a new window becomes, which webviews
+# may read DMUX's asset protocol, where a download lands, and the one data store
+# his sign ins live in. A plain crate for the same two reasons dmux-pty and
+# dmux-presence are plain crates: `cargo test` runs the policy on the server,
+# where the Tauri shell does not link, and the few WebKit calls tauri does not
+# wrap (back, forward, stop, the page's own address) live behind
+# `cfg(target_os = "macos")` here, where `scripts/mac-cfg-crosscheck.sh` can
+# compile them for the Mac before a ship does.
+[dependencies]
+
+[target.'cfg(target_os = "macos")'.dependencies]
+# objc2 for `mac::release_platform`, which takes back the three retains tauri's
+# `with_webview` leaks on every call (see that function), and for the page keys
+# (browser tabs, stage 2): the downcasts from the first responder to an NSView
+# and to a WKWebView, and the selector a page command names.
+objc2 = "0.6.4"
+objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "NSString", "NSURL", "NSProcessInfo", "NSData", "NSDictionary", "NSError", "NSValue", "NSGeometry"] }
+# WKWebView for the class and its history calls; WKNavigation because goBack and
+# goForward return one and are gated behind it; objc2-app-kit because on macOS
+# WKWebView is an NSView and the class is declared only with that feature.
+# WKFindConfiguration and WKFindResult for find in page (the basics batch, 15 Nov
+# 2026): `findString:withConfiguration:completionHandler:` is gated behind both.
+# objc2-core-foundation for page zoom (the same batch): `pageZoom` and
+# `setPageZoom:` take a CGFloat and are gated behind it. Each is a feature of the
+# crate already in the lock, and objc2-core-foundation is already a locked
+# dependency of objc2-web-kit, so no new crate comes in.
+# WKWebViewConfiguration and WKUserContentController for the pop up's own
+# controller (the pop up crash, 22 Nov 2026, `mac::give_popup_own_controller`):
+# `setUserContentController:` is gated behind both. Features of the crate
+# already in the lock; no new crate comes in.
+objc2-web-kit = { version = "0.3.2", default-features = false, features = ["std", "objc2-app-kit", "objc2-core-foundation", "WKWebView", "WKNavigation", "WKSnapshotConfiguration", "WKFindConfiguration", "WKFindResult", "WKWebViewConfiguration", "WKUserContentController", "WKUIDelegate", "WKSecurityOrigin", "WKFrameInfo", "block2"] }
+# Who has the keyboard (browser tabs, stage 2): a view's window and that
+# window's first responder. NSResponder because NSWindow and NSView are declared
+# only with it and `tryToPerform:with:` lives there; NSView for `superview`,
+# `isDescendantOf:` and `isHiddenOrHasHiddenAncestor`; NSWindow because
+# `-[NSView window]` is gated behind it.
+# NSPrintInfo and NSPrintOperation for print (the basics batch, 15 Nov 2026): the
+# print sheet a page's `printOperationWithPrintInfo:` hands back. objc2-web-kit
+# already turns both on for its own binding; they are named here because this
+# crate names the two types. No new crate comes in.
+objc2-app-kit = { version = "0.3.2", default-features = false, features = ["NSResponder", "NSView", "NSWindow", "NSImage", "NSImageRep", "NSBitmapImageRep", "NSPrintInfo", "NSPrintOperation"] }
+# The completion block of `takeSnapshotWithConfiguration:completionHandler:` (the
+# still picture a flip shows, `mac::snapshot_jpeg`). Already in the lock: wry and
+# objc2-app-kit hold this same 0.6 release.
+block2 = "0.6.2"
+
+# THE POP UP CONTROLLER TEST (22 Nov 2026) runs on the Mac's main thread, which
+# WebKit's objects want, so it has its own main (harness = false). It catches
+# WebKit's Objective-C exception with objc2's `exception` feature, which only a
+# test build can use: tests unwind, the release profile aborts. objc2's helper
+# crate for it is already in the lock (wry turns the feature on).
+[target.'cfg(target_os = "macos")'.dev-dependencies]
+objc2 = { version = "0.6.4", features = ["exception"] }
+
+[[test]]
+name = "popup_controller"
+harness = false
+
+[[test]]
+name = "site_permissions"
+harness = false

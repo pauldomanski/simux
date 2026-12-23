@@ -1,0 +1,466 @@
+#!/usr/bin/env python3
+"""dmux-usage: the usage each account's own tool reports.
+
+    dmux-usage collect [--seat SEAT]      ask Codex for its own usage figures
+    dmux-usage statusline --seat SEAT     record the usage Claude Code shows its status line
+    dmux-usage seats [claude|codex]       print the seats list DMUX draws
+    dmux-usage show SEAT                  print one seat's saved reading
+
+Readings are saved per seat in DMUX's state folder. `seats` never calls a
+provider; it only reads what `collect` and `statusline` saved, so the app can
+ask it as often as it likes.
+
+A reading is shown only when it is current. No reading, an old reading, a seat
+that is signed out and a read that failed all print null windows with a
+sentence, never a number.
+
+Where the reading comes from:
+- Claude: while an agent runs, Claude Code hands its status line its own usage
+  figures, and the agent's launch points the status line here. SIMUX never
+  reads a sign in file or token and never calls Anthropic itself.
+- Codex: `collect` asks Codex itself, which reads its own sign in.
+
+What it prints: collect, seats and show are run by the app, and each prints
+exactly one JSON value on stdout, whatever its exit code. A refusal is
+{"ok": false, "code": ..., "message": ...}, the message one plain sentence.
+statusline is Claude Code's own status line command: it prints the one line
+Claude Code shows, and never refuses. Nothing it prints depends on whether
+stdout is a terminal.
+"""
+
+import argparse
+import datetime
+import fcntl
+import json
+import math
+import os
+import subprocess
+import sys
+import threading
+import time
+
+sys.dont_write_bytecode = True
+
+
+def _agents_folder():
+    """This runtime's real folder, where dmuxrt.py, templates/ and models.json are.
+
+    The program may be started through a link or a copy in a bin folder, so the
+    folder is found from the resolved path: this program's own folder, or the
+    agents folder beside a bin folder.
+    """
+    here = os.path.dirname(os.path.realpath(__file__))
+    for folder in (here, os.path.join(here, os.pardir, "agents")):
+        if os.path.isfile(os.path.join(folder, "dmuxrt.py")):
+            return os.path.normpath(folder)
+    return here
+
+
+sys.path.insert(0, _agents_folder())
+import dmuxrt  # noqa: E402
+from dmuxrt import Refusal  # noqa: E402
+
+dmuxrt.entry(__file__)
+
+SCHEMA = "dmux_seat_usage@1"
+# Floors, not tuning: a seat is asked at most once in five minutes, and a Claude
+# seat with a current reading is not asked again for forty minutes, so a person's
+# seats never meet the provider's own limit on usage reads.
+MIN_ATTEMPT_GAP = 300
+CLAUDE_READ_TTL = 2400
+# How old a reading may be and still count as current.
+CEILING = {"claude": 3900, "codex": 1800}
+CODEX_TIMEOUT = 25
+MAX_RESET_AT = 8_640_000_000_000
+
+# The faults that say something about the seat rather than about the reader:
+# after one of these, an earlier reading is not current any more. Every other fault
+# (no file on a Mac, offline, a token Claude Code renews on its next run) only
+# means this read failed, and the last reading keeps until it is out of date.
+INVALIDATES = ("unauthenticated", "not_signed_in", "rate_limited")
+NOT_READ = "Usage: not read yet. SIMUX checks every few minutes."
+NOT_READ_CLAUDE = "Usage: not read yet. Claude Code shows it once an agent runs on this account."
+OUT_OF_DATE = "Usage: the last reading is out of date. SIMUX checks every few minutes."
+
+
+def usage_dir():
+    return os.path.join(dmuxrt.state_root(), "seat-usage")
+
+
+def cache_path(seat):
+    return os.path.join(usage_dir(), seat + ".json")
+
+
+def load_cache(seat):
+    value = dmuxrt.read_json(cache_path(seat))
+    if not isinstance(value, dict) or value.get("schema") != SCHEMA:
+        return {"schema": SCHEMA, "seat": seat, "provider": dmuxrt.seat_provider(seat),
+                "reading": None, "attempt": None}
+    return value
+
+
+def save_cache(seat, value):
+    dmuxrt.write_json_atomic(cache_path(seat), value, 0o600)
+
+
+
+def finite(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+
+
+def epoch_of(value):
+    """Seconds since the epoch from a number (seconds or milliseconds) or an ISO time."""
+    if finite(value):
+        seconds = value / 1000.0 if value > 1e12 else value
+        return int(seconds) if 0 < seconds <= MAX_RESET_AT else None
+    if isinstance(value, str) and value.strip():
+        try:
+            moment = datetime.datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+        except ValueError:
+            return None
+        if moment.tzinfo is None:
+            moment = moment.replace(tzinfo=datetime.timezone.utc)
+        return int(moment.timestamp())
+    return None
+
+
+def window(used, resets_at, minutes, at):
+    if not finite(used) or not 0 <= used <= 100:
+        return None
+    return {"used": round(float(used), 1), "resetsAt": epoch_of(resets_at), "minutes": minutes, "observedAt": at}
+
+
+
+class ReadFault(Exception):
+    def __init__(self, code, retry_at=None):
+        super().__init__(code)
+        self.code = code
+        self.retry_at = retry_at
+
+
+
+
+def read_codex(seat):
+    binary = dmuxrt.find_tool("codex")
+    if not binary:
+        raise ReadFault("tool_missing")
+    env = dmuxrt.provider_env("codex", dmuxrt.seat_home(seat))
+    try:
+        process = subprocess.Popen([binary, "app-server"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                   stderr=subprocess.DEVNULL, text=True, env=env, bufsize=1,
+                                   cwd=dmuxrt.seat_home(seat))
+    except OSError:
+        raise ReadFault("tool_failed")
+    answers = {}
+
+    def reader():
+        try:
+            for line in process.stdout:
+                try:
+                    message = json.loads(line)
+                except ValueError:
+                    continue
+                if isinstance(message, dict) and "id" in message:
+                    answers[message["id"]] = message
+        except (OSError, ValueError):
+            pass
+
+    threading.Thread(target=reader, daemon=True).start()
+
+    def send(value):
+        process.stdin.write(json.dumps(value) + "\n")
+        process.stdin.flush()
+
+    deadline = time.time() + CODEX_TIMEOUT
+    try:
+        send({"jsonrpc": "2.0", "id": 1, "method": "initialize",
+              "params": {"clientInfo": {"name": "dmux-usage", "version": "1"}}})
+        while 1 not in answers and time.time() < deadline:
+            time.sleep(0.05)
+        send({"jsonrpc": "2.0", "method": "initialized", "params": {}})
+        send({"jsonrpc": "2.0", "id": 2, "method": "account/rateLimits/read", "params": {}})
+        while 2 not in answers and time.time() < deadline:
+            time.sleep(0.05)
+    except (OSError, ValueError):
+        raise ReadFault("tool_failed")
+    finally:
+        try:
+            process.terminate()
+            process.wait(timeout=3)
+        except (OSError, subprocess.SubprocessError):
+            process.kill()
+    if 2 not in answers:
+        raise ReadFault("tool_silent")
+    if answers[2].get("error"):
+        message = json.dumps(answers[2]["error"]).lower()
+        raise ReadFault("unauthenticated" if ("auth" in message or "login" in message) else "unavailable")
+    result = answers[2].get("result") or {}
+    by_id = result.get("rateLimitsByLimitId") if isinstance(result.get("rateLimitsByLimitId"), dict) else {}
+    limits = by_id.get("codex") or result.get("rateLimits") or {}
+    at = dmuxrt.now()
+    windows = {}
+    for slot in ("primary", "secondary"):
+        value = limits.get(slot) if isinstance(limits, dict) else None
+        if not isinstance(value, dict):
+            continue
+        minutes = value.get("windowDurationMins")
+        key = "5h" if minutes == 300 else "7d" if minutes == 10080 else None
+        entry = window(value.get("usedPercent"), value.get("resetsAt"), minutes, at)
+        if key and entry and key not in windows:
+            windows[key] = entry
+    if not windows:
+        raise ReadFault("unreadable")
+    return {"windows": windows, "observedAt": at, "source": "provider"}
+
+
+def due(cache, at, provider):
+    attempt = cache.get("attempt") or {}
+    retry = attempt.get("retryAt")
+    if finite(retry) and retry > at:
+        return False
+    last = attempt.get("at")
+    reading = cache.get("reading")
+    if finite(last) and at - last < MIN_ATTEMPT_GAP and reading is not None:
+        return False
+    if finite(last) and at - last < 60:
+        return False
+    if provider == "claude" and reading and finite(reading.get("observedAt")):
+        if at - reading["observedAt"] < CLAUDE_READ_TTL:
+            return False
+    return True
+
+
+def collect_one(seat):
+    provider = dmuxrt.seat_provider(seat)
+    cache = load_cache(seat)
+    at = dmuxrt.now()
+    if provider == "claude":
+        # Claude's figures come only from Claude Code's own status line.
+        return {"seat": seat, "read": False, "why": "status_line"}
+    if not due(cache, at, provider):
+        return {"seat": seat, "read": False, "why": "not_due"}
+    try:
+        reading = read_codex(seat)
+    except ReadFault as fault:
+        cache["attempt"] = {"at": at, "ok": False, "code": fault.code}
+        if fault.retry_at:
+            cache["attempt"]["retryAt"] = fault.retry_at
+        save_cache(seat, cache)
+        return {"seat": seat, "read": False, "why": fault.code}
+    cache["reading"] = reading
+    cache["attempt"] = {"at": at, "ok": True}
+    save_cache(seat, cache)
+    return {"seat": seat, "read": True}
+
+
+def cmd_collect(args):
+    seats = [args.seat] if args.seat else dmuxrt.list_seats()
+    for seat in seats:
+        dmuxrt.check_seat_name(seat)
+        if not os.path.isdir(dmuxrt.seat_home(seat)):
+            raise Refusal("no_seat", "There's no seat called %s on this machine." % seat, seat=seat)
+    dmuxrt.ensure_dir(usage_dir())
+    with open(os.path.join(usage_dir(), ".lock"), "w") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            dmuxrt.emit({"ok": True, "busy": True, "results": []})
+            return 0
+        results = [collect_one(seat) for seat in seats]
+    dmuxrt.emit({"ok": True, "results": results})
+    return 0
+
+
+def cmd_statusline(args):
+    """Save the usage Claude Code hands its status line, then print the line it shows.
+
+    It never refuses and never prints JSON: whatever goes wrong, Claude Code
+    still gets its one line, and a reading that can't be saved is left out.
+    """
+    try:
+        payload = json.loads(sys.stdin.read() or "{}")
+    except (OSError, ValueError, UnicodeDecodeError):
+        payload = {}
+    payload = payload if isinstance(payload, dict) else {}
+    seat = args.seat if isinstance(args.seat, str) and dmuxrt.SEAT_NAME.match(args.seat) else None
+    try:
+        record_statusline(seat, payload)
+    except Exception:  # noqa: BLE001 - the status line is drawn whatever happens here
+        pass
+    model = payload.get("model") if isinstance(payload.get("model"), dict) else {}
+    name = model.get("display_name") if isinstance(model.get("display_name"), str) else ""
+    sys.stdout.write(name.replace("\n", " ") + "\n")
+    return 0
+
+
+def record_statusline(seat, payload):
+    limits = payload.get("rate_limits") if isinstance(payload.get("rate_limits"), dict) else {}
+    at = dmuxrt.now()
+    windows = {}
+    for key, name, minutes in (("5h", "five_hour", 300), ("7d", "seven_day", 10080)):
+        value = limits.get(name)
+        if isinstance(value, dict):
+            entry = window(value.get("used_percentage"), value.get("resets_at"), minutes, at)
+            if entry:
+                windows[key] = entry
+    if seat and windows and os.path.isdir(dmuxrt.seat_home(seat)):
+        cache = load_cache(seat)
+        before = cache.get("reading") if isinstance(cache.get("reading"), dict) else {}
+        same = {k: v.get("used") for k, v in (before.get("windows") or {}).items() if isinstance(v, dict)} == \
+            {k: v["used"] for k, v in windows.items()}
+        # Claude Code redraws its status line often; a reading is saved when it
+        # changed or every thirty seconds, not on every redraw.
+        if not (same and finite(before.get("observedAt")) and at - before["observedAt"] < 30):
+            cache["reading"] = {"windows": windows, "observedAt": at, "source": "status line"}
+            save_cache(seat, cache)
+
+
+def left_of(entry):
+    return None if entry is None else max(0.0, min(100.0, round(100.0 - entry["used"], 1)))
+
+
+def seat_row(seat, at):
+    """One row of the list the app's seat reader parses."""
+    provider = dmuxrt.seat_provider(seat)
+    record = dmuxrt.seat_record(seat) or {}
+    owner = record.get("owner") if isinstance(record.get("owner"), dict) else None
+    email = owner.get("email") if owner else None
+    cache = load_cache(seat)
+    reading = cache.get("reading") if isinstance(cache.get("reading"), dict) else None
+    attempt = cache.get("attempt") if isinstance(cache.get("attempt"), dict) else None
+    observed = reading.get("observedAt") if reading else None
+    windows = reading.get("windows") if reading and isinstance(reading.get("windows"), dict) else {}
+    # A saved window DMUX can't read is no window at all.
+    windows = {key: entry for key, entry in windows.items()
+               if key in ("5h", "7d") and isinstance(entry, dict) and finite(entry.get("used"))
+               and 0 <= entry["used"] <= 100}
+    fault = attempt.get("code") if attempt and not attempt.get("ok") else None
+    fault_after = fault in INVALIDATES and (
+        not finite(observed) or not finite(attempt.get("at")) or attempt["at"] >= observed)
+    live = bool(windows) and finite(observed) and 0 <= at - observed <= CEILING[provider] and not fault_after
+    sentence = None
+    if fault_after and fault in ("unauthenticated", "not_signed_in") and email:
+        sentence = "The seat %s needs you to sign in again." % seat
+    elif not live:
+        if windows:
+            sentence = OUT_OF_DATE
+        else:
+            sentence = NOT_READ_CLAUDE if provider == "claude" else NOT_READ
+    five = windows.get("5h") if live else None
+    week = windows.get("7d") if live else None
+    five_left, week_left = left_of(five), left_of(week)
+    spent = live and ((five_left is not None and five_left <= 0) or (week_left is not None and week_left <= 0))
+    if spent:
+        sentence = "%s has reached its limit." % seat
+    age = None if not finite(observed) else max(0, int(round((at - observed) / 60.0)))
+    freshness = "live" if live else "blind"
+    resets = {}
+    for key, entry in (("5h", five), ("7d", week)):
+        if entry and finite(entry.get("resetsAt")) and 0 < entry["resetsAt"] <= MAX_RESET_AT:
+            resets[key] = {"at": int(entry["resetsAt"]), "minutes": entry.get("minutes") or None}
+    return {
+        "name": seat,
+        "email": email or "",
+        "plan": (owner.get("plan") or "") if owner else "",
+        "home": dmuxrt.seat_home(seat),
+        "login": email,
+        "loginSource": "the account this seat was signed in to" if email else "this seat isn't signed in yet",
+        "fiveHour": five_left,
+        "fiveHourFreshness": freshness if five else "blind",
+        "fiveHourObservedMinutesAgo": age if five else None,
+        "fiveHourNote": None if five else sentence,
+        "sevenDay": week_left,
+        "sevenDayFreshness": freshness if week else "blind",
+        "sevenDayObservedMinutesAgo": age if week else None,
+        "sevenDayNote": None if week else sentence,
+        "scoped": None,
+        "scopedFreshness": "blind",
+        "fable": None,
+        "fableFreshness": "blind",
+        "resets": resets,
+        "available": live and not spent,
+        "reason": None if (live and not spent) else sentence,
+        "reserved": False,
+        "stale": False,
+        "observedMinutesAgo": age if live else None,
+        "source": reading.get("source") if (live and reading) else None,
+    }
+
+
+def resident(lane, family, seats):
+    def absent(reason, detail, home=None, email=None):
+        return {"account": None, "email": email, "home": home, "source": None, "marker": None,
+                "absent": reason, "detail": detail}
+
+    if not lane:
+        return absent("noLane", "no agent was named")
+    if not dmuxrt.LANE_NAME.match(lane):
+        return absent("noLaneRow", "that isn't an agent name")
+    agent = dmuxrt.read_json(os.path.join(dmuxrt.agents_root(), lane, "agent.json"))
+    if not isinstance(agent, dict):
+        return absent("noLaneRow", "SIMUX has no record of that agent on this machine")
+    seat = agent.get("seat")
+    if not isinstance(seat, str) or not seat:
+        return absent("noSeatHome", "the agent has no seat")
+    home = dmuxrt.seat_home(seat) if dmuxrt.SEAT_NAME.match(seat) else None
+    if not home or not os.path.isdir(home):
+        return absent("noSeatDir", "the agent's seat folder is missing", home=home)
+    record = dmuxrt.seat_record(seat) or {}
+    owner = record.get("owner") if isinstance(record.get("owner"), dict) else None
+    email = owner.get("email") if owner else None
+    if seat not in seats:
+        return absent("unlisted", "the agent's seat isn't a %s seat" % family, home=home, email=email)
+    return {"account": seat, "email": email, "home": home, "source": "the agent's own record",
+            "marker": None, "absent": None, "detail": None}
+
+
+def seats_payload(family, lane):
+    at = dmuxrt.now()
+    seats = dmuxrt.list_seats(family)
+    return {
+        "family": family,
+        "lane": lane,
+        "seats": [seat_row(seat, at) for seat in seats],
+        "resident": resident(lane, family, seats),
+    }
+
+
+def cmd_seats(args):
+    family = args.family or "claude"
+    if family not in dmuxrt.PROVIDERS:
+        dmuxrt.emit({"family": family, "seats": [], "error": "SIMUX reads Claude and Codex seats only."})
+        return 0
+    dmuxrt.emit(seats_payload(family, os.environ.get("ROUTE_LANE", "")))
+    return 0
+
+
+def cmd_show(args):
+    seat = dmuxrt.check_seat_name(args.seat)
+    if not os.path.isdir(dmuxrt.seat_home(seat)):
+        raise Refusal("no_seat", "There's no seat called %s on this machine." % seat, seat=seat)
+    row = seat_row(seat, dmuxrt.now())
+    dmuxrt.emit({"ok": True, "seat": seat, "row": row, "cache": load_cache(seat)})
+    return 0
+
+
+def main(argv):
+    parser = dmuxrt.Parser(prog="dmux-usage", description=__doc__,
+                           formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = parser.add_subparsers(dest="command")
+    collect = sub.add_parser("collect")
+    collect.add_argument("--seat")
+    status = sub.add_parser("statusline")
+    status.add_argument("--seat")
+    seats = sub.add_parser("seats")
+    seats.add_argument("family", nargs="?")
+    show = sub.add_parser("show")
+    show.add_argument("seat")
+    args = parser.parse_args(argv)
+    handlers = {"collect": cmd_collect, "statusline": cmd_statusline, "seats": cmd_seats, "show": cmd_show}
+    if args.command not in handlers:
+        raise dmuxrt.usage_refusal(parser)
+    return handlers[args.command](args)
+
+
+if __name__ == "__main__":
+    dmuxrt.run_main(main)

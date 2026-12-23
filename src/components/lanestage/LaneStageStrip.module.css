@@ -1,0 +1,145 @@
+
+
+
+/* THE PILL. It fills no more width than its words need, and never more than its place gives it: it may narrow, and
+ * then only the line gives way. */
+.strip {
+  flex: 0 1 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  max-width: 100%;
+  height: 26px;
+  padding: 0 14px 0 10px;
+  border-radius: var(--radius-pill);
+  background: var(--lane-stage-strip, var(--t-surface));
+  box-shadow: inset 0 0 0 var(--hair, 0.5px) var(--lane-stage-strip-edge, var(--t-line-2));
+  color: var(--t-text-2);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* The chat mark from the glyph set, quiet. */
+.mark {
+  color: var(--t-mute);
+}
+
+/* THE DOT, 7 points: the lane's own. */
+.dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-round);
+}
+
+/* At work: the clay dot with its soft halo, as the lane's row on the rail wears it. */
+.dotWorking {
+  background: var(--live, var(--clay));
+  box-shadow: var(--halo-work, none);
+}
+
+/* Waiting on him: the gold dot, with the passed sheet's own halo, three points of the same gold at 18 percent (15 on
+ * Paper, where the gold is deeper). */
+.dotAsking {
+  background: var(--ask-dot, var(--t-tone-yellow));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ask-dot, var(--t-tone-yellow)) var(--lane-strip-ask-halo, 18%), transparent);
+}
+
+:root[data-register='paper'] .dotAsking {
+  --lane-strip-ask-halo: 15%;
+}
+
+/* Anything else: a quiet dot, with no halo. */
+.dotQuiet {
+  background: var(--t-mute-2);
+}
+
+/* THE STATE WORD, in the type and the tone the lane header gives its own (AgentHeader.module.css `.meta` and
+ * `.status`), so the two read as one thing. The word arrives in capitals, as the header writes it. */
+.word {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: var(--track-eyebrow);
+}
+
+.wordWorking {
+  color: var(--t-accent-2);
+}
+
+.wordAsking {
+  color: var(--t-tone-yellow);
+}
+
+/* ACCOUNT TROUBLE (lib/accountTrouble, ask 7e7c2e): the asking dot's own size and halo in the usage tray's alert red, the
+ * cell red on Ink and the text red on Paper, as UsageChips.module.css `.warn` draws "Runs out in". */
+.dotAccount {
+  --lane-strip-red: var(--c-cell-red);
+  background: var(--lane-strip-red);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--lane-strip-red) var(--lane-strip-ask-halo, 18%), transparent);
+}
+
+:root[data-register='paper'] .dotAccount {
+  --lane-strip-red: var(--t-tone-red);
+  --lane-strip-ask-halo: 15%;
+}
+
+.wordAccount {
+  color: var(--c-cell-red);
+}
+
+:root[data-register='paper'] .wordAccount {
+  color: var(--t-tone-red);
+}
+
+.wordQuiet {
+  color: var(--t-mute);
+}
+
+/* THE NEWEST LINE, at 13.5 points on one line. It is the one part that gives way: cut with an ellipsis when the
+ * strip has no more room. Its line box is taller than its type so the cut never takes a letter's tail. */
+.line {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--type-prose);
+  font-weight: 400;
+  line-height: 18px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--t-text-2);
+}
+
+
+
+.mine {
+  font-size: var(--type-body-lg);
+  font-weight: 500;
+  color: var(--studio-you-text, var(--t-text));
+}
+
+.mine::before {
+  content: '';
+  display: inline-block;
+  width: var(--hair, 0.5px);
+  height: 1em;
+  margin-right: 10px;
+  vertical-align: middle;
+  background: var(--t-line-2);
+}
+
+/* THE TIME, whole at the right end, in tabular figures. */
+.time {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: var(--track-label);
+  font-variant-numeric: tabular-nums;
+  color: var(--t-mute-2);
+}

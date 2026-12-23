@@ -1,0 +1,915 @@
+
+
+
+/* THE FLIP (the stage's second build; the same pass). The same card takes the whole stage: every number is the passed
+ * sheet's again (`.s-pc.s-fl`, `.s-hd`, `.s-kd`, `.s-ks`, `.s-k` and the `.s-sd` rules under them, the marks on lines
+ * 139 and 140, the m3 keyframes) and the loops sheet's (tiles/stage-loops.css: l-m4-sink, l-unfold, l-dim, and the
+ * plate of M5 and M6). How the stage is drawn is data-lane-stage on the stage box: "chat", "side" or "flip". */
+
+/* THE CARD: a third of the stage and never under 400 points, from the content top to the stage's foot. The 12 point
+ * gutter is the content row's own gap. */
+.card {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  width: max(400px, calc(100% / 3));
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--radius-pane);
+  background: var(--lane-stage-card);
+  box-shadow: inset 0 0 0 var(--hair, 0.5px) var(--lane-stage-edge), var(--lane-stage-lift);
+  color: var(--t-text);
+}
+
+/* THE CARD FLIPPED: the same node over the whole content row, from the stage's left edge to its right edge and from
+ * the content top to the stage's foot (stage-ink.css `.s-pc.s-fl`). The chat card stands under it, hidden, where the
+ * chat state draws it (LaneChat.module.css). */
+[data-lane-stage='flip'] .card {
+  flex: 1;
+  width: auto;
+}
+
+/* THE CARD'S OWN RING (carried from wave one's Escape fix, the lane's ruling of 10 Oct, 19:05Z). The card itself takes
+ * the keyboard on a press on its head, and a key that is not Escape then makes the engine draw the app's shared ring
+ * on it, a point outside the box, where the stage's clip cuts it. So the ring is moved inside the card's edge, as the
+ * body box's is. That alone is not enough: an engine paints a box's own ring before the layers inside the box, and the
+ * page fills the body box edge to edge with its own ground, so the page would cover the ring on three sides. The same
+ * ring, at the same inset, is therefore drawn once more on the card's `::after`, which is painted after the body and
+ * takes no press. It exists only while the engine counts the card as focused by the keyboard. */
+.card:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-inset);
+}
+
+.card:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  outline: var(--ring);
+  outline-offset: var(--ring-inset);
+  pointer-events: none;
+}
+
+/* THE HEAD, 56 points high in every piece, so a piece is the same object at any size: the mark in a small tile, the
+ * name over the source, then the doors, the size control and the close mark at the right. Its own parts take the
+ * passed sheet's numbers at each size: beside the chat the tile is 28 points, 12 in from the card's edge with 10
+ * between the parts (`.s-sd .s-hd`); flipped the tile is 30, 14 in, with 12 between (`.s-hd`, `.s-kd`). */
+.head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 0 10px 0 12px;
+  border-bottom: var(--hair, 0.5px) solid var(--t-line-2);
+}
+
+.tile {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  /* 8px in both looks, as the passed frame draws the tile (stage-ink.css `.s-kd`). The Studio looks set the scale's
+   * 8px step, the field's, to 12px and 14px, which would round a 28px tile into a disc. */
+  border-radius: 8px;
+  background: var(--face-fill, transparent);
+  box-shadow: inset 0 0 0 var(--hair, 0.5px) var(--face-edge, var(--t-line-2));
+  color: var(--t-text-2);
+}
+
+.words {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.name,
+.source { white-space: normal; min-width: 0; overflow-wrap: break-word; word-break: break-word;}
+
+.name {
+  font-size: var(--type-prose-lg);
+  font-weight: 600;
+  line-height: 18px;
+  letter-spacing: -0.006em;
+  color: var(--t-text);
+}
+
+.source {
+  font-size: var(--type-body);
+  font-weight: 400;
+  line-height: 15px;
+  color: var(--t-mute);
+}
+
+[data-lane-stage='flip'] .head {
+  gap: 12px;
+  padding-left: 14px;
+}
+
+[data-lane-stage='flip'] .tile {
+  width: 30px;
+  height: 30px;
+}
+
+/* The head's keys: the doors the body fills, then the size control and the one close mark. */
+.keys {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+}
+
+.doors {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.doors:empty {
+  display: none;
+}
+
+/* A hairline between the piece's own doors and the close mark, as the passed frame draws it. */
+.doors::after {
+  content: '';
+  flex: none;
+  width: var(--hair, 0.5px);
+  height: 16px;
+  margin: 0 5px;
+  background: var(--t-line-2);
+}
+
+/* THE SIZE CONTROL AND THE CLOSE MARK: each one quiet glyph in a key 28 points high, with 7 points of room each side of
+ * its mark (stage-ink.css `.s-k`). The size control stands between the doors' hairline and the close mark, where state
+ * 1 draws the grow control and state 3 the shrink control. Neither draws a focus edge of its own; the shared ring
+ * does. */
+.size,
+.close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--t-mute);
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease);
+}
+
+/* THE CLOSE MARK'S KEY IS 29 POINTS WIDE, AS THE PASSED KEY IS (the flip's look check, L18, 11 Oct 2026). The passed
+ * sheet draws every key of the head round a 15 point mark, so each is 29 wide, and the size control, whose mark is 15
+ * points, is 29 by the rule above. The close mark is the app's own, drawn at 14 points since wave one, so by that rule
+ * alone its key came to 28, and all that stands left of it in the head (the size control, the hairline and the piece's
+ * doors) stood a point nearer the card's right edge than states 1 to 3 draw it. The key takes the passed width; the
+ * mark keeps its own size and stands at the key's middle, 24.5 points from the card's edge, where the passed mark's
+ * middle is. */
+.close {
+  min-width: 29px;
+}
+
+.size:hover,
+.close:hover {
+  color: var(--t-text);
+}
+
+/* THE BODY BOX: what the piece draws, under the head, to the card's foot. It takes the keyboard when a piece arrives,
+ * and the shared ring (tokens.css --ring) is moved inside it, where the card does not clip it. */
+.body {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.body:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-inset);
+}
+
+/* ---- THE SLIDE (STAGE-SPEC.md section 5, M1 and M2, as the passed loop stage-l1-side-in-out draws them) ----
+ * Only transform and opacity move, so the chat's words are laid out once: the chat takes its final width on the first
+ * frame of the move in and keeps its narrow layout to the last frame of the move out. While a card travels the chat
+ * card's own ground stands aside and `.seam` draws it: a ground as wide as the stage, clipped to the chat's corner on
+ * the left, whose right edge is the seam and travels by a transform alone. The seam and the card's left edge travel
+ * together, a gutter apart.
+ *
+ * The moves are switched by data-lane-stage-move on the stage box and are gone at rest. A paint of plain markup can
+ * hold one at a chosen moment: --lane-stage-at is a negative delay and --lane-stage-play pauses it there. A move that
+ * turns round reads where the last one stopped from --lane-stage-card-from, -seam-from and -part-from (LaneStage.tsx
+ * `holdReached`); unset, each move starts from its own first frame. */
+.seam {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  border-radius: var(--radius-pane);
+  pointer-events: none;
+}
+
+/* The ground's left edge never travels: the chat card's own hairline, down its left side. */
+.seam::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  width: var(--radius-pane);
+  border-radius: var(--radius-pane) 0 0 var(--radius-pane);
+  box-shadow: inset var(--hair, 0.5px) 0 0 0 var(--chat-card-edge, var(--t-line-2));
+}
+
+/* The ground: the chat card's fill with its hairline along the top, the foot and the travelling right edge. */
+.seamGround {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-pane);
+  background: var(--chat-card-fill, var(--t-surface));
+  box-shadow:
+    inset calc(var(--hair, 0.5px) * -1) 0 0 0 var(--chat-card-edge, var(--t-line-2)),
+    inset 0 var(--hair, 0.5px) 0 0 var(--chat-card-edge, var(--t-line-2)),
+    inset 0 calc(var(--hair, 0.5px) * -1) 0 0 var(--chat-card-edge, var(--t-line-2));
+}
+
+/* M1, the side card in: the card comes from a gutter past the stage's right edge, its content 16 points behind and
+ * fading in from 40 to 200 ms; the chat's ground narrows from the whole stage to the chat's place. */
+@keyframes laneStageCardIn {
+  from {
+    transform: translateX(var(--lane-stage-card-from, calc(100% + 12px)));
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes laneStagePartIn {
+  from {
+    opacity: var(--lane-stage-part-from, 0);
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes laneStageSeamIn {
+  from {
+    transform: translateX(var(--lane-stage-seam-from, 0px));
+  }
+  to {
+    transform: translateX(calc(-1 * (max(400px, 100% / 3) + 12px)));
+  }
+}
+
+/* M2, the side card out: the content fades in the first 100 ms while the seam travels back to the stage's right edge. */
+@keyframes laneStageCardOut {
+  from {
+    transform: translateX(var(--lane-stage-card-from, 0px));
+  }
+  to {
+    transform: translateX(calc(100% + 12px));
+  }
+}
+
+@keyframes laneStagePartOut {
+  from {
+    opacity: var(--lane-stage-part-from, 1);
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes laneStageSeamOut {
+  from {
+    transform: translateX(var(--lane-stage-seam-from, calc(-1 * (max(400px, 100% / 3) + 12px))));
+  }
+  to {
+    transform: translateX(0px);
+  }
+}
+
+/* The reduced motion moves: a cross fade, with no travel. */
+@keyframes laneStageFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes laneStageFadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+[data-lane-stage-move='in'] .card {
+  animation: laneStageCardIn var(--dur-lane-stage-in) var(--ease-lane-stage-in) both;
+  animation-delay: var(--lane-stage-at, 0s);
+  animation-play-state: var(--lane-stage-play, running);
+}
+
+[data-lane-stage-move='in'] .head,
+[data-lane-stage-move='in'] .body {
+  animation: laneStagePartIn var(--dur-lane-stage-fade) var(--ease-lane-stage-in) both;
+  animation-delay: calc(var(--lane-stage-at, 0s) + 40ms);
+  animation-play-state: var(--lane-stage-play, running);
+}
+
+[data-lane-stage-move='in'] .seamGround {
+  animation: laneStageSeamIn var(--dur-lane-stage-in) var(--ease-lane-stage-in) both;
+  animation-delay: var(--lane-stage-at, 0s);
+  animation-play-state: var(--lane-stage-play, running);
+}
+
+[data-lane-stage-move='out'] .card {
+  animation: laneStageCardOut var(--dur-lane-stage-out) var(--ease-lane-stage-out) both;
+  animation-delay: var(--lane-stage-at, 0s);
+  animation-play-state: var(--lane-stage-play, running);
+  /* A card on its way out takes no press. */
+  pointer-events: none;
+}
+
+[data-lane-stage-move='out'] .head,
+[data-lane-stage-move='out'] .body {
+  animation: laneStagePartOut var(--dur-lane-stage-fade-out) var(--ease-lane-stage-out) both;
+  animation-delay: var(--lane-stage-at, 0s);
+  animation-play-state: var(--lane-stage-play, running);
+}
+
+[data-lane-stage-move='out'] .seamGround {
+  animation: laneStageSeamOut var(--dur-lane-stage-out) var(--ease-lane-stage-out) both;
+  animation-delay: var(--lane-stage-at, 0s);
+  animation-play-state: var(--lane-stage-play, running);
+}
+
+/* While a side card slides (M1 and M2, and only those two) the chat card's own ground stands aside and the travelling
+ * one is drawn under its words. Under reduced motion nothing travels, so the chat card keeps its own ground. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-lane-stage-move='in'] .seam,
+  [data-lane-stage-move='out'] .seam {
+    display: block;
+  }
+
+  [data-lane-stage-move='in'] [data-lane-chat-thread-card],
+  [data-lane-stage-move='out'] [data-lane-chat-thread-card] {
+    background: none;
+    box-shadow: none;
+  }
+}
+
+
+
+.plate {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  border-radius: var(--radius-pane);
+  pointer-events: none;
+}
+
+/* The card's right edge never travels: its own hairline, down its right side. */
+.plate::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  width: var(--radius-pane);
+  border-radius: 0 var(--radius-pane) var(--radius-pane) 0;
+  box-shadow: inset calc(var(--hair, 0.5px) * -1) 0 0 0 var(--lane-stage-edge);
+}
+
+/* The ground: the card's fill with its hairline down the travelling left edge, along the top and along the foot. */
+.plateGround {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-pane);
+  background: var(--lane-stage-card);
+  box-shadow:
+    inset var(--hair, 0.5px) 0 0 0 var(--lane-stage-edge),
+    inset 0 var(--hair, 0.5px) 0 0 var(--lane-stage-edge),
+    inset 0 calc(var(--hair, 0.5px) * -1) 0 0 var(--lane-stage-edge);
+}
+
+/* The line under the head, drawn by the ground while it travels: the head is laid out at its final width from the
+ * first frame, so its own line would run past the travelling edge. */
+.plateGround::after {
+  content: '';
+  position: absolute;
+  top: calc(56px - var(--hair, 0.5px));
+  right: 0;
+  left: 0;
+  height: var(--hair, 0.5px);
+  background: var(--t-line-2);
+}
+
+/* M3, the flip up, 360 ms. The chat folds first, 0 to 200 ms: its lines fade and lift 14 points. The strip's place
+ * comes up into the bar from 18 points below, 40 to 200 ms. The card rises from 60 ms; its body fades in from 140 to
+ * 300 ms and its head last, 240 to 360 ms. */
+@keyframes laneStageRise {
+  0%,
+  16.667% {
+    transform: var(--lane-stage-rise-from, translateY(-35px) scale(0.1257, 0.0404));
+    opacity: var(--lane-stage-rise-fade-from, 0.4);
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes laneStageRiseHead {
+  0%,
+  66.667% {
+    opacity: var(--lane-stage-part-from, 0);
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes laneStageRiseBody {
+  0%,
+  38.889% {
+    opacity: var(--lane-stage-body-from, 0);
+  }
+  83.333%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes laneStageFoldUp {
+  0% {
+    opacity: var(--lane-stage-fold-fade-from, 1);
+    transform: translateY(var(--lane-stage-fold-from, 0px));
+  }
+  55.556%,
+  100% {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+
+@keyframes laneStageStripUp {
+  0%,
+  11.111% {
+    opacity: var(--lane-stage-strip-fade-from, 0);
+    transform: translateY(var(--lane-stage-strip-from, 18px));
+  }
+  55.556%,
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* M4, the flip down, 240 ms. The card's content dims to about a third in the first 80 ms, so a small dimmed card,
+ * never an empty plate, shrinks to where it goes, and is gone over the last 60 ms. The chat unfolds from 80 ms, down
+ * 14 points into place; the strip's place empties, 40 to 160 ms. */
+@keyframes laneStageSink {
+  0% {
+    transform: var(--lane-stage-rise-from, none);
+  }
+  100% {
+    transform: translateY(-35px) scale(0.1257, 0.0404);
+  }
+}
+
+@keyframes laneStageSinkGone {
+  0%,
+  75% {
+    opacity: var(--lane-stage-rise-fade-from, 1);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes laneStageDimHead {
+  0% {
+    opacity: var(--lane-stage-part-from, 1);
+  }
+  33.333%,
+  100% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes laneStageDimBody {
+  0% {
+    opacity: var(--lane-stage-body-from, 1);
+  }
+  33.333%,
+  100% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes laneStageUnfoldDown {
+  0%,
+  33.333% {
+    opacity: var(--lane-stage-fold-fade-from, 0);
+    transform: translateY(var(--lane-stage-fold-from, -14px));
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes laneStageStripDown {
+  0%,
+  16.667% {
+    opacity: var(--lane-stage-strip-fade-from, 1);
+    transform: translateY(var(--lane-stage-strip-from, 0px));
+  }
+  66.667%,
+  100% {
+    opacity: 0;
+    transform: translateY(var(--lane-stage-strip-from, 0px));
+  }
+}
+
+/* M5, the side card grows to the flip, 320 ms. The plate's left edge travels to the stage's left edge. The chat folds
+ * into the strip as in M3, 0 to 200 ms. The head's mark and words keep the side card's place for 200 ms and change
+ * places in the last 120; the page fades in over the card's ground in the last 120 ms. */
+@keyframes laneStagePlateGrow {
+  from {
+    transform: translateX(var(--lane-stage-plate-from, calc(100% - max(400px, 100% / 3))));
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+/* The card itself stands still while it grows or shrinks; this is its clock, so the move ends when the browser says
+ * the card's own animation has. */
+@keyframes laneStageStand {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes laneStageHeadGrow {
+  0%,
+  62.5% {
+    opacity: 1;
+    transform: translateX(calc(100cqw - max(400px, 100cqw / 3) - var(--lane-stage-head-nudge, 0px)));
+  }
+  81.25% {
+    opacity: 0;
+    transform: translateX(calc(100cqw - max(400px, 100cqw / 3) - var(--lane-stage-head-nudge, 0px)));
+  }
+  81.26% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes laneStageBodyGrow {
+  0%,
+  62.5% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes laneStageFoldGrow {
+  0% {
+    opacity: var(--lane-stage-fold-fade-from, 1);
+    transform: translateY(var(--lane-stage-fold-from, 0px));
+  }
+  62.5%,
+  100% {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+
+@keyframes laneStageStripGrow {
+  0%,
+  12.5% {
+    opacity: var(--lane-stage-strip-fade-from, 0);
+    transform: translateY(var(--lane-stage-strip-from, 18px));
+  }
+  62.5%,
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* M6, the flip shrinks to the side, 260 ms. The plate's left edge travels back to a third. The page, the mark and the
+ * words fade in at the side in the first 100 ms; the chat unfolds into the freed two thirds from 60 ms; the strip's
+ * place empties, 60 to 180 ms. */
+@keyframes laneStagePlateShrink {
+  from {
+    transform: translateX(var(--lane-stage-plate-from, 0px));
+  }
+  to {
+    transform: translateX(calc(100% - max(400px, 100% / 3)));
+  }
+}
+
+@keyframes laneStagePartShrink {
+  0% {
+    opacity: 0;
+  }
+  38.462%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes laneStageUnfoldShrink {
+  0%,
+  23.077% {
+    opacity: var(--lane-stage-fold-fade-from, 0);
+    transform: translateY(var(--lane-stage-fold-from, -14px));
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes laneStageStripShrink {
+  0%,
+  23.077% {
+    opacity: var(--lane-stage-strip-fade-from, 1);
+    transform: translateY(var(--lane-stage-strip-from, 0px));
+  }
+  69.231%,
+  100% {
+    opacity: 0;
+    transform: translateY(var(--lane-stage-strip-from, 0px));
+  }
+}
+
+[data-lane-stage-move='up'] .card {
+  animation: laneStageRise var(--dur-lane-stage-up) var(--ease-lane-stage) both;
+  animation-delay: var(--lane-stage-at, 0s);
+  animation-play-state: var(--lane-stage-play, running);
+  transform-origin: 100% 0;
+}
+
+[data-lane-stage-move='up'] .head {
+  animation: laneStageRiseHead var(--dur-lane-stage-up) var(--ease-lane-stage) both;
+  animation-delay: var(--lane-stage-at, 0s);
+  animation-play-state: var(--lane-stage-play, running);
+}
+
+[data-lane-stage-move='up'] .body {
+  animation: laneStageRiseBody var(--dur-lane-stage-up) var(--ease-lane-stage) both;
+  animation-delay: var(--lane-stage-at, 0s);
+  animation-play-state: var(--lane-stage-play, running);
+}
+
+[data-lane-stage-move='up'] [data-lane-chat-thread-card] {
+  animation: laneStageFoldUp var(--dur-lane-stage-up) var(--ease-lane-stage) both;
+  animation-delay: var(--lane-stage-at, 0s);
+  animation-play-state: var(--lane-stage-play, running);
+}
+
+[data-lane-stage-move='up'] [data-lane-stage-strip] {
+  animation: laneStageStripUp var(--dur-lane-stage-up) var(--ease-lane-stage) both;
+  animation-delay: var(--lane-stage-at, 0s);
+  animation-play-state: var(--lane-stage-play, running);
+}
+
+[data-lane-stage-move='down'] .card {
+  animation: laneStageSink var(--dur-lane-stage-down) var(--ease-lane-stage-out) both, laneStageSinkGone var(--dur-lane-stage-down) linear both;
+  animation-delay: var(--lane-stage-at, 0s);
+  animation-play-state: var(--lane-stage-play, running);
+  transform-origin: 100% 0;
+  /* A card on its way out takes no press. */
+  pointer-events: none;
+}
+
+[data-lane-stage-move='down'] .head {
+  animation: laneStageDimHead var(--dur-lane-stage-down) var(--ease-lane-stage-out) both;
+  animation-delay: var(--lane-stage-at, 0s);
+  animation-play-state: var(--lane-stage-play, running);
+}
+
+[data-lane-stage-move='down'] .body {
+  animation: laneStageDimBody var(--dur-lane-stage-down) var(--ease-lane-stage-out) both;
+  animation-delay: var(--lane-stage-at, 0s);
+  animation-play-state: var(--lane-stage-play, running);
+}
+
+[data-lane-stage-move='down'] [data-lane-chat-thread-card] {
+  animation: laneStageUnfoldDown var(--dur-lane-stage-down) var(--ease-lane-stage-in) both;
+  animation-delay: var(--lane-stage-at, 0s);
+  animation-play-state: var(--lane-stage-play, running);
+}
+
+[data-lane-stage-move='down'] [data-lane-stage-strip] {
+  animation: laneStageStripDown var(--dur-lane-stage-down) var(--ease-lane-stage-out) both;
+  animation-delay: var(--lane-stage-at, 0s);
+  animation-play-state: var(--lane-stage-play, running);
+}
+
+[data-lane-stage-move='grow'] .card {
+  animation: laneStageStand var(--dur-lane-stage-grow) var(--ease-lane-stage) both;
+  animation-delay: var(--lane-stage-at, 0s);
+  animation-play-state: var(--lane-stage-play, running);
+}
+
+[data-lane-stage-move='grow'] .plateGround {
+  animation: laneStagePlateGrow var(--dur-lane-stage-grow) var(--ease-lane-stage) both;
+  animation-delay: var(--lane-stage-at, 0s);
+  animation-play-state: var(--lane-stage-play, running);
+}
+
+[data-lane-stage-move='grow'] .tile,
+[data-lane-stage-move='grow'] .words {
+  animation: laneStageHeadGrow var(--dur-lane-stage-grow) var(--ease-lane-stage) both;
+  animation-delay: var(--lane-stage-at, 0s);
+  animation-play-state: var(--lane-stage-play, running);
+}
+
+/* Where the side card's head stands its mark and its words: 2 and 6 points nearer its edge than the flipped head does
+ * (the tile 12 in and 28 wide with 10 after it, against 14, 30 and 12). While the words keep that place they keep
+ * about the room the side head gives them too, so a long name is cut short as it was beside the chat and never runs
+ * under the doors. */
+[data-lane-stage-move='grow'] .tile {
+  --lane-stage-head-nudge: 2px;
+}
+
+[data-lane-stage-move='grow'] .words {
+  --lane-stage-head-nudge: 6px;
+  max-width: calc(max(400px, 100cqw / 3) - 224px);
+}
+
+[data-lane-stage-move='grow'] .body {
+  animation: laneStageBodyGrow var(--dur-lane-stage-grow) var(--ease-lane-stage) both;
+  animation-delay: var(--lane-stage-at, 0s);
+  animation-play-state: var(--lane-stage-play, running);
+}
+
+[data-lane-stage-move='grow'] [data-lane-chat-thread-card] {
+  animation: laneStageFoldGrow var(--dur-lane-stage-grow) var(--ease-lane-stage) both;
+  animation-delay: var(--lane-stage-at, 0s);
+  animation-play-state: var(--lane-stage-play, running);
+}
+
+[data-lane-stage-move='grow'] [data-lane-stage-strip] {
+  animation: laneStageStripGrow var(--dur-lane-stage-grow) var(--ease-lane-stage) both;
+  animation-delay: var(--lane-stage-at, 0s);
+  animation-play-state: var(--lane-stage-play, running);
+}
+
+[data-lane-stage-move='shrink'] .card {
+  animation: laneStageStand var(--dur-lane-stage-shrink) var(--ease-lane-stage) both;
+  animation-delay: var(--lane-stage-at, 0s);
+  animation-play-state: var(--lane-stage-play, running);
+}
+
+[data-lane-stage-move='shrink'] .plateGround {
+  animation: laneStagePlateShrink var(--dur-lane-stage-shrink) var(--ease-lane-stage) both;
+  animation-delay: var(--lane-stage-at, 0s);
+  animation-play-state: var(--lane-stage-play, running);
+}
+
+[data-lane-stage-move='shrink'] .tile,
+[data-lane-stage-move='shrink'] .words,
+[data-lane-stage-move='shrink'] .body {
+  animation: laneStagePartShrink var(--dur-lane-stage-shrink) var(--ease-lane-stage) both;
+  animation-delay: var(--lane-stage-at, 0s);
+  animation-play-state: var(--lane-stage-play, running);
+}
+
+[data-lane-stage-move='shrink'] [data-lane-chat-thread-card] {
+  animation: laneStageUnfoldShrink var(--dur-lane-stage-shrink) var(--ease-lane-stage) both;
+  animation-delay: var(--lane-stage-at, 0s);
+  animation-play-state: var(--lane-stage-play, running);
+}
+
+[data-lane-stage-move='shrink'] [data-lane-stage-strip] {
+  animation: laneStageStripShrink var(--dur-lane-stage-shrink) var(--ease-lane-stage) both;
+  animation-delay: var(--lane-stage-at, 0s);
+  animation-play-state: var(--lane-stage-play, running);
+}
+
+/* While a card grows or shrinks its own ground stands aside and the travelling plate draws it, the line under its head
+ * included. Under reduced motion nothing travels, so the card keeps its own ground and its own line. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-lane-stage-move='grow'] .plate,
+  [data-lane-stage-move='shrink'] .plate {
+    display: block;
+  }
+
+  [data-lane-stage-move='grow'] .card,
+  [data-lane-stage-move='shrink'] .card {
+    background: none;
+    box-shadow: none;
+  }
+
+  [data-lane-stage-move='grow'] .head,
+  [data-lane-stage-move='shrink'] .head {
+    border-bottom-color: transparent;
+  }
+}
+
+/* REDUCED MOTION (the Mac's setting): each move is a 160 ms cross fade with no travel and no scale. base.css stills
+ * every animation to 0.01ms under this setting with !important; the cross fade is the spec's own reduced move, so it
+ * states its length at the same weight. The state still changes; only the movement goes. */
+@media (prefers-reduced-motion: reduce) {
+  [data-lane-stage-move='in'] .card {
+    animation-name: laneStageFadeIn;
+    animation-duration: var(--dur-lane-stage-fade) !important;
+    animation-timing-function: linear;
+  }
+
+  [data-lane-stage-move='out'] .card {
+    animation-name: laneStageFadeOut;
+    animation-duration: var(--dur-lane-stage-fade) !important;
+    animation-timing-function: linear;
+  }
+
+  [data-lane-stage-move='in'] .head,
+  [data-lane-stage-move='in'] .body,
+  [data-lane-stage-move='out'] .head,
+  [data-lane-stage-move='out'] .body,
+  [data-lane-stage-move='in'] .seamGround,
+  [data-lane-stage-move='out'] .seamGround {
+    animation-name: none;
+  }
+
+  /* THE FLIP'S FOUR (the lane's ruling 27): each is ONE cross fade of 160 ms. The card fades whole, its head and its
+   * content with it, at its final box, as the slide's two do; the chat and the strip's place fade the other way under
+   * it. Nothing of the card's inside fades at a moment of its own, and no plate is drawn. */
+  [data-lane-stage-move='up'] .card,
+  [data-lane-stage-move='grow'] .card,
+  [data-lane-stage-move='shrink'] .card,
+  [data-lane-stage-move='up'] [data-lane-stage-strip],
+  [data-lane-stage-move='grow'] [data-lane-stage-strip],
+  [data-lane-stage-move='down'] [data-lane-chat-thread-card],
+  [data-lane-stage-move='shrink'] [data-lane-chat-thread-card] {
+    animation-name: laneStageFadeIn;
+    animation-duration: var(--dur-lane-stage-fade) !important;
+    animation-timing-function: linear;
+  }
+
+  [data-lane-stage-move='down'] .card,
+  [data-lane-stage-move='down'] [data-lane-stage-strip],
+  [data-lane-stage-move='shrink'] [data-lane-stage-strip],
+  [data-lane-stage-move='up'] [data-lane-chat-thread-card],
+  [data-lane-stage-move='grow'] [data-lane-chat-thread-card] {
+    animation-name: laneStageFadeOut;
+    animation-duration: var(--dur-lane-stage-fade) !important;
+    animation-timing-function: linear;
+  }
+
+  [data-lane-stage-move='up'] .head,
+  [data-lane-stage-move='up'] .body,
+  [data-lane-stage-move='down'] .head,
+  [data-lane-stage-move='down'] .body,
+  [data-lane-stage-move='grow'] .tile,
+  [data-lane-stage-move='grow'] .words,
+  [data-lane-stage-move='grow'] .body,
+  [data-lane-stage-move='grow'] .plateGround,
+  [data-lane-stage-move='shrink'] .tile,
+  [data-lane-stage-move='shrink'] .words,
+  [data-lane-stage-move='shrink'] .body,
+  [data-lane-stage-move='shrink'] .plateGround {
+    animation-name: none;
+  }
+}

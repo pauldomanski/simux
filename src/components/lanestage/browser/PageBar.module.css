@@ -1,0 +1,282 @@
+
+
+
+/* THE BAR IS A CONTAINER (step B2, 16 Oct 2026): InertKeys.module.css drops the words of the send key, and then the downloads
+ * key, by the bar's own width, so the layout does the shrinking and no code measures. */
+.bar {
+  --pb-omni: var(--t-bg);
+  container-type: inline-size;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  background: var(--t-active);
+  box-shadow: inset 0 -1px 0 var(--t-line);
+  -webkit-font-smoothing: auto;
+}
+
+/* The light themes: the address a step below the white bar on the panel, as the demo draws it in Paper. */
+:global([data-register='paper']) .bar {
+  --pb-omni: var(--t-panel);
+}
+
+.key {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-round);
+  background: transparent;
+  color: var(--t-text-2);
+  cursor: pointer;
+}
+
+.key:hover:not(:disabled) {
+  background: var(--t-line);
+  color: var(--t-text);
+}
+
+.key:active:not(:disabled) {
+  background: var(--t-line-2);
+}
+
+/* The save star is a real key drawn by InertKeys: the ink and hover of the keys above. It also wears InertKeys' .key,
+ * whose quieter ink and default cursor have the same weight as one class, so which won would hang on the order the two
+ * sheets load. The key's own mark lifts these rules above it whatever that order is. */
+.starKey[data-browser-saved-key] {
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  border-radius: var(--radius-round);
+  color: var(--t-text-2);
+  cursor: pointer;
+}
+
+.starKey[data-browser-saved-key]:hover,
+.starKey[data-browser-saved-key][aria-pressed='true'] {
+  color: var(--t-text);
+}
+
+.starKey[data-browser-saved-key]:hover {
+  background: var(--t-line);
+}
+
+.key:disabled {
+  color: var(--t-mute);
+  opacity: 0.55;
+  cursor: default;
+}
+
+.key svg {
+  display: block;
+}
+
+.address {
+  flex: 1 1 auto;
+  /* THE ADDRESS NEVER GOES UNDER 240 POINTS (step B2): the keys after it give way first. */
+  min-width: 240px;
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 6px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--pb-omni);
+  
+
+  font: 400 var(--type-prose-lg) / normal -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  color: var(--t-text-2);
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: text;
+}
+
+/* THE ADDRESS AT REST (step B2) is a box holding the press that opens the field and the star, so no button stands inside a
+ * button. The box wears the field's look; the press fills it and carries the field's left padding. */
+.rest {
+  gap: 0;
+  padding: 0 3px 0 0;
+}
+
+/* Under the pointer the pill takes the bar's hover wash, as Chrome's address does. */
+.rest:hover {
+  box-shadow: inset 0 0 0 100px var(--t-hover);
+}
+
+.press {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 0 0 13px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: text;
+}
+
+/* KEEP THE KEYBOARD EDGE INSIDE (browser build 1, carried from B2, 16 Oct 2026): the address box clips an outward ring.
+ * Name the shared outline too, as InboxTray does, so the focus law can recognize the inset ring. */
+.press:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-inset);
+}
+
+ 
+.typing {
+  box-shadow: inset 0 0 0 1px var(--t-mute);
+  color: var(--t-text);
+}
+
+.lead {
+  flex: none;
+  display: inline-flex;
+  color: var(--t-mute);
+}
+
+.input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  color: var(--t-text);
+  caret-color: var(--clay);
+}
+
+/* THE PILL IS THE FIELD'S EDGE WHILE HE TYPES (the Chrome quality row, 17 Nov 2026): the address field stands frameless
+ * inside the pill, whose quiet frame (.typing) is its focused edge, as Chrome's omnibox draws one ring. The app's shared
+ * ring drew a second, square ring inside the pill in WebKit (the walk's captures of the New Tab's face). */
+.input:focus {
+  outline: none;
+}
+
+.placeholder {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.words {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.strong {
+  flex: none;
+  font-weight: 500;
+  color: var(--t-text);
+}
+
+.slash {
+  flex: none;
+  color: var(--t-mute-2);
+}
+
+/* A page by its name stays on the address's one line (PageBar, ONE LINE): it shrinks, and fades at its end only where it
+ * cannot stand whole even with its site stepped back. */
+.title {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.host {
+  flex: none;
+  margin-left: 4px;
+  font-size: var(--type-body-lg);
+  color: var(--t-mute-2);
+}
+
+.path {
+  min-width: 0;
+  color: var(--t-mute);
+  white-space: nowrap;
+}
+
+/* The path that does not fit beside the host is laid out but unseen and takes no room (PageBar, ONE LINE, NOTHING CUT):
+ * still measured, never drawn as dots or on a second line. */
+.words[data-browser-path='hidden'] > .path {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* The site after a page's name that does not fit beside it: laid out but unseen, as the path above. */
+.words[data-browser-host='hidden'] > .host {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* BESIDE THE CHAT AT ITS NARROWEST (a sheet of 400 points): the keys stand at 30 points and the address keeps its 240, so
+ * the back, forward, reload and Chrome keys all stand whole beside it. */
+@container (max-width: 420px) {
+  .key {
+    width: 30px;
+    height: 30px;
+  }
+  .address {
+    margin: 0 2px 0 4px;
+  }
+}
+
+/* The progress row: kept, empty at rest. The mark is 2 points, in the clay, at the row's left.
+ *
+ * THE MARK IS A CLOCK, NOT A MOTION BEAT (browser build 1, step A4, retry 2, 14 Oct 2026). The engine reports only
+ * loading or not, so the mark stands for the time the load has taken: it is drawn at a tenth of the row, and a frame
+ * later (ProgressMark in PageBar.tsx) it is told to grow to four fifths over eight seconds, linear, and holds there. It
+ * is the row's whole width less the 6 point insets, scaled in X from its left, so no box's geometry moves. Its eight
+ * seconds are a literal on the motion law's allow list (tests/motionTokens.test.ts), as the armed sweep's clock is.
+ * Under Reduce Motion base.css cuts every transition short, so the grown mark stands at two fifths instead. */
+.progress {
+  flex: none;
+  position: relative;
+}
+
+.mark {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 0.5px;
+  height: 2px;
+  border-radius: var(--radius-mark);
+  background: var(--clay);
+  transform-origin: left center;
+  transform: scaleX(0.1);
+  transition: transform 8s linear;
+}
+
+.markGrown {
+  transform: scaleX(0.8);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .markGrown {
+    transform: scaleX(0.4);
+  }
+}

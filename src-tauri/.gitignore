@@ -1,0 +1,3 @@
+# Build output and the ACL schemas Tauri regenerates on every build.
+/target
+/gen/schemas

@@ -1,0 +1,5 @@
+
+
+:global(:root[data-eval-keys='eval']) :global([data-message-box]) {
+  opacity: 0.5;
+}

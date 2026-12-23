@@ -1,0 +1,97 @@
+/* The box the web piece fills: the whole of the sheet's body, a column. Under the sheet's head it holds, in order, the rows
+ * (browser build 1, steps A4 and A5): the shared store line and the link line (34 each, when they stand), the page bar
+ * (48), the progress row (3) and the failure line (when there is one), and then the page's place, which takes the rest.
+ * Every row has its own height, set by its component, and the page's place is whatever is left under them, with the
+ * margins below (STAGE_WEB_INSET in StageWeb.tsx names the 6). The native view is laid over that element's own measured
+ * rectangle and the stand in is drawn in it, so the two cannot differ by a point, and a row that appears pushes the page
+ * down by its height. */
+.box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* A line under the progress row saying the page failed, in a row that pushes the page down (browser build 1, step A4). */
+.problem {
+  flex: none;
+  margin: 0;
+  padding: 4px 16px 8px;
+  font: 400 12.5px / 18px 'Inter Variable', Inter, system-ui, sans-serif;
+  color: var(--t-mute);
+}
+
+/* The page rectangle, the element under the rows with margins 0, 6, 6: square corners, because CSS cannot round or clip a native view. The stand in is drawn here, in the
+ * card's own colour, and the native view is laid exactly over it when a move has settled. */
+.page {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0 6px 6px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 0;
+  background: var(--lane-stage-card);
+}
+
+.still {
+  width: 100%;
+  height: 100%;
+}
+
+/* The still picture of the page (lib/browserStill), drawn in the page rectangle while the view is hidden and left under
+ * the view at rest, so the live page lands over a picture of itself and never over a blank. Pinned to the rectangle's
+ * top left at the page's own size, the way the native view is laid. */
+.picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* THE PAGE GOT NO ANSWER (browser reach, 22 Oct 2026): one plain sentence and one key, centred in the page rectangle, drawn in
+ * place of the hidden view. The sentence is set in the failure line's own type (.problem) and its key in the link line's
+ * (LinkRows .use), in the app's own tokens, so Ink and Paper both read. */
+.unreached {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 0 24px;
+  text-align: center;
+}
+
+.unreachedLine {
+  margin: 0;
+  max-width: 480px;
+  font: 400 12.5px / 18px 'Inter Variable', Inter, system-ui, sans-serif;
+  color: var(--t-text-2);
+}
+
+.unreachedKey {
+  flex: none;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--t-line-2);
+  font: 500 var(--type-body) / 1 'Inter Variable', Inter, system-ui, sans-serif;
+  color: var(--t-text-2);
+  cursor: pointer;
+}
+
+.unreachedKey:hover {
+  color: var(--t-text);
+}

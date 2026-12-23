@@ -1,0 +1,306 @@
+
+
+
+/* THE BOX: the page's own aspect at the width it is given, held before a byte loads, so nothing moves when the page
+ * arrives. The sheet inside it is centred. */
+.box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--t-panel);
+}
+
+/* OVER A BOX THE CALLER SIZED (the eval screen's hero): fill it exactly. */
+.boxFill {
+  position: absolute;
+  inset: 0;
+  width: auto;
+}
+
+/* THE SHEET: the page's design size times its scale, which is the page as it looks at its real layout. Until the
+ * box has been measured it fills the box. */
+.sheet {
+  position: relative;
+  flex: none;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* THE PAGE: laid out at its design size and scaled from its top left corner. It fills the sheet only until the box
+ * has been measured, which a real engine does before the first paint. */
+.page {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  transform-origin: 0 0;
+}
+
+/* THE NEXT VERSION, LOADING over the one on screen, which stays until this has loaded. */
+.pageWaiting {
+  visibility: hidden;
+}
+
+.pageShown {
+  visibility: visible;
+}
+
+/* THE FIRST VERSION TO LOAD comes up out of the frame's ground; a swap shows the new version at once, over the old,
+ * so there is never a moment of empty frame between the two. */
+.pageFirst {
+  animation: livePageIn var(--dur-layout) var(--ease);
+}
+
+@keyframes livePageIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pageFirst { animation: none; }
+}
+
+/* A TILE IS A PREVIEW: the page takes no press, and the tile's own press opens the large view. */
+.pageTile {
+  pointer-events: none;
+}
+
+/* THE QUIET WAIT: the frame's steady ground and no words, until the first version has loaded. */
+.waiting {
+  position: absolute;
+  inset: 0;
+  background: var(--t-panel);
+}
+
+/* THE LOAD BAR: a 3px track along the box's top edge, over the waiting ground. Its fill grows to about 90 percent in
+ * about 4 seconds, easing out, and holds until the page is shown and the bar is removed. Reduced motion: still, at 60
+ * percent. Plain CSS animation and width, which every WebKit of macOS 13 and later draws the same way. */
+.loadBar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  height: 3px;
+  pointer-events: none;
+}
+
+.loadBarFill {
+  display: block;
+  height: 100%;
+  width: 90%;
+  background: var(--t-accent-2);
+  animation: livePageBar var(--dur-live-page-bar) var(--ease) both;
+}
+
+@keyframes livePageBar {
+  from { width: 0; }
+  to { width: 90%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loadBarFill { animation: none; width: 60%; }
+}
+
+/* THE TILE'S PRESS, over the whole page, drawing nothing of its own but the app's one ring, set inside the edge
+ * (--ring-inset), because the tile's frame clips whatever stands outside it. */
+.open {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.open:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-inset);
+}
+
+/* THE QUIET LINE UNDER A PAGE, in AskCard's .tileMeta type, wraps BETWEEN its parts and never inside one, and no row
+ * of it opens on a separator: each part draws the dot before it (AskCard's .metaSep, drawn rather than typed, with the
+ * line's own 8px on either side), and the row is set that dot's 18px to the left, where the line's own edge clips the
+ * dot that would open a row. */
+.line {
+  overflow: hidden;
+}
+
+.lineRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 2px;
+  min-width: 0;
+  margin-left: -18px;
+}
+
+.part {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.part::before {
+  content: '';
+  flex: none;
+  width: 2px;
+  height: 2px;
+  margin: 0 8px;
+  border-radius: var(--radius-round);
+  background: currentColor;
+  opacity: 0.6;
+}
+
+
+
+.words {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.wordsFrame {
+  flex: none;
+}
+
+.wordsField {
+  max-height: 104px;
+}
+
+/* THE LINE UNDER THE BOX holds its one line's height whether or not it has words yet, so a send moves nothing. */
+.wordsSaid {
+  min-height: calc(var(--type-label-lg) * 1.35);
+}
+
+.wordsSaid[data-live-words-said='fault'] {
+  color: var(--t-accent-2);
+}
+
+
+
+.wordsHolding {
+  flex-wrap: wrap;
+}
+
+.wordsChips {
+  flex: 0 0 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 8px 11px 0;
+}
+
+/* FILES HELD OVER THE BOX: the main box's own word for it (ComposerDock.module.css `.attachmentDrop`), over the field. */
+.wordsLit {
+  position: relative;
+}
+
+.wordsDrop {
+  position: absolute;
+  inset: 3px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--t-accent-2);
+  border-radius: var(--radius-row);
+  background: color-mix(in srgb, var(--t-surface) 92%, transparent);
+  /* The door role of the eyebrow set (tokens.css), the voice of a small word on a control. */
+  font-family: var(--eyebrow-door-face);
+  font-size: var(--eyebrow-door-size);
+  font-weight: var(--eyebrow-door-weight);
+  letter-spacing: var(--eyebrow-door-track);
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--t-accent-2);
+  pointer-events: none;
+}
+
+
+
+.heavy {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0 16px;
+  box-sizing: border-box;
+  background: var(--t-panel);
+  font-size: var(--type-body);
+  line-height: 1.5;
+  text-align: center;
+  /* Its two sentences wrap as a pair of even lines, never one word left alone on the second. */
+  text-wrap: balance;
+  color: var(--t-mute);
+}
+
+/* IN A COLUMN (the html reader, components/html/HtmlPage): the line takes the frame's own place in the flow. */
+.heavyFlow {
+  position: relative;
+  inset: auto;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+}
+
+/* A PAGE AT ITS OWN ADDRESS THAT DID NOT OPEN HERE (a lane's live prototype, lib/protoAddress; ALL MACS law 5): the heavy
+ * line's own place, ground, size and ink, centred over the whole box, and under it its one door, the page card's own quiet
+ * door (components/kinds/page Page.module.css .door): the address the way it always opened, a browser tab. No new colour
+ * or size. */
+.unreached {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 16px;
+  box-sizing: border-box;
+  background: var(--t-panel);
+}
+
+.unreachedWords {
+  margin: 0;
+  max-width: 44ch;
+  font-size: var(--type-body);
+  line-height: 1.5;
+  text-align: center;
+  color: var(--t-mute);
+}
+
+.unreachedDoor {
+  flex: none;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-row);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--timeline-band-edge);
+  font: 500 12px / 26px 'Inter Variable', Inter, system-ui, sans-serif;
+  color: var(--t-text-2);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.unreachedDoor:hover {
+  color: var(--t-text);
+}
+
+.unreachedDoor:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-offset);
+}

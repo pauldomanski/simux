@@ -1,0 +1,385 @@
+
+
+
+/* THE DESK, the container its narrow form is read from (a container query styles what is inside it, never itself). */
+.desk {
+  height: 100%;
+  min-height: 0;
+  container-type: inline-size;
+  container-name: documentDesk;
+}
+
+/* THE PAGES on the left, the panel on the right at the pair's own width. */
+.grid {
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(340px, 26vw, 440px);
+}
+
+/* ---- the column of pages ---- */
+
+/* THE COLUMN IS THE PDF'S ROOM (components/stage/PdfView): the one frame of the whole file fills it edge to edge and it
+ * scrolls the pages, so it keeps no padding, no gap and no gutter of its own (ask 083851). */
+.column {
+  min-width: 0;
+  min-height: 0;
+}
+
+/* WHAT STANDS IN THE COLUMN UNTIL THE FIRST PAGE HAS DRAWN: the document's own name and one quiet reading line. */
+.coverName {
+  max-width: 300px;
+  font-size: var(--type-prose-lg);
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--t-mute);
+  text-wrap: balance;
+}
+
+.waiting {
+  display: block;
+  width: 120px;
+  height: 2px;
+  border-radius: var(--radius-hair);
+  background: linear-gradient(90deg, transparent, var(--t-accent-2), transparent);
+  background-size: 200% 100%;
+  animation: documentWait 1.4s linear infinite;
+}
+
+.miss {
+  max-width: 320px;
+  margin: 0;
+  font-size: var(--type-title);
+  line-height: 1.55;
+  color: var(--t-text-2);
+}
+
+/* HOW MUCH HAS ARRIVED, under the reading line, while a save reports its bytes (fix 600). */
+.arrived {
+  font-size: var(--type-prose);
+  line-height: 1.5;
+  color: var(--t-mute);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A PDF THAT DID NOT COME: its one plain line, then Try again, a calm outline key (fix 600). */
+.missLine {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.again {
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-field);
+  background: transparent;
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+  font-size: var(--type-prose);
+  font-weight: 500;
+  color: var(--t-text);
+  cursor: pointer;
+  transition: background var(--dur-hover) var(--ease);
+}
+
+.again:hover {
+  background: var(--t-active);
+}
+
+.again:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-offset);
+}
+
+/* ---- the panel, at the pair's own measures ---- */
+
+.panel {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--t-line);
+  background: var(--t-panel);
+}
+
+.panelScroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 24px 24px 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--type-display-sm);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: var(--track-title-lg);
+  color: var(--t-text);
+  text-wrap: balance;
+}
+
+/* ONE QUIET LINE: its file name, its weight and its pages, in the face a file's own name wears. */
+.facts {
+  margin: 8px 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--type-small);
+  line-height: 1.5;
+  color: var(--t-mute);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.doors {
+  margin-top: 16px;
+}
+
+/* View and Download share the panel's width, half each, as A and B share the pair's. */
+.pairWide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.pairWide > button {
+  justify-content: center;
+}
+
+/* ONE LINE FOR WHAT THE LAST KEY DID, always one line high so it never moves what stands under it. */
+.said {
+  min-height: 1.5em;
+  margin: 6px 0 0;
+  font-size: var(--type-small-lg);
+  line-height: 1.5;
+  color: var(--t-mute);
+  white-space: normal;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.saidFault {
+  color: var(--t-tone-red);
+}
+
+/* THE LANE'S WORDS, in the pair's own box. */
+.words {
+  margin-top: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-field);
+  background: var(--t-bg);
+  font-size: var(--type-prose);
+  line-height: 1.5;
+  color: var(--t-text-2);
+}
+
+.words p,
+.words ul {
+  margin: 0;
+}
+
+.words p + p,
+.words p + ul,
+.words ul + p,
+.words ul + ul {
+  margin-top: 8px;
+}
+
+.words ul {
+  padding-left: 18px;
+}
+
+/* ---- anything else the note hands him ---- */
+
+.also {
+  margin-top: 22px;
+}
+
+.alsoHead {
+  margin: 0 0 10px;
+  font-size: var(--type-body-lg);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--t-mute);
+}
+
+.alsoItem + .alsoItem {
+  margin-top: 14px;
+}
+
+.alsoLabel {
+  margin: 0 0 8px;
+  font-size: var(--type-prose);
+  line-height: 1.4;
+  color: var(--t-text);
+}
+
+/* ---- the foot: his answer, then Done or Send, pinned as the pair's send bar is ---- */
+
+.foot {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 24px 20px;
+  border-top: 1px solid var(--t-line);
+  background: var(--t-panel);
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--type-prose);
+  line-height: 1.45;
+  color: var(--t-text-2);
+}
+
+.summaryFault {
+  color: var(--t-tone-red);
+}
+
+.tick {
+  flex: none;
+  color: var(--t-tone-green);
+}
+
+.field {
+  min-width: 0;
+}
+
+.send {
+  height: 40px;
+  border: 1px solid var(--t-btn-bg);
+  border-radius: var(--radius-field);
+  background: var(--t-btn-bg);
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+  font-size: var(--type-prose);
+  font-weight: 600;
+  color: var(--t-btn-fg);
+  cursor: pointer;
+  transition: filter var(--dur-hover) var(--ease);
+}
+
+.send:hover:not(:disabled) {
+  filter: var(--t-btn-hover);
+}
+
+.send:disabled {
+  border-color: var(--t-line);
+  background: var(--t-active);
+  color: var(--t-mute-2);
+  cursor: not-allowed;
+}
+
+/* ---- a narrow stage: the name and the keys over the pages, the answer under them ---- */
+
+@container documentDesk (max-width: 760px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+
+  .panel {
+    display: contents;
+  }
+
+  .panelScroll {
+    grid-row: 1;
+    padding: 16px 20px 4px;
+    overflow: visible;
+    border-bottom: 1px solid var(--t-line);
+    background: var(--t-panel);
+  }
+
+  .column {
+    grid-row: 2;
+  }
+
+  /* The answer stays one line high, the field and its key side by side, so the pages keep the room. */
+  .foot {
+    grid-row: 3;
+    flex-flow: row wrap;
+    align-items: flex-end;
+    gap: 8px;
+    padding: 10px 20px 12px;
+  }
+
+  .summary {
+    flex: 1 0 100%;
+  }
+
+  .summary[data-document-summary='idle'] {
+    display: none;
+  }
+
+  .field {
+    flex: 1 1 auto;
+  }
+
+  .send {
+    flex: none;
+    height: 36px;
+    padding: 0 22px;
+  }
+
+  .words,
+  .also {
+    display: none;
+  }
+}
+
+@keyframes documentWait {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+/* THE WAITING SHEEN RESTS WHILE NOBODY IS LOOKING (speed pass, 17 Oct 2026; lib/windowAway sets the attribute): a loop on
+ * a background position repaints every frame, so it pauses with the window hidden or not focused and runs again as it
+ * was the moment he is back. */
+:global(html[data-window-away]) .waiting {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .waiting {
+    animation: none;
+  }
+}
+
+/* ---- the reader: the PDF alone, full screen (law 9; asks b00973 and 75573e) ---- */
+
+/* THE READER IS THE PDF'S ROOM, edge to edge under the slim head: no panel, no gutter (components/stage/PdfView). */
+.reader {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.readerRoom {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* THE PDF'S DOORS IN THE SLIM HEAD, and the one short line a press says beside them. */
+.readerDoors {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* The line wraps inside its 280 points rather than ending in dots: nothing is cut (tests/nothingCut, the shipped line's
+ * law of 23 Oct 2026). */
+.readerSaid {
+  max-width: 280px;
+  overflow-wrap: break-word;
+  font-size: var(--type-small);
+  color: var(--t-mute);
+}

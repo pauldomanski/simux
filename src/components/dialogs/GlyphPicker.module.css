@@ -1,0 +1,69 @@
+
+
+
+.panel {
+  width: 430px;
+  max-width: 94vw;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 22px 22px;
+}
+
+/* The bring-your-own cell and the sentence that tells you what it is, on one
+ * row. The page sizes the cell 52px square and lets the sentence take the rest. */
+.ownRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ownCell {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  box-sizing: border-box;
+}
+
+/* The roster scrolls in place rather than pushing USE GLYPH off the bottom.
+ * `overscroll-behavior` keeps the wheel from handing the scroll on to the
+ * overlay once the list bottoms out, which is what makes the dialog behind it
+ * feel still. */
+.scroller {
+  max-height: 336px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-field);
+  padding: 10px;
+  box-sizing: border-box;
+}
+
+/* SIX COLUMNS, FLAT. The page draws the set as one grid with no section
+ * headings, in avatar/glyphSet.PICKER_GLYPHS's order (14 Oct 2026): the job
+ * table's drawings first, then the rest by name. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  justify-items: center;
+}
+
+/* ONE DRAWING OF THE NEW SET (14 Oct 2026): the cell keeps the box the old plates' cells had (a 44 px plate, 3 px of
+ * air and a 1 px edge: 52 px), so the grid's rhythm and The Estate's house cell beside it are unchanged, and the
+ * drawing sits bare inside it as the left side draws a face, a thin line in the quiet tone, lit to the bright tone
+ * under the pointer and when pressed. The pressed cell keeps the clay edge every choice in the dialogs wears. */
+.lineCell {
+  width: 52px;
+  height: 52px;
+  box-sizing: border-box;
+  color: var(--face-fg, var(--t-mute));
+}
+
+.lineCell:hover,
+.lineCell[aria-pressed='true'] {
+  color: var(--t-text);
+}

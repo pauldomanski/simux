@@ -1,0 +1,199 @@
+
+
+
+.plate {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 0;
+  background-color: var(--sand);
+  /* Set once, here. A logo overrides colour, image and size inline; repeat and
+   * position must never be re-declared alongside them. */
+  background-repeat: no-repeat;
+  background-position: center;
+  border: 1px solid rgba(21, 18, 16, 0.18);
+  box-shadow: 0 1px 0 rgba(200, 117, 85, 0.26);
+  transition: border-color var(--dur-hover) var(--ease);
+}
+
+.active {
+  border-color: var(--clay);
+}
+
+.pickable {
+  cursor: pointer;
+}
+
+.pickable:hover {
+  border-color: var(--clay);
+}
+
+/* A file is over the tile and will land when dropped. */
+.over {
+  border-color: var(--clay);
+  box-shadow: 0 1px 0 rgba(200, 117, 85, 0.26), inset 0 0 0 2px rgba(200, 117, 85, 0.45);
+}
+
+/* Level 1: the user's own image. */
+.img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The first letter: a project with no picture and no mark of its own, or a lane the set has no face for. It sits
+ * on the face's ground and takes its tone there (.face > .monogram, below). */
+.monogram {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: var(--track-monogram);
+  line-height: 1;
+  color: var(--ink);
+  user-select: none;
+}
+
+/* A refused drop. Clay on the panel ground, the same voice the dialogs use for
+ * a notice, laid over the plate because .plate clips anything outside it. */
+.reject {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  background-color: var(--t-panel);
+  color: var(--t-accent-2);
+  font-family: var(--font-mono);
+  font-size: var(--type-caption-sm);
+  line-height: 1.4;
+  letter-spacing: var(--track-count);
+  text-align: center;
+  overflow: hidden;
+}
+
+/* Only on hover, only when the caller supplied onRemove and an image is set.
+ * The inspector states removal in its caption too, pass onRemove there only
+ * if you want both. */
+.remove {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  border-radius: var(--radius-round);
+  background-color: var(--t-panel);
+  border: 1px solid var(--t-line-2);
+  color: var(--t-mute);
+  font-family: var(--font-mono);
+  font-size: var(--type-caption);
+  line-height: 1;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease),
+    border-color var(--dur-hover) var(--ease);
+}
+
+.plate:hover .remove,
+.plate:focus-within .remove {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.remove:hover {
+  color: var(--t-accent-2);
+  border-color: var(--clay);
+}
+
+
+
+.face {
+  display: grid;
+  place-items: center;
+  background-color: var(--face-fill);
+  border: 0;
+  box-shadow: inset 0 0 0 var(--hair) var(--face-edge);
+  color: var(--face-fg);
+}
+
+.face.active {
+  color: var(--t-text);
+}
+
+/* A letter on the face's ground (a project with no mark of its own, 14 Oct 2026): the face's own tone and the rail
+ * letter's weight, never the sand tile's ink, which would vanish on Ink. */
+.face > .monogram {
+  color: inherit;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.face.pickable:hover {
+  box-shadow: inset 0 0 0 var(--hair) var(--edge-control);
+}
+
+/* ASSISTANT'S FACE IS THE ONE FILLED TILE: her file draws its own midnight tile and gold star, edge to edge, so the plate
+ * lays no ground of its own under it. */
+.filled {
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.faceTile {
+  position: absolute;
+  inset: 0;
+}
+
+
+
+.facePicture {
+  display: block;
+  overflow: hidden;
+  background-color: #000000;
+}
+
+.facePicture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* One glyph of the set, drawn inline: the file's own svg fills the box the caller sized. */
+.setGlyph {
+  display: inline-block;
+  flex: none;
+  line-height: 0;
+}
+
+.setGlyph > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* A project mark that is a picture, white on clear, drawn as a mask over the current colour so it takes the theme's
+ * tone like every other mark. */
+.maskMark {
+  display: inline-block;
+  flex: none;
+  background-color: currentColor;
+  -webkit-mask-image: var(--mark-src);
+  mask-image: var(--mark-src);
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+}

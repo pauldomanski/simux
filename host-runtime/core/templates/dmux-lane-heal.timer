@@ -1,0 +1,11 @@
+# Written by DMUX: run DMUX's lane heal every few minutes.
+[Unit]
+Description=DMUX lane heal, every few minutes
+
+[Timer]
+OnStartupSec=30s
+OnUnitActiveSec={{INTERVAL}}s
+Unit={{UNIT}}.service
+
+[Install]
+WantedBy=timers.target

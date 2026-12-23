@@ -1,0 +1,13 @@
+[package]
+name = "dmux-presence"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+# NSRunningApplication is what `frontmostApplication` RETURNS and the method is
+# gated behind that same feature; without it the Mac build fails with "no method
+# named frontmostApplication" and no server build ever notices.
+objc2-app-kit = { version = "0.3.2", default-features = false, features = ["NSRunningApplication", "NSWorkspace"] }

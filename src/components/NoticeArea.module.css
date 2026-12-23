@@ -1,0 +1,130 @@
+
+
+
+.noticeArea {
+  position: absolute;
+  right: 18px;
+  bottom: 44px;
+  z-index: 60;
+  max-width: min(380px, calc(100vw - 36px));
+}
+
+/* One panel for every line. --t-popup is the app's one ground for a card that
+ * floats over everything; the edge is the panel's own quiet line, never clay,
+ * because a problem here is said by a dot and a sentence and not by a frame. */
+.card {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 0;
+  background: var(--t-popup);
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-pane);
+  box-shadow: var(--t-shadow);
+}
+
+.line {
+  display: flex;
+  flex-direction: column;
+  transition: opacity var(--dur-exit) var(--ease);
+}
+
+/* THE LINE LEAVES ON ITS OWN, opacity only and never a slide, so the lines
+ * around it do not jump. NOTICE_FADE_MS in lib/notices is this duration.
+ * base.css's reduced motion block stills it and the line simply goes. */
+.fading {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 7px 12px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-hover) var(--ease);
+}
+
+.row:hover {
+  background-color: var(--t-hover);
+}
+
+
+
+.dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-round);
+}
+
+.dotProblem {
+  background-color: var(--t-tone-orange);
+}
+
+.dotResolved {
+  background-color: var(--t-tone-green);
+}
+
+.dotInfo {
+  background-color: var(--t-mute-2);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--type-body);
+  line-height: 1.45;
+  color: var(--t-text-2);
+}
+
+.count {
+  flex: none;
+  font-size: var(--type-label);
+  font-variant-numeric: tabular-nums;
+  color: var(--t-mute);
+}
+
+/* THE DETAILS, open under their line. The underlying reason, verbatim, and
+ * which lanes or machines the line covers. It wraps rather than truncating: a
+ * clipped path or errno is the half that is needed. */
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0 12px 8px 28px;
+}
+
+.detail {
+  font-size: var(--type-label);
+  line-height: 1.6;
+  color: var(--t-mute);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.dismiss,
+.more {
+  align-self: flex-start;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  font-size: var(--type-label);
+  letter-spacing: var(--track-label);
+  color: var(--t-mute);
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease);
+}
+
+.more {
+  padding: 5px 12px 6px 28px;
+}
+
+.dismiss:hover,
+.more:hover {
+  color: var(--t-text);
+}

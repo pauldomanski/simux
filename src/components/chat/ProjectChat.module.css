@@ -1,0 +1,2427 @@
+/* The chat surface's own geometry, and nothing else.
+ *
+ * CHATDESIGN, 2026-08-23: the drawing is the donor design's (DMUX Chat
+ * Mode.dc.html, the 2026-08-22 drop), transcribed off the running page.
+ * The DRESS is reused, not restated: the dock band wears ComposerDock's
+ * strip and ident classes, the pane and its bar are DocPane's, the stage
+ * is PaneStage's, the caret over the entry is BlockCaret's own. What lives
+ * here is what is chat's alone: the donor's turn treatments, the composer
+ * row, the two sheets, the detached window, and the 520px floor.
+ *
+ * EVERY COLOUR IS A TOKEN. The block washes and the press are the donor's
+ * own values, carried as --t-chat-* in tokens.css so a nested register
+ * scope (the detached window) resolves them from its nearest scope: a
+ * wash, not a fill, so the pane tint and the stage grid carry through.
+ */
+
+/* ---------- the column ---------- */
+
+
+
+.chat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  /* The chat column is never narrower than 520px. The host track clips
+   * rather than squeezing the composer into nothing. */
+  min-width: 520px;
+  overflow: hidden;
+  background-image: var(--t-stage-grid);
+  background-size: 32px 32px;
+}
+
+/* The stage fills the column above the composer. */
+.stage {
+  min-height: 0;
+}
+
+
+
+.chat [data-chat-pane] {
+  background: color-mix(in oklab, var(--t-surface) 78%, transparent);
+  backdrop-filter: blur(14px) saturate(1.08);
+  -webkit-backdrop-filter: blur(14px) saturate(1.08);
+}
+
+/* ---------- the archive act on a detached rail row ---------- */
+
+/* ---------- the split pane's body ---------- */
+
+.splitBody {
+  min-height: 0;
+  overflow: auto;
+  margin: 0;
+  padding: 14px;
+  font-family: var(--font-mono);
+  font-size: var(--type-body);
+  line-height: 1.62;
+  color: var(--t-text-2);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+.splitBodyCode {
+  white-space: pre;
+  overflow-x: auto;
+}
+
+/* ---------- the thread ---------- */
+
+/* The scroll box and its pinned affordance share one flex slot. */
+.threadShell {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+/* The donor's dp-body inset and its 26px turn rhythm. */
+.thread {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 24px 28px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  
+
+  --chat-measure: 80ch;
+  /* COWORK'S OWN AGENTS CARD WIDTH, measured off the reference by Codex critic
+   * V: about 515px at 1280, with tiles about 166px three across. It is named
+   * here beside the reading measure because it is the ONE exception to it, and
+   * a reader of this block should meet both numbers together. */
+  --flow-card-wide: 515px;
+}
+
+/* EVERY PART OF THE THREAD SITS ON IT, which is the point: a bubble, a
+ * paragraph, a timeline row and a card that each chose their own width are
+ * four reading columns, and his eye has to find the start of the line again
+ * at every one of them. A wide window puts the extra space in the margins. */
+.thread > * {
+  width: 100%;
+  max-width: none;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+
+
+
+/* First open: one line about what this chat can see, and nothing invented. */
+.emptyLine {
+  margin: auto;
+  max-width: 380px;
+  text-align: center;
+  font-size: var(--type-body);
+  line-height: 1.6;
+  color: var(--t-mute);
+}
+
+/* The human's turn, the donor's bubble: right aligned, 74 percent belt,
+ * --t-surface under an inset line ring. The side of the thread is who is
+ * speaking; no name gutter, no avatar, no label. */
+.turnUser {
+  display: flex;
+  width: 100%;
+  justify-content: flex-end;
+}
+
+.bubble {
+  max-width: 74%;
+  padding: 10px 14px;
+  border-radius: var(--radius-sheet);
+  background: var(--t-surface);
+  box-shadow: inset 0 0 0 1px var(--t-line);
+  font-size: var(--type-prose);
+  line-height: 1.6;
+  color: var(--t-text);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+
+.bubbleWords {
+  min-width: 0;
+}
+
+/* The turn keeps the references it actually sent, including uploaded
+ * files, in the same compact vocabulary the composer used. */
+.messageRefs {
+  display: flex;
+  flex-wrap: wrap;
+  /* EACH CARD KEEPS ITS OWN HEIGHT. Read AG measured a chip beside a loaded
+   * picture stretched to the picture's 204px, an empty frame by another
+   * road; a row that stretches its items is the wrong default here. */
+  align-items: flex-start;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.messageRef {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 2px 6px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-button);
+  background: var(--t-badge);
+  color: var(--t-text-2);
+  font-family: var(--font-mono);
+  font-size: var(--type-caption-lg);
+  white-space: normal;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+button.messageRef {
+  text-align: left;
+  cursor: pointer;
+}
+
+button.messageRef:hover {
+  border-color: var(--t-ring);
+  color: var(--t-text);
+}
+
+.messageImageRef {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 5px;
+  width: min(280px, 100%);
+  white-space: normal;
+}
+
+/* A THUMBNAIL, not a poster: Cowork's sent picture is a small card with the
+ * picture on it, and a 440px frame up to 360px tall was most of a screen for
+ * one paste. The picture keeps its shape inside the cap. */
+.messageRefImage {
+  display: block;
+  width: 100%;
+  max-height: 180px;
+  object-fit: contain;
+  object-position: left top;
+  border-radius: var(--radius-tag);
+  background: var(--t-surface);
+}
+
+/* A queued bubble is already in the thread, but its accent ring and state
+ * line keep it visibly distinct from a turn accepted by the engine. */
+.queuedBubble {
+  box-shadow: inset 0 0 0 1px var(--t-accent-2);
+}
+
+.queueMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  color: var(--t-accent-2);
+  font-family: var(--eyebrow-kicker-face);
+  font-size: var(--eyebrow-kicker-size);
+  font-weight: var(--eyebrow-kicker-weight);
+  letter-spacing: var(--eyebrow-kicker-track);
+  text-transform: uppercase;
+}
+
+/* EDIT and REMOVE sit together at the row's end, 12px apart, so the state
+ * word keeps the left and the two acts read as one pair rather than as two
+ * unrelated words in a line. Layout only: both buttons wear the same ink the
+ * row already had. */
+.queueActs {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.queueDrop {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--t-mute-2);
+  font: inherit;
+  cursor: pointer;
+}
+
+.queueDrop:hover {
+  color: var(--t-text);
+}
+
+.jumpLatest {
+  position: absolute;
+  right: 24px;
+  bottom: 16px;
+  z-index: 2;
+  height: 28px;
+  padding: 0 11px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-row);
+  background: var(--t-panel);
+  color: var(--t-text-2);
+  box-shadow: var(--t-shadow);
+  font-family: var(--font-mono);
+  font-size: var(--type-caption);
+  letter-spacing: var(--track-notice);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.jumpLatest:hover {
+  color: var(--t-text);
+  border-color: var(--t-ring);
+}
+
+/* The assistant's turn is plain text in the thread, its parts 14px apart
+ * exactly as the donor stacks them. */
+.turnAssistant {
+  align-self: stretch;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.para {
+  font-size: var(--type-prose);
+  line-height: 1.64;
+  color: var(--t-text-2);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  /* Stable wrapping keeps completed lines still while the live tail grows.
+   * Both markdown modes share this rule, so settle does not change geometry. */
+  text-wrap: stable;
+}
+
+/* Paragraphs inside one text block keep the turn's own 14px rhythm. */
+.para + .para {
+  margin-top: 14px;
+}
+
+/* ---------- the assistant's markdown ---------- */
+
+/* One text block, parsed and drawn (Markdown.tsx, canon section 8). The
+ * turn's own 14px rhythm carries inside the block as well as between blocks,
+ * so a heading, a list and a table stack at the same distance two paragraphs
+ * do; only the gap UNDER a heading closes up, because a heading belongs to
+ * the thing beneath it. Every child clears the browser's own margins first,
+ * which is what keeps a list and a table from sitting on different rhythms. */
+.mdBody {
+  min-width: 0;
+}
+
+.mdBody > * {
+  margin: 0;
+}
+
+.mdBody > :where(:not(:first-child)) {
+  margin-top: 14px;
+}
+
+.mdBody > .mdHeading + * {
+  margin-top: 8px;
+}
+
+/* The donor gives the assistant's turn no plate and no frame, so a heading is
+ * weight and colour rather than a rule: the body face at the top of the
+ * scale, the turn's own text colour, and the small levels in the mono voice
+ * the surface already uses for its labels. */
+.mdHeading {
+  color: var(--t-text);
+  font-weight: 600;
+  line-height: 1.32;
+  overflow-wrap: break-word;
+}
+
+h1.mdHeading { font-size: var(--type-heading-lg); }
+h2.mdHeading { font-size: var(--type-heading); }
+h3.mdHeading { font-size: var(--type-prose-lg); }
+
+h4.mdHeading,
+h5.mdHeading,
+h6.mdHeading {
+  font-size: var(--type-small);
+  letter-spacing: var(--track-count);
+  text-transform: uppercase;
+  color: var(--t-mute);
+}
+
+.mdList {
+  padding-left: 1.35em;
+  font-size: var(--type-prose);
+  line-height: 1.64;
+  color: var(--t-text-2);
+  overflow-wrap: break-word;
+}
+
+.mdItem {
+  margin-bottom: 4px;
+}
+
+.mdItem:last-child {
+  margin-bottom: 0;
+}
+
+/* A nested list sits under its own item, not away from it. */
+.mdItem > .mdList {
+  margin-top: 4px;
+}
+
+.mdTask {
+  margin-right: 5px;
+  color: var(--t-mute-2);
+}
+
+.mdQuote {
+  padding-left: 12px;
+  border-left: 2px solid var(--t-line-2);
+  color: var(--t-mute);
+}
+
+/* The rule rides inside a wrapper so the live caret has somewhere to sit at
+ * the end of one, so it clears the browser's own margins itself. */
+.mdRule {
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--t-line);
+}
+
+.mdCodeInline {
+  padding: 1px 5px;
+  border-radius: var(--radius-tag);
+  background: var(--t-badge);
+  font-family: var(--font-mono);
+  font-size: var(--type-inline-code);
+}
+
+/* A fence that reached the prose path rather than the delivered card: the
+ * same wash the card's body carries, so the two read as one treatment. */
+.mdCode {
+  padding: 11px 13px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-pane);
+  background: var(--t-chat-block);
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: var(--type-body);
+  line-height: 1.55;
+  color: var(--t-text-2);
+  white-space: pre;
+}
+
+/* The wrapper scrolls; the thread's column never widens for a table. */
+.mdTableWrap {
+  overflow-x: auto;
+}
+
+.mdTable {
+  border-collapse: collapse;
+  font-size: var(--type-body-lg);
+  color: var(--t-text-2);
+}
+
+.mdTable th,
+.mdTable td {
+  padding: 5px 14px 5px 0;
+  text-align: left;
+  border-bottom: 1px solid var(--t-line);
+  vertical-align: top;
+}
+
+.mdTable th {
+  color: var(--t-mute);
+  font-weight: 600;
+}
+
+/* One face for a link in either mode: a settled turn draws a button and a
+ * live one draws a span, and the reader cannot tell them apart until the
+ * button is there to press. */
+.mdLink {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: var(--t-accent-2);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-align: left;
+}
+
+button.mdLink {
+  cursor: pointer;
+}
+
+/* A system line: one mono line, DMUX's own narration (an account switch, a
+ * defensive read report). */
+/* The refresh notes, as they were actually sent. Monospace and scrollable so
+ * a long body cannot push the conversation around. */
+.handoverBody {
+  margin: 6px 0 0;
+  padding: 10px 12px;
+  max-height: 320px;
+  overflow: auto;
+  font-family: var(--font-mono);
+  font-size: var(--type-small);
+  line-height: 1.6;
+  color: var(--t-text-2);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-control);
+}
+
+.sysLine {
+  align-self: flex-start;
+  font-family: var(--font-mono);
+  font-size: var(--type-label-lg);
+  letter-spacing: var(--track-note);
+  color: var(--t-mute-2);
+}
+
+/* ---------- the framed object, drawn in ChatObject.css ---------- */
+
+/* THE CARD IS A PRIMITIVE NOW (design round 7, 2026-09-02). A delivered block,
+ * a fenced code block and a task card are one card with one strip, and
+ * Message.tsx and TaskCard.tsx both draw it, so `.objBlock`, `.objBar` and
+ * `.objBarLabel` were read by two components out of this sheet. The drawing
+ * moved to ChatObject.css beside it, which src/main.tsx loads with the base
+ * sheets; the names below are the ones the components already read, so no
+ * element, handler or class name changed and the thread's own rules still
+ * reach the card (`.freshTurn .objBlock` further down). The measurer is
+ * scripts/design-chat-audit.mjs and the guard is tests/chatSheet.test.ts. */
+.objBlock { composes: chatObject from global; }
+.objBar { composes: chatObjectBar from global; }
+.objBarHint { composes: chatObjectBarHint from global; }
+.objBarClosed { composes: chatObjectBarClosed from global; }
+.objBarLabel { composes: chatObjectBarLabel from global; }
+.copyButton { composes: chatObjectCopy from global; }
+.artifactBody { composes: chatObjectRow from global; }
+.artifactGlyph { composes: chatObjectGlyph from global; }
+.cardGlyph { composes: chatObjectKind from global; }
+.cardTag { composes: chatObjectTag from global; }
+.artifactTitle { composes: chatObjectTitle from global; }
+.objBody { composes: chatObjectBody from global; }
+.objBodyCode { composes: chatObjectBodyCode from global; }
+
+/* The donor's two entrances: a turn rises seven pixels, a line three. */
+@keyframes chatTurnIn {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes chatLineIn {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- thinking: the donor's bare fold, no frame ---------- */
+
+.think {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* The fold itself: one mono line with the caret, the whole line the toggle. */
+.thinkFold {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-family: var(--eyebrow-kicker-face);
+  font-size: var(--eyebrow-kicker-size);
+  font-weight: var(--eyebrow-kicker-weight);
+  letter-spacing: var(--eyebrow-kicker-track);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+  transition: color var(--dur-hover) var(--ease);
+}
+
+.thinkFold:hover {
+  color: var(--t-text-2);
+}
+
+.thinkCaret {
+  color: var(--t-accent-2);
+}
+
+/* The clock owns a fixed label slot and the pending state reserves the
+ * fold caret. Ticks and the pending-to-thinking handoff do not reflow. */
+.thinkFold [data-thinking-label],
+.pendingTurn [data-thinking-label] {
+  display: inline-block;
+  min-width: 17ch;
+  font-variant-numeric: tabular-nums;
+}
+
+.thinkCaretReserve {
+  visibility: hidden;
+}
+
+
+
+.pendingTurn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  font-family: var(--eyebrow-kicker-face);
+  font-size: var(--eyebrow-kicker-size);
+  font-weight: var(--eyebrow-kicker-weight);
+  letter-spacing: var(--eyebrow-kicker-track);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+}
+
+.liveStatus {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.liveStatusText {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* The alive mark while the model is thinking: a small clay pulse. */
+.thinkDot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-round);
+  background: var(--clay);
+  animation: chatThinkPulse 1.25s var(--ease) infinite;
+}
+
+@keyframes chatThinkPulse {
+  0%,
+  100% {
+    opacity: 0.32;
+    transform: scale(0.82);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* The open pass: mono lines under a left border, the donor's own gutter. */
+.thinkLines {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  border-left: 1px solid var(--t-line-2);
+  padding: 2px 0 2px 14px;
+}
+
+.thinkLine {
+  font-family: var(--font-mono);
+  font-size: var(--type-small);
+  line-height: 1.6;
+  color: var(--t-mute);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  animation: chatLineIn var(--dur-layout) var(--ease) both;
+}
+
+/* THE PASS'S WORDS ARE MARKDOWN IN THE FOLD'S OWN REGISTER. A model thinks in
+ * the same marks it writes in, so the body is drawn by the same parser the
+ * answer uses; what changes is only the voice it is drawn in. The answer's
+ * body face is 13.5px in the turn's own colour, and a thinking pass is a quiet
+ * aside under a left rule, so every element the parser can produce is pulled
+ * back to the fold's mono 11px in --t-mute. The rhythm closes up too: 7px
+ * between the lines of an aside, not the turn's own 14px. */
+.thinkLines .mdBody,
+.thinkLines .mdBody .para,
+.thinkLines .mdBody .mdList,
+.thinkLines .mdBody .mdHeading,
+.thinkLines .mdBody .mdQuote {
+  font-family: var(--font-mono);
+  font-size: var(--type-small);
+  line-height: 1.6;
+  color: var(--t-mute);
+}
+
+.thinkLines .mdBody > :where(:not(:first-child)) {
+  margin-top: 7px;
+}
+
+.thinkLines .mdBody .para + .para {
+  margin-top: 7px;
+}
+
+/* ---------- receipts: verb and target, gathered 5px apart ---------- */
+
+.receipts {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.receipt {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: var(--type-label-lg);
+  line-height: 1.7;
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.receipt:hover .receiptPath {
+  color: var(--t-text);
+  text-decoration: underline;
+  text-decoration-color: var(--t-line-2);
+  text-underline-offset: 3px;
+}
+
+/* The verb column: 46px, quiet clay, the donor's own read. */
+.receiptVerb {
+  flex: none;
+  width: 46px;
+  font-size: var(--eyebrow-subhead-size);
+  font-weight: var(--eyebrow-subhead-weight);
+  letter-spacing: var(--eyebrow-subhead-track);
+  text-transform: uppercase;
+  color: var(--t-accent-2);
+}
+
+.receiptPath {
+  min-width: 0;
+  color: var(--t-text-2);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.pageChip {
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 9px;
+  padding: 9px 11px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-row);
+  background: var(--t-chat-block);
+  color: var(--t-text-2);
+  text-align: left;
+  cursor: pointer;
+}
+
+.pageChip:hover {
+  border-color: var(--t-ring);
+}
+
+.pageChipKind {
+  grid-row: 1 / 3;
+  align-self: center;
+  font-family: var(--font-mono);
+  font-size: var(--type-caption-sm);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--t-accent-2);
+}
+
+.pageChipTitle,
+.pageChipUrl {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.pageChipTitle {
+  font-size: var(--type-body);
+  font-weight: 600;
+  color: var(--t-text);
+}
+
+.pageChipUrl {
+  font-family: var(--font-mono);
+  font-size: var(--type-caption);
+  color: var(--t-mute);
+}
+
+/* ---------- the strip's own button on a framed object ---------- */
+
+/* The strip's small button, the donor's 19px cut of dp-barButton. */
+.stripButton {
+  height: 19px;
+  font-size: var(--type-caption);
+  text-transform: none;
+}
+
+/* ---------- the notice, drawn in ChatNotice.css ---------- */
+
+/* WHAT THE CHAT SAYS WHEN SOMETHING DID NOT HAPPEN (design round 7,
+ * 2026-09-02). A failure in the thread, a curable refusal opened onto its
+ * record, and a named absence in a panel are one dress with three voices, and
+ * five of these names were read by more than one component out of this sheet:
+ * `.errorBlock` and `.errorWords` by Message, MessageList and TaskCard,
+ * `.errorRow` and `.errorButton` by Message and MessageList, `.panelAbsent` by
+ * ChatComposer and ProviderPicker. The drawing moved to ChatNotice.css beside
+ * this sheet; the names below are the ones the components already read. */
+.errorBlock { composes: chatNotice from global; }
+.errorWords { composes: chatNoticeWords from global; }
+.errorWordsOpen { composes: chatNoticeWordsOpen from global; }
+.errorRow { composes: chatNoticeRow from global; }
+.errorButton { composes: chatNoticeButton from global; }
+.workspaceLine { composes: chatNoticeLine from global; }
+.workspaceSummary { composes: chatNoticeSummary from global; }
+.workspaceCaret { composes: chatNoticeCaret from global; }
+.workspaceFacts { composes: chatNoticeFacts from global; }
+.workspaceFact { composes: chatNoticeFact from global; }
+.workspaceFactLabel { composes: chatNoticeFactLabel from global; }
+.workspaceFactValue { composes: chatNoticeFactValue from global; }
+.workspaceButton { composes: chatNoticeDoor from global; }
+
+/* The stopped marker on a cancelled turn: the fact, one mono word. */
+.stoppedMark {
+  align-self: flex-start;
+  font-family: var(--eyebrow-word-face);
+  font-size: var(--eyebrow-word-size);
+  font-weight: var(--eyebrow-word-weight);
+  letter-spacing: var(--eyebrow-word-track);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+}
+
+/* The streaming caret: rust in both registers. It blinks while the live turn
+ * is waiting for another token and holds steady only while text is landing. */
+.streamCaret {
+  display: inline-block;
+  width: 0.5ch;
+  height: 1em;
+  vertical-align: text-bottom;
+  border-radius: var(--radius-hair);
+  background: var(--t-accent-2);
+  animation: streamCaretBlink 0.9s step-end infinite;
+}
+
+.streamCaret[data-stream-caret-state='landing'] {
+  animation: none;
+  opacity: 1;
+}
+
+@keyframes streamCaretBlink {
+  0%, 46% { opacity: 1; }
+  47%, 100% { opacity: 0; }
+}
+
+/* ---------- the composer band ---------- */
+
+
+
+.composer {
+  position: relative;
+  flex: none;
+  padding: 9px 12px 11px;
+  background: transparent;
+}
+
+/* The card. The frame is register-dependent while the geometry is not: this
+ * base rule is INK's, because ink is the base register in tokens.css; ink
+ * states the clay-light inset ALONE because `--t-group-shadow` is `none`
+ * there and `box-shadow: none, inset …` is invalid CSS the browser drops
+ * whole. */
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 110ch);
+  margin: 0 auto;
+  border-radius: var(--radius-card);
+  background: color-mix(in oklab, var(--t-surface) 78%, transparent);
+  backdrop-filter: blur(14px) saturate(1.08);
+  -webkit-backdrop-filter: blur(14px) saturate(1.08);
+  border: 1px solid color-mix(in oklab, var(--clay) 34%, var(--t-line-2));
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--clay) 22%, transparent);
+}
+
+/* PAPER takes the full clay frame and the group shadow the register already
+ * declares. `.registerScope` is a global class (the detached window grounds
+ * its register there rather than on the document root), so it must be said
+ * as :global or the module hash makes the selector inert. */
+:root[data-register='paper'] .card,
+:global(.registerScope[data-register='paper']) .card {
+  border: 1px solid var(--clay);
+  box-shadow: var(--t-group-shadow);
+}
+
+/* AND INK TAKES ITS FRAME BACK INSIDE A PAPER APP (read 8.7, 2026-08-26). The
+ * detached window carries its own register, and `:root[data-register='paper']`
+ * is an ANCESTOR of it, so a paper app reached across the window's own scope
+ * and framed an ink card in clay. The shadow went with it: `--t-group-shadow`
+ * is `none` in ink, so the card lost the inset line as well and drew no shadow
+ * at all. The tokens never had this problem, because a token resolves at the
+ * nearest scope; only a register-scoped RULE can cross one. This says ink's
+ * frame at the same weight, after the paper rule, so the nearer register wins
+ * however the two are mounted. There is one register scope over any card: the
+ * detached root wears it, and the veil above it wears no register of its own. */
+:global(.registerScope[data-register='ink']) .card {
+  border: 1px solid color-mix(in oklab, var(--clay) 34%, var(--t-line-2));
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--clay) 22%, transparent);
+}
+
+/* The disabled state's reason, in place, with its doors beside it. It stands
+ * inside the card above the band, so it carries the card's side air itself. */
+.reasonLine {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px 0;
+  font-size: var(--type-small);
+  line-height: 1.5;
+  color: var(--t-mute);
+}
+
+.reasonDoor {
+  flex: none;
+  height: 20px;
+  padding: 0 8px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-button);
+  background: transparent;
+  color: var(--t-text-2);
+  font-family: var(--eyebrow-door-face);
+  font-size: var(--eyebrow-door-size);
+  font-weight: var(--eyebrow-door-weight);
+  letter-spacing: var(--eyebrow-door-track);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.reasonDoor:hover {
+  color: var(--t-text);
+  border-color: var(--t-ring);
+}
+
+/* Reference chips: the chip a message's REFERENCE objects wear is a primitive the chat box and the page's box both
+ * draw, in its own sheet (RefChip.module.css). */
+
+.inputRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  /* The reference's own air inside the card (SPEC section 6). */
+  padding: 9px 12px 11px;
+}
+
+/* The upload door is the donor's cd-attach: 28px, mono plus, grid centred. */
+.attach {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-row);
+  background: transparent;
+  color: var(--t-mute);
+  font-family: var(--font-mono);
+  font-size: var(--type-heading-sm);
+  line-height: 1;
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease);
+}
+
+.attach:hover {
+  color: var(--t-text-2);
+  border-color: var(--t-ring);
+}
+
+/* The entry and its drawn caret share one positioned box, the dock's own
+ * arrangement (ComposerDock.module.css .field, and the reasons there). */
+.field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  overflow: hidden;
+  border-radius: var(--radius-field);
+}
+
+/* One line at rest; composerSize publishes the shared column-based ceiling. */
+.entry {
+  width: 100%;
+  min-height: 33.5px;
+  max-height: var(--composer-max-height, 50vh);
+  overflow-y: auto;
+  resize: none;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-field);
+  /* THE ENTRY IS A WELL, not a second sheet. The design draws the textarea on
+   * `--t-bg`, and the reason shows on paper: the second workspace's composer IS
+   * a `--t-surface` sheet, so an entry on `--t-surface` inside it had no edge
+   * of its own but the hairline, and the box a message is typed into vanished
+   * into the card around it. The console's composer stands on `--t-panel`, so
+   * the same value reads as a well there too. */
+  background: var(--t-bg);
+  color: var(--t-text);
+  padding: 6px 10px;
+  font-family: inherit;
+  font-size: var(--type-title);
+  line-height: 1.5;
+  outline: none;
+  transition: border-color var(--dur-hover) var(--ease);
+  
+
+  caret-color: var(--clay);
+}
+
+/* The composer is focused for as long as he types, so the app's ring would be
+ * a permanent frame around the whole bar. Its own quiet edge is the focus
+ * state here, and the ring is suppressed on purpose (tests/focusRing.test.ts
+ * lists it). */
+.entry:focus {
+  border-color: var(--t-ring);
+  outline: none;
+}
+
+.entry::placeholder {
+  color: var(--t-mute-2);
+}
+
+/* No placeholder indent here (FAULT 7). The donor's half-cell indent existed
+ * so its drawn block did not sit on the ghost text; a native bar covers no
+ * glyph, and a chat box's invitation starts where its caret does. */
+
+/* SEND at the reference's values (SPEC section 6): 32px on a 9px radius, 15px
+ * of side air, an 8px gap holding the drawn 13px triangle and the word `Send`,
+ * mono 11.5 at 600 spaced 0.06em.
+ *
+ * THE FILL IS `--clay` ITSELF, not the deeper `--t-btn-bg`: the reference's
+ * own comment says the armed button has to be the brightest thing in the
+ * composer, and the fill only ever means "this will send" because an empty
+ * draft rests the button in the sheet's disabled dress below. On ink the two
+ * tokens are the same colour. On paper flat clay carries `--t-btn-fg` at
+ * 3.19:1, which is under the 4.5:1 small-text floor; that stands as a QUESTION
+ * in the round report rather than a quiet variation, and the reference's value
+ * ships as the spec directs. */
+.send {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: var(--radius-pane);
+  background: var(--t-btn-bg);
+  color: var(--t-btn-fg);
+  font-size: var(--type-small-lg);
+  font-weight: 600;
+  letter-spacing: var(--track-count);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.send:disabled {
+  background: transparent;
+  border: 1px solid var(--t-line-2);
+  color: var(--t-mute-2);
+  cursor: default;
+}
+
+/* STOP stands where SEND stood while a run flies. The donor never draws a
+ * stop (its prototype run cannot be cancelled); this build's runs can, so
+ * the button keeps SEND's box and says the acting word in the alarm tone. */
+.sendStop {
+  background: transparent;
+  border: 1px solid var(--t-tone-red);
+  color: var(--t-tone-red);
+}
+
+.sendStop:hover {
+  background: var(--t-hover);
+}
+
+/* ---------- the dock band, the donor's strip row ---------- */
+
+/* The band is the CARD'S TOP ROW on both mounts (SPEC section 6): it gives up
+ * the console strip's own card box - the ground, the border, the 8px radius -
+ * because inside the frosted card it IS a row of it, and the hairline under it
+ * does the dividing. The row stands at the design's 30 rather than the
+ * console's 36, through the dock's own height channel.
+ *
+ * THE FRAME BELONGS TO THE ROW, NOT TO THIS BOX (read 6, 2026-08-26). The
+ * reference's band is ONE element: the 30px height, the 12px side air, the top
+ * corners, the hairline and the 9.5 mono voice are all on it, and it measures
+ * 30px WITH the hairline inside, because every box here is border-box. Holding
+ * the hairline and the corners out here split those six values across two
+ * elements and stood the pair at 31px, a pixel the reference does not spend.
+ * This box now frames nothing and lets the row carry the band whole. */
+.band {
+  margin: 0;
+  flex: none;
+  border: 0;
+  border-radius: 0;
+  background-image: none;
+  background-color: transparent;
+  --dock-strip-head: 30px;
+}
+
+/* THE ROW ITSELF, at the reference's values (SPEC section 6): 30px flat with
+ * no vertical air, 12px of side air, the register's hairline under it, mono
+ * 9.5 at 600 spaced 0.1em, spoken in uppercase on the muted ink. The 30 is the
+ * WHOLE band including that hairline, exactly as the reference measures.
+ * Scoped to the CHAT surface's row so the console band, which shares
+ * StatusStrip, keeps its own 36px dress. The row never clips a reading: the
+ * measured ladder (lib/bandLadder) empties whole units before the row runs out
+ * of room. */
+.band [data-status-strip='chat'] {
+  height: 30px;
+  min-height: 0;
+  padding: 0 12px;
+  /* AND NO GROUND OF ITS OWN (read 6, 2026-08-26). The reference's band
+   * measures `rgba(0, 0, 0, 0)` in both registers, so the card's 78 percent of
+   * the surface stays the ground under every reading on the row: inside a
+   * frosted card the band is a row OF the frosting, not a lid on it. The
+   * console's `.stripUpper` paints the box's plain surface back, which is right
+   * where that row tops an opaque strip and wrong here, so the chat surface's
+   * row hands the ground back. Scoped like the six values above, so the console
+   * band keeps its own. */
+  background: transparent;
+  border-bottom: 1px solid var(--t-line);
+  font-size: var(--type-caption-lg);
+  font-weight: 600;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+}
+
+/* The top corners are drawn only when the band is the card's first row, which
+ * is every state but a refusal or an attachment standing above it. */
+.band:first-child [data-status-strip='chat'] {
+  border-radius: var(--radius-pane) var(--radius-pane) 0 0;
+}
+
+
+
+
+/* ---------- the provider doors ---------- */
+
+/* The 429 state points at the account door: switching account is the fix. */
+.doorAlert {
+  color: var(--t-accent-2);
+  border-color: var(--t-ring);
+}
+
+/* ---------- the sheets, the donor's two panels ---------- */
+
+/* A sheet stands fixed just above its door, measured at open and clamped to
+ * the window, because the band's strip clips anything drawn inside it (the
+ * donor's own script names this trap). */
+.sheetMount {
+  position: fixed;
+  z-index: 70;
+  animation: chatTurnIn var(--dur-overlay) var(--ease) both;
+}
+
+.contextSheet {
+  width: 320px;
+  max-width: calc(100vw - 24px);
+  padding: 8px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-sheet);
+  background: var(--t-chat-menu);
+  box-shadow: var(--t-shadow);
+}
+
+.contextHead {
+  position: relative;
+  min-height: 25px;
+  padding: 3px 28px 5px 4px;
+  color: var(--t-text);
+}
+
+.contextFamily {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+
+.contextFamily button,
+.contextRefresh {
+  min-height: 28px;
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--t-text-2);
+  cursor: pointer;
+}
+
+.contextFamily button:hover,
+.contextRefresh:hover:not(:disabled) {
+  border-color: var(--t-line-2);
+  background: var(--t-hover);
+}
+
+.contextFamily button[aria-pressed='true'] {
+  color: var(--t-accent-2);
+  border-color: var(--t-accent-2);
+}
+
+.contextReading,
+.contextLast {
+  margin: 10px 4px;
+  font-size: var(--type-body);
+  line-height: 1.45;
+  color: var(--t-text-2);
+}
+
+.contextLast {
+  color: var(--t-mute);
+}
+
+.contextRefresh {
+  width: calc(100% - 8px);
+  margin: 0 4px;
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  letter-spacing: var(--track-notice);
+}
+
+.contextRefresh:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.reservedAsk {
+  margin: 0 6px 6px;
+  padding: 9px;
+  border: 1px solid var(--t-accent-2);
+  border-radius: var(--radius-row);
+  background: var(--t-surface);
+  color: var(--t-text-2);
+  font-size: var(--type-small);
+}
+
+.reservedAsk p {
+  margin: 0 0 7px;
+}
+
+.reservedAsk > div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.reservedAsk button {
+  min-height: 26px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-button);
+  background: transparent;
+  color: var(--t-text-2);
+}
+
+/* The account sheet: the donor's 608px panel. Grounded per register the way
+ * every donor cd-menu is: panel on ink, surface on paper. */
+.acctSheet {
+  position: relative;
+  width: 608px;
+  max-width: calc(100vw - 24px);
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-sheet);
+  background: var(--t-chat-menu);
+  box-shadow: var(--t-shadow);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.sheetClose {
+  position: absolute;
+  top: 8px;
+  right: 7px;
+  z-index: 3;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--radius-tag);
+  background: transparent;
+  font-size: var(--type-label);
+  color: var(--t-mute-2);
+  cursor: pointer;
+}
+
+.sheetClose:hover {
+  color: var(--t-text);
+  background: var(--t-hover);
+}
+
+/* The donor's column grid, one declaration shared by head and rows. */
+.acctHead,
+.acctRow {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) 92px 92px 92px 108px 22px;
+  align-items: center;
+  gap: 0 10px;
+}
+
+.acctHead {
+  height: 34px;
+  padding: 0 12px 0 13px;
+  border-bottom: 1px solid var(--t-line);
+  font-size: var(--eyebrow-group-size);
+  font-weight: var(--eyebrow-group-weight);
+  letter-spacing: var(--eyebrow-group-track);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+}
+
+.acctHeadMid {
+  justify-self: center;
+}
+
+.acctRows {
+  display: flex;
+  flex-direction: column;
+  padding: 5px;
+}
+
+.acctRow {
+  min-height: 36px;
+  padding: 0 7px;
+  border: 0;
+  border-top: 1px solid transparent;
+  border-radius: var(--radius-row);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-hover) var(--ease);
+}
+
+/* The donor's divider law: a plain rule between quiet neighbours only. */
+.acctRowRuled {
+  border-top-color: var(--t-row-line);
+}
+
+.acctRow:not(.pressed):hover {
+  background: var(--t-hover);
+}
+
+/* The donor's press, per register: ink recesses into a pallid clay with a
+ * warm-dark inset; paper, already at the top of its value scale, takes a
+ * warm-dark dent. Transcribed from the donor's own tail sheet. */
+.pressed {
+  background: var(--t-chat-press-bg);
+  box-shadow: var(--t-chat-press-shadow);
+}
+
+.acctLead {
+  font-size: var(--type-caption);
+  /* The register pair, not plain clay: a 9px mark is text to the gate, and
+   * plain clay on paper's surface is 3.18:1. --t-accent-2 is the measured
+   * pair on both grounds. */
+  color: var(--t-accent-2);
+}
+
+.acctName {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  overflow: hidden;
+}
+
+.acctNameWord {
+  min-width: 0;
+  font-size: var(--type-body);
+  font-weight: 600;
+  letter-spacing: var(--track-name);
+  color: var(--t-text-2);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.acctNameHere {
+  color: var(--t-text);
+}
+
+.acctLock {
+  flex: none;
+}
+
+.acctStale {
+  flex: none;
+  font-size: var(--eyebrow-group-size);
+  font-weight: var(--eyebrow-group-weight);
+  letter-spacing: var(--eyebrow-group-track);
+  text-transform: uppercase;
+  color: var(--t-tone-unknown);
+}
+
+/* One window cell: the battery and its percent, centred in the column. */
+.acctCell {
+  display: grid;
+  grid-template-columns: 26px 32px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: var(--type-small-lg);
+  font-weight: 600;
+  color: var(--t-text-2);
+}
+
+/* A seat the meter could not read: the donor's one phrase across the three
+ * window columns. Never 0%, never hidden. */
+.acctBlind {
+  grid-column: 3 / 6;
+  font-size: var(--eyebrow-group-size);
+  font-weight: var(--eyebrow-group-weight);
+  letter-spacing: var(--eyebrow-group-track);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+}
+
+.acctResetCell {
+  display: grid;
+  grid-template-columns: 9px 74px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: var(--type-label-lg);
+  color: var(--t-mute-2);
+  white-space: nowrap;
+}
+
+/* The chat's own model sheet is gone (CHATBAND2, FAULT 4): the band mounts
+ * the console's ModelMenu, whose dress is ComposerDock.module.css's. */
+
+
+/* The sheet's foot: the count and the escape hint, one at each end, the
+ * donor's 28px row. */
+.acctFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 28px;
+  padding: 0 12px;
+  border-top: 1px solid var(--t-line);
+  font-size: var(--eyebrow-group-size);
+  font-weight: var(--eyebrow-group-weight);
+  letter-spacing: var(--eyebrow-group-track);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+}
+
+.acctPct {
+  font-variant-numeric: tabular-nums;
+}
+
+.panelAbsent { composes: chatNoticeAbsent from global; }
+
+/* ---------- mention and file completion ---------- */
+
+/* The completion panel sits over the entry, anchored to the input row. */
+.completeMenu {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 35px;
+  z-index: 60;
+  width: 320px;
+}
+
+.completeRow {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: var(--radius-control);
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  color: var(--t-text-2);
+  font: inherit;
+  cursor: pointer;
+}
+
+.completeRow:hover,
+.completeRowHere {
+  background: var(--t-hover);
+  color: var(--t-text);
+}
+
+.completeName {
+  flex: none;
+  font-size: var(--type-body-lg);
+  font-weight: 600;
+}
+
+.completeNote {
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: var(--type-caption);
+  letter-spacing: var(--track-notice);
+  color: var(--t-mute-2);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* ---------- PR E: the CONTEXT USED row (CHAT_CONTEXT section 5) ---------- */
+
+/* One quiet mono line under an answer. It wraps rather than scrolls: a
+ * disclosure that hides its own tail would be a disclosure with a secret. */
+.ctxRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: var(--type-caption-lg);
+}
+
+.ctxLabel {
+  flex: none;
+  font-weight: 600;
+  letter-spacing: var(--track-eyebrow-lg);
+  color: var(--t-mute);
+}
+
+/* A named absence on the row: readable, never alarming, never hidden. */
+.ctxAbsent {
+  min-width: 0;
+  color: var(--t-mute);
+}
+
+/* One fragment chip. The quiet dress is the header button family's, one
+ * size down; every colour is a token. */
+.ctxChip {
+  display: inline-block;
+  max-width: 220px;
+  padding: 1px 6px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-tag);
+  background: transparent;
+  color: var(--t-mute);
+  font: inherit;
+  line-height: 13px;
+  letter-spacing: var(--track-note);
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease);
+  white-space: normal;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.ctxChip:hover {
+  color: var(--t-text-2);
+  border-color: var(--t-ring);
+}
+
+/* The untrusted chip: the browser's label, visibly its own. The ink is
+ * --t-mark-orange, the orange lifted for small TEXT on row grounds in both
+ * registers (tokens.css measures it there; the popover-tuned
+ * --t-tone-orange fails on a plain row and is not used here). */
+.ctxChipUntrusted {
+  color: var(--t-mark-orange);
+  border-color: var(--t-mark-orange);
+}
+
+.ctxChipUntrusted:hover {
+  color: var(--t-mark-orange);
+  border-color: var(--t-ring);
+}
+
+/* The DROPPED group: what was left out, said beside what was in. Dashed is
+ * the drop's own mark, so colour never carries the fact alone. */
+.ctxDroppedLabel {
+  flex: none;
+  margin-left: 4px;
+  font-weight: 600;
+  letter-spacing: var(--track-eyebrow-lg);
+  color: var(--t-mute);
+}
+
+.ctxChipDropped {
+  border-style: dashed;
+}
+
+/* ---------- the task card (TASKS.md section 4) ----------
+ *
+ * A framed object like every other block in the thread, wearing the same
+ * wash rather than a fill, with one thing of its own: a drawn mark on the
+ * head strip that carries the task's own state as a COLOUR.
+ *
+ * THE MARK IS A FILL AND THE WORD IS TEXT, deliberately, and the split is
+ * this repo's own (tokens.css, the cell tones): a 7px mark has to READ as a
+ * tone, and text has to clear its contrast floor. Measured on this card's
+ * own composited grounds with the repo's maths, the tone tokens land at
+ * 4.42 to 4.48:1 on ink, under the 4.5:1 floor a 9px word takes, so the
+ * status WORD is --t-text (14.66:1 ink, 17.97:1 paper) and the tone rides
+ * the mark, which no gate measures because no gate measures a fill.
+ */
+
+.taskBarMark {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-hair);
+  transform: rotate(45deg);
+  background: var(--t-mute-2);
+}
+
+.taskMarkLive { background: var(--t-accent-2); }
+.taskMarkHeld { background: var(--t-mark-orange); }
+.taskMarkDone { background: var(--t-tone-green); }
+.taskMarkFailed { background: var(--t-tone-red); }
+
+.taskState {
+  flex: none;
+  font-family: var(--eyebrow-word-face);
+  font-size: var(--eyebrow-word-size);
+  font-weight: var(--eyebrow-word-weight);
+  letter-spacing: var(--eyebrow-word-track);
+  text-transform: uppercase;
+  color: var(--t-text);
+}
+
+.taskBody {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 11px 13px 10px;
+}
+
+.taskTitle {
+  font-size: var(--type-title);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--t-text);
+  overflow-wrap: break-word;
+}
+
+.taskInstr {
+  font-size: var(--type-body);
+  line-height: 1.5;
+  color: var(--t-text-2);
+  display: block;
+  white-space: normal;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.taskMeta {
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  line-height: 1.5;
+  color: var(--t-mute);
+  overflow-wrap: break-word;
+}
+
+/* What a task is waiting for, in words, derived from the delivery's own
+ * time. It is a SENTENCE and not a state: nothing here changes a status. */
+.taskWait {
+  font-size: var(--type-body);
+  line-height: 1.5;
+  color: var(--t-mute);
+}
+
+.taskRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 3px;
+}
+
+.taskRowSpacer {
+  flex: 1 1 auto;
+}
+
+.taskButton {
+  flex: none;
+  height: 22px;
+  padding: 0 10px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-button);
+  background: transparent;
+  color: var(--t-text-2);
+  font-family: var(--eyebrow-door-face);
+  font-size: var(--eyebrow-door-size);
+  font-weight: var(--eyebrow-door-weight);
+  letter-spacing: var(--eyebrow-door-track);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.taskButton:hover:not(:disabled) {
+  background: var(--t-hover);
+  color: var(--t-text);
+}
+
+.taskButton:disabled {
+  color: var(--t-mute-2);
+  cursor: default;
+}
+
+/* The press. It is the only door out of queued and it is drawn as one. */
+.taskButtonPress {
+  border-color: var(--t-accent-2);
+  color: var(--t-text);
+}
+
+.taskButtonPress:hover:not(:disabled) {
+  background: var(--t-hover);
+}
+
+/* ---------- the task composer's own geometry ----------
+ *
+ * The dress is `overlay.module.css`, whole: panel, head, fields, chips,
+ * footer, cancel and primary are the dialog family's and are not restated.
+ * What lives here is the width the four fields want and the one control the
+ * family has no rule for, a multi-line input.
+ */
+
+.taskPanel {
+  width: 620px;
+  max-width: calc(100vw - 48px);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.taskPanelBody {
+  padding: 18px 20px 20px;
+  min-width: 0;
+}
+
+/* The family's `.input` is an input; a packet body and a criteria list are
+ * both several lines, so they take its dress with a height and a wrap. */
+.taskArea {
+  resize: vertical;
+  min-height: 62px;
+  line-height: 1.55;
+  font-family: inherit;
+}
+
+/* ---------- the detached window ---------- */
+
+/* THE WINDOW'S OWN CHROME LIVES IN DetachedWindow.module.css (design round 7,
+ * 2026-09-02): the veil, the window ground, the 42px head of
+ * SPEC-chat-interfaces section 1, and the foot that holds the one composer.
+ * What stays here is the CHAT inside that window, because it reaches into the
+ * thread's own classes and a class of one CSS module cannot be named from
+ * another: `.dConversation` and `.dConversationPane` below, with the measure
+ * and the padding the detached transcript takes. */
+
+/* ---------- the drop veil ---------- */
+
+/* DROP TO ATTACH. Drawn over the whole drop scope while files are dragged
+ * across it, in whichever register that scope wears: every value is a token,
+ * so the attached surface resolves the app's register and the detached
+ * window resolves its own. `pointer-events: none` keeps the drag landing on
+ * the scope underneath, which is what the intake listens to. The wash is the
+ * chat's own block wash, and the word stands on an opaque panel chip so it
+ * reads over anything. */
+.dropVeil {
+  position: absolute;
+  inset: 0;
+  z-index: 240;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--t-chat-block);
+  pointer-events: none;
+}
+
+.dropVeil::before {
+  content: '';
+  position: absolute;
+  inset: 10px;
+  border: 1.5px dashed var(--t-ring);
+  border-radius: var(--radius-card);
+}
+
+.dropWord {
+  position: relative;
+  font-size: var(--type-small);
+  font-weight: 600;
+  letter-spacing: var(--track-eyebrow-lg);
+  text-transform: uppercase;
+  color: var(--t-text);
+  background: var(--t-panel);
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-row);
+  padding: 9px 15px;
+}
+
+/* The chat pane's own column: the thread over the one composer. It sits inside
+ * a pane of the stage now, so it takes its box from the pane rather than from
+ * a grid track of its own. */
+.dConversation {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* TRANSPARENT, because the pane under it is the translucent page and the
+ * drafting grid reads through both. A ground here would close that off. */
+.dConversationPane {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: transparent;
+}
+
+
+
+.dConversation .thread {
+  padding: 26px clamp(18px, 3.5vw, 44px) 30px;
+}
+
+
+
+.dConversation .thread > * {
+  max-width: none;
+}
+
+
+
+.dConversationPane .threadShell {
+  min-width: 0;
+}
+
+.dConversation .para {
+  font-size: var(--type-prose-lg);
+}
+
+.dConversation .bubble {
+  font-size: var(--type-prose-lg);
+}
+
+/* ---------- the away card behind a detached thread ---------- */
+
+.awayBody {
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+}
+
+/* A pane that will not draw its surface, and the sentence that says why. */
+.paneRefusal {
+  margin: auto;
+  max-width: 320px;
+  padding: 32px;
+  text-align: center;
+  font-size: var(--type-body-lg);
+  line-height: 1.6;
+  color: var(--t-mute);
+  text-wrap: pretty;
+}
+
+.awayCard {
+  max-width: 380px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.awayEmblem {
+  /* A HALF STRENGTH FADE HERE FADED A LETTER, and that is why this number is
+   * measured rather than chosen. The emblem wraps a `Plate`, and a project
+   * with no registered logo draws its face as a MONOGRAM: real text, at 20px,
+   * in the plate's ink on the plate's sand, a pair the palette already proves.
+   * At 0.5 both the letter and the tile composite toward the page ground, the
+   * tile moves and the letter does not, and the pair collapsed to 2.12:1 on
+   * ink and 3.29:1 on paper against this app's 4.5:1 floor.
+   *
+   * IT WAS INVISIBLE FOR THREE DAYS, not subtle: `npm run audit:contrast`
+   * measures this node, but the state that opens it is behind the chat door
+   * that F2 hid on 2026-09-07, so the audit filed the whole surface unaudited
+   * instead of failing on it. The fade is real and it is old; only the reading
+   * is new.
+   *
+   * THE QUIET IS KEPT, at the value the audit passes rather than at a number
+   * that looked right in a diff. A face standing for a thread on another
+   * screen should read softer than a live one, and it still does. */
+  opacity: 0.8;
+}
+
+.awaySentence {
+  font-size: var(--type-prose);
+  line-height: 1.6;
+  color: var(--t-text-2);
+  text-wrap: pretty;
+}
+
+.awayCount {
+  font-size: var(--eyebrow-kicker-size);
+  font-weight: var(--eyebrow-kicker-weight);
+  letter-spacing: var(--eyebrow-kicker-track);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+}
+
+.awayButton {
+  height: 26px;
+  margin-top: 4px;
+}
+
+
+
+:global([data-project-head][data-project-chat-on]) {
+  color: var(--t-text);
+  border-color: var(--clay);
+  background-color: var(--t-head-bg);
+}
+
+:global([data-project-head][data-project-chat-on][aria-expanded='true']) {
+  background-color: var(--t-head-open);
+}
+
+:global([data-project-head][data-project-chat-on]:hover) {
+  color: var(--t-text);
+  border-color: var(--clay);
+  background-color: var(--t-head-bg);
+}
+
+:global([data-project-head][data-project-chat-on][aria-expanded='true']:hover) {
+  background-color: var(--t-head-open);
+}
+
+/* The archive toggle in the detached rail: the label as a quiet button. */
+/* ---------- the typing's entrances (donor cadence) ---------- */
+
+/* A turn that appends while the thread stands open rises seven pixels over
+ * 300ms; history renders still, exactly the donor's split. */
+.freshTurn {
+  animation: chatTurnIn var(--dur-layout) var(--ease) both;
+}
+
+/* Inside a live or fresh turn, a framed object rises on the donor's 260ms
+ * and a receipt lands on the line entrance. Settled history stays still. */
+.freshTurn .objBlock,
+:global([data-msg-live]) .objBlock {
+  animation: chatTurnIn var(--dur-layout) var(--ease) both;
+}
+
+.freshTurn .receipt,
+:global([data-msg-live]) .receipt {
+  animation: chatLineIn var(--dur-layout) var(--ease) both;
+}
+
+
+
+.pathDoor {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  max-width: 100%;
+  margin: 0;
+  padding: 0 1px;
+  border: 0;
+  border-radius: var(--radius-tag);
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: var(--type-inline-door);
+  color: var(--t-accent-2);
+  text-align: left;
+  overflow-wrap: break-word;
+  cursor: pointer;
+  word-break: break-word;
+}
+
+.pathDoor:hover {
+  color: var(--t-btn-fg);
+  background: var(--t-mark-fill);
+}
+
+.pathDoor > span {
+  text-decoration: underline;
+  text-decoration-color: var(--t-line-2);
+  text-underline-offset: 3px;
+}
+
+.pathDoorGlyph {
+  flex: none;
+  align-self: center;
+}
+
+/* ---------- the turn's progress block (2026-08-26) ---------- */
+
+
+
+
+.flow {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  align-self: stretch;
+}
+
+/* The summary, in outcomes. Quiet, one line, and the same face the answer
+ * uses so it reads as a sentence rather than as a label. */
+/* ONE LINE BOX, ALWAYS, WHATEVER THE SENTENCE SAYS.
+ *
+ * Codex critic X measured what the alternative costs: a realistic read event
+ * added one clause, the summary went from 20.3px to 40.5px, and every row
+ * under it plus the whole agents card moved 20 to 21 pixels, which is three
+ * times an element's own entrance travel. The summary is the only part of this
+ * block whose text is REWRITTEN on every event, so it is the only part that
+ * could ever change size, and the block now grows at its bottom edge and
+ * nowhere else.
+ *
+ * THE WHOLE SENTENCE IS STILL HIS. Clipped here, it rides on the row's own
+ * hover, and a settled turn's fold is the same line with the same tooltip. */
+.flowSummary {
+  font-size: var(--type-prose);
+  line-height: 1.5;
+  color: var(--t-mute);
+  min-width: 0;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* Settled, the summary IS the disclosure: the whole line is the press, with
+ * the caret trailing it. A finished conversation reads as prose and the
+ * machinery is one small mark away. */
+.flowFold {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  align-self: stretch;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.flowFold:hover .flowSummary {
+  color: var(--t-text-2);
+}
+
+.flowFoldCaret {
+  flex: none;
+  font-size: var(--type-tag);
+  line-height: 1;
+  color: var(--t-accent-2);
+}
+
+/* THE RULE IS THE COLUMN'S OWN LEFT BORDER, drawn once. A per row line would
+ * have to be measured against the row above it, and any row whose height
+ * changed would move the line under its neighbours. This cannot: the rule is
+ * one edge and the rows hang off it. */
+.flowRail {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  /* THE RAIL'S OWN INDENT, NAMED ONCE. The agents card has to add it back
+   * before it halves its overhang, because the card is centred on the READING
+   * COLUMN and the rail is inset from it by exactly this much. Written as a
+   * token so the padding, the border and the card's arithmetic can never
+   * drift apart. */
+  --flow-rail-indent: 16px;
+  padding-left: 15px;
+  /* --t-line-2 AND NOT --t-line, measured: on ink's ground the quieter rule
+   * disappears entirely at one pixel, and a timeline with no rule is a list.
+   * On paper both read, so the stronger one is the pair that works in both. */
+  border-left: 1px solid var(--t-line-2);
+}
+
+/* One step: the glyph in its own gutter, the sentence beside it. The row is a
+ * button where it is a door onto a file or a page, and identical either way,
+ * because whether a row can be opened is not something a reader should have to
+ * see before they read it. */
+.flowStep {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: var(--type-prose);
+  line-height: 1.5;
+  color: var(--t-mute);
+  text-align: left;
+  /* THE ENTRANCE, AND IT IS ONLY AN ENTRANCE (the brief: "steps arrive with a
+   * fade and a slight rise of about 160 ms, never a jump; nothing above
+   * reflows"). The row fades in and rises seven pixels into its own final
+   * place, so nothing already on screen moves at all. */
+  animation: chatFlowIn var(--dur-hover) var(--ease) both;
+}
+
+.flowStepDoor {
+  cursor: pointer;
+}
+
+.flowStepDoor:hover {
+  color: var(--t-text-2);
+}
+
+.flowStepText {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.flowGlyph {
+  flex: none;
+  margin-top: 3px;
+  color: var(--t-mute-2);
+}
+
+@keyframes chatFlowIn {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* The fact stays and the motion goes: the row still arrives, it just does
+   * not travel to get there. */
+  .flowStep,
+  .flowAgents {
+    animation: chatFlowFade var(--dur-hover) var(--ease) both;
+  }
+}
+
+@keyframes chatFlowFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ---------- the agents card ---------- */
+
+.flowAgents {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px 12px 13px;
+  border-radius: var(--radius-card);
+  background: var(--t-surface);
+  box-shadow: inset 0 0 0 1px var(--t-line);
+  animation: chatFlowIn var(--dur-hover) var(--ease) both;
+}
+
+.flowAgentsHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* One line for the same reason: the count is rewritten every time a worker
+ * starts, and a card that grew a line would move its own tiles. */
+.flowAgentsCount {
+  font-size: var(--type-prose);
+  line-height: 1.5;
+  color: var(--t-text-2);
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* THREE ACROSS AT 1280, TWO AT 1040, ONE BELOW, which is the brief's own
+ * ladder. The columns are equal so a tile's own words can never widen it and
+ * push its neighbours around while a chip changes. */
+.flowAgentGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  min-width: 0;
+}
+
+@media (min-width: 1040px) {
+  .flowAgentGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+
+
+@media (min-width: 1280px) {
+  .flowAgents {
+    width: var(--flow-card-wide);
+  }
+
+  /* CENTRED ON THE DETACHED COLUMN ONLY. The embedded pane has no column
+   * (it runs full width like the terminal), so there the card stands at the
+   * rail where the rows start, at Cowork's width. */
+  .dConversation .flowAgents {
+    margin-left: calc(
+      (100% + var(--flow-rail-indent) - var(--flow-card-wide)) / 2
+      - var(--flow-rail-indent)
+    );
+  }
+
+  .flowAgentGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.flowAgent {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  padding: 9px 10px 10px;
+  border-radius: var(--radius-field);
+  background: var(--t-bg);
+  box-shadow: inset 0 0 0 1px var(--t-line);
+}
+
+.flowAgentTop {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* HOLLOW WHILE IT STARTS, FILLED WHEN IT IS DONE, which is the reference's own
+ * pair and the only difference between the two states. */
+.flowAgentDot {
+  flex: none;
+  margin-top: 5px;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-round);
+  box-shadow: inset 0 0 0 1.5px var(--t-ring);
+}
+
+.flowAgent[data-flow-agent-state='done'] .flowAgentDot {
+  background: var(--t-text-2);
+  box-shadow: none;
+}
+
+.flowAgentTask {
+  min-width: 0;
+  font-size: var(--type-body-lg);
+  line-height: 1.4;
+  color: var(--t-text-2);
+  /* TWO LINES, ALWAYS TWO LINES. Three tiles across a reading column are
+   * narrow, and one clipped line turned every worker into `Analyze voic...`.
+   * The box is two line boxes tall whatever the name is, so a short name and a
+   * long one make the same tile and a chip changing its word underneath moves
+   * nothing. */
+  display: block;
+  min-height: calc(2 * 1.4em);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* THE CHIP CHANGES ITS WORD AND NOTHING ELSE. It sits at the start of its own
+ * row, so a longer word grows to the right into space the tile already has
+ * rather than moving the tile or its neighbours. */
+.flowAgentChip {
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 2px 8px 3px;
+  border-radius: var(--radius-pill);
+  background: var(--t-panel);
+  font-size: var(--type-small-lg);
+  line-height: 1.4;
+  color: var(--t-mute);
+  white-space: normal;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* ---------- the live foot ---------- */
+
+/* ONE ROW FOR EVERY STATE A LIVE TURN CAN BE IN, the receipt included. It
+ * stands under his message in the frame the send is taken, which is the first
+ * line of his acceptance list, and it goes on saying what the turn is doing
+ * until the turn ends. */
+.flowFoot {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  align-self: stretch;
+  min-width: 0;
+  font-size: var(--type-prose);
+  line-height: 1.5;
+  color: var(--t-mute);
+  
+
+}
+
+.flowDoing {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* The separator between the activity and the clock: the same middle dot the
+ * reference sets, and not a dash. */
+.flowDot {
+  flex: none;
+  width: 3px;
+  height: 3px;
+  border-radius: var(--radius-round);
+  background: var(--t-line-2);
+}
+
+.flowElapsed {
+  flex: none;
+  color: var(--t-mute-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* DMUX'S OWN CLAY RING, the one the model door turns while a pick is in
+ * flight. It is the app's single spelling of "this is happening and it is
+ * ours", so the chat borrows it rather than inventing a second one. */
+.flowSpinner {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border-radius: var(--radius-round);
+  border: 1.5px solid var(--t-line-2);
+  border-top-color: var(--clay);
+  animation: chatFlowSpin 0.7s linear infinite;
+}
+
+@keyframes chatFlowSpin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Slower, never still: the turn IS the fact this row states. */
+  .flowSpinner { animation-duration: 1.6s; }
+}
+
+/* ---------- the account panel's wait ---------- */
+
+
+
+.wait {
+  display: block;
+  margin-top: 8px;
+  height: 5px;
+  border-radius: var(--radius-count);
+  background: var(--t-badge);
+  overflow: hidden;
+}
+
+.waitFill {
+  display: block;
+  width: 34%;
+  height: 100%;
+  border-radius: var(--radius-count);
+  background: var(--clay);
+  animation: chatWaitSweep 1.4s var(--ease) infinite;
+}
+
+/* Left to right and back, never a wrap around jump: a segment that teleported
+ * to the left edge every cycle reads as a stutter rather than as waiting. */
+@keyframes chatWaitSweep {
+  0% { transform: translateX(0); }
+  50% { transform: translateX(195%); }
+  100% { transform: translateX(0); }
+}
+
+
+
+.flowRailCapped {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 34px);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 34px);
+}
+
+
+
+.heartbeat {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+
+.heartbeatDot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-round);
+  background: var(--t-accent-2);
+  animation: heartbeatBreath 2.4s ease-in-out infinite;
+}
+
+@keyframes heartbeatBreath {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.45;
+    transform: scale(0.72);
+  }
+}
+
+/* REDUCED MOTION KEEPS THE FACT AND DROPS THE MOTION: the dot stands at full
+ * opacity, and that the mark is drawn at all is still the reading. */
+@media (prefers-reduced-motion: reduce) {
+  .heartbeatDot {
+    animation: none;
+  }
+}

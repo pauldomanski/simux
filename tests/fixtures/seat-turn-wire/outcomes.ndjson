@@ -1,0 +1,4 @@
+{"kind":"exited","code":0}
+{"kind":"stopped"}
+{"kind":"timedOut","afterMs":1800000}
+{"kind":"unreachable","detail":"The seat could not be reached."}

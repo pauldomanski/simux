@@ -1,0 +1,74 @@
+
+
+
+.warning {
+  --accounts-red: var(--c-cell-red);
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  background: var(--t-surface);
+  border-bottom: 1px solid var(--t-line);
+  border-left: 2px solid var(--accounts-red);
+  border-radius: 0;
+  color: var(--accounts-red);
+}
+
+:root[data-register='paper'] .warning {
+  --accounts-red: var(--t-tone-red);
+}
+
+/* The line's press and the cross share one reset; each takes the rows' own hover tint over the line's ground. */
+.press,
+.clear {
+  appearance: none;
+  margin: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  color: var(--accounts-red);
+  font: inherit;
+  cursor: pointer;
+}
+
+.press {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 8px 10px;
+  text-align: left;
+}
+
+/* The cross stands at the line's own height (the press's 36 px) and draws in the line's own colour. */
+.clear {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 36px;
+  padding: 0;
+}
+
+.press:hover,
+.clear:hover {
+  background-image: linear-gradient(var(--t-row-hover), var(--t-row-hover));
+}
+
+/* The app's one focus ring (base.css, tests/focusRing.test.ts), moved inside: the surface host clips what stands outside
+ * its edge, as the rail's own rows do. */
+.press:focus-visible,
+.clear:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-inset);
+}
+
+ 
+.said {
+  min-width: 0;
+  font-size: var(--type-body);
+  line-height: 20px;
+  color: var(--accounts-red);
+}

@@ -1,0 +1,44 @@
+/* THE SAFE VIEW KEY AND WHAT THE VIEW BLURS (lib/safeView, ask 6d6f2d, 28 Oct 2026).
+ *
+ * The key wears the quiet capsule's door (EstateCluster.module.css `.quietDoor`); this sheet adds only its pressed state
+ * and its badge word, in tokens the bar already uses: no new colour, nothing that moves. */
+
+/* Pressed while the view is on: the text tone and the open door's hover ground, as an open door of the capsule wears. */
+.key[aria-pressed='true'] {
+  color: var(--t-text);
+}
+
+.key[aria-pressed='true']::after {
+  background: var(--t-hover);
+}
+
+.mark {
+  flex: none;
+}
+
+/* The badge: the bar's small type, one line, in the text tone. */
+.badge {
+  font-size: var(--type-small);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: var(--track-chip);
+  white-space: nowrap;
+  color: var(--t-text);
+}
+
+/* THE USAGE FIGURES, BLURRED WHILE THE VIEW IS ON. Each usage reading carries `data-safe-usage` (the bottom bar's
+ * windows, the top bar's room count, the accounts tray's chips, the usage page), and while the root carries
+ * `data-safe-view` everything inside it but its label word is blurred past reading. The figures stay where they stand,
+ * so nothing moves when the view turns on or off, and a press still reaches the door underneath. Plain `filter`, which
+ * every WebKit draws. */
+:global(:root[data-safe-view]) [data-safe-usage] > :not([data-hair-label]):not([data-safe-usage-keep]) {
+  filter: blur(5px);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* A meter's fill says the figure by its length, and a two point line can stand sharp under a blur on some WebKit, so
+ * while the view is on every usage meter draws its empty track alone. */
+:global(:root[data-safe-view]) [data-safe-usage] [data-hair-fill] {
+  visibility: hidden;
+}

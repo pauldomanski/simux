@@ -1,0 +1,781 @@
+/* The estate rail: 296px of named, faced seats grouped by client.
+ *
+ * The width itself belongs to the shell's middle grid; the rail only has to
+ * survive it, which is why every scrolling region carries min-height:0.
+ */
+
+.rail {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  border-right: 1px solid var(--t-line);
+  /* Longhands only. A register-dependent `background` shorthand would reset
+   * background-image to none on the next render and take the ruled grid, and
+   * every logo tile downstream, with it. */
+  background-color: var(--t-side);
+  background-image: var(--t-grid);
+  background-size: 32px 32px;
+}
+
+
+
+.header {
+  padding: 13px 12px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  background-color: var(--t-band);
+  border-bottom: 1px solid var(--t-line);
+}
+
+.eyebrowRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--type-caption-lg);
+  font-weight: 600;
+  letter-spacing: var(--track-caps-xl);
+  color: var(--t-accent-2);
+}
+
+.count {
+  font-family: var(--font-mono);
+  font-size: var(--type-caption-lg);
+  letter-spacing: var(--track-eyebrow-lg);
+  color: var(--t-mute);
+  white-space: nowrap;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  background-color: var(--t-surface);
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-row);
+}
+
+/* The search box is the field: its frame takes the ring while the frameless
+ * input inside it has focus, and that input draws no ring of its own
+ * (tests/focusRing.test.ts lists it). */
+.search:focus-within {
+  border-color: var(--t-focus);
+}
+
+.input:focus {
+  outline: none;
+}
+
+.chevron {
+  font-family: var(--font-mono);
+  font-size: var(--type-small);
+  color: var(--t-mute);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: var(--t-text);
+  font-size: var(--type-body-lg);
+}
+
+/* The UA placeholder grey fails the 4.5:1 floor on the INK surface at 12.5px. */
+.input::placeholder {
+  color: var(--t-mute);
+}
+
+
+
+.list {
+  flex: 1;
+  min-height: 0;
+  /* The list's foot fades over its last 22 points, so no row is cut through its words where it meets her space. */
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 22px), transparent 100%);
+  mask-image: linear-gradient(180deg, #000 calc(100% - 22px), transparent 100%);
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 9px 9px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.empty {
+  padding: 14px 10px;
+  font-family: var(--font-mono);
+  font-size: var(--type-small);
+  line-height: 1.7;
+  color: var(--t-mute-2);
+  /* A long query must wrap inside the rail rather than widen it. */
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* THE ARCHIVE DRAWER.
+ *
+ * It sits between the scrolling project list and the footer, so it is pinned to
+ * the foot of the rail and never scrolls away with the modules above it: the
+ * whole point of putting a project away is that the operator stops passing it,
+ * and a drawer that had to be scrolled to would be one more thing in the line.
+ *
+ * `flex: none` on the row and a bounded, scrolling body: an operator with
+ * fifteen archived records gets a drawer that takes at most 45% of the rail and
+ * scrolls inside itself, rather than one that pushes the working modules off
+ * the top of their own list. */
+.drawer {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 45%;
+}
+
+.drawer[data-archive-open='true'] {
+  background-color: var(--t-band);
+  border-top: 1px solid var(--t-line);
+}
+
+
+
+.foot {
+  flex: none;
+  position: relative;
+  padding: 12px 0 12px 12px;
+  border-top: 1px solid var(--t-line);
+}
+
+.three {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 270px;
+  height: 28px;
+}
+
+.footButton {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1px var(--t-line-2);
+  color: var(--t-mute);
+  font-family: inherit;
+  font-size: var(--type-small-lg);
+  font-weight: 400;
+  line-height: 28px;
+  letter-spacing: -0.003em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease);
+}
+
+div.footButton {
+  cursor: default;
+}
+
+.footGlyph {
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--t-mute-2);
+  transition: color var(--dur-hover) var(--ease);
+}
+
+.footButton:hover {
+  background-color: var(--t-hover);
+  color: var(--t-text);
+}
+
+.footButton:hover .footGlyph {
+  color: var(--t-text-2);
+}
+
+.footButton:active {
+  background-color: var(--t-foot-down);
+  color: var(--t-text);
+}
+
+.footButton:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-inset);
+}
+
+.footButton[aria-expanded='true'] {
+  color: var(--t-text);
+}
+
+.footButton[aria-expanded='true'] .footGlyph {
+  color: var(--t-text-2);
+}
+
+/* The same pair as `.list` above, and for the same reason: this is the second
+ * place in the rail a module is drawn, so it is the second place one could have
+ * turned the rail sideways. */
+.drawerList {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  animation: dmuxExpand var(--dur-layout) var(--ease);
+}
+
+.drawerGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.drawerGroupHead {
+  display: flex;
+  justify-content: space-between;
+  padding: 3px 4px 0;
+  color: var(--t-mute-2);
+  font-family: var(--font-mono);
+  font-size: var(--type-caption-sm);
+  font-weight: 600;
+  letter-spacing: var(--track-eyebrow);
+}
+
+.archivedSeat {
+  padding: 7px;
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-row);
+  background: var(--t-surface);
+}
+
+.archivedSeatOrigin {
+  display: block;
+  padding: 0 5px 5px;
+  color: var(--t-mute-2);
+  font-family: var(--font-mono);
+  font-size: var(--type-caption-sm);
+  letter-spacing: var(--track-label);
+  white-space: normal;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.footer {
+  padding: 10px 12px;
+  border-top: 1px solid var(--t-line);
+  display: flex;
+  gap: 8px;
+}
+
+.addBtn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-row);
+  background-color: var(--t-surface);
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  font-weight: 600;
+  letter-spacing: var(--track-caps);
+  color: var(--t-text-2);
+  transition: border-color var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease);
+}
+
+.addBtn:hover {
+  border-color: var(--clay);
+  color: var(--t-text);
+}
+
+/* LOCAL COPY OF THE ESTATE'S dmuxExpand (base.css carries the originals).
+ * CSS modules hash animation names per file, so a reference to keyframes
+ * declared in another file points at nothing in the built sheet: this exact
+ * animation was DEAD in every shipped build until 2026-08-22, when the dist
+ * grep showed twelve of fourteen module animation references hashed away
+ * from their keyframes. tests/animationScope.test.ts now holds the law:
+ * a module owns the keyframes it animates. */
+
+/* THE LEFT SIDE IS STILL (left side option A; PLAN.md section 7 point 6): under the rail's `data-rail-still` nothing in
+ * this sheet animates, the drawer's arrival included. Taking the attribute away brings it back. */
+.rail[data-rail-still] .drawerList {
+  animation: none;
+}
+
+@keyframes dmuxExpand {
+  from {
+    opacity: 0;
+    transform: translateY(-7px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* THE LIVE REGION'S BOX. Off screen and never `display: none`: a hidden
+ * element is removed from the accessibility tree and its announcements never
+ * happen, which is the classic way a live region ships dead. One pixel,
+ * clipped, out of the flow, so the rail's layout does not know it is there. */
+.announce {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* THE OUTAGE LINE. Drawn in the header's own count voice, on the header's own
+ * ground, at `--t-mute` and 9.5px: the same pair `.count` already ships and
+ * `tests/tokens.contrast.test.ts` already measures, so a sentence that only
+ * appears when something is wrong cannot introduce an unmeasured contrast pair
+ * at the moment it matters most. It is a statement of fact and not an alarm,
+ * so it takes no colour of its own: the alarm is the flash that is missing. */
+.outage {
+  font-family: var(--font-mono);
+  font-size: var(--type-caption-lg);
+  letter-spacing: var(--track-notice);
+  line-height: 1.5;
+  color: var(--t-mute);
+  padding: 4px 10px 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+
+
+
+:root[data-look='studio'][data-register='paper'] .rail {
+  border-right-color: var(--t-line);
+}
+
+:root[data-look='studio'][data-register='ink'] .rail {
+  background-image: none;
+  background-color: var(--t-side);
+  background-size: auto;
+  border-right-color: var(--t-line);
+}
+
+:root[data-look='studio'][data-register='ink'] .eyebrow {
+  color: var(--clay);
+}
+
+:root[data-look='studio'][data-register] .search {
+  background-color: var(--studio-field-fill);
+  box-shadow: var(--studio-field-lift);
+}
+
+/* The edge at the base rule's own weight, so the field's focus frame still wins. */
+:where(:root[data-look='studio'][data-register]) .search {
+  border-color: var(--studio-field-edge);
+}
+
+
+
+:root[data-look='studio'][data-register='ink'] .rail {
+  --pj-rule: var(--theme-project-line);
+  --need-text: var(--t-tone-yellow);
+  --cm-fg: var(--theme-project-fg);
+  --cm-solid: var(--theme-project-solid);
+  --face-lit-glow: drop-shadow(0 0 2.5px rgba(248, 243, 236, 0.32));
+  --ask-halo: 0 0 0 3px rgba(212, 167, 46, 0.18);
+}
+
+:root[data-look='studio'][data-register='paper'] .rail {
+  --pj-rule: var(--theme-project-line);
+  --need-text: var(--t-tone-yellow);
+  --cm-fg: var(--theme-project-fg);
+  --cm-solid: var(--theme-project-solid);
+  --face-lit-glow: none;
+  --ask-halo: 0 0 0 3px rgba(143, 106, 20, 0.16);
+}
+
+.total {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--t-mute-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.searchGlyph {
+  color: var(--t-mute);
+}
+
+:root[data-look='studio'][data-register] .header {
+  padding: 12px 12px 8px;
+  gap: 0;
+  background-color: transparent;
+  border-bottom: 0;
+}
+
+:root[data-look='studio'][data-register] .eyebrowRow {
+  margin: 0 4px 8px;
+}
+
+:root[data-look='studio'][data-register] .eyebrow {
+  font-size: var(--type-caption-lg);
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: var(--track-spaced);
+  color: var(--t-mute-2);
+}
+
+:root[data-look='studio'][data-register] .eyebrowMark {
+  color: var(--studio-eyebrow);
+}
+
+:root[data-look='studio'][data-register] .search {
+  height: 30px;
+  gap: 9px;
+  padding: 0 8px 0 11px;
+  border-radius: var(--radius-field);
+  border-width: var(--hair);
+}
+
+:root[data-look='studio'][data-register] .input {
+  font-size: var(--type-body-lg);
+}
+
+:root[data-look='studio'][data-register] .list {
+  padding: 2px 6px 14px;
+  gap: 0;
+}
+
+/* Between two projects: a little more room and one quiet hairline. Two one lane projects in a row are one quiet run
+ * of rows with no rule between them, as the passed rail draws its single rows. */
+/* WHERE NEEDS YOU STOOD (left side option A): an empty named slot, first in the list, with no box while it is empty, so
+ * the list's gap and the first project's place do not move. */
+.topSlot:empty {
+  display: none;
+}
+
+/* NEEDS YOU ON TOP: the head, the rows that need him with their gold words, and one hairline under the group. NeedsYou.tsx
+ * is not mounted on the rail now (option A); it stays in the tree, and these rules with it, for a later round. */
+.needs {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 6px;
+  margin-bottom: 2px;
+  border-bottom: var(--hair) solid var(--t-line-2);
+}
+
+.needs + [data-project-hold] {
+  margin-top: 5px;
+}
+
+.needsHead {
+  min-height: 22px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 10px 0 6px;
+}
+
+.needsLabel {
+  font-family: var(--font-mono);
+  font-size: var(--type-caption-lg);
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: var(--track-spaced);
+  text-transform: uppercase;
+  color: var(--need-text, var(--t-tone-yellow));
+}
+
+.needsLabel b {
+  margin-left: 4px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.needsOrder {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: var(--type-caption);
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: var(--track-eyebrow-lg);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+}
+
+.needsClear .lastCol {
+  color: var(--t-mute);
+}
+
+.needsClearWords {
+  font-size: var(--type-body-lg);
+  line-height: 1;
+  color: var(--t-mute);
+}
+
+.needsRow {
+  min-height: 22px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  padding: 0 10px 0 6px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.needsRow:hover {
+  background-color: var(--t-hover);
+}
+
+.needsRow > :first-child {
+  margin-right: 4px;
+}
+
+.needsName {
+  /* THE NAME MAY SHRINK, on one line, to three dots, so a long locked name cannot push the words off the row. */
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: var(--type-title);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.003em;
+  color: var(--t-text);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.needsWords {
+  flex: 1;
+  min-width: 0;
+  text-align: right;
+  font-size: var(--type-small-lg);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: var(--track-title);
+  color: var(--need-text, var(--t-tone-yellow));
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.needsDot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin: 0 6px 0 4px;
+  border-radius: var(--radius-round);
+  background-color: var(--ask-dot);
+  box-shadow: var(--ask-halo);
+}
+
+/* THE LAST LINES: New project, then the lanes the list does not draw, each one slim quiet line. */
+.lastRow {
+  height: 22px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  /* 11 px at the end, so the fold stands on the lane rows' dot column as 1b draws it. */
+  padding: 0 11px 0 6px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.lastRow:hover {
+  background-color: var(--t-hover);
+}
+
+.lastCol {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  color: var(--t-mute-2);
+}
+
+/* THE NEEDS YOU MARK IS GOLD (slim line 2 and chat frame 1b both draw it #d4a72e on Ink). It wears .lastCol for its
+ * place and this for its colour, at equal weight, so this rule stands AFTER .lastCol: above it, the column's quiet
+ * grey won and the mark painted #958c7d (the judgements of 10 Oct 2026). tests/fullLookRail.test.tsx holds the order. */
+.needsGlyph {
+  color: var(--ask-dot);
+}
+
+.lastName {
+  font-size: var(--type-body-lg);
+  font-weight: 400;
+  line-height: 1;
+  color: var(--t-mute);
+  white-space: nowrap;
+}
+
+.hiddenLine {
+  margin-top: 4px;
+}
+
+.lastFold {
+  flex: none;
+  display: grid;
+  place-items: center;
+  margin-left: 9px;
+  color: var(--t-mute-2);
+  transform: rotate(-90deg);
+  transition: transform var(--dur-layout) var(--ease);
+}
+
+.lastFoldOpen {
+  transform: none;
+}
+
+.hiddenList {
+  display: flex;
+  flex-direction: column;
+  padding-top: 2px;
+}
+
+
+
+.pinned {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+:root[data-look='studio'][data-register] .pinned {
+  gap: 0;
+  margin-bottom: 9px;
+  padding-bottom: 7px;
+  border-bottom: var(--hair) solid var(--pj-rule);
+}
+
+/* The group's head reads the subhead role of the eyebrow set (tokens.css): a section head inside the list. */
+.pinnedHead {
+  padding: 3px 6px 4px;
+  color: var(--t-mute-2);
+  font-family: var(--eyebrow-subhead-face);
+  font-size: var(--eyebrow-subhead-size);
+  font-weight: var(--eyebrow-subhead-weight);
+  line-height: 1;
+  letter-spacing: var(--eyebrow-subhead-track);
+  text-transform: uppercase;
+}
+
+
+
+
+
+
+:root[data-look='studio'][data-register] .list > [data-rail-entry] + [data-rail-entry],
+:root[data-look='studio'][data-register] [data-folder-body] > [data-project-hold] + [data-project-hold] {
+  margin-top: 4px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+:root[data-look='studio'][data-register] .list > [data-project-hold][data-single-run] + [data-project-hold][data-single-run],
+:root[data-look='studio'][data-register] [data-folder-body] > [data-project-hold][data-single-run] + [data-project-hold][data-single-run] {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+
+
+.inboxRow {
+  flex: none;
+  padding: 0 6px 2px;
+}
+
+.inboxKey {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 30px;
+  padding: 3px 12px 3px 5px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background-color: transparent;
+  color: var(--t-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-hover) var(--ease);
+}
+
+.inboxKey:hover,
+.inboxKey[aria-pressed='true'] {
+  background-color: var(--t-hover);
+}
+
+.inboxKey:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-inset);
+}
+
+.inboxGlyph {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  color: var(--t-text-2);
+}
+
+.inboxWord {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--type-prose);
+  font-weight: 650;
+  line-height: 18px;
+  letter-spacing: var(--track-title);
+  color: var(--t-text);
+}
+
+.inboxCount {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--type-body);
+  font-weight: 600;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  color: var(--t-text);
+}

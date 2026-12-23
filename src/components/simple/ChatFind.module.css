@@ -1,0 +1,132 @@
+
+
+.bar {
+  position: absolute;
+  top: 10px;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: min(520px, calc(100% - 32px));
+  height: 36px;
+  margin: 0 auto;
+  padding: 0 5px 0 11px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-control);
+  background: var(--t-surface);
+  box-shadow: 0 6px 18px rgba(21, 18, 16, 0.3);
+  color: var(--t-text);
+  animation: findIn var(--dur-hover) var(--ease) both;
+}
+
+@keyframes findIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    animation: none;
+  }
+}
+
+.glyph {
+  display: inline-flex;
+  flex: none;
+  color: var(--t-mute);
+}
+
+.field {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  margin: 0 0 0 6px;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--t-text);
+  font: inherit;
+  font-size: var(--type-title);
+}
+
+/* THE FOCUSED EDGE IS THE BAR'S, as the rail search keeps it (EstateRail .search:focus-within, tests/focusRing.test.ts):
+ * the field itself draws no ring inside the bar, and the bar's own frame takes the focus colour, the register's clay,
+ * while the keyboard is in it. */
+.field:focus {
+  outline: none;
+}
+
+.bar:focus-within {
+  border-color: var(--t-focus);
+}
+
+.field::placeholder {
+  color: var(--t-mute-2);
+}
+
+.count {
+  flex: none;
+  padding: 0 6px;
+  color: var(--t-mute);
+  font: 500 var(--type-label) / 16px var(--font-mono);
+  letter-spacing: var(--track-label);
+  white-space: nowrap;
+}
+
+.key {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--t-mute);
+  cursor: pointer;
+}
+
+.key:hover:not(:disabled) {
+  color: var(--clay);
+}
+
+.key:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-inset);
+}
+
+.key:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* THE MARKS, painted over the words themselves (lib/chatFind, the CSS Custom Highlight API): every match in the look's
+ * own clay, faint, and the one he is on in full clay. */
+::highlight(simux-chat-find) {
+  background-color: color-mix(in srgb, var(--clay) 26%, transparent);
+}
+
+::highlight(simux-chat-find-now) {
+  background-color: var(--clay);
+  color: var(--t-surface);
+}
+
+/* AN ENGINE WITHOUT HIGHLIGHTS (WebKit before Safari 17.2) marks the message instead: the one he is on is ringed. */
+@supports not selector(::highlight(a)) {
+  :global([data-chat-find-now]) {
+    border-radius: 6px;
+    box-shadow: 0 0 0 2px var(--clay);
+  }
+}

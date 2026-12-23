@@ -1,0 +1,259 @@
+/* The sample project (SampleProject.tsx): a band, the project's lanes and one lane's chat, in the design system's own
+ * tokens, so it sits in the app's register (Ink by default, Paper when chosen). The chat's turns are the chat's own
+ * classes (chat/ProjectChat.module.css); only the frame around them is drawn here. Nothing is cut: every name and
+ * line wraps by whole words. */
+
+.window {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  background: var(--t-bg);
+  color: var(--t-text);
+  z-index: 60;
+}
+
+/* ---------- the band ---------- */
+
+.band {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 46px;
+  padding: 6px 14px 6px calc(14px + var(--mac-buttons-end, 0px));
+  background: var(--t-panel);
+  border-bottom: 1px solid var(--t-line);
+}
+
+:root[data-fullscreen] .band {
+  padding-left: 14px;
+}
+
+.bandMark {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--type-caption);
+  font-weight: 600;
+  letter-spacing: var(--track-eyebrow-lg);
+  color: var(--t-mute-2);
+  user-select: none;
+}
+
+.bandWords {
+  margin: 0;
+  min-width: 0;
+  font-size: var(--type-body);
+  line-height: 1.4;
+  color: var(--t-text-2);
+  overflow-wrap: break-word;
+}
+
+.bandSpace {
+  flex: 1;
+  align-self: stretch;
+}
+
+/* ---------- the body: lanes, then the chat ---------- */
+
+.body {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  min-height: 0;
+}
+
+.rail {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 10px;
+  background: var(--t-panel);
+  border-right: 1px solid var(--t-line);
+}
+
+.project {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px;
+}
+
+.projectMark {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-button);
+}
+
+.projectName {
+  font-size: var(--type-body);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--t-text);
+  overflow-wrap: break-word;
+}
+
+.lanes {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lane {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: var(--radius-row);
+  background: transparent;
+  color: var(--t-text-2);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-hover) var(--ease);
+}
+
+.lane:hover {
+  background: var(--t-row-hover);
+}
+
+.laneOn,
+.laneOn:hover {
+  background: var(--t-active);
+  color: var(--t-text);
+}
+
+.laneGlyph {
+  flex: none;
+  margin-top: 1px;
+}
+
+.laneWords {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.laneName {
+  font-size: var(--type-body);
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: break-word;
+}
+
+.laneTitle {
+  font-size: var(--type-small);
+  line-height: 1.4;
+  color: var(--t-mute);
+  overflow-wrap: break-word;
+}
+
+/* ---------- the chat ---------- */
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.chatHead {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 14px 28px;
+  border-bottom: 1px solid var(--t-line);
+}
+
+.chatName {
+  font-size: var(--type-prose);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--t-text);
+}
+
+.chatTitle {
+  font-size: var(--type-small);
+  line-height: 1.4;
+  color: var(--t-mute);
+}
+
+.thread {
+  max-width: 920px;
+  width: 100%;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--type-small);
+  line-height: 1.5;
+  color: var(--t-mute);
+}
+
+.dot,
+.dotLive {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-round);
+  background: var(--t-mute-2);
+}
+
+.dotLive {
+  background: var(--t-accent-2);
+  animation: samplePulse 1.2s var(--ease) infinite;
+}
+
+@keyframes samplePulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+.composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  width: 100%;
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 12px 28px 20px;
+  box-sizing: border-box;
+}
+
+.box {
+  flex: 1;
+  min-width: 0;
+  resize: none;
+  padding: 10px 12px;
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-sheet);
+  background: var(--t-surface);
+  color: var(--t-text);
+  font: inherit;
+  font-size: var(--type-prose);
+  line-height: 1.5;
+}
+
+.box::placeholder {
+  color: var(--t-mute);
+}

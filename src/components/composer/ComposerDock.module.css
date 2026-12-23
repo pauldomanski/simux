@@ -1,0 +1,2674 @@
+/* The composer dock - the app's bottom band.
+ *
+ * Same ground as the status bar it replaces (--t-panel over --t-line), so the
+ * shell still reads as three bands. Everything numeric or stateful is mono at
+ * the bar sizes the app already uses; the draft itself is body type, because
+ * it is the operator's prose, not the estate's data.
+ */
+
+/* THE HELD BAND'S HEIGHT LIVES IN src/styles/tokens.css (design round 8).
+ *
+ * `--dock-strip-head`, `--dock-strip-row`, `--dock-air` and the `--dock-hold`
+ * they add up to are declared on the document root, beside this dock's own
+ * measured `--dock-band` and `--dock-rest`, and the whole reason is written
+ * out there. A declaration about the document belongs in the app's token
+ * sheet and not in the sheet that draws this dock's classes. The twelve
+ * properties this band derives from `--terminal-text-size` are below, on
+ * `.dock, .strip`, because those are module class names and a token sheet
+ * cannot name them. */
+
+
+
+.dock,
+.strip {
+  --dock-type: max(10px, calc(var(--terminal-text-size, 13px) * 0.77));
+  --dock-type-strong: max(11px, calc(var(--terminal-text-size, 13px) * 0.85));
+  --dock-type-title: max(12.5px, calc(var(--terminal-text-size, 13px) * 0.96));
+  --dock-chip-height: max(19px, calc(var(--dock-type) * 1.9));
+  --dock-compact-height: max(14px, calc(var(--dock-type) * 1.4));
+  --dock-name-belt: max(320px, calc(var(--dock-type) * 32));
+  --dock-meta-belt: max(108px, calc(var(--dock-type) * 10.8));
+  
+
+  --dock-elapsed-slot: max(66px, calc(var(--dock-type) * 6.6));
+  --dock-token-slot: max(90px, calc(var(--dock-type) * 9));
+  --dock-label-belt: max(62px, calc(var(--dock-type) * 7.2));
+  
+
+  --dock-meter: min(54px, calc(var(--terminal-text-size, 13px) * 3.1));
+
+  
+
+  --dock-chip-meter: calc(var(--dock-meter) * 0.7);
+}
+
+.dock {
+  /* THE HELD HEIGHT AND ITS PARTS ARE ON `:root` ABOVE, where the browser's
+   * status band reads them too. Nothing about the arithmetic changed when it
+   * moved; what changed is that there is now one declaration of it rather than
+   * one per band. */
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: var(--dock-hold);
+  background-color: var(--t-panel);
+  border-top: 1px solid var(--t-line);
+  
+
+  animation: dmuxFade var(--dur-layout) var(--ease);
+  /* THE MIRROR OF `.strip`'s TOP MARGIN, and the reason it is padding on the
+   * band rather than a margin on the box: the top gap is measured from this
+   * band's own top rule, so the bottom one has to be measured from this band's
+   * own bottom edge to be the same gap. On the no-seat dock, the one dock that
+   * draws this app's own draft box, the last element is that box rather than the
+   * strip, and this is the air under whichever of the two the dock ends with.
+   * The band stays flush and opaque to the window's bottom edge, so the cover
+   * law above is untouched, and the dock publishes its own measured height, so
+   * every card absorbs the 8px by the ordinary channel. */
+  padding-bottom: var(--dock-air);
+}
+
+/* AND A CEILING WHEREVER THERE IS NO DRAFT BOX. Native lanes draw exactly the
+ * two fixed strip rows inside the held band, with the same air above and below
+ * the box. Lists are absolute and the life banner is positioned above it, so
+ * neither can add to this height.
+ *
+ * NOT ON THE NO-SEAT DOCK, and the exception is the reason this is an attribute
+ * selector rather than a `height`. That dock still draws this app's own draft
+ * box, the draft still grows to `.input`'s cap, and a ceiling there would squeeze
+ * the strip rather than the message. `--dock-rest` exists to cancel exactly that
+ * growth for the cards, and it keeps doing so. */
+.dock[data-native-composer] {
+  max-height: var(--dock-hold);
+}
+
+
+
+.dock[data-native-composer] {
+  background: transparent;
+  border-top: 0;
+  padding: 0 12px 12px;
+}
+
+/* 2. AND `.strip` BECOMES THE CARD. 78% of the register's own surface over a
+ *    real blur, so the console's last lines carry underneath it and never
+ *    read through it. No width cap: the band tracks the pane it belongs to.
+ *
+ * 3. THE FRAME IS REGISTER-DEPENDENT, and this rule is INK's because ink is
+ *    the base register in tokens.css. The same line does not carry the same
+ *    weight on both grounds: on paper the clay edge is quiet, on ink it is the
+ *    loudest thing on the surface. So ink keeps the hue and gives up the
+ *    intensity - a clay-TINTED edge - and a hairline of clay light along the
+ *    top does the lifting instead.
+ *
+ *    THE INSET IS STATED ALONE, and that is not a style choice. `--t-group-shadow`
+ *    is `none` in ink; `box-shadow: none, inset 0 1px 0 …` is invalid CSS and
+ *    the browser drops the WHOLE property, which would take the top light with
+ *    it and leave ink with no lift at all. */
+.dock[data-native-composer] .strip {
+  width: 100%;
+  margin: 0;
+  border-radius: var(--radius-card);
+  background: color-mix(in oklab, var(--t-surface) 78%, transparent);
+  backdrop-filter: blur(14px) saturate(1.08);
+  -webkit-backdrop-filter: blur(14px) saturate(1.08);
+  border: 1px solid color-mix(in oklab, var(--clay) 34%, var(--t-line-2));
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--clay) 22%, transparent);
+}
+
+/* PAPER TAKES THE FULL CLAY EDGE and the group shadow the register already
+ * declares, which is the elevation every other card on this ground has.
+ * Both selectors, because the detached window grounds its register on
+ * `.registerScope` rather than on the document root. */
+:root[data-register='paper'] .dock[data-native-composer] .strip,
+.registerScope[data-register='paper'] .dock[data-native-composer] .strip {
+  border: 1px solid var(--clay);
+  box-shadow: var(--t-group-shadow);
+}
+
+/* A Finder drag over the dock. The clay ring the avatar tiles use, on the
+ * band's own inside edge. */
+.dropLit {
+  box-shadow: inset 0 0 0 2px var(--clay);
+}
+
+
+
+
+/* The 14px sides are the dock's one outer gutter, not a number chosen here.
+ * See `.inputRow`, which carries the decision and what the design says instead.
+ *
+ * THE TWO ROW BOX. It is a column so the 36px identity row and 34px lower row
+ * keep their own fixed boxes. Its air, border and row geometry close inside the
+ * held dock with no reserved third row underneath, and the air it takes above
+ * itself is the same `--dock-air` the band spends below it. */
+.strip {
+  /* THE WORKING BAND'S GROUND BELONGS TO THE BOX, NOT TO EACH ROW, and it moved
+   * here on 2026-08-20 with the hold above. The rows below the identity row used
+   * to paint --t-group-bg themselves, and the box painting it once is the same
+   * picture with one fewer place for the two to drift apart. It is stated on the
+   * box rather than on the rows so that a row arriving or leaving can never
+   * change the ground of the rows around it.
+   * EVERY COMPOSITE IS UNCHANGED, which is what keeps the contrast measurements
+   * on the rows below true: the rows are --t-group-bg over --t-surface here
+   * exactly as they were when each row painted its own, and the identity row
+   * paints the plain surface back over the top. */
+  background-color: var(--t-surface);
+  background-image: linear-gradient(var(--t-group-bg), var(--t-group-bg));
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-field);
+  overflow: hidden;
+  /* A POSITIONED BOX (the Hairline bar, 13 Oct 2026), and nothing else about the card changes: the light that runs
+   * round the band while a workflow of many agents runs is drawn inside this card and fills its nearest positioned
+   * parent. No offset is set, so the card stands exactly where it stood. */
+  position: relative;
+  /* The bottom of this gap is the band's own `padding-bottom`, not a margin
+   * here: see `--dock-air`. */
+  margin: var(--dock-air) 14px 0;
+  display: flex;
+  flex-direction: column;
+  /* IT CLOSES OFF AROUND ITS TWO ROWS AND NEVER STRETCHES PAST THEM. `0 1 auto`
+   * takes the grow away while retaining the shrink behavior of the strip. */
+  flex: 0 1 auto;
+  min-height: 0;
+}
+
+/* A lane that is gone, said once for the whole surface.
+ *
+ * A BORDER and never reduced opacity. Dimming the text is the obvious way to
+ * draw "dead" and it walks straight into audit:contrast - the strip's quietest
+ * strings already sit at 4.67:1 against a 4.5:1 floor, so any veil at all takes
+ * the gate with it. The dash carries the same meaning and costs no contrast,
+ * because it is not text.
+ *
+ * The colour does not change either. --t-line-2 is the border this box already
+ * has; a red frame around a strip whose every reading is a relayed fact would
+ * paint the estate's own numbers as an alarm. The alarm belongs on the composer,
+ * which is where the operator's action is refused. */
+.stripDead {
+  border-style: dashed;
+}
+
+.stripLine {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  /* Five pixels each side keeps the largest scaled chip inside the approved
+   * fixed row while retaining the existing 12px horizontal inset. */
+  padding: 5px 12px;
+  font-family: var(--font-mono);
+  font-size: var(--dock-type);
+  color: var(--t-mute);
+  
+
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.stripUpper {
+  min-height: var(--dock-strip-head);
+  /* The identity row is the one row above the working band, so it paints the
+   * box's plain surface back over the ground `.strip` now carries. */
+  background: var(--t-surface);
+  /* NEVER SHRINKS. Who this seat is does not give up rows to a band that has run
+   * out of hold; the two optional rows below do that. */
+  flex: none;
+  /* The design states this on row 1 only; row 2 gets none. */
+  letter-spacing: var(--track-chip);
+}
+
+/* The shared identity row follows the SEATS design. */
+.stripUpper { border-top: 1px solid var(--t-line); }
+.modelSpark { display: inline-flex; color: var(--t-tone-green); }
+.stripUpper [data-dock-door='account'],
+.stripUpper [data-chat-door='account'] {
+  border: 1px solid var(--t-accent-2);
+  border-radius: var(--radius-pill);
+  height: 24px;
+  margin: 0;
+  padding: 3px 8px;
+  color: var(--t-accent-2);
+}
+.stripUpper [data-dock-door='account'][data-account-unread],
+.stripUpper [data-chat-door='account'][data-account-unread] { border-style: dashed; }
+
+
+.dock .stripUpper,
+.strip[data-assistant-strip] .stripUpper {
+  gap: 14px;
+  padding: 5px 15px 5px 13px;
+}
+.dock .stripUpper > [data-dot],
+.strip[data-assistant-strip] .stripUpper > [data-dot] { margin-right: -5px; }
+.dock .stripUpper > .workspace,
+.strip[data-assistant-strip] .stripUpper > .workspace { margin-left: -5px; }
+.dock .stripUpper > .spacer,
+.strip[data-assistant-strip] .stripUpper > .spacer { margin-left: -14px; }
+.dock .stripUpper > [data-cli-controls] { display: none; }
+
+
+.dock .stripUpper > .readBlock,
+.strip[data-assistant-strip] .stripUpper > .readBlock { flex-shrink: 0; }
+/* AND IT CLOSES UP BEFORE IT GIVES ANYTHING UP. The ladder's first rungs after the job phrase are the two forms the
+ * stage's narrow rules draw at fixed widths (the dock-stage queries below and in HairlineBand.module.css): `close`
+ * (rung `air`) closes the gaps and shortens the hairlines, `bare` (rung `meters`) takes the hairlines off. Drawn by the
+ * row's own measure, they come whenever its parts outgrow it, at any width. */
+.dock .strip[data-band-fit] .stripUpper,
+.strip[data-assistant-strip][data-band-fit] .stripUpper { gap: 10px; padding: 5px 12px 5px 11px; }
+.dock .strip[data-band-fit] .stripUpper > [data-dot],
+.strip[data-assistant-strip][data-band-fit] .stripUpper > [data-dot] { margin-right: -3px; }
+.dock .strip[data-band-fit] .stripUpper > .workspace,
+.strip[data-assistant-strip][data-band-fit] .stripUpper > .workspace { margin-left: -3px; }
+.dock .strip[data-band-fit] .stripUpper > .spacer,
+.strip[data-assistant-strip][data-band-fit] .stripUpper > .spacer { margin-left: -10px; }
+.dock .strip[data-band-fit] [data-hair-meter],
+.strip[data-assistant-strip][data-band-fit] [data-hair-meter] { width: calc(var(--dock-meter) * 0.4); }
+.dock .strip[data-band-fit='bare'] [data-hair-meter],
+.strip[data-assistant-strip][data-band-fit='bare'] [data-hair-meter] { display: none; }
+/* A NOTICE KEEPS ITS WORDS WHOLE, AND THE BAR'S OWN INSET AFTER IT (round two's fold, 17 Oct 2026): its pills never
+ * give room to a crowded row, so "Your reply went through" is never cut to "Your reply went throug" with its text
+ * running into its edge at the bar's right end. The row's own give takes the room instead: since 27 Oct 2026 (ask
+ * 7dd1ea) that is the ladder's, which takes whole units off the one row until the pills fit beside what is left. */
+.dock .stripUpper > [data-notice-pills],
+.strip[data-assistant-strip] .stripUpper > [data-notice-pills] { flex-shrink: 0; }
+.familyIcon { display: inline-flex; flex: none; align-items: center; color: var(--t-accent-2); }
+.accountWord { min-width: 0; max-width: 32ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* THE PLAN BESIDE THE NAME (ask d12754): a quiet capsule in the bar's own mute ink, never a new colour. */
+.accountPlan { flex: none; margin-left: 6px; padding: 0 5px; border: 1px solid var(--t-line-2); border-radius: var(--radius-tag);
+  font-size: var(--type-inline-code); letter-spacing: var(--track-note); color: var(--t-mute); line-height: 1.35; }
+.stripUpper .winLabel { color: var(--t-mute); }
+/* THE SWITCHER'S CARET (ask 81cb53): the chip opens a card upward, so a quiet caret points there; it turns with the card. */
+.accountCaret { flex: none; display: inline-flex; margin-left: 6px; color: var(--t-mute);
+  transition: transform var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease); }
+.door:hover .accountCaret { color: var(--t-text-2); }
+.doorOpen .accountCaret { transform: rotate(180deg); color: var(--t-text-2); }
+/* THE PLAN AT THE BAR'S OWN SIZE (switcher polish 1): "orchard · Claude Ultra", the plan in the bar's second ink after
+ * a quiet dot, the same type as the account word, no capsule. The ident's own 5px gap spaces all three. */
+.accountSep { flex: none; color: var(--t-mute-2); }
+.accountPlanPlain { flex: none; white-space: nowrap; color: var(--t-text); }
+/* WHILE A PICK WAITS the chip says it whole (switcher polish 2): "orchard → Codex next, when Research pauses". */
+.accountArrow { flex: none; color: var(--t-mute); }
+.accountHeld { flex: 0 1 auto; min-width: 0; overflow-wrap: break-word; word-break: break-word;
+  color: var(--t-text); }
+/* THE MODEL WORD CHANGES IN PLACE (switcher polish 7): a new word rises in, so a switch is seen landing. */
+.wordSwap { display: inline-block; animation: wordSwapIn var(--dur-lane-stage-up) var(--ease) both; }
+@keyframes wordSwapIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: none; }
+}
+/* The waiting chip sits on the pressed wash, never a ring (the bar's own rule for this door, ask 6fc067), so the wait
+ * reads as one held thing with Cancel beside it. Four attributes, as BottomBarSoul's dress has. */
+[data-status-strip][data-bottom-bar-way] [data-account-dress='bar'][data-account-held] { background: var(--t-press-wash); }
+
+.stripLower {
+  min-height: var(--dock-strip-row);
+  
+
+  flex: none;
+  border-top: 1px solid var(--t-row-line);
+  /* NO GROUND OF ITS OWN. `.strip` carries the working band's ground across the
+   * whole box now; a second one here would paint the overlay twice and make
+   * every drawn row a tone darker than the space held for the ones that are
+   * not drawn. */
+  /* NO row-wide colour and NO row-wide tracking, because the design sets
+   * neither on this row: it takes the container's --t-mute like everything else
+   * and lets each item state its own letter-spacing. Both used to be set here,
+   * which quietly rendered every unnamed item on the row one tone quieter and
+   * 0.13em wider than the design draws it, and made two items re-tighten
+   * themselves back to 0.02em to undo it. */
+  letter-spacing: normal;
+}
+
+.workspace {
+  flex: none;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  letter-spacing: var(--track-eyebrow);
+  color: var(--t-text);
+}
+
+/* A divider between two items.
+ *
+ * A 1px RULE and never a `|` glyph. Typed as text in --t-line-2 that character
+ * measures 1.47:1 on ink and 2.21:1 on paper against the audit's 4.5:1 any-size
+ * floor: an unconditional exit 1, at every size. Drawn as a border it carries no
+ * text node at all, which is exactly what a divider is. */
+.rule {
+  flex: none;
+  width: 0;
+  height: 12px;
+  border-left: 1px solid var(--t-line-2);
+}
+
+/* The seat and the model, as the lane's own statusline named them.
+ *
+ * `inline-flex` with a gap because each now leads with a DRAWN glyph rather than
+ * the emoji character that used to sit inside the string. The gap is the space
+ * that used to be a literal ' ' in the template - the same 5px the read's own
+ * label/battery/percent row uses, so the strip has one interword rhythm. */
+.ident {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  color: var(--t-text-2);
+}
+
+/* THE SPEED CAPTION beside the model on the band, the page's own span: a 9px
+ * mono caption in the mute ink behind the model word, standing on the ident's
+ * own 5px gap. It is the codex row's service tier word, drawn only when the
+ * lane's row prints one.
+ *
+ * `.doorEffort` SHARED THIS RULE and is removed with it: effort is a spend and
+ * speed is a lane, they were never folded into one span, and the band stopped
+ * drawing the effort word at 7c33139c. See the note below. */
+.doorSpeed {
+  font-size: var(--eyebrow-group-size);
+  font-weight: var(--eyebrow-group-weight);
+  letter-spacing: var(--eyebrow-group-track);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+}
+
+
+
+
+
+
+.door {
+  height: 19px;
+  padding: 0 6px;
+  margin: 0 -3px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-button);
+  background: transparent;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease),
+    border-color var(--dur-hover) var(--ease),
+    background-color var(--dur-hover) var(--ease);
+}
+
+.door:hover:not(:disabled) {
+  background: var(--t-hover);
+  border-color: var(--t-line-2);
+}
+
+.door:disabled {
+  cursor: default;
+}
+
+/* A lane standing on Claude's sign in screen says so in the attention colour,
+ * the same yellow the band's own attention flash uses, so "Sign in needed on
+ * acme" reads as the thing to act on rather than as a quiet account. */
+.doorSignIn,
+.doorSignIn:hover:not(:disabled) {
+  color: var(--t-tone-yellow);
+  border-color: var(--t-tone-yellow);
+}
+
+
+
+.contextDoor {
+  padding: 2px 4px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-button);
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.contextDoor:hover:not(:disabled) {
+  border-color: var(--t-line-2);
+  background: var(--t-hover);
+}
+
+.contextFamily {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  margin: 0 0 8px;
+}
+
+.contextFamily button,
+.contextRefresh {
+  min-height: 28px;
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--t-text-2);
+  cursor: pointer;
+}
+
+.contextFamily button[aria-pressed='true'] {
+  color: var(--t-accent-2);
+  border-color: var(--t-accent-2);
+}
+
+.contextSentence {
+  margin: 7px 5px;
+  font-size: var(--type-small);
+  line-height: 1.45;
+  color: var(--t-text-2);
+}
+
+.contextRefresh {
+  margin: 0 5px;
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  letter-spacing: var(--track-notice);
+}
+
+.doorOpen {
+  color: var(--t-accent-2);
+  border-color: var(--t-accent-2);
+}
+
+.doorOpen:hover:not(:disabled) {
+  border-color: var(--t-accent-2);
+}
+
+/* The account slot's named absences keep the door: the panel they open reads
+ * the estate's meter over ssh and works on exactly the lanes these absences
+ * name. Same box as `.door`, the absence's own quiet ink. */
+.doorAbsent {
+  height: 19px;
+  padding: 0 6px;
+  margin: 0 -3px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-button);
+  background: transparent;
+  /* The absence keeps `.slotAbsent`'s own dress - the unknown ink at the
+   * strip's size and tracking - so becoming a door changed its reach and not
+   * its claim. */
+  font-size: var(--dock-type);
+  letter-spacing: var(--track-eyebrow);
+  color: var(--t-tone-unknown);
+  white-space: nowrap;
+  cursor: pointer;
+  flex: none;
+}
+
+.doorAbsent:hover:not(:disabled) {
+  background: var(--t-hover);
+  border-color: var(--t-line-2);
+}
+
+.doorAbsent:disabled {
+  cursor: default;
+}
+
+.spacer {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* ---- the read ----
+ *
+ * Shrinks before anything else on the row does: the ACCOUNTS door and the
+ * identity keep their size, and the numbers clip from the right, because a
+ * clipped number is visibly clipped while a squeezed one is not. */
+.readBlock {
+  flex: 0 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow: hidden;
+}
+
+/* One window: label, drawn battery, percentage. */
+.win {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.winLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--t-text-2);
+}
+
+/* The number and its battery take the SAME tone, from lib/headroom's toneVar,
+ * so a row can never print a green figure beside an orange battery. The colour
+ * is set inline for that reason: it is data, not decoration. */
+.pct {
+  font-weight: 600;
+}
+
+
+
+.loopMark {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  line-height: 0;
+  color: var(--t-mute-2);
+}
+
+.loopMarkRun {
+  color: var(--clay);
+  animation: loopTurn 2.4s linear infinite;
+}
+
+@keyframes loopTurn {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* THE STATIC SUBSTITUTE. The turn goes and the drawing that carries the
+   * state stays: a running loop is still the clay arrow and a stopped one is
+   * still the quiet arrow, so the pill says the same thing without moving.
+   * base.css already clamps every animation to a millisecond here, which would
+   * park this one at its own start; saying `animation: none` says out loud
+   * that standing still is the intended drawing and not an accident of the
+   * clamp. */
+  .loopMarkRun { animation: none; }
+}
+
+
+
+.reset {
+  flex: none;
+  color: var(--t-mute-2);
+}
+
+/* The compaction badge on CTX, drawn only when the lane printed a count.
+ *
+ * Every value is the design's (§2.7). --p-accent-soft is a new token and lands
+ * with this element rather than before it: tokens.css says in as many words that
+ * the four unshipped --p-* names stay out until their facts arrive, and this
+ * one's fact arrived - the estate's PreCompact hook counts compactions and its
+ * statusline prints them. */
+.compact {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: var(--dock-compact-height);
+  padding: 0 4px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-tag);
+  background: var(--p-accent-soft);
+  color: var(--t-accent-2);
+  font-size: var(--dock-type);
+  letter-spacing: var(--track-notice);
+}
+
+
+
+.banner {
+  flex: 0 1 auto;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: var(--radius-card);
+  background: var(--p-alert-bg);
+  color: var(--t-tone-red);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.bannerBack {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--t-text-2);
+}
+
+/* The lane's own statusline, relayed whole. The fallback when no number parses
+ * out of a statusline that IS on screen - a parser limit is not a blind lane,
+ * and the honest answer to one is the text itself. */
+.mirror {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.segment {
+  flex: none;
+  color: var(--t-text-2);
+}
+
+/* Segments the strip cannot fit are clipped whole; the fade says "there is
+ * more" without a scrollbar in a 30px band. */
+.mirror {
+  mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent);
+}
+
+
+
+.warming {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.warmingDot {
+  flex: none;
+  width: 4px;
+  height: 4px;
+  border-radius: var(--radius-round);
+  background: var(--t-tone-unknown);
+  animation: warmingPulse 1.2s ease-in-out infinite;
+}
+
+.warmingDot:nth-child(2) { animation-delay: 0.15s; }
+.warmingDot:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes warmingPulse {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 0.9; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .warmingDot { animation: none; opacity: 0.6; }
+}
+
+
+
+.doorPending {
+  color: var(--t-text);
+}
+
+.doorSpinner {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: var(--radius-round);
+  border: 1.5px solid var(--t-line-2);
+  border-top-color: var(--clay);
+  animation: doorSpin 0.7s linear infinite;
+}
+
+@keyframes doorSpin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Slower, never still: the turn IS the fact this control states. */
+  .doorSpinner { animation-duration: 1.6s; }
+}
+
+
+
+.stripAsking {
+  box-shadow: inset 0 0 0 1.5px var(--t-tone-yellow);
+  animation: askingEdge 0.9s ease-in-out infinite;
+}
+
+@keyframes askingEdge {
+  0%, 100% { box-shadow: inset 0 0 0 1.5px var(--t-tone-yellow); }
+  50% { box-shadow: inset 0 0 0 1.5px transparent; }
+}
+
+.askingChip {
+  flex: none;
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
+  padding: 1px 7px;
+  border-radius: var(--radius-row);
+  font-size: var(--dock-type);
+  letter-spacing: var(--track-eyebrow);
+  color: var(--t-tone-yellow);
+  border: 1px solid var(--t-tone-yellow);
+  animation: askingChipFlash 0.9s ease-in-out infinite;
+}
+
+@keyframes askingChipFlash {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stripAsking { animation: none; }
+  .askingChip { animation: none; }
+}
+
+/* The two absent notes.
+ *
+ * Both paint in --t-tone-unknown, which is the design's colour for them and the
+ * app's own word for "no reading": a strip that cannot read a lane is not a lane
+ * with nothing left, and the two send the operator to different accounts. They
+ * now share the dock's scalable caption size so neither becomes the small line
+ * the operator cannot read.
+ *
+ * Measured with the repo's own maths, since both are under the 14px line and so
+ * take the 4.5:1 floor. Read note on --t-surface: 4.94:1 ink, 7.74:1 paper. Work
+ * note on --t-group-bg over --t-surface: 4.67:1 ink, 6.40:1 paper. */
+.readAbsent {
+  flex: none;
+  color: var(--t-tone-unknown);
+  font-size: var(--dock-type);
+  letter-spacing: var(--track-eyebrow);
+}
+
+.workAbsent {
+  flex: none;
+  color: var(--t-tone-unknown);
+  font-size: var(--dock-type);
+  letter-spacing: var(--track-eyebrow);
+}
+
+
+
+.absentOpener {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: var(--dock-type);
+  cursor: pointer;
+}
+
+
+
+.absentOpener.absentOpen {
+  border-bottom: 1px solid var(--t-accent-2);
+}
+
+
+
+.slotAbsent {
+  flex: none;
+  color: var(--t-tone-unknown);
+  font-size: var(--dock-type);
+  letter-spacing: var(--track-eyebrow);
+}
+
+
+
+
+/* ---- the lower row ---- */
+
+/* The remote TUI's own mode flag, relayed. A filled pill, because it is a STATE
+ * of the lane rather than a number about it, and the eye should find it without
+ * hunting. Every value here is the design's (§1, row 2, item 1).
+ *
+ * NO NEW COLOUR PAIRING TO MEASURE: --t-btn-fg on --t-btn-bg is the pair `.send`
+ * already fills with, and both are under the 14px line where the gate wants
+ * 4.5:1, so the pill is audited by the same measurement the send button is. */
+.mark {
+  flex: none;
+  white-space: nowrap;
+  padding: 0 7px;
+  height: 17px;
+  line-height: 17px;
+  border-radius: var(--radius-pane);
+  background: var(--t-btn-bg);
+  color: var(--t-btn-fg);
+  font-size: var(--dock-type);
+  letter-spacing: var(--track-eyebrow);
+}
+
+.work {
+  flex: 0 1 auto;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  overflow: hidden;
+}
+
+
+
+.pillsRow {
+  /* THE GAP IS NAMED because the exit below has to cancel it: a pill whose
+   * slot has shrunk to nothing still holds the row's gap, and a gap that
+   * closed only at the unmount is the one frame jump read AN measured. */
+  --pills-gap: 10px;
+  /* HOW LONG A CHIP INSIDE THIS ROW TAKES TO ARRIVE, and it is zero until the
+   * row itself has finished arriving. See the two rules under the wait. */
+  --pills-child-in: 0s;
+  flex: 0 1 auto;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pills-gap);
+  overflow: hidden;
+}
+
+/* A settled row with nothing to say leaves no trace. Without this the empty
+ * wrapper is still a flex item, and the strip's own 10px gap would open on
+ * both sides of a span of nothing - the one pixel-visible thing this wrapper
+ * could have cost. It can never hide the wait: that always has the ring and
+ * the words inside it. */
+.pillsRow:empty {
+  display: none;
+}
+
+/* The arrival, and it runs on the ROW. Opacity only: the pills are already in
+ * their final order and counts when this starts, so there is nothing left to
+ * move, and a transform here would be the jump the round removes wearing an
+ * animation. `both` holds the first frame at nothing so the row can never
+ * flash in at full strength before the fade begins. */
+.pillsIn {
+  animation: dmuxPillsIn var(--dur-pills-in) var(--ease) both;
+}
+
+/* Declared in the module that names it, which is the animation scope law of
+ * 2026-08-22 (tests/animationScope): a module rule referring to a keyframes in
+ * base.css compiles to a name that points at nothing. */
+@keyframes dmuxPillsIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+
+
+.pillsRow[data-pills-arrived] {
+  --pills-child-in: var(--dur-pills-in);
+}
+
+.pillsRow .count:not([data-departing]) {
+  animation-name: dmuxPillsIn;
+  animation-duration: var(--pills-child-in);
+}
+
+/* ---- A PILL THAT LEAVES TAKES ITS SLOT WITH IT (read AN, refusal 2) ----
+ *
+ * The brief: "a removed pill fades out and its neighbours slide, never snap."
+ * The app's own departure grammar holds a ghost at its full width for the
+ * whole exit and then unmounts it, so read AN measured every neighbour fixed
+ * through 200.3 ms and then moving left by 97.21875 px in ONE frame. The fade
+ * was composed and the layout was a snap.
+ *
+ * SO THE SLOT LEAVES WITH THE OPACITY, over the one exit duration this app
+ * names. Two declarations do it: the pill's own box collapses to nothing, and
+ * its trailing margin goes to minus the row's gap, so the gap the row keeps on
+ * either side of a zero width item is cancelled and the neighbours land at
+ * exactly the offsets they will hold once the ghost unmounts. Nothing moves at
+ * the unmount, because there is nothing left to give back.
+ *
+ * THE WIDTH IS MEASURED AND NOT GUESSED. A `max-width` animation from some
+ * round number spends its first frames above the pill's real width, which
+ * reads as a pause and then a slide; `--pills-slot` is the pill's own measured
+ * width, written by the dock on the frame the ghost is born (see `holdSlot`),
+ * so the collapse starts at the edge the operator can see. The fallback is
+ * only ever used for the single frame before that write lands.
+ *
+ * AND THE GEOMETRY LAW IS KEPT. base.css refuses geometry in the shared exit
+ * because a box that animates its size hands xterm's fit an intermediate
+ * measurement. That is about the band's HEIGHT: this row is `nowrap` inside a
+ * lower strip whose height is its own `min-height`, so a pill's width cannot
+ * move the band's box, and `publishDock` measures the same height in every
+ * frame of the exit. Width only, never height. */
+.pillsRow :global(.departing.departing) {
+  overflow: hidden;
+  animation: dmuxPillsOut var(--dur-exit) var(--ease) both;
+}
+
+@keyframes dmuxPillsOut {
+  from {
+    opacity: 1;
+    max-width: var(--pills-slot, 480px);
+    margin-inline-end: 0;
+    transform: none;
+  }
+
+  to {
+    opacity: 0;
+    max-width: 0;
+    margin-inline-end: calc((var(--pills-gap) + var(--pills-residue, 0px)) * -1);
+    transform: translateY(-5px) scale(0.99);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* The slide goes with the settle, the fade and the slot collapse stay: the
+   * neighbours still travel, and base.css's global clamp ends the whole thing
+   * inside a millisecond. */
+  @keyframes dmuxPillsOut {
+    from {
+      opacity: 1;
+      max-width: var(--pills-slot, 480px);
+      margin-inline-end: 0;
+    }
+
+    to {
+      opacity: 0;
+      max-width: 0;
+      margin-inline-end: calc((var(--pills-gap) + var(--pills-residue, 0px)) * -1);
+    }
+  }
+}
+
+
+
+.pillsWait {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  /* THE HEIGHT A PILL STANDS AT, so the row's own box is the same box while it
+   * waits as it is once it has settled. Read AN measured the wrapper's top
+   * moving 4px between the ring frame and the settled frame, which the walk's
+   * hold claim was not checking: the ring is 9px and a chip is 21px, and a row
+   * centred on a shorter thing sits lower. The band, the strip and the row's
+   * left edge never moved; this is the last pixel that did. */
+  height: 21px;
+}
+
+.pillsWord {
+  flex: none;
+  color: var(--t-tone-unknown);
+  font-size: var(--dock-type);
+  letter-spacing: normal;
+}
+
+
+
+.pillsPlain {
+  letter-spacing: normal;
+}
+
+
+
+.permission {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 20px;
+  padding: 0 8px 0 7px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--t-mute);
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  font-weight: 600;
+  letter-spacing: var(--track-label);
+  text-transform: lowercase;
+  cursor: pointer;
+}
+
+.permission:hover {
+  background: var(--t-hover);
+}
+
+
+
+
+
+
+.permWord {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--t-mute);
+  font-family: var(--eyebrow-word-face);
+  font-size: var(--eyebrow-word-size);
+  font-weight: var(--eyebrow-word-weight);
+  letter-spacing: var(--eyebrow-word-track);
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.permWord:hover {
+  color: var(--t-text-2);
+}
+
+/* BYPASS, AND ONLY BYPASS, WEARS CLAY, with the dock-menus page's reason: "it is the only one that removes a
+ * guardrail". The word takes the accent (clay in Ink, the deepened clay Paper's floor needs), under the pointer
+ * too. It is a fact about the MODE, not about the menu being open. */
+.permWordBypass,
+.permWordBypass:hover {
+  color: var(--t-accent-2);
+}
+
+/* The bypass mark's ink (BypassBandGlyph draws in `currentColor`): clay itself on Ink, the sheet's exact value, and
+ * the accent on Paper, the deepened clay. The sheet's Paper clay is lighter than the app's; no new value is written
+ * for it. The dock never mounts under the detached window's register scope, so the document root decides. */
+.permMark {
+  flex: none;
+  color: var(--clay);
+}
+
+:root[data-register='paper'] .permMark {
+  color: var(--t-accent-2);
+}
+
+
+
+.upload {
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+
+
+
+/* A count the lane printed, in the lane's own words.
+ *
+ * The design prints the NUMBER beside a drawn glyph and keeps the noun for the
+ * title ("6 shells"). THE GLYPHS HAVE LANDED and the noun stays anyway, which
+ * reverses what this note used to promise. The reason is the accessibility tree
+ * rather than the picture: the glyph is `aria-hidden` (it has to be - it is a
+ * drawing, and the text beside it is the name), so a bare `6` would reach a
+ * screen reader as "6" with nothing to say what six of. `title` is not a
+ * reliable accessible name on a span. Divergence recorded rather than taken
+ * silently; the drawn glyph and the noun say the same thing to two different
+ * readers. */
+
+
+
+
+.count {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  height: 21px;
+  
+
+  animation: dmuxFade var(--dur-layout) var(--ease);
+  padding: 0 9px 0 7px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-control);
+  color: var(--t-text-2);
+  
+
+  font-size: var(--dock-type);
+  font-weight: 600;
+  letter-spacing: var(--track-count);
+  /* The page's own easing on the two properties its states move. */
+  transition: background-color var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease);
+}
+
+/* THE NUMBER AND THE WORD, the page's split: "the COUNT carries the colour
+ * while the noun stays a label". v4 sets the number one half step over the
+ * word (10.5px against 10px at the default terminal type, so the same
+ * --dock-type arithmetic every size on this band uses: 10.5 / 10 = 1.05),
+ * tabular so a ticking count never breathes, and quiets both inks one step
+ * from v3 (--t-text-2 and --t-mute-2, was --t-text and --t-mute). The
+ * cluster is aria-hidden where it rides inside a labelled control; the
+ * chip's own aria-label carries the words unsplit. */
+.countBody {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  
+
+  min-width: 0;
+}
+
+.countNum {
+  font-size: calc(var(--dock-type) * 1.05);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--t-text-2);
+}
+
+.countWord {
+  font-size: var(--dock-type);
+  font-weight: 600;
+  letter-spacing: var(--track-count);
+  color: var(--t-mute-2);
+  /* The yield itself: the word may shrink and marks its cut with the
+   * TUI's own ellipsis, never a silent clip. See .countBody above. */
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* THE MARK'S OWN INK. v4 draws every pill glyph in currentColor under a
+ * wrapper carrying --t-mute-2 at rest and clay while open (the page's
+ * markColor binding); v3's always-clay marks are superseded with it. The
+ * sub-agent mark takes the same ink through its own class below. */
+.countMark {
+  flex: none;
+  display: flex;
+  align-items: center;
+  color: var(--t-mute-2);
+}
+
+/* Every drawn mark inside a pill follows the wrapper's ink, the sub-agent
+ * mark included: its own rule elsewhere pins the ink it wears on the sheets,
+ * and `inherit` at higher specificity hands it the pill's markColor here
+ * without that rule ever moving. */
+.countMark svg {
+  color: inherit;
+}
+
+
+
+.subLive {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-round);
+  background-color: var(--clay);
+  
+
+  animation: dmuxPulse 1.8s ease-in-out infinite, dmuxBeat 1.8s ease-in-out infinite;
+}
+
+
+
+
+
+
+.countOpener {
+  margin: 0;
+  /* The UA button ground, cleared back to the strip: v4 rests every pill
+   * transparent ("quiet at rest"), so without this reset the button half of
+   * the pills would paint the user agent's own grey where the spans paint
+   * nothing. It left for one round while the v3 draft grounded every pill,
+   * and returned with v4. */
+  background: transparent;
+  font: inherit;
+  font-size: var(--dock-type);
+  /* Restated AFTER the `font` shorthand, which would otherwise reset the
+   * weight `.count` sets: the page draws every pill label at 600 whether or
+   * not the pill opens. */
+  font-weight: 600;
+  letter-spacing: var(--track-count);
+  color: var(--t-text-2);
+  cursor: pointer;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+/* HOVER EARNS THE WEIGHT the resting pill gave up, the v4 page's own rules
+ * (`.cd-workPill:hover`, dmux.css): ink fills with --t-active under a
+ * half-strength clay edge; paper fills with --t-hover under the full clay.
+ * The ink stays put in both. SUPERSEDED on the way here, kept on the
+ * record: the morning page hovered --t-mute-2 over --t-hover, and the v3
+ * draft kept that; v4 moves the hover to clay because the resting edge is
+ * a hairline again and mute-2 no longer reads as a change.
+ * An OPEN pill under the pointer is governed by `.countOpener.countOpen`
+ * below, later in the cascade at equal specificity, so the recess holds and
+ * the edge stays full clay - the page's own pressed-and-pointed-at rule. */
+.countOpener:hover {
+  border-color: var(--t-count-hover-edge);
+  background-color: var(--t-count-hover-bg);
+}
+
+
+
+.countOpener.countOpen {
+  border-color: var(--t-accent-2);
+  color: var(--t-accent-2);
+  /* THE PRESS IS THE PAGE'S SHARED RECESS, frozen at etag 1787317746403869:
+   * "The pressed pill and the selected row are the SAME press: one recess,
+   * one inset shadow. The only thing the pill adds is clay on its own edge,
+   * type and mark, since it has no dot or tick to carry that job." The wash
+   * and recess ride per-register tokens; the one-pixel padding travel of the
+   * page's v4 draft is gone with the draft, so nothing here moves the box.
+   * The cascade note: this rule stands AFTER the hover rule at equal
+   * specificity, so an open pill under the pointer keeps its recess and its
+   * clay, the page's own pressed-and-pointed-at binding. */
+  background-color: var(--t-press-wash);
+  box-shadow: var(--t-press-recess);
+}
+
+/* An open pill's mark, number and word all read clay, the page's own
+ * markColor, numColor and wordColor bindings. Clay for text is --t-accent-2,
+ * as everywhere on this band: the same hue, the register's contrast-lawful
+ * step of it. The mark's svg follows `.countMark` by inherit. */
+.countOpener.countOpen .countNum,
+.countOpener.countOpen .countWord,
+.countOpener.countOpen .countMark {
+  color: var(--t-accent-2);
+}
+
+
+
+.codexCount {
+  gap: 8px;
+}
+
+/* The Codex count's own words. It takes the row's type and the quiet ink like
+ * every other reading on the band; the rule exists so the number keeps that ink
+ * when a percentage beside it is coloured by its tone. */
+.workerCount {
+  color: var(--t-text-2);
+  /* The Codex chip's label keeps the same yield law as .countWord: under
+   * band pressure the words ellipsize before the breathing circle and the
+   * two windows after them are clipped silently. See .countBody. */
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* One numbered item, two lines, with both figures in one right column.
+ *
+ * THE WHOLE ROW GRAMMAR IS THE LOCKED 2026-08-21 PAGE'S (etag
+ * 1787317968281863): a 20px number track and an auto figure column at 10px
+ * gap, baseline-aligned, 9px 8px of padding inside a 6px radius, ruled ABOVE
+ * each row after the first (the page's `item.sep`), hovering on the register's
+ * row whisper. The number leads in clay at 11px/600; the first line pairs the
+ * title with its first figure; the second pairs the detail (10.5px in the
+ * mute ink, the page draws it lowercase as it comes) with the second figure,
+ * which stands in the reading ink at 600 since the same polish. */
+.listNum {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  align-self: baseline;
+  font-size: var(--type-small);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  
+
+  color: var(--t-accent-2);
+}
+
+.listOwner {
+  grid-column: 2;
+  grid-row: 2;
+  min-width: 0;
+  font-size: var(--type-label-lg);
+  color: var(--t-mute);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* THE PROOF MARKER (WORKERBAR, 2026-08-23): `DECLARED, NOT OBSERVED` or
+ * `LIVE BY HEARTBEAT`, leading the detail line of a row the estate draws on a
+ * registration rather than on a process it saw. The foot's caption register
+ * (9px, 600, tracked, uppercase) in the READING ink, not a tone: the words
+ * are the whole difference and they must clear the contrast floor on the
+ * sheet's own ground, which --t-text-2 does at 12.53:1 and no tone is
+ * measured to. An observed row carries no marker and draws as it always
+ * did. */
+.proofMark {
+  font-size: var(--eyebrow-group-size);
+  font-weight: var(--eyebrow-group-weight);
+  letter-spacing: var(--eyebrow-group-track);
+  text-transform: uppercase;
+  color: var(--t-text-2);
+}
+
+.workItem {
+  flex: none;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 10px;
+  row-gap: 5px;
+  padding: 9px 8px;
+  border: 0;
+  border-top: 1px solid var(--t-line);
+  border-radius: var(--radius-control);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  transition: background-color var(--dur-hover) var(--ease);
+}
+
+/* The first row draws no rule, the page's `sep: i === 0 ? 'transparent'`. */
+.workItem:first-child {
+  border-top-color: transparent;
+}
+
+.workItem:hover {
+  background: var(--t-row-hover);
+}
+
+.workItemWithControl {
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+}
+
+.workItemName {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  
+
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+  font-size: var(--type-body-lg);
+  font-weight: 600;
+  letter-spacing: var(--track-title);
+  color: var(--t-text);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+
+
+.workItemNameMono {
+  font-family: var(--font-mono);
+  font-size: var(--type-body);
+}
+
+.itemFigA {
+  grid-column: 3;
+  grid-row: 1;
+  font-size: var(--type-label-lg);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--t-mute-2);
+}
+
+.itemFigB {
+  grid-column: 3;
+  grid-row: 2;
+  font-size: var(--type-label-lg);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--t-text-2);
+}
+
+.itemFigA[data-sb-absent],
+.itemFigB[data-sb-absent] {
+  opacity: 0.72;
+}
+
+.itemControl {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  align-self: center;
+}
+
+
+
+
+
+
+
+
+.subRoleGlyph {
+  flex: none;
+  display: inline-flex;
+}
+
+.agentMark {
+  display: block;
+  flex: none;
+  overflow: visible;
+  color: var(--t-text-2);
+}
+
+
+
+
+/* AND IT NEVER RUNS PAST THE LANE. `flex: none` keeps a pill at its own width,
+ * which is right, but on a window at the 1100px floor a workflow whose name
+ * reaches the name belt could still be wider than the lane it sits in - and the
+ * lane clips (`overflow-x: hidden`), so the overflow would be a silent cut with
+ * no ellipsis on it. `max-width: 100%` hands that case to the name's own
+ * ellipsis instead, which is a cut the reader can see. */
+.subChip {
+  flex: none;
+  max-width: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: var(--dock-chip-height);
+  padding: 0 7px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-pane);
+  background: var(--t-surface);
+  color: var(--t-text-2);
+  white-space: nowrap;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+
+
+
+
+
+
+.subBullet {
+  flex: none;
+}
+
+
+
+
+
+
+
+.subName {
+  min-width: 0;
+  max-width: var(--dock-name-belt);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* The done/total the TUI printed, in the slot the design gives the share. It
+ * takes --t-text rather than the chip's --t-text-2 for the reason the read
+ * block's percentages do: the figure is what the eye is coming for and the name
+ * beside it is the label. */
+
+
+.subCount {
+  flex: none;
+  max-width: var(--dock-meta-belt);
+  color: var(--t-text);
+  white-space: normal;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+
+
+.subState {
+  flex: none;
+  max-width: var(--dock-meta-belt);
+  color: var(--t-text-2);
+  font-size: var(--dock-type);
+  letter-spacing: var(--track-eyebrow);
+  white-space: normal;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+
+
+.subMeta {
+  flex: none;
+  color: var(--t-text-2);
+  font-size: var(--dock-type);
+  font-variant-numeric: tabular-nums;
+  white-space: normal;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.subElapsed {
+  width: var(--dock-elapsed-slot);
+}
+
+.subTokens {
+  width: var(--dock-token-slot);
+}
+
+
+
+.subFigureAbsent {
+  color: var(--t-mute-2);
+}
+
+/* And when the row printed no count at all. The unknown tone, at the tracking
+ * every other named absence on this strip uses, so "I have no number" reads the
+ * same wherever it appears. */
+/* The same scalable belt, for the same reason. See `.subCount` above for the
+ * arithmetic. The longest absence this strip can draw never ellipsises. */
+.subAbsent {
+  flex: none;
+  max-width: var(--dock-meta-belt);
+  color: var(--t-tone-unknown);
+  font-size: var(--dock-type);
+  letter-spacing: var(--track-eyebrow);
+  white-space: normal;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.noFlow {
+  flex: none;
+  color: var(--t-tone-unknown);
+  font-size: var(--dock-type);
+  letter-spacing: var(--track-eyebrow);
+}
+
+/* One sheet grammar serves every count on the lower row. */
+.taskCard {
+  position: absolute;
+  /* ANCHORED TO ITS OWN PILL since the dock-menus page: the page gives every
+   * count popover a `left` that is its pill's place and a width per kind (430,
+   * and 460 for shells). The dock measures the live pill each paint and hands
+   * the answer down as these two custom properties; the fallbacks are the old
+   * fixed card for any surface that renders a sheet without the dock's
+   * measurement (none do today). SUPERSEDED the same day: the fixed
+   * `left: 16px; width: 552px` card. */
+  left: var(--dock-menu-left, 16px);
+  bottom: 90px;
+  width: var(--dock-sheet-width, 552px);
+  max-width: calc(100vw - 32px);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--t-line-2);
+  /* 11px since SUBAGENTSHEET: the page's count sheet is a `cd-menu` at
+   * 11px, the same radius the model and permission menus already take. */
+  border-radius: var(--radius-sheet);
+  background: var(--t-surface);
+  box-shadow: var(--t-shadow);
+  overflow: hidden;
+}
+
+
+
+.taskHead {
+  flex: none;
+  min-height: 34px;
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 10px;
+  padding: 0 12px 0 13px;
+  border-bottom: 1px solid var(--t-line);
+}
+
+/* CLAY since the v4 polish: the head's glyph grew from its per-kind 12-15px
+ * to one 16px drawing and took the accent whole. `currentColor` marks
+ * (AgentMark) inherit it; the drawn kinds carry their own clay strokes in
+ * `SheetHeadGlyph`. Decorative - the audit measures no SVG - so this keeps
+ * the page's literal --clay in both registers. */
+.sheetGlyph {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  color: var(--clay);
+}
+
+/* THE TITLE SPLITS since the v4 polish: the count stands as a numeral at
+ * 11.5px beside its noun at 9.5px, both in the reading ink, replacing the
+ * one 9.5px uppercase run (whose 0.18em tracking went with it - the page
+ * tracks the noun at 0.1em). */
+.taskName {
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  font-family: var(--font-mono);
+  color: var(--t-text);
+}
+
+.taskNum {
+  flex: none;
+  font-size: var(--type-small-lg);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.taskWord {
+  min-width: 0;
+  font-size: var(--type-caption-lg);
+  font-weight: 600;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* 16px square at 4px radius since the v4 polish (was 20px at 5px), the same
+ * ✕ every band sheet closes with. */
+.taskClose {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-tag);
+  background: transparent;
+  color: var(--t-mute-2);
+  font-size: var(--type-label);
+  line-height: 1;
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease), background-color var(--dur-hover) var(--ease);
+}
+
+.taskClose:hover {
+  color: var(--t-text);
+  background: var(--t-hover);
+}
+
+.sheetList {
+  flex: 1;
+  min-height: 0;
+  max-height: 392px;
+  overflow: auto;
+  scrollbar-width: none;
+  display: flex;
+  flex-direction: column;
+  
+
+  padding: 5px;
+}
+
+.sheetList::-webkit-scrollbar {
+  display: none;
+}
+
+/* A sheet with nothing to list says so in words, in the note register the
+ * menus already read in, so an opened pill is never an empty card. The
+ * MAINROW sentence (a screen carrying only the session's own row) rides
+ * the same rule. */
+.sheetEmpty {
+  padding: 8px 10px;
+  font-size: var(--type-small);
+  line-height: 1.5;
+  color: var(--t-mute-2);
+}
+
+
+
+.taskRaw {
+  flex: none;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 0 12px;
+  border-top: 1px solid var(--t-line);
+  font-size: var(--eyebrow-group-size);
+  font-weight: var(--eyebrow-group-weight);
+  letter-spacing: var(--eyebrow-group-track);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+}
+
+/* A ROW'S THIRD LINE, under its detail line (SheetItem `below`): the
+ * Background sheet's workflow progress strip. Same column as the title and
+ * the detail line, so it lines up under the words it belongs to. */
+.itemBelow {
+  grid-column: 2;
+  grid-row: 3;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.sheetMeta {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+
+
+
+/* The model menu's whole assembly: one panel since 2026-09-26, the effort
+ * slider inside it (it was a panel, 7px air and a flyout, feet aligned). */
+.modelWrap {
+  position: absolute;
+  left: var(--dock-menu-left, 14px);
+  bottom: calc(100% - 4px);
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  gap: 7px;
+}
+
+.menuPanel {
+  width: 280px;
+  padding: 5px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-sheet);
+  
+
+  background: var(--t-surface);
+  box-shadow: var(--t-shadow);
+  display: flex;
+  flex-direction: column;
+}
+
+.menuHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 9px 8px;
+}
+
+.menuTitle {
+  flex: 1;
+  font-size: var(--eyebrow-kicker-size);
+  font-weight: var(--eyebrow-kicker-weight);
+  letter-spacing: var(--eyebrow-kicker-track);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+}
+
+
+
+.menuBlock {
+  padding: 0 9px 8px;
+  font-size: var(--type-small);
+  line-height: 1.45;
+  color: var(--t-mute);
+  border-bottom: 1px solid var(--t-line);
+  margin-bottom: 5px;
+  text-wrap: pretty;
+}
+
+.menuList {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding-bottom: 5px;
+}
+
+/* One model row: glyph, name over its note, and the current mark's slot. */
+.modelRow {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) 12px;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  
+
+  padding: 7px 9px;
+  border: 0;
+  border-radius: var(--radius-row);
+  text-align: left;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* The model's name and its word or two of caption, on one line: the caption
+ * set flush right in the note ink, so the names read as one column. */
+.modelLine {
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.modelCaption {
+  margin-left: auto;
+  min-width: 0;
+  font-size: var(--type-small);
+  color: var(--t-mute-2);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.modelRow:hover:not(:disabled),
+.permRow:hover:not(:disabled) {
+  background: var(--t-hover);
+}
+
+.modelRow:disabled {
+  cursor: default;
+}
+
+
+
+.menuRowHere {
+  background: var(--t-recess-bg);
+  box-shadow: var(--t-recess-shadow);
+}
+
+.modelRowGlyph {
+  display: flex;
+  align-items: center;
+}
+
+.modelRowBody {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.menuRowName {
+  font-size: var(--type-body-lg);
+  font-weight: 600;
+  color: var(--t-text-2);
+  letter-spacing: var(--track-title);
+}
+
+.menuRowNameHere {
+  color: var(--t-text);
+}
+
+.menuRowNote {
+  font-size: var(--type-small);
+  line-height: 1.4;
+  color: var(--t-mute-2);
+}
+
+/* The current mark, ✓, in the clay text token. */
+.menuRowMark {
+  font-size: var(--type-small);
+  font-weight: 600;
+  color: var(--t-accent-2);
+}
+
+
+
+/* The accessible half of the default pip: a screen reader hears "(Default)"
+ * on that stop, and nobody sees it. */
+.effortSrOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.effortFoot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 9px 8px;
+}
+
+.effortFoot:empty {
+  display: none;
+}
+
+.effortHint {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--type-small);
+  line-height: 1.4;
+  color: var(--t-mute);
+}
+
+.effortModeOn {
+  border-color: var(--t-accent-2);
+  background: var(--t-recess-bg);
+  color: var(--t-accent-2);
+}
+
+/* The value slot when the lane relays no effort reading: the app's own `n/a`
+ * in the unknown ink, never an invented default. */
+.effortValueAbsent {
+  font-size: var(--type-label-lg);
+  font-weight: 600;
+  color: var(--t-tone-unknown);
+}
+
+/* The same named-absence grammar standing where the codex ladder's slider
+ * would: a codex row naming no listed model has no ladder to offer. */
+.effortLadderAbsent {
+  padding: 4px 9px 9px;
+}
+
+.menuFoot {
+  padding: 7px 9px 6px;
+  border-top: 1px solid var(--t-line);
+  font-size: var(--eyebrow-group-size);
+  font-weight: var(--eyebrow-group-weight);
+  letter-spacing: var(--eyebrow-group-track);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+}
+
+/* The permission mode menu, at the band's right where its control stands. The
+ * page: right 22px inside its demo frame; this dock's own right gutter is
+ * 14px and the control it opens from sits against it. */
+.permPanel {
+  position: absolute;
+  right: 14px;
+  bottom: calc(100% - 4px);
+  z-index: 60;
+  width: 296px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-sheet);
+   
+  background: var(--t-surface);
+  box-shadow: var(--t-shadow);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+
+
+.permHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 30px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--t-line);
+}
+
+.permList {
+  display: flex;
+  flex-direction: column;
+  padding: 5px;
+}
+
+.permRow {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) 12px;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  /* 9px 7px since the locked 2026-08-21 polish (was 8px 7px). */
+  padding: 9px 7px;
+  border: 0;
+  border-radius: var(--radius-row);
+  text-align: left;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.permRow:disabled {
+  cursor: default;
+}
+
+/* `⇧⇥ cycles` at one end and `esc closes` at the other, the page's own foot. */
+.permFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 28px;
+  padding: 0 12px;
+  border-top: 1px solid var(--t-line);
+  /* No ground since the v4 polish - the foot is the hairline and its words. */
+  font-size: var(--eyebrow-group-size);
+  font-weight: var(--eyebrow-group-weight);
+  letter-spacing: var(--eyebrow-group-track);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+}
+
+/* NO `.version` RULE HERE either. The string it painted is not in the design,
+ * and its `flex: none; white-space: nowrap` at the end of an overflow-hidden row
+ * made the subagent lane the only item that could shrink - so the chips went
+ * before the version string gave up a pixel. Its media query tested the WINDOW
+ * width while the console is narrowest at the 1100px floor with the rail and
+ * inspector open, so the escape hatch never fired either. */
+
+/* ---- attachment chips ---- */
+
+/* The design's 6px top (§4.1), and THE DOCK'S OWN 14px at the sides. See
+ * `.inputRow` for the one decision both of these rows follow; they are two
+ * edges of one gutter and neither may move without the other. */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 14px 0;
+}
+
+/* `padding 0 8px` is the design's own number (§4.1) and it is adopted as
+ * written. It was `0 4px 0 8px` here: the right side had been pulled in 4px so
+ * that the remove button's shared 24px `hit-target` pseudo reached the chip's
+ * inner edge exactly. Nothing was bought by that. The hit area is 24px square
+ * either way - it is centred on the button and sized in base.css, not by this
+ * padding - and the `gap: 8px` above already holds the button off the state
+ * word, which is what the 4px was really doing visually. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 22px;
+  padding: 0 8px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-control);
+  background: var(--t-row-bg);
+  font-size: var(--dock-type-strong);
+  color: var(--t-text-2);
+  max-width: 320px;
+}
+
+/* A refusal is a state the operator must SEE, not a tooltip they must find.
+ * Clay border at the register's own weight; the word REFUSED is on the chip. */
+.chipRefused {
+  border-color: var(--t-accent-2);
+}
+
+.chipName {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* --t-mute-2, which is the design's token for this and one step quieter than
+ * the chip's own text. Measured on --t-row-bg over --t-panel against the
+ * 4.5:1 floor: 4.72:1 ink, 8.81:1 paper. */
+.chipState {
+  flex: none;
+  font-size: var(--dock-type);
+  letter-spacing: var(--track-eyebrow);
+  color: var(--t-mute-2);
+}
+
+.chipClose {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-tag);
+  background: transparent;
+  color: var(--t-mute);
+  font-size: var(--dock-type);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.chipClose:hover {
+  color: var(--t-text);
+  background: var(--t-hover);
+}
+
+/* ---- the composer row ---- */
+
+
+
+.inputRow {
+  display: flex;
+  align-items: flex-end;
+  gap: 0;
+  padding: 10px 14px 4px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+
+
+.dock:not([data-native-composer]) .chips,
+.dock:not([data-native-composer]) .inputRow {
+  order: -1;
+}
+
+
+
+.inputRow[data-box-away] {
+  display: none;
+}
+
+.inputRow[data-box-back] {
+  animation: boxBack var(--dur-lane-stage-in) var(--ease) both;
+}
+
+@keyframes boxBack {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+
+
+
+/* The `+` is monospace, per the design. It comes from the global `mono` class on
+ * the element rather than a family here, because that class is where this app
+ * keeps the one mono stack. */
+.attach {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-row);
+  background: transparent;
+  color: var(--t-mute);
+  font-size: var(--type-heading-sm);
+  line-height: 1;
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease);
+}
+
+.attach:hover:not(:disabled) {
+  color: var(--t-text-2);
+  border-color: var(--t-ring);
+}
+
+.attach:disabled {
+  color: var(--t-mute-2);
+  cursor: default;
+}
+
+/* Reference input surface. Geometry changes synchronously, ink transitions only. */
+.inputSurface {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--t-line-2);
+  border-color: var(--bar-border, var(--t-line-2));
+  border-radius: var(--radius-card);
+  background: var(--t-surface);
+  transition: border-color var(--dur-hover) var(--ease);
+}
+.inputSurface:focus-within { border-color: var(--t-focus); }
+.inputRow { position: relative; --bar-accent: var(--t-accent-2); --t-focus: var(--bar-accent); }
+.inputRow[data-mode="sh"] { --bar-accent: var(--t-tone-green); }
+.inputRow[data-mode="cmd"],
+.inputRow[data-mode="sh"] { --bar-border: color-mix(in srgb, var(--bar-accent) 60%, var(--t-line-2)); }
+.inputBody { display: flex; align-items: flex-start; gap: 10px; padding: 7px 12px; }
+.inputGlyph { flex: none; width: 12px; color: var(--bar-accent); font: 600 var(--type-prose)/20px var(--font-mono); }
+.modeChip {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 18px;
+  margin-top: 1px;
+  padding: 0 6px;
+  border-radius: var(--radius-button);
+  color: var(--t-surface);
+  background: var(--bar-accent);
+  font: 600 var(--type-label)/18px var(--font-mono);
+  letter-spacing: var(--track-notice);
+}
+.field { position: relative; flex: 1; min-width: 0; display: flex; overflow: hidden; }
+.input {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: 20px;
+  max-height: var(--composer-max-height, 50vh);
+  overflow-y: auto;
+  overflow-wrap: break-word;
+  resize: none;
+  border: 0;
+  background: transparent;
+  color: var(--t-text);
+  padding: 0;
+  margin: 0;
+  text-indent: 0;
+  font-family: inherit;
+  font-size: var(--type-prose);
+  line-height: 20px;
+  outline: none;
+  caret-color: transparent;
+}
+.input:focus { outline: none; }
+.input::placeholder { color: var(--t-mute-2); }
+.input:disabled { color: var(--t-mute); }
+.inputSurface.inputDead { border-style: dashed; background: var(--t-group-bg); }
+.inputRow [data-dmux-caret="block"] { background: var(--bar-accent); }
+.inputRow[data-mode="cmd"] .input,
+.inputRow[data-mode="sh"] .input { font-family: var(--font-mono); font-size: var(--type-body-lg); color: transparent; }
+.commandOverlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  font: var(--type-body-lg)/20px var(--font-mono);
+  color: var(--t-text-2);
+}
+.commandHead { color: var(--bar-accent); }
+.unknownCommand { color: var(--t-tone-red); }
+/* EVERY HINT IN ONE CASE (round two's fold, 17 Oct 2026): the line's every hint reads the voice its rest hints and its
+ * Attach already read, the eyebrow set's group role in spaced mono capitals, so typing never turns "send" and "line"
+ * small beside ATTACH (tests/eyebrowRoles). The same in every state of the line: typed, a command, a shell line, the
+ * counts, review and the flash. Its line stays 20 high, so the band keeps its height while he types. */
+.inputHints {
+  flex: none;
+  min-width: 0;
+  font-family: var(--eyebrow-group-face);
+  font-size: var(--eyebrow-group-size);
+  font-weight: var(--eyebrow-group-weight);
+  letter-spacing: var(--eyebrow-group-track);
+  line-height: 20px;
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+  white-space: pre;
+}
+
+
+.restHints {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--eyebrow-group-face);
+  font-size: var(--eyebrow-group-size);
+  font-weight: var(--eyebrow-group-weight);
+  letter-spacing: var(--eyebrow-group-track);
+  line-height: 20px;
+  text-transform: uppercase;
+  /* Top aligned in the hint's 20px line, so the smaller face's baseline never grows the line box: the dock's resting
+   * band stays the height it is while he types (tests/inputBarCapture.bench.test.ts, rest against grown). */
+  vertical-align: top;
+}
+.restHints > span { display: inline-flex; align-items: center; gap: 5px; }
+
+
+.attachHint {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 20px;
+  margin: 0 14px 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--t-mute);
+  font-family: var(--eyebrow-group-face);
+  font-size: var(--eyebrow-group-size);
+  font-weight: var(--eyebrow-group-weight);
+  letter-spacing: var(--eyebrow-group-track);
+  line-height: 20px;
+  text-transform: uppercase;
+  vertical-align: top;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.attachHint:hover { color: var(--t-text-2); }
+.attachHint[aria-busy='true'] { cursor: progress; }
+.clearFlash { color: var(--t-accent-2); }
+.commandPopover {
+  position: absolute;
+  left: 14px;
+  bottom: calc(100% - 4px);
+  width: min(420px, calc(100% - 28px));
+  z-index: 40;
+  padding: 4px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-field);
+  background: var(--t-popup);
+  box-shadow: var(--t-shadow);
+  font: var(--type-body)/1.5 var(--font-mono);
+}
+.commandPopover [role="listbox"] { max-height: min(360px, 45vh); overflow-y: auto; }
+.commandOption { display: flex; gap: 14px; padding: 6px 10px; border-radius: var(--radius-button); cursor: pointer; }
+.commandOption[aria-selected="true"], .commandOption:hover { background: var(--t-hover); }
+.commandOption > span:first-child { min-width: 96px; color: var(--t-accent-2); }
+.commandOption > span:last-child { color: var(--t-mute); }
+.commandFooter { border-top: 1px solid var(--t-line); padding: 6px 10px 4px; margin-top: 3px; color: var(--t-mute-2); font-size: var(--type-label); }
+.reviewLabel { display: block; padding: 8px 14px 0; color: var(--t-accent-2); font: var(--type-small)/16px var(--font-mono); }
+.reviewLabel > span { margin-left: 10px; color: var(--t-mute); }
+.inputRow[data-review] .input { visibility: hidden; }
+.inputRow[data-review] [data-dmux-caret="block"] { visibility: hidden; }
+.reviewText { position: absolute; inset: 0; overflow-y: auto; white-space: pre-wrap; overflow-wrap: break-word; color: var(--t-text); font-size: var(--type-prose); line-height: 20px; cursor: text; }
+.reviewWord, .reviewFixed { display: inline; padding: 0; border: 0; border-radius: var(--radius-count); background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.reviewWord { text-decoration: underline dotted var(--t-accent-2); text-underline-offset: 5px; text-decoration-thickness: 1.5px; }
+.reviewFixed { color: var(--t-accent-2); }
+.reviewWord:hover, .reviewFixed:hover { background: var(--t-hover); }
+/* Review instructions take a row on narrow docks, without squeezing the words. */
+.inputRow[data-review] .inputBody { flex-wrap: wrap; }
+.inputRow[data-review] .inputHints { flex-basis: 100%; padding-left: 26px; }
+@media (max-width: 600px) {
+  .inputBody { flex-wrap: wrap; }
+  .inputHints { flex-basis: 100%; padding-left: 26px; white-space: normal; }
+}
+
+/* ---- the life banner ----
+ *
+ * Drawn only when there is no live lane to type into. STATE -> REASON -> CODE,
+ * left to right. On a native lane it sits above the fixed band, in the same 14px
+ * gutter, so the reading remains reachable without changing the held box.
+ *
+ * The dead row's ground and ink are the spent banner's, which are the two values
+ * in this app already measured for red on a red ground at this size:
+ * --t-tone-red on --p-alert-bg is 4.68:1 ink and 6.48:1 paper against the 4.5:1
+ * floor this size takes, and --t-text-2 on it is 12.53:1 / 11.93:1. OPAQUE, for
+ * the reason tokens.css gives: a red TINT takes its lightness from whatever it
+ * is painted on and loses the ratio on one register or the other. */
+.life {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 14px 0;
+  padding: 0 8px;
+  min-height: 20px;
+  border-radius: var(--radius-card);
+  font-family: var(--font-mono);
+  font-size: var(--dock-type);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* Native lanes keep the life reading without charging its height to the band. */
+.dock[data-native-composer] .life {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: calc(100% + 7px);
+  z-index: 29;
+  margin: 0;
+}
+
+.lifeDead {
+  background: var(--p-alert-bg);
+}
+
+
+/* A lane on its way is NOT a shade of dead, and this is where that is drawn.
+ * --t-tone-unknown is this app's own word for "no reading yet" and it is the
+ * token the strip's absent notes already use, so waiting looks like waiting
+ * everywhere on this surface.
+ *
+ * NO GROUND OF ITS OWN, which is a measurement and not a preference. On the
+ * dock's --t-panel this word measures 4.71:1 in ink and 5.22:1 in paper against
+ * the 4.5:1 floor it takes. Painted on --t-group-bg over that same panel it
+ * drops to 4.42:1 on ink and fails. Waiting is also the quieter of the two
+ * states, so the state with no pill is the right one to leave without one. */
+.lifePending {
+  background: transparent;
+}
+
+
+
+.lifeCalm {
+  background: transparent;
+}
+
+.lifeCalm .lifeState {
+  color: var(--t-tone-unknown);
+}
+
+.lifeState {
+  flex: none;
+  font-weight: 600;
+  letter-spacing: var(--track-eyebrow-lg);
+}
+
+.lifeDead .lifeState {
+  color: var(--t-tone-red);
+}
+
+.lifePending .lifeState {
+  color: var(--t-tone-unknown);
+}
+
+/* The reason is `sendBlock`'s own sentence and it is prose, not a state word:
+ * no tracking, and the quieter of the two inks. It ellipsises rather than
+ * wrapping, because this dock's height is measured and published to every
+ * terminal's cover - a banner that wrapped would slide every pane. */
+.lifeReason {
+  min-width: 0;
+  color: var(--t-text-2);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* The exit code, relayed. --t-mute-2 because it is the least urgent thing on the
+ * row: the sentence beside it is what the operator acts on. It only ever draws
+ * on the dead banner, so it is measured on that ground: 5.23:1 ink,
+ * 7.99:1 paper. */
+.lifeCode {
+  flex: none;
+  letter-spacing: var(--track-notice);
+  color: var(--t-mute-2);
+}
+
+
+
+.send {
+  flex: none;
+  height: 28px;
+  padding: 0 14px 0.073em calc(14px + 0.13em);
+  border: 0;
+  border-radius: var(--radius-row);
+  background: var(--t-btn-bg);
+  color: var(--t-btn-fg);
+  font-size: var(--dock-type);
+  letter-spacing: var(--track-eyebrow);
+  cursor: pointer;
+}
+
+.send:disabled {
+  background: transparent;
+  border: 1px solid var(--t-line-2);
+  color: var(--t-mute-2);
+  cursor: default;
+}
+
+/* LOCAL COPY OF THE ESTATE'S dmuxPulse and dmuxBeat and dmuxFade (base.css carries the originals).
+ * CSS modules hash animation names per file, so a reference to keyframes
+ * declared in another file points at nothing in the built sheet: this exact
+ * animation was DEAD in every shipped build until 2026-08-22, when the dist
+ * grep showed twelve of fourteen module animation references hashed away
+ * from their keyframes. tests/animationScope.test.ts now holds the law:
+ * a module owns the keyframes it animates. */
+
+@keyframes dmuxPulse {
+  from {
+    box-shadow: 0 0 0 0 var(--t-pulse-halo);
+  }
+  to {
+    box-shadow: 0 0 0 5px var(--t-pulse-halo-end);
+  }
+}
+
+@keyframes dmuxBeat {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.65);
+    opacity: 0.5;
+  }
+}
+
+@keyframes dmuxFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+
+
+.askChoice {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 7px;
+  border-radius: var(--radius-row);
+  border: 1px solid var(--t-line-2);
+  background: transparent;
+  color: var(--t-text);
+  font-size: var(--dock-type);
+  letter-spacing: var(--track-notice);
+  cursor: pointer;
+}
+
+.askChoice:hover {
+  border-color: var(--clay);
+}
+
+/* The row the TUI's own cursor is sitting on. Marked, never pressed for him. */
+.askChoiceOn {
+  border-color: var(--t-tone-yellow);
+}
+
+.askChoiceKey {
+  font-weight: 700;
+  color: var(--t-tone-yellow);
+}
+
+
+
+.pillThumb {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  object-fit: cover;
+  border-radius: var(--radius-tag);
+  border: 1px solid var(--t-line-2);
+}
+
+
+
+.attachmentTray { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px 2px 40px; }
+.attachmentRow { display: flex; flex-wrap: wrap; gap: 8px; }
+/* QUIET PICTURES (polish pass 3): every tile is one 56 px square, no caption. */
+.attachmentItem { position: relative; width: 56px; height: 56px; min-width: 0; }
+.attachmentImage, .attachmentFile {
+  width: 56px; height: 56px; box-sizing: border-box; border-radius: var(--radius-row);
+  border: 1px solid var(--t-line-2); background: var(--t-surface); overflow: hidden;
+  transition: border-color var(--dur-hover) var(--ease), opacity var(--dur-hover) var(--ease);
+}
+.attachmentImage { padding: 0; cursor: zoom-in; color: var(--t-text-2); display: grid; place-items: center; }
+.attachmentImage:hover { border-color: var(--t-accent-2); }
+.attachmentImage img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.attachmentFile { display: grid; place-items: center; }
+.attachmentExtension {
+  font: 600 var(--type-caption)/1 var(--font-mono); letter-spacing: var(--track-label); color: var(--t-accent-2);
+}
+/* A tile that did not upload is dimmed with a small red dot. */
+.attachmentItem[data-state="refused"] .attachmentImage, .attachmentItem[data-state="refused"] .attachmentFile { opacity: 0.45; }
+.attachmentFailDot {
+  position: absolute; left: 5px; bottom: 5px; width: 6px; height: 6px; border-radius: var(--radius-round);
+  background: var(--t-tone-red); pointer-events: none;
+}
+.attachmentFailed { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: var(--type-small); color: var(--t-tone-red); }
+.attachmentFailedKey {
+  padding: 0; border: 0; background: none; font: inherit; color: var(--t-text-2); cursor: pointer; text-decoration: underline;
+}
+.attachmentFailedKey:hover { color: var(--t-accent-2); }
+/* The upload in flight: the app's clay ring over the tile, no words. */
+.attachmentPending {
+  position: absolute; top: 0; left: 0; right: 0; height: 56px;
+  display: grid; place-items: center; pointer-events: none;
+  border-radius: var(--radius-row); background: color-mix(in srgb, var(--t-surface) 55%, transparent);
+}
+/* Once the first bytes move: a thin clay bar along the tile's bottom edge,
+ * inside its border, as wide as the share sent. No words; the tip carries them. */
+.attachmentProgress {
+  position: absolute; top: 53px; left: 1px; right: 1px; height: 2px; overflow: hidden;
+  pointer-events: none; background: var(--t-line-2);
+}
+.attachmentProgressFill { display: block; height: 100%; background: var(--clay); }
+/* The remove cross shows when he points at a tile or focuses it, inside its corner. */
+.attachmentRemove {
+  position: absolute; top: 3px; right: 3px; width: 16px; height: 16px; padding: 0;
+  display: grid; place-items: center; border-radius: var(--radius-round); border: 1px solid var(--t-line-2);
+  background: var(--t-panel); color: var(--t-text-2); font-size: var(--type-small); line-height: 1; font-family: inherit;
+  cursor: pointer; opacity: 0; transition: opacity var(--dur-hover) var(--ease), background var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease);
+}
+.attachmentItem:hover .attachmentRemove, .attachmentItem:focus-within .attachmentRemove, .attachmentRemove:focus-visible { opacity: 1; }
+.attachmentRemove:hover { background: var(--t-accent-2); color: var(--t-surface); border-color: var(--t-accent-2); }
+.attachmentLightbox {
+  position: fixed; inset: 0; z-index: 100; background: color-mix(in srgb, var(--t-bg) 92%, transparent);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 40px;
+  cursor: zoom-out; font: var(--type-small)/1.4 var(--font-mono); color: var(--t-text-2);
+}
+.attachmentLightbox img { min-height: 0; object-fit: contain; border-radius: var(--radius-field); border: 1px solid var(--t-line-2); box-shadow: var(--t-shadow); background: var(--t-surface); }
+.attachmentDrop {
+  position: absolute; inset: 4px; z-index: 2; border: 1px dashed var(--t-accent-2); border-radius: var(--radius-row);
+  background: color-mix(in srgb, var(--t-surface) 92%, transparent); display: grid; place-items: center;
+  font: var(--type-small)/1 var(--font-mono); letter-spacing: var(--track-eyebrow); color: var(--t-accent-2); pointer-events: none;
+}
+.attachmentCount { color: var(--t-text-2); margin-right: 12px; }
+
+
+
+
+:root[data-look='studio'][data-register] .dock {
+  background-color: var(--studio-dock-band);
+  border-top-color: var(--studio-dock-rule);
+}
+
+
+
+:root[data-look='studio'][data-register='ink'] .dock,
+.registerScope[data-look='studio'][data-register='ink'] .dock {
+  --studio-btn-fill: var(--band-al-btn-fill);
+  --studio-btn-fg: var(--band-al-btn-fg);
+  --studio-box-lift: var(--band-al-box-lift);
+}
+
+:root[data-look='studio'][data-register] .inputSurface {
+  background: var(--studio-box-fill);
+  box-shadow: var(--studio-box-lift);
+}
+
+/* The edge at the base rule's own weight, so the box's focus frame still wins. */
+:where(:root[data-look='studio'][data-register]) .inputSurface {
+  border-color: var(--studio-box-edge);
+}
+
+:root[data-look='studio'][data-register] .strip {
+  background-color: var(--studio-strip-fill);
+  background-image: var(--studio-strip-sheen);
+  border-color: var(--studio-strip-edge);
+  box-shadow: var(--studio-strip-lift);
+}
+
+:root[data-look='studio'][data-register] .stripUpper {
+  background: var(--studio-strip-head);
+  border-top-color: transparent;
+}
+
+:root[data-look='studio'][data-register] .upload {
+  background: var(--studio-btn-fill);
+  color: var(--studio-btn-fg);
+  border-color: transparent;
+  box-shadow: var(--studio-btn-glow);
+}
+
+
+
+:root[data-look='studio'][data-register] .taskCard {
+  background: var(--studio-sheet-fill);
+  border-color: var(--studio-sheet-edge);
+  box-shadow: var(--studio-sheet-lift);
+}
+
+
+
+
+@container dock-stage (max-width: 1240px) {
+  .dock .stripUpper { gap: 10px; padding: 5px 12px 5px 11px; }
+  .dock .stripUpper > [data-dot] { margin-right: -3px; }
+  .dock .stripUpper > .workspace { margin-left: -3px; }
+  .dock .stripUpper > .spacer { margin-left: -10px; }
+}
+
+@container dock-stage (max-width: 860px) {
+  .dock .stripUpper > .rule:has(+ .readBlock) { display: none; }
+}
+
+
+
+[data-proto-footer] .dock > [data-message-box] {
+  display: none;
+}

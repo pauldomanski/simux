@@ -1,0 +1,23 @@
+/* The drawn glyphs.
+ *
+ * Geometry only, exactly as Battery.module.css is: every colour these draw comes
+ * from the transcribed table in Glyph.tsx, which resolves tokens and
+ * currentColor, and tests/glyph.test.tsx keeps this file colourless.
+ *
+ * `line-height: 0` for the same load-bearing reason the battery's wrapper has
+ * it: the svg is an inline box, so without it the row gains the leading of a
+ * text line it never draws - and this dock's measured height is what every
+ * terminal's cover slides by, so a few stray pixels here move every pane in the
+ * window.
+ */
+
+.wrap {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  line-height: 0;
+}
+
+.svg {
+  display: block;
+}

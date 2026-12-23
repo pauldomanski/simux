@@ -1,0 +1,348 @@
+/* Inspector — 334px, ⌘I.
+ *
+ * Two colour rules run through this file:
+ *   · text hovers use var(--t-accent-2), never var(--clay). Clay is the accent
+ *     in INK but 2.14:1 on paper at caption sizes; --t-accent-2 swaps to deep
+ *     clay in PAPER and stays legible in both registers.
+ *   · border hovers use var(--clay) — a border is not text, so the plain
+ *     accent is correct there and matches the rail's active row.
+ */
+
+.inspector {
+  /* THE MONO FACE IS A TOKEN NOW (design round 8). This panel used to declare
+   * its own `--font-mono` here, scoped to the panel, and it was the only
+   * reader in the app. The token lives on `:root` in src/styles/tokens.css and
+   * every mono declaration in every sheet reads it, so the copy is retired.
+   * The value did not change by a character. */
+
+  /* `flex: none` is belt-and-braces: the middle band is a grid whose third
+   * track is `auto`, but the panel must not shrink if it is ever laid out in a
+   * flex row instead. */
+  flex: none;
+  width: 334px;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 18px 18px 22px;
+  background: var(--t-side);
+  border-left: 1px solid var(--t-line);
+  animation: dmuxFade var(--dur-overlay) var(--ease);
+}
+
+/* ---- 1. Eyebrow ---- */
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.eyebrowLabel {
+  font-family: var(--font-mono);
+  font-size: var(--type-caption-lg);
+  font-weight: 600;
+  letter-spacing: var(--track-caps-xl);
+  color: var(--t-accent-2);
+}
+
+.close {
+  font-size: var(--type-title);
+  line-height: 1;
+  color: var(--t-mute-2);
+  transition: color var(--dur-hover) var(--ease);
+}
+
+.close:hover {
+  color: var(--t-accent-2);
+}
+
+/* ---- 2. Identity card ---- */
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px 18px;
+  background: var(--t-surface);
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-dialog);
+  box-shadow: var(--t-card-shadow);
+}
+
+/* 14×14 L-brackets, clay at 72%. The alpha is carried by opacity so the colour
+ * itself stays a token instead of a baked rgba(). */
+.bracket {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+.bracketTopLeft {
+  top: 9px;
+  left: 9px;
+  border-top: 1.5px solid var(--clay);
+  border-left: 1.5px solid var(--clay);
+}
+
+.bracketBottomRight {
+  bottom: 9px;
+  right: 9px;
+  border-bottom: 1.5px solid var(--clay);
+  border-right: 1.5px solid var(--clay);
+}
+
+.identity {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+/* Plate owns its own border and ground; this only states the affordance. */
+.plate {
+  cursor: pointer;
+}
+
+.captionRow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.caption {
+  font-family: var(--font-mono);
+  font-size: var(--type-caption);
+  letter-spacing: var(--track-caps-lg);
+  color: var(--t-mute);
+  transition: color var(--dur-hover) var(--ease);
+}
+
+.remove {
+  font-family: var(--font-mono);
+  font-size: var(--type-caption);
+  letter-spacing: var(--track-caps-lg);
+  color: var(--t-mute-2);
+  transition: color var(--dur-hover) var(--ease);
+}
+
+.caption:hover:enabled,
+.remove:hover:enabled {
+  color: var(--t-accent-2);
+}
+
+.caption:disabled,
+.remove:disabled {
+  cursor: not-allowed;
+}
+
+/* ---- 3. Project logo row ---- */
+
+.logoRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  width: 100%;
+  padding-top: 8px;
+  margin-top: 4px;
+  border-top: 1px solid var(--t-line);
+}
+
+.logoCaption {
+  max-width: 150px;
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: var(--type-caption);
+  line-height: 1.6;
+  letter-spacing: var(--track-eyebrow-lg);
+  color: var(--t-mute);
+  transition: color var(--dur-hover) var(--ease);
+}
+
+.logoCaption:hover:enabled {
+  color: var(--t-accent-2);
+}
+
+.logoCaption:disabled {
+  cursor: not-allowed;
+}
+
+/* A file DMUX refused. Clay, like every other notice in the app, and inside the
+ * identity block so it sits under the tile that refused it. */
+.notice {
+  max-width: 100%;
+  padding-top: 6px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: var(--type-caption);
+  line-height: 1.6;
+  letter-spacing: var(--track-notice);
+  color: var(--t-accent-2);
+}
+
+/* ---- Name, title, description ---- */
+
+.names {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding-top: 4px;
+}
+
+.name {
+  font-family: var(--font-mono);
+  font-size: var(--type-title);
+  font-weight: 600;
+  letter-spacing: var(--track-spaced);
+  color: var(--t-text);
+  text-align: center;
+}
+
+.title {
+  font-size: var(--type-title);
+  font-weight: 500;
+  letter-spacing: var(--track-title);
+  color: var(--t-accent-2);
+  text-align: center;
+}
+
+.desc {
+  margin: 6px 0 2px;
+  font-size: var(--type-title);
+  line-height: 1.62;
+  color: var(--t-text-2);
+  text-align: center;
+  text-wrap: pretty;
+}
+
+/* ---- 4. Metadata table ---- */
+
+.meta {
+  display: flex;
+  flex-direction: column;
+}
+
+/* minmax(0,1fr) is load-bearing: a bare 1fr floors at min-content, and the
+ * repo path is one unbreakable token wide enough to push the 334px column. */
+.metaRow {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 12px;
+  padding: 9px 2px;
+  border-bottom: 1px solid var(--t-line);
+}
+
+.metaKey {
+  padding-top: 2px;
+  font-family: var(--font-mono);
+  font-size: var(--type-caption-lg);
+  font-weight: 600;
+  letter-spacing: var(--track-caps);
+  color: var(--t-mute-2);
+}
+
+.metaValue {
+  font-family: var(--font-mono);
+  font-size: var(--type-small);
+  line-height: 1.5;
+  word-break: break-word;
+  color: var(--t-text);
+}
+
+.metaValueAccent {
+  color: var(--t-accent-2);
+}
+
+/* The RUNTIME row's model ident: the drawn model glyph, then the model word,
+ * centred on each other the way the dock's ident centres its glyph and its
+ * word. Inline, so the runtime text before it keeps its own spacing.
+ * `text-bottom` sits this box on the value's content bottom and `line-height:
+ * normal` makes the word's own box the font's content height, so the word's
+ * baseline meets the value's baseline and only the glyph is centred against
+ * it; the row's 1.5 line height stays the row's. */
+.modelIdent {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  line-height: normal;
+  vertical-align: text-bottom;
+}
+
+/* ---- 5. Link buttons ---- */
+
+.links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* A disabled button swallows pointer events, so the browser never shows its
+ * title. Outside Tauri the tooltip has to hang on this wrapper instead. */
+.linkSlot {
+  display: flex;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 10px 12px;
+  text-align: left;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-row);
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  letter-spacing: var(--track-eyebrow-lg);
+  color: var(--t-text-2);
+  transition: border-color var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease);
+}
+
+.link:hover:enabled {
+  border-color: var(--clay);
+  color: var(--t-text);
+}
+
+.link:disabled {
+  cursor: not-allowed;
+  color: var(--t-mute-2);
+}
+
+.linkArrow {
+  color: var(--t-mute-2);
+}
+
+/* ---- 6. Footnote ---- */
+
+.footnote {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  line-height: 1.75;
+  color: var(--t-mute-2);
+  text-wrap: pretty;
+}
+
+/* LOCAL COPY OF THE ESTATE'S dmuxFade (base.css carries the originals).
+ * CSS modules hash animation names per file, so a reference to keyframes
+ * declared in another file points at nothing in the built sheet: this exact
+ * animation was DEAD in every shipped build until 2026-08-22, when the dist
+ * grep showed twelve of fourteen module animation references hashed away
+ * from their keyframes. tests/animationScope.test.ts now holds the law:
+ * a module owns the keyframes it animates. */
+
+@keyframes dmuxFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

@@ -1,0 +1,65 @@
+/* THE FIND ROW (the basics batch, 15 Nov 2026): one row under the page bar, as the suggestions band stands, so it pushes
+ * the page down and nothing stands over it. A field in the address's own look, the plain line of the last answer, and a
+ * close key in the bar's key look. The height is set inline by the component from its constant, so a test reads it. */
+
+.row {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  box-sizing: border-box;
+  box-shadow: inset 0 var(--hair) 0 var(--t-line-2);
+}
+
+.field {
+  flex: 0 1 280px;
+  min-width: 140px;
+  height: 28px;
+  box-sizing: border-box;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--face-fill);
+  box-shadow: inset 0 0 0 1px var(--t-mute);
+  font: 400 13.5px / normal 'Inter Variable', Inter, system-ui, sans-serif;
+  color: var(--t-text);
+  outline: none;
+}
+
+.words {
+  flex: 1 1 auto;
+  min-width: 0;
+  font: 400 13.5px / normal 'Inter Variable', Inter, system-ui, sans-serif;
+  color: var(--t-mute);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.close {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--t-text-2);
+  cursor: pointer;
+}
+
+.close:hover {
+  color: var(--t-text);
+}
+
+.close:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-inset);
+}
+
+.close svg {
+  display: block;
+}

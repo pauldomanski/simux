@@ -1,0 +1,398 @@
+.strip {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  padding: 0 12px;
+  min-height: 38px;
+  flex: none;
+  background: var(--t-panel);
+  border-bottom: 1px solid var(--t-line);
+}
+
+.kindMenu {
+  position: fixed;
+  z-index: 30;
+  width: min(330px, calc(100vw - 24px));
+  overflow-y: auto;
+  padding: 8px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-pane);
+  background: var(--t-panel);
+  box-shadow: var(--t-pane-shadow);
+}
+
+/* `min-width:0` lets the tab run scroll instead of shoving the split buttons
+ * off the right edge once a seat has more tabs than fit. */
+.tabs {
+  display: flex;
+  align-items: stretch;
+  overflow-x: auto;
+  flex: 1;
+  min-width: 0;
+  scrollbar-width: none;
+}
+
+.tabs::-webkit-scrollbar {
+  height: 0;
+}
+
+/* The tablist proper. The `+` is a sibling of this, not a member of it: a
+ * tablist owns tabs, and `New tab` is not one. Bare flex, so the strip is drawn
+ * exactly as it was before the role moved here. */
+.tabRun {
+  display: flex;
+  align-items: stretch;
+}
+
+/* The tab's CHROME. It stopped being the tab itself when the ✕ became a sibling
+ * of the label rather than a child of it (R10-P1-3): macOS had flattened the
+ * nested pair into one object named `MAIN Close Main`.
+ *
+ * The 13px left inset lives on `.tabLabel` and the right one lives here, so the
+ * pair still measures exactly as it did: 13 · label · 8 · ✕ · 13 when closable,
+ * and 13 · label · 13 when not. */
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 13px;
+  
+
+  animation: dmuxFade var(--dur-layout) var(--ease);
+  cursor: pointer;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: var(--type-label-lg);
+  font-weight: 600;
+  letter-spacing: var(--track-eyebrow-lg);
+  text-transform: uppercase;
+  color: var(--t-mute);
+  background: transparent;
+  border-bottom: 2px solid transparent;
+}
+
+
+
+
+/* The `role="tab"` element. A <button>, so the platform gives it the press and
+ * the accessible name for free, but a button carries a UA declaration for
+ * every inherited text property, so each one is claimed back explicitly.
+ * `font: inherit` alone would leave the strip's letter-spacing and uppercase
+ * behind and the label would render 1.5px narrower per character. */
+.tabLabel {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  padding-left: 13px;
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  text-align: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* A rename field exists only while it is focused and its clay frame is
+ * its edge, so the app's ring is suppressed on purpose (tests/focusRing.test.ts
+ * lists it). */
+.tabRename:focus {
+  outline: none;
+}
+
+.tabRename {
+  align-self: center;
+  width: max(60px, 12ch);
+  padding: 3px 5px;
+  border: 1px solid var(--clay);
+  border-radius: var(--radius-tag);
+  background: var(--t-bg);
+  font: inherit;
+  color: var(--t-text);
+  letter-spacing: inherit;
+  text-transform: inherit;
+  outline: none;
+}
+
+.tabActive {
+  color: var(--t-text);
+  background: var(--t-bg);
+  border-bottom-color: var(--clay);
+}
+
+.close {
+  font-size: var(--type-body);
+  color: var(--t-mute-2);
+  padding: 0 1px;
+  line-height: 1;
+  transition: color var(--dur-hover) var(--ease);
+}
+
+.close:hover {
+  color: var(--t-accent-2);
+}
+
+.add {
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  font-size: var(--type-prose-lg);
+  color: var(--t-mute-2);
+  transition: color var(--dur-hover) var(--ease);
+}
+
+.add:hover {
+  color: var(--t-accent-2);
+}
+
+.splits {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 12px;
+  flex: none;
+}
+
+.split {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 8px;
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-button);
+  font-family: var(--font-mono);
+  font-size: var(--type-caption-lg);
+  letter-spacing: var(--track-eyebrow-lg);
+  color: var(--t-mute);
+  transition: border-color var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease);
+}
+
+.split:hover {
+  border-color: var(--clay);
+}
+
+/* Three panes is the cap. The button stays visible so the strip keeps its
+ * geometry, but it reads as unavailable and stops answering hover. */
+.splitFull,
+.splitFull:hover {
+  color: var(--t-mute-2);
+  border-color: var(--t-line);
+  cursor: not-allowed;
+}
+
+.iconRight,
+.iconDown {
+  display: inline-flex;
+  gap: 1.5px;
+}
+
+.iconDown {
+  flex-direction: column;
+}
+
+.iconRight span {
+  width: 4px;
+  height: 9px;
+  border: 1px solid currentColor;
+}
+
+.iconDown span {
+  width: 9px;
+  height: 4px;
+  border: 1px solid currentColor;
+}
+
+
+
+.dragLift {
+  position: relative;
+  z-index: 3;
+  border-radius: var(--radius-control);
+  background-color: var(--t-panel);
+  box-shadow: 0 0 0 1px var(--t-line-2), var(--t-shadow);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.dragPart {
+  transition: transform var(--dur-glide) var(--ease);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.dragGlide {
+  transition: transform var(--dur-glide) var(--ease);
+}
+
+
+
+@keyframes dmuxTabOut {
+  from {
+    opacity: 1;
+    width: var(--ghost-w);
+  }
+  55% {
+    opacity: 0;
+  }
+  to {
+    opacity: 0;
+    width: 0;
+  }
+}
+
+.tabGhost {
+  overflow: hidden;
+  flex: none;
+  width: var(--ghost-w);
+  /* box-sizing is border-box estate-wide, so the chrome's right inset would
+   * floor the collapse at 13px; the ghost drops it and the label keeps its
+   * own left inset, which is what the eye tracks. */
+  padding-right: 0;
+  animation: dmuxTabOut var(--dur-exit) var(--ease) both;
+  pointer-events: none;
+  cursor: default;
+}
+
+/* LOCAL COPY OF THE ESTATE'S dmuxFade (base.css carries the originals).
+ * CSS modules hash animation names per file, so a reference to keyframes
+ * declared in another file points at nothing in the built sheet: this exact
+ * animation was DEAD in every shipped build until 2026-08-22, when the dist
+ * grep showed twelve of fourteen module animation references hashed away
+ * from their keyframes. tests/animationScope.test.ts now holds the law:
+ * a module owns the keyframes it animates. */
+
+@keyframes dmuxFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+
+
+.tabAsking {
+  position: relative;
+}
+
+.tabAsking::after {
+  content: '';
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 2px;
+  height: 2px;
+  border-radius: var(--radius-hair);
+  background: var(--t-tone-yellow);
+  pointer-events: none;
+  animation: tabAskingFlash 0.9s ease-in-out infinite;
+}
+
+@keyframes tabAskingFlash {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.2; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tabAsking::after { animation: none; }
+}
+
+
+
+.docLabel {
+  max-width: 28ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+
+.pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  padding: 0 1px;
+  color: var(--t-mute-2);
+  opacity: 0;
+  transition: color var(--dur-hover) var(--ease), opacity var(--dur-hover) var(--ease);
+}
+
+.tab:hover .pin,
+.tabActive .pin,
+.pin:focus-visible,
+.pinOn {
+  opacity: 1;
+}
+
+.pinOn {
+  color: inherit;
+}
+
+.pin:hover {
+  color: var(--t-accent-2);
+}
+
+.pinMark {
+  position: relative;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-bottom: 3px;
+  border: 1.5px solid currentColor;
+  border-radius: var(--radius-round);
+}
+
+.pinOn .pinMark {
+  background: currentColor;
+}
+
+.pinMark::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 1.5px;
+  height: 4px;
+  transform: translateX(-50%);
+  background: currentColor;
+}
+
+/* A BROWSER TAB wears a small globe before its title (browser tabs,
+ * 2026-09-26): a ring and one meridian, drawn and not typed, because a glyph
+ * is text to the contrast audit. */
+.tab[data-tab-web] .docLabel::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 5px;
+  vertical-align: -1px;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-round);
+  background: linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat;
+}
+
+
+
+
+:root[data-look='studio'][data-register='paper'] .strip {
+  background: #fbf6eb;
+  border-bottom-color: rgba(197, 172, 133, 0.3);
+}
+
+:root[data-look='studio'][data-register='ink'] .strip {
+  background: transparent;
+  border-bottom-color: rgba(245, 239, 230, 0.05);
+}
+
+:root[data-look='studio'][data-register] .tabActive {
+  background: transparent;
+  color: var(--t-text);
+  border-bottom-color: var(--clay);
+}
+
+
+

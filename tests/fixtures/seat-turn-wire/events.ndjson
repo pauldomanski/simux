@@ -1,0 +1,5 @@
+{"kind":"seat","run":"run_fixture","seat":"gmail","home":"/seat/home","origin":"headroom"}
+{"kind":"workspace","run":"run_fixture","checked":"/workspace","ranIn":"/workspace","rung":"project","mount":"unrelated","notice":""}
+{"kind":"line","run":"run_fixture","line":"{\"type\":\"result\"}"}
+{"kind":"refused","run":"run_fixture","detail":"The seat refused this turn."}
+{"kind":"end","run":"run_fixture","generation":7,"outcome":{"kind":"exited","code":0}}

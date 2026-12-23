@@ -1,0 +1,286 @@
+/* THE PAGE TYPE'S OWN SHEET (components/kinds/page): a window with one job, the page itself running edge to edge on the
+ * stage, and its few doors in the sheet's head beside Close. SIMUX's own tokens, Inter and JetBrains Mono, in Ink and
+ * Paper; nothing is laid over the page. Motion is short and calm: the page fades in on the frame's own beat
+ * (components/media/LivePage), a fine line runs along the top while it is coming, and nothing moves under Reduce
+ * Motion. */
+
+/* ---- THE WINDOW ------------------------------------------------------------------------------------------------------ */
+
+/* THE WHOLE SHEET BODY, at once and at its final size, on the stage's own ground: nothing moves when the page arrives. */
+.window {
+  position: relative;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--timeline-sheet);
+}
+
+/* THE PAGE'S BOX: the whole window at Full; the page's frame fills it (LivePage `fill`) and scrolls inside itself. */
+.view {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--t-panel);
+}
+
+/* AT A PHONE'S WIDTH: a phone shaped column on the stage's ground, as tall as the stage holds up to a phone's own
+ * height, its corners a phone's, its edge the sheet's. The page lays itself out at that width, as on a phone. */
+.viewPhone {
+  flex: none;
+  align-self: center;
+  width: 390px;
+  max-width: calc(100% - 32px);
+  height: calc(100% - 48px);
+  max-height: 844px;
+  border-radius: var(--radius-tile);
+  box-shadow: 0 0 0 1px var(--timeline-sheet-edge), var(--t-shadow);
+}
+
+/* BOTH: the phone's column beside the desktop layout, to its right, on the stage's ground with the same margin on each
+ * side, so the two read as two devices and never as one page (lib/pageView). */
+.viewBeside {
+  margin: 0 24px;
+}
+
+/* THE READER, for a page the door does not serve: SIMUX's own reader fills the window as it fills the stage. */
+.reader {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.reader > * {
+  flex: 1;
+  min-height: 0;
+}
+
+/* ---- WHILE IT IS COMING ---------------------------------------------------------------------------------------------- */
+
+/* THE QUIET WAIT: the page's own ground, and a fine line of the register's accent along its top, like a page loading
+ * in a browser. No words, no spinner. */
+.opening {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--t-panel);
+}
+
+.openingLine {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, var(--timeline-live) 50%, transparent 100%) no-repeat;
+  background-size: 40% 100%;
+  opacity: 0.8;
+  animation: pageComing 1.4s linear infinite;
+}
+
+@keyframes pageComing {
+  from { background-position: -40% 0; }
+  to { background-position: 140% 0; }
+}
+
+/* THE WAITING SHEEN RESTS WHILE NOBODY IS LOOKING (speed pass, 17 Oct 2026; lib/windowAway sets the attribute): a loop on
+ * a background position repaints every frame, so it pauses with the window hidden or not focused and runs again as it
+ * was the moment he is back. */
+:global(html[data-window-away]) .openingLine {
+  animation-play-state: paused;
+}
+
+/* ---- THE DOORS, in the sheet's head ------------------------------------------------------------------------------------ */
+
+.doors {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* CHANGED: when the lane last wrote the page, in the quietest words the head has, before LIVE. */
+.changed {
+  flex: none;
+  margin-right: 2px;
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+  font-size: var(--type-body);
+  font-variant-numeric: tabular-nums;
+  line-height: 26px;
+  color: var(--t-mute);
+  white-space: nowrap;
+}
+
+/* On a narrow stage the time gives way first, so the page's name keeps its room; LIVE's tip still says it. */
+@container proto-head (max-width: 760px) {
+  .changed {
+    display: none;
+  }
+}
+
+/* LIVE: one quiet word with the accent's dot, saying the page runs here and follows the lane. */
+.state {
+  position: relative;
+  flex: none;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 8px 0 6px;
+  border-radius: var(--radius-row);
+  font: 500 12px / 26px 'Inter Variable', Inter, system-ui, sans-serif;
+  color: var(--t-text-2);
+  white-space: nowrap;
+  cursor: default;
+}
+
+.stateDot {
+  position: relative;
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-round);
+  background: var(--timeline-live);
+}
+
+/* Its soft halo: the dot's own colour, faint, a ring around it. */
+.stateDot::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: var(--radius-round);
+  background: var(--timeline-live);
+  opacity: 0.18;
+}
+
+/* UPDATED: the word takes the accent, and the halo swells once, so a new version is seen landing. */
+.state[data-kind-page-state='updated'] {
+  color: var(--t-accent-2);
+}
+
+.state[data-kind-page-state='updated'] .stateDot::after {
+  animation: pageUpdated var(--dur-layout) var(--ease) both;
+}
+
+@keyframes pageUpdated {
+  from { transform: scale(2.6); opacity: 0.5; }
+  to { transform: scale(1); opacity: 0.18; }
+}
+
+/* READ ONLY: the dot goes quiet; nothing here runs. */
+.state[data-kind-page-state='read'] .stateDot,
+.state[data-kind-page-state='read'] .stateDot::after {
+  background: var(--t-mute);
+}
+
+/* FULL AND PHONE: two keys in one quiet outline, the one in use filled. */
+.widths {
+  flex: none;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-row);
+  box-shadow: inset 0 0 0 1px var(--timeline-band-edge);
+}
+
+.width {
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 9px;
+  border: 0;
+  border-radius: var(--radius-button);
+  background: transparent;
+  font: 500 12px / 22px 'Inter Variable', Inter, system-ui, sans-serif;
+  color: var(--t-mute);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease), background-color var(--dur-hover) var(--ease);
+}
+
+.width:hover {
+  color: var(--t-text);
+}
+
+.width[aria-pressed='true'] {
+  background: var(--timeline-band-hover);
+  color: var(--t-text);
+}
+
+/* RELOAD: the head's own door, as Download and Close are drawn (components/stage/StageMedia). */
+.door {
+  flex: none;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-row);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--timeline-band-edge);
+  font: 500 12px / 26px 'Inter Variable', Inter, system-ui, sans-serif;
+  color: var(--t-text-2);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.door:hover {
+  color: var(--t-text);
+}
+
+/* POINT, ON: the key held down as the width in use is, its edge in the register's accent, while the page takes presses
+ * as points (components/media/PagePoints). */
+.door[aria-pressed='true'] {
+  background: var(--timeline-band-hover);
+  box-shadow: inset 0 0 0 1px var(--t-accent-2);
+  color: var(--t-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .openingLine,
+  .state[data-kind-page-state='updated'] .stateDot::after {
+    animation: none;
+  }
+
+  .openingLine {
+    background-size: 100% 100%;
+    opacity: 0.35;
+  }
+}
+
+/* THE PAGE COULD NOT OPEN AS DESIGNED: one quiet line above the reader, in the head's own quiet words, with at most one
+ * door beside it. */
+.reader > .notDesigned {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0;
+  padding: 8px 16px;
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+  font-size: var(--type-body);
+  line-height: 20px;
+  color: var(--t-mute);
+}
+
+.notDesignedDoor {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.notDesignedDoor:hover {
+  color: var(--t-text-2);
+}

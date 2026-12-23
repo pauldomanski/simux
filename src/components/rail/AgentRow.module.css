@@ -1,0 +1,618 @@
+/* One seat in the rail.
+ *
+ * Hover wins over active on purpose: `.row:hover` outranks `.active`, so a
+ * pointer on the selected row still lifts it. That is how the prototype reads.
+ */
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 9px;
+  border-radius: var(--radius-pane);
+  cursor: pointer;
+  background-color: var(--t-row-bg);
+  border: 1px solid var(--t-row-line);
+  transition: background-color var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease);
+}
+
+.compact {
+  padding: 5px 8px;
+}
+
+/* A seat whose session is PROVEN gone. Dimmed, still selectable, IDENTITY
+ * INTACT - and the last of those three is the reason this is not an `opacity`.
+ *
+ * ONLY ABSENT WEARS THIS. A blind host's seats are not dimmed at all: nothing
+ * about them is known to be wrong, and dimming an unknown is how a network fault
+ * comes to be read as a dead estate.
+ *
+ * `opacity: 0.62` was the obvious way to write "dimmed row" and it was measured
+ * before it shipped: it takes the 9px title from 4.61:1 to 2.70:1 in ink and
+ * also fails the 4.5:1 paper gate. A `color: var(--t-off)` title, borrowing the
+ * offline DOT's fill, was worse still at 1.23:1. Fading a row fades the NAME,
+ * and the name is the operator's own configuration - it has not changed and it
+ * is not what went wrong. `npm run audit:contrast` would never have caught
+ * either: a gone seat
+ * needs a host answer no audit state produces.
+ *
+ * So the GROUND goes instead. The row loses its lit fill and its border and sits
+ * on the module's own ground: 5.14:1 in ink (BETTER than the lit row, because
+ * the row tint lightens on ink) and 7.05:1 in paper. The plate carries the
+ * dimming, because an avatar is a picture and pictures have no reading
+ * threshold.
+ *
+ * DECLARED BEFORE `.active` AND `.row:hover` on purpose. Both of those must
+ * still win: a gone seat the operator has SELECTED has to look selected, and a
+ * gone row under the pointer has to lift like any other. Moving this block below
+ * them would make the state of the lane outrank the state of the operator's own
+ * attention. */
+.gone {
+  background-color: transparent;
+  border-color: transparent;
+}
+
+/* The plate is this row's first child. A structural selector rather than a prop
+ * on Plate, because nothing about the avatar itself changes - it is this ROW
+ * that is quiet, and the avatar component has no business knowing why. */
+.gone > :first-child {
+  opacity: 0.5;
+}
+
+.active {
+  background-color: var(--t-active);
+  border-color: var(--clay);
+}
+
+.row:hover {
+  background-color: var(--t-hover);
+}
+
+/* A NOTE HELD OVER THIS ROW (pass build, 21 Oct 2026; lib/notePass): the row lights with the hover ground and the
+ * clay edge, so he sees which lane the note will go to before he lets go. Only a lane row ever wears it. */
+.row[data-pass-lit] {
+  background-color: var(--t-hover);
+  border-color: var(--clay);
+}
+
+/* PAPER stacks warmth under the rows; INK stays flat. The active row gets the
+ * full warm stack, every other row a single sheen line. */
+:root[data-register='paper'] .row {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+:root[data-register='paper'] .active {
+  box-shadow: 0 1px 0 rgba(200, 117, 85, 0.22), 0 10px 20px -14px rgba(58, 47, 37, 0.34);
+}
+
+/* min-width:0 is what lets the name and title ellipsise instead of forcing the
+ * 296px rail wider. */
+.text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.name {
+  font-size: var(--type-title);
+  font-weight: 600;
+  letter-spacing: var(--track-title);
+  color: var(--t-text-2);
+  white-space: normal;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.active .name {
+  color: var(--t-text);
+}
+
+/* THE NAME AS A FIELD, for the rail's quick rename. Worn WITH `.name`, so the
+ * input inherits the label's size, weight and tracking and the row does not
+ * move by a pixel when the field opens.
+ *
+ * The same reset the module header's field is (ProjectModule.module.css
+ * `.nameField`), and deliberately identical: one rename gesture that looked
+ * like two different controls depending on which row it was on would be two
+ * things to learn. `width: 100%` and `min-width: 0` keep it inside the text
+ * column, which is what stops a long name pushing the dot off the row. */
+/* A rename field exists only while it is focused and its clay frame is
+ * its edge, so the app's ring is suppressed on purpose (tests/focusRing.test.ts
+ * lists it). */
+.nameField:focus {
+  outline: none;
+}
+
+.nameField {
+  width: 100%;
+  min-width: 0;
+  padding: 1px 4px;
+  margin: -2px 0;
+  border: 1px solid var(--clay);
+  border-radius: var(--radius-button);
+  background-color: var(--t-surface);
+  color: var(--t-text);
+  font: inherit;
+  letter-spacing: inherit;
+  outline: none;
+}
+
+.title {
+  font-family: var(--font-mono);
+  font-size: var(--type-caption);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+  white-space: normal;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.active .title {
+  color: var(--t-accent-2);
+}
+
+.compact .title {
+  display: none;
+}
+
+
+
+.waitWords,
+.active .waitWords {
+  color: var(--t-accent-2);
+}
+
+/* THE BIRTH MARK - one word, when the create receipt said a registry did not
+ * take the lane.
+ *
+ * Dimmed and outlined rather than alarmed, in the same family as the module
+ * head's blind badge, because both say the same class of thing: something the
+ * estate could not do, stated without shouting. It is NOT a presence claim and
+ * it must never be dressed like one - presence is the dot, and the two have to
+ * stay tellable apart at a glance.
+ *
+ * --t-mute rather than the --t-mute-2 this row's own title wears, and that is
+ * HIERARCHY rather than a rescue: --t-mute-2 clears the gate on every row dress
+ * too (4.61:1 at its tightest, on an ink row tint). The mark is a fact about the
+ * lane and the title is the seat's name; two things that mean different kinds of
+ * thing should not be the same ink. --t-mute is 5.38:1 there and 5.99:1 hovered.
+ *
+ * What it may NOT wear is a DOT fill - --t-off or --t-ring - and the adjacency
+ * is exactly what invites that: this mark sits beside the presence dot, and a
+ * tone that is correct for a 7px disc is 1.23:1 as 8px text.
+ * `tests/tokens.contrast.test.ts` holds all of it, because the contrast audit
+ * cannot reach this element: it only exists after a create whose receipt came
+ * back short a registry row, which no audit state produces. */
+.birth {
+  flex: none;
+  max-width: 40%;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: var(--type-tag);
+  letter-spacing: var(--track-label);
+  color: var(--t-mute);
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-button);
+  padding: 1px 4px;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* THE ACTIVITY SLOT, since the 2026-08-22 rail states polish: an 18px box
+ * that holds the 7px dot and, when this seat's children are running, the
+ * orbit around it. Both axes mount it, so the dot column keeps one geometry
+ * whether a row is drawing activity or presence and whether or not a ring is
+ * there. */
+.slot {
+  flex: none;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+}
+
+/* THE ORBIT: the page's own drawing, value for value. "The inner dot keeps
+ * saying what the seat itself is doing, and the ring says something
+ * underneath it is turning." A quiet --t-line-2 track with a clay lead,
+ * turning on the page's 2.4s linear, inset 1px so the ring is 16px around
+ * the 7px dot. It draws over a READ count and is never inferred: no
+ * sub-agent count, no ring.
+ *
+ * THAT COUNT STOPPED BEING THE PROVEN COUNT at SWEEPCOUNT (2026-08-25), and
+ * this comment said otherwise until SWEEPREPAIR corrected it. The figure is
+ * every round the lane's ledger has on its books, the chip's own figure, so
+ * the ring can turn over rounds the writer could not vouch for. The slot's
+ * sentence carries how many of them are NOT PROVEN; the ring says only that
+ * something under the seat may be turning, which is all it ever said.
+ *
+ * The clay lead is the same ink the waiting ring already wears on every row
+ * dress, so it introduces no new pairing to the rail's grounds. */
+.orbit {
+  position: absolute;
+  inset: 1px;
+  border-radius: var(--radius-round);
+  border: 1px solid var(--t-line-2);
+  border-top-color: var(--clay);
+  animation: railOrbit 2.4s linear infinite;
+}
+
+@keyframes railOrbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* The ring's job is the FACT that children are running, not the turning.
+ * Reduced motion keeps the fact and drops the motion: a solid clay ring.
+ * The page states this rule itself, and it has to live here because
+ * base.css's global flatten would otherwise strand a stationary track with
+ * one clay arc, which reads as a broken drawing rather than a fact. */
+@media (prefers-reduced-motion: reduce) {
+  .orbit {
+    animation: none;
+    border-color: var(--clay);
+  }
+}
+
+
+
+.rowAsking {
+  position: relative;
+}
+
+.rowAsking::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-pane);
+  box-shadow: inset 0 0 0 1.5px var(--t-tone-yellow);
+  pointer-events: none;
+  animation: askingRowEdge 0.9s ease-in-out infinite;
+}
+
+@keyframes askingRowEdge {
+  0%, 100% { box-shadow: inset 0 0 0 1.5px var(--t-tone-yellow); }
+  50% { box-shadow: inset 0 0 0 1.5px transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rowAsking::after { animation: none; }
+}
+
+/* THE QUIET MARK (pitch 89): a lane quieted for an hour says so beside its slot with the time the hour ends, small and
+ * muted so it never competes with the row's one dot; the full words, with his zone, are its tip and spoken label. */
+.quietMark {
+  flex: none;
+  font-size: var(--type-caption);
+  color: var(--t-mute);
+  white-space: nowrap;
+}
+
+/* The new agent's word beside the slot, public edition only (DESIGN.md S15). */
+.startWord {
+  flex: none;
+  font-size: var(--type-label);
+  color: var(--t-text-2);
+  white-space: nowrap;
+}
+
+
+
+
+:root[data-look='studio'][data-register] .row {
+  background-color: var(--studio-row-fill);
+  background-image: var(--studio-row-sheen);
+  border-color: var(--studio-row-edge);
+  box-shadow: var(--studio-row-lift);
+}
+
+:root[data-look='studio'][data-register] .row:hover {
+  background-color: var(--t-hover);
+}
+
+:root[data-look='studio'][data-register] .active,
+:root[data-look='studio'][data-register] .active:hover {
+  background-color: var(--studio-active-fill);
+  background-image: var(--studio-active-sheen);
+  border-color: var(--studio-active-edge);
+  box-shadow: var(--studio-active-lift);
+}
+
+
+
+:root[data-look='studio'][data-register] .row {
+   
+  min-height: 22px;
+  flex: none;
+  gap: 9px;
+  padding: 1px 10px 1px 6px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+  position: relative;
+}
+
+:root[data-look='studio'][data-register] .row:hover {
+  background-color: var(--t-hover);
+}
+
+:root[data-look='studio'][data-register] .active,
+:root[data-look='studio'][data-register] .active:hover {
+  background-color: var(--studio-active-fill);
+  background-image: none;
+  box-shadow: inset 0 0 0 var(--hair) var(--studio-active-edge), var(--studio-active-lift);
+}
+
+/* A NOTE HELD OVER A SLIM LINE (pass build, 21 Oct 2026): the slim row has no border, so the light is the hover fill
+ * and a clay hair edge drawn inside, the way the open row draws its edge. */
+:root[data-look='studio'][data-register] .row[data-pass-lit] {
+  background-color: var(--t-hover);
+  box-shadow: inset 0 0 0 var(--hair) var(--clay);
+}
+
+:root[data-look='studio'][data-register] .row [data-rail-face] {
+  color: var(--face-fg, var(--t-mute));
+}
+
+:root[data-look='studio'][data-register] .row:hover [data-rail-face],
+:root[data-look='studio'][data-register] .active [data-rail-face] {
+  color: var(--t-text);
+}
+
+:root[data-look='studio'][data-register] .row:hover [data-rail-face]:not([data-face-filled]) > *,
+:root[data-look='studio'][data-register] .active [data-rail-face]:not([data-face-filled]) > * {
+  filter: var(--face-lit-glow, none);
+}
+
+:root[data-look='studio'][data-register] .text {
+  flex-direction: row;
+  align-items: center;
+  gap: 9px;
+}
+
+:root[data-look='studio'][data-register] .name {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: var(--type-title);
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: -0.003em;
+  color: var(--t-text);
+}
+
+:root[data-look='studio'][data-register] .title {
+  flex: 1 1 0;
+  min-width: 0;
+  font-family: var(--font-sans);
+  font-size: var(--type-small-lg);
+  font-weight: 400;
+  line-height: 16px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--t-mute);
+}
+
+:root[data-look='studio'][data-register] .active .title {
+  color: var(--t-mute);
+}
+
+/* The title is the open row's and the pointed row's: the passed rail draws it on The Anvil, open, and on The Oracle,
+ * under the pointer, and on no other lane. A wait on another lane and a quiet role are state, and always show. */
+:root[data-look='studio'][data-register] .row:not(.active):not(:hover):not(:focus-visible) .title:not(.waitWords):not(.role) {
+  display: none;
+}
+
+:root[data-look='studio'][data-register] .waitWords,
+:root[data-look='studio'][data-register] .active .waitWords {
+  color: var(--t-accent-2);
+}
+
+.role {
+  flex: 1 1 0;
+  color: var(--t-mute-2);
+}
+
+:root[data-look='studio'][data-register] .role {
+  color: var(--t-mute-2);
+}
+
+
+
+.origin {
+  flex: 0 1 auto;
+}
+
+/* THE STATE DOT, 6 px, still: working filled clay with one faint ring (the only live cue), waiting a clay ring, idle a
+ * ring, asking gold. StatusDot draws the same dot on the bottom band, so the slim rail's dress is set here, on the
+ * row's own slot, and the band keeps ship AL's. */
+:root[data-look='studio'][data-register] .slot > [data-dot] {
+  animation: none;
+  opacity: 1;
+}
+
+:root[data-look='studio'][data-register] .slot > [data-dot='working'] {
+  background-color: var(--live, var(--clay));
+  box-shadow: var(--halo-work);
+}
+
+:root[data-look='studio'][data-register] .slot > [data-dot='idle'] {
+  border-width: 1.25px;
+}
+
+:root[data-look='studio'][data-register] .slot > [data-dot][data-dot-asking] {
+  background-color: var(--ask-dot);
+  border-width: 0;
+  box-shadow: var(--ask-halo, none);
+}
+
+/* A lane holding a question wears the gold dot and its place in Needs you; the slim rail draws no flashing edge. */
+:root[data-look='studio'][data-register] .rowAsking::after {
+  display: none;
+}
+
+/* A row that stands for a whole project: its plus, and the head's fault mark and quiet failed reading.
+ * THE PLUS TAKES NO ROOM IN THE LINE: it stands out of the flow just before the state slot (the row's 10 px end, the
+ * slot's 18 px and one 9 px gap: 37 px; it stood at 68 px while the inbox tray's 22 px place and a second gap sat
+ * between, until the tray left the row in option A, 11 Oct 2026), so a one lane project's name reads whole, and the
+ * plus shows over the line's end only on hover and keyboard focus. */
+.addLane {
+  position: absolute;
+  top: 50%;
+  right: 37px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-button);
+  background: transparent;
+  color: var(--t-mute-2);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease);
+}
+
+.row:hover .addLane,
+.row:focus-within .addLane,
+.addLane:focus-visible {
+  opacity: 1;
+}
+
+.addLane:hover {
+  color: var(--t-text);
+}
+
+
+
+.projectName {
+  color: var(--t-text-2);
+}
+
+.active .projectName {
+  color: var(--t-text);
+}
+
+:root[data-look='studio'][data-register] .projectRow {
+  height: 28px;
+  gap: 8px;
+  padding-left: 5px;
+  margin-bottom: 1px;
+}
+
+/* The number after the name stands the head's gap from it. */
+:root[data-look='studio'][data-register] .projectRow .text {
+  gap: 8px;
+}
+
+/* A CLIENT'S ROW WITH NO LOGO KEEPS ITS LANE'S FACE (the ruling of 11 Oct 2026 23:23Z), in a column the size of the
+ * head's mark (RailMarks.tsx MARK_HEAD_PX), so its name starts where every project's name starts. */
+.projectRow > [data-rail-face] {
+  width: 22px;
+  height: 22px;
+}
+
+
+
+.trayMark {
+  position: absolute;
+  inset: -1px;
+  color: var(--live, var(--clay));
+  pointer-events: none;
+}
+
+.trayMark > * {
+  position: absolute;
+  top: 2px;
+  left: 2.5px;
+}
+
+.trayMark::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: 0;
+  height: 1.5px;
+  border-radius: var(--radius-hair);
+  background: var(--live, var(--clay));
+}
+
+/* NOTHING MOVES ON THE LEFT SIDE. Under `data-rail-still`, the one attribute the rail's root carries (PLAN.md
+ * section 3), the helpers' orbit does not turn and the asking edge is not drawn: a lane that needs him wears the still
+ * gold dot alone. Other surfaces keep their motion, and removing the attribute brings it back. A bare attribute
+ * selector, which CSS modules leave global, so the rule reads the same in every picture of the rail. */
+[data-rail-still] .orbit {
+  animation: none;
+}
+
+[data-rail-still] .rowAsking::after {
+  display: none;
+  animation: none;
+}
+
+
+
+:root[data-look='studio'][data-register] .rowNoted .name {
+  font-weight: 600;
+  color: var(--t-text);
+}
+
+/* ITS GLYPH LIGHTS WITH IT, in the same bright tone (left2-rail.css `.row.l2-need .col.fc`; the approved level 1
+ * picture, left2-calm-close-ink.png, draws a noted row's glyph at the name's tone). */
+:root[data-look='studio'][data-register] .rowNoted [data-rail-face] {
+  color: var(--t-text);
+}
+
+/* ONE SMALL STEADY DOT ON A WORKING LANE: 5 px of clay with no ring around it (left2-rail.css `.l2-wk`), still under
+ * `data-rail-still` like every rail mark. Other surfaces keep their own dot. */
+:root[data-look][data-register] [data-rail-still] .slot > [data-dot='working'] {
+  box-shadow: none;
+  animation: none;
+}
+
+
+
+:root[data-look='studio'][data-register] .row:hover [data-proto-icon],
+:root[data-look='studio'][data-register] .active [data-proto-icon] {
+  color: var(--t-text);
+}
+
+.row[data-row-proto] .addLane {
+  right: 63px;
+}
+
+
+
+
+:root[data-look='studio'][data-register] :global([data-rail-column]) .active,
+:root[data-look='studio'][data-register] :global([data-rail-column]) .active:hover {
+  background-color: var(--t-hover);
+  background-image: none;
+  box-shadow: none;
+}
+
+
+
+:root[data-look='studio'][data-register] :global([data-rail-column][data-rail-scope='all']) .active,
+:root[data-look='studio'][data-register] :global([data-rail-column][data-rail-scope='assistant']) .active {
+  background-color: transparent;
+}
+
+:root[data-look='studio'][data-register] :global([data-rail-column][data-rail-scope='all']) .active:hover,
+:root[data-look='studio'][data-register] :global([data-rail-column][data-rail-scope='assistant']) .active:hover {
+  background-color: var(--t-hover);
+}

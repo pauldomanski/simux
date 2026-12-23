@@ -1,0 +1,275 @@
+/* THE PANEL'S COLUMN (the stage prototype, change b), at its own width beside the stage. */
+.panel {
+  /* THE RAIL'S WIDTH, folded (lib/inboxFold): slim enough to give the stage its room, wide enough for the mark, a
+   * two figure count and a press that never misses. */
+  --inbox-rail-w: 40px;
+  position: relative;
+  width: var(--inbox-panel-w);
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  /* THE INBOX KEEPS ITS OWN WIDTH, folded or open: the column only clips it, so nothing inside ever rewraps and it
+   * opens exactly where he left it, its scroll included. */
+  grid-template-columns: var(--inbox-panel-w);
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+  
+
+  background-color: var(--t-side);
+  border-left: var(--hair) solid var(--t-line-2);
+}
+
+/* THE PANEL'S ONE CELL holds the inbox and its rail, each placed in it by name, so the rail never pushes the inbox into a
+ * second row. */
+.panel > * {
+  grid-area: 1 / 1;
+}
+
+/* Inside the console, the dock lies over the panel's foot as it lies over a pane's (PaneStage.module.css). */
+.inside {
+  padding-bottom: calc(12px + max(0px, calc(var(--dock-band, 0px) - 2px)));
+}
+
+/* ---------- FOLDED (lib/inboxFold) ----------
+ * The column takes the rail's width in one step, so the stage takes its room in one step and never rewraps line by
+ * line; the inbox stays where it is, clipped, hidden and inert (InboxPanel), and only its words fade back on opening. */
+.folded {
+  width: var(--inbox-rail-w);
+}
+
+.folded > :not(.rail) {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.panel:not(.folded) > :not(.rail) {
+  animation: inboxBack var(--dur-hover) var(--ease);
+}
+
+/* THE RAIL: one press, the whole strip, on the column's own ground and under its own hairline. At its head the inbox's
+ * mark (the top bar's own, the one he likes), then the count of what waits on him on the waiting dot's gold, and the
+ * word Inbox down the strip in the section heads' spaced capitals. */
+.rail {
+  position: relative;
+  z-index: 2;
+  justify-self: start;
+  width: var(--inbox-rail-w);
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 0 0 16px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--t-mute);
+  font: inherit;
+  cursor: pointer;
+  animation: inboxBack var(--dur-hover) var(--ease);
+  transition: background var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease);
+}
+
+.rail[hidden] {
+  display: none;
+}
+
+.rail:hover {
+  background: var(--t-row-hover);
+  color: var(--t-text);
+}
+
+.rail:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-inset);
+}
+
+/* The head lines up with the open panel's head: the same height and the same hairline under it. */
+.railHead {
+  flex: none;
+  width: 100%;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border-bottom: var(--hair) solid var(--t-line);
+}
+
+.railMark {
+  color: inherit;
+}
+
+.railMarkWrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+/* The gold dot rides the mark's top right corner, the same gold the row dots use. */
+.railDot {
+  position: absolute;
+  top: -3px;
+  right: -4px;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-round);
+  background: var(--ask-dot);
+}
+
+/* The inbox's words and the rail arrive with one short fade and a few points of travel from the right. Opacity and a
+ * transform only, so nothing reflows while it plays; base.css stills it under reduced motion. */
+@keyframes inboxBack {
+  from {
+    opacity: 0;
+    transform: translateX(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+
+
+.column {
+  border-left: 0;
+  border-right: var(--hair) solid var(--t-line-2);
+  /* ITS WIDTH IS THE BAND'S (App.module.css `--inbox-col-shown`): the width he set by its edge, inside the window's
+   * bounds, else its own. */
+  --inbox-panel-w: var(--inbox-col-shown);
+}
+
+/* As the column it opens and folds by its slide alone (below), so the inbox's words do not fade in a second time. */
+.column.panel > :not(.rail) {
+  animation: none;
+}
+
+
+
+
+
+
+.column {
+  justify-content: end;
+}
+
+.column.folded {
+  width: 0;
+  border-right-width: 0;
+}
+
+.column.folded > :not(.rail) {
+  opacity: 1;
+}
+
+.column.slides {
+  transition:
+    width var(--dur-lane-stage-grow) var(--ease),
+    border-right-width var(--dur-lane-stage-grow) var(--ease);
+}
+
+.column.slides.folded {
+  transition:
+    width var(--dur-lane-stage-shrink) var(--ease),
+    border-right-width var(--dur-lane-stage-shrink) var(--ease);
+}
+
+/* Folding, the inbox stays visible for the whole slide and is hidden as it ends: a visibility transition is visible at
+ * every step but its last. */
+.column.slides.folded > :not(.rail) {
+  transition: visibility var(--dur-lane-stage-shrink) var(--ease);
+}
+
+
+
+
+
+
+.edge {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--rail-w, 296px) + var(--inbox-col-shown, var(--inbox-panel-w)) - 5px);
+  width: 9px;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.edge::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 3px;
+  width: 2px;
+  background: var(--t-mute-2);
+  opacity: 0;
+  transition: opacity var(--dur-hover) var(--ease);
+}
+
+.edge:hover::after {
+  opacity: 1;
+  transition: opacity var(--dur-hover) var(--ease) var(--dur-hover);
+}
+
+.edge[data-inbox-edge='dragging']::after {
+  opacity: 1;
+  background: var(--clay);
+  transition: opacity var(--dur-hover) var(--ease);
+}
+
+.edge:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-inset);
+}
+
+/* While he drags the edge the column and its edge follow his pointer at once, with no slide behind it, and
+ * nothing under the pointer is selected; the pointer stays the resize pointer wherever it goes. */
+:global(html[data-inbox-resizing]) .column.slides {
+  transition: none;
+}
+
+:global(html[data-inbox-resizing]),
+:global(html[data-inbox-resizing]) * {
+  cursor: col-resize !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .column.slides,
+  .column.slides.folded,
+  .column.slides.folded > :not(.rail) {
+    transition: none;
+  }
+}
+
+/* Its width, --inbox-panel-w, is a declaration about the document, so it stands in src/styles/tokens.css. */
+
+/* THE CHAT'S FACE (fold 3; the folding inbox page): while a prototype runs on the design stage the column wears its chat,
+ * in the panel's one cell over the list, on the column's own ground. The list under it keeps its box and its scroll,
+ * unseen and inert (InboxPanel), so it is the face again exactly where he left it. */
+.face {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  background-color: var(--t-side);
+}
+
+/* The chat stands flat in the column, with no card edge or corner of its own, as it does on the design stage's left
+ * (Console.module.css `.protoChat`). */
+.face > [data-page-chat] {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.panel > [data-inbox-under-face] {
+  visibility: hidden;
+}

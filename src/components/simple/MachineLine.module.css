@@ -1,0 +1,10 @@
+/* What a machine's quiet line opens to (./MachineLine): its words as plain text in the run line's quiet tone, kept to
+ * their own line breaks, wrapped at the column, never wider than the thread. */
+.text {
+  margin: 6px 0 0 17px;
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  color: var(--t-text-2);
+}

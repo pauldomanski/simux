@@ -1,0 +1,21 @@
+/* The unread lines of a card: the card's own help line, type and colour, never a panel or a warning colour. A card
+ * whose help line is drawn larger than the inbox card's sets --unread-size and --unread-leading to its own. */
+.unread {
+  margin: 10px 0 0;
+}
+
+.lead,
+.lines {
+  margin: 0;
+  font-size: var(--unread-size, var(--type-small-lg));
+  line-height: var(--unread-leading, 1.45);
+  color: var(--t-mute);
+}
+
+/* The lines as the lane wrote them: their breaks and their indents kept, a long one wrapped at the card's edge. */
+.lines {
+  margin-top: 4px;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}

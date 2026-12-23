@@ -1,0 +1,524 @@
+/* THE FILE TYPE'S OWN SHEET (components/kinds/file): a file in hand under its row, and its whole words on the stage
+ * when he asks for them. Every colour is a register token, so Ink and Paper each draw it in their own light; Inter for
+ * words, JetBrains Mono for a file's own name and a machine's own text; motion on the --dur tokens and the one --ease,
+ * and nothing animates a box's size. */
+
+/* ---- the keys: View and Download, the pair every document, file and link carries (../DocActions) ---- */
+
+/* ---- the file's tile: a sheet with its corner folded, its kind on it ---- */
+
+.tile {
+  --fold: 9px;
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: end center;
+  background: var(--t-tile);
+  color: var(--t-tile-fg);
+  border-radius: var(--radius-count);
+  clip-path: polygon(0 0, calc(100% - var(--fold)) 0, 100% var(--fold), 100% 100%, 0 100%);
+}
+
+.fold {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--fold);
+  height: var(--fold);
+  background: color-mix(in srgb, var(--t-tile) 62%, var(--t-tile-fg));
+  clip-path: polygon(0 0, 0 100%, 100% 100%);
+  border-bottom-left-radius: var(--radius-mark);
+}
+
+.mark {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: var(--track-chip);
+  line-height: 1;
+}
+
+.folderMark {
+  width: 56%;
+  height: 36%;
+  margin-bottom: 26%;
+  border: 1.5px solid currentColor;
+  border-radius: var(--radius-mark);
+}
+
+.tile_sm {
+  --fold: 9px;
+  width: 30px;
+  height: 38px;
+}
+
+.tile_sm .mark {
+  padding-bottom: 6px;
+  font-size: var(--type-caption-sm);
+}
+
+.tile_md {
+  --fold: 11px;
+  width: 38px;
+  height: 48px;
+}
+
+.tile_md .mark {
+  padding-bottom: 8px;
+  font-size: var(--type-caption-lg);
+}
+
+.tile_lg {
+  --fold: 22px;
+  width: 84px;
+  height: 106px;
+  border-radius: var(--radius-button);
+}
+
+.tile_lg .mark {
+  padding-bottom: 16px;
+  font-size: var(--type-title);
+}
+
+/* ---- the lane's words about it ---- */
+
+.words {
+  color: var(--t-text-2);
+  font-size: var(--type-body-lg);
+  line-height: 1.55;
+}
+
+.para {
+  margin: 0 0 6px;
+}
+
+.bullets {
+  margin: 0;
+  padding: 0 0 0 14px;
+}
+
+.bullets li {
+  margin: 0 0 3px;
+}
+
+.bullets li::marker {
+  color: var(--t-accent-2);
+}
+
+/* ---- under its row in the inbox ---- */
+
+/* Under its row the note reads in the one order (../NoteRead), whose sheet stands it on the head's words column. */
+.inlineRead {
+  min-width: 0;
+}
+
+.inlineRead .card {
+  margin-top: 0;
+}
+
+.inline {
+  /* The words keep the row title's own column; the card widens to the glyph's, so its tile stands under the row's. */
+  padding: 0 16px 14px 32px;
+}
+
+.inline .words {
+  padding-left: 34px;
+}
+
+.card {
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--t-text) 3%, transparent);
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.headWords {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding-top: 1px;
+}
+
+.title {
+  display: block;
+  overflow-wrap: break-word;
+  color: var(--t-text);
+  font-size: var(--type-prose);
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: normal;
+  min-width: 0;
+  word-break: break-word;
+}
+
+.facts {
+  color: var(--t-mute);
+  font-size: var(--type-small-lg);
+  line-height: 1.4;
+}
+
+.name {
+  /* THE FILE'S OWN NAME, WHOLE: a long one wraps onto a second line, at its hyphens where it has them, never cut. */
+  min-width: 0;
+  color: var(--t-mute);
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  line-height: 1.5;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* THE TWO DOORS, side by side on one row, and nothing else on it. */
+.doors {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  margin-top: 12px;
+}
+
+/* THE PEEK: the file's first lines in a recessed well, Copy floated into its corner so the words wrap around it. */
+.well {
+  position: relative;
+  margin-top: 12px;
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-field);
+  background: var(--t-bg);
+}
+
+.peek {
+  max-height: calc(var(--peek-lines) * 1.6em + 20px);
+  margin: 0;
+  padding: 10px 12px;
+  overflow: hidden;
+  color: var(--t-text-2);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  user-select: text;
+  cursor: text;
+  word-break: break-word;
+}
+
+.peekMono {
+  font-family: var(--font-mono);
+  font-size: var(--type-small);
+  line-height: 1.6;
+}
+
+.peekProse {
+  font-size: var(--type-body-lg);
+  line-height: 1.6;
+}
+
+.peekOver {
+  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent);
+  mask-image: linear-gradient(to bottom, #000 72%, transparent);
+}
+
+/* While the words are on their way, the well holds four lines of room, so the card does not jump when they land. */
+.peekReading {
+  min-height: calc(4 * 1.6em + 20px);
+  color: var(--t-mute);
+}
+
+.copy {
+  float: right;
+  height: 22px;
+  margin: -4px -6px 4px 10px;
+  padding: 0 9px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-button);
+  background: var(--t-surface);
+  color: var(--t-text-2);
+  font: inherit;
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+  font-size: var(--type-label-lg);
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease);
+}
+
+.copy:hover {
+  background: var(--t-recess-bg);
+  color: var(--t-text);
+}
+
+/* On the stage, Copy rides the corner of the whole file's words, as it rides the well's under the row. */
+.copySheet {
+  margin: 0 -8px 6px 12px;
+}
+
+.unread {
+  margin: 10px 0 0;
+  color: var(--t-mute);
+  font-size: var(--type-small-lg);
+}
+
+/* WHAT THE LAST DOOR DID, on its own row under the doors, whole: a long sentence wraps, never cut. On the stage it keeps
+ * one line of room, so the sheet's words do not move when the first sentence comes. */
+.said {
+  min-height: 1.5em;
+  margin: 8px 0 0;
+  color: var(--t-mute);
+  font-size: var(--type-label-lg);
+  line-height: 1.5;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* Under a row it takes no room until it has something to say. */
+.card > .said:empty {
+  min-height: 0;
+  margin: 0;
+}
+
+.saidFault {
+  color: var(--t-tone-red);
+}
+
+/* ---- Done ---- */
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  min-height: 26px;
+  margin-top: 10px;
+}
+
+.footStage {
+  margin-top: 16px;
+}
+
+.footLine {
+  margin: 0;
+  color: var(--t-mute);
+  font-size: var(--type-small-lg);
+}
+
+.done {
+  height: 26px;
+  padding: 0 14px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--t-text-2);
+  font: inherit;
+  font-size: var(--type-small);
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease);
+}
+
+.done:hover {
+  background: var(--t-recess-bg);
+  color: var(--t-text);
+}
+
+/* ---- on the stage ---- */
+
+.stage {
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.column {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 28px 32px 48px;
+}
+
+.wordsStage {
+  margin: 0 2px 18px;
+  font-size: var(--type-prose);
+  line-height: 1.65;
+}
+
+.sheet {
+  overflow: hidden;
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-sheet);
+  background: var(--t-surface);
+  box-shadow: var(--t-card-shadow);
+}
+
+.sheetHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px 18px;
+  padding: 16px 18px 14px;
+  border-bottom: 1px solid var(--t-line);
+}
+
+.sheetHead .title {
+  font-size: var(--type-heading-sm);
+}
+
+.sheetDoors {
+  flex: none;
+}
+
+.sheet > .said {
+  margin: 0;
+  padding: 6px 18px 0;
+}
+
+.sheetBody {
+  min-height: 96px;
+  padding: 10px 22px 26px;
+}
+
+.full {
+  margin: 0;
+  color: var(--t-text);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  user-select: text;
+  word-break: break-word;
+}
+
+.sheetBody .peekMono {
+  font-size: var(--type-body-lg);
+  line-height: 1.75;
+}
+
+.sheetBody .peekProse {
+  font-size: var(--type-prose-lg);
+  line-height: 1.7;
+}
+
+.prose {
+  max-width: 70ch;
+}
+
+.reading {
+  margin: 0;
+  color: var(--t-mute);
+  font-size: var(--type-small-lg);
+}
+
+/* A FILE SIMUX CANNOT READ, AS THE THING ITSELF: its tile large, what it is, and its doors, in the middle of the sheet. */
+.object {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 56px 28px 34px;
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-sheet);
+  background: var(--t-surface);
+  box-shadow: var(--t-card-shadow);
+  text-align: center;
+}
+
+.objectTitle {
+  max-width: 52ch;
+  margin: 20px 0 6px;
+  color: var(--t-text);
+  font-size: var(--type-display-sm);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.objectFacts {
+  margin: 0;
+  color: var(--t-mute);
+  font-size: var(--type-body-lg);
+}
+
+.objectName {
+  max-width: 100%;
+  margin: 4px 0 0;
+  color: var(--t-mute);
+  font-family: var(--font-mono);
+  font-size: var(--type-small);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.objectDetail {
+  max-width: 56ch;
+  margin: 14px 0 0;
+  color: var(--t-text-2);
+  font-size: var(--type-prose);
+  line-height: 1.55;
+}
+
+.objectDoors {
+  display: flex;
+  justify-content: center;
+  margin-top: 24px;
+}
+
+.object > .said {
+  text-align: center;
+}
+
+/* ---- a Word file on the stage: its page stands in the document reader (../../html/HtmlPage); while it is read, and
+ * when it cannot be, one line on the page's own ground at the page's own measure ---- */
+
+.wordStage {
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+  background: var(--timeline-sheet);
+}
+
+.wordColumn {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 56px 40px 96px;
+}
+
+.wordLine {
+  margin: 0;
+  color: var(--t-text-2);
+  font-size: var(--type-heading-sm);
+  line-height: 1.7;
+}
+
+.wordReading {
+  color: var(--t-mute);
+}
+
+/* The plain line, with Open on your Mac beside it, on one row while there is room. */
+.wordUnread {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+
+.wordColumn > .said {
+  margin-top: 12px;
+}
+
+/* ---- the words arrive: one short fade, never a box that grows ---- */
+
+.arrive {
+  animation: fileArrive var(--dur-overlay) var(--ease);
+}
+
+@keyframes fileArrive {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}

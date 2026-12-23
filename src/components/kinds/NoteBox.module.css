@@ -1,0 +1,107 @@
+/* THE NOTE BOX OF A CARD UNDER ITS ROW (./NoteBox), always open: on the card's keys' line (`NoteFoot`), or at the foot
+ * of a card that draws no keys, standing at the row title's column, 66 points in, where
+ * every card under a row lays its words (components/terminal/InboxPanelLook.module.css `.press`). Send, once there are
+ * words, wears the decision slip's own send key (./decision/Decision.module.css `.send`). */
+
+.foot {
+  min-width: 0;
+  padding: 0 16px 16px 66px;
+}
+
+
+
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  animation: noteIn var(--dur-hover) var(--ease) both;
+}
+
+@keyframes noteIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .box {
+    animation: none;
+  }
+}
+
+
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: flex-end;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.line > :first-child {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+/* AN OFFER'S BOX HAS ITS OWN ROW (./NoteBox `NoteFoot` ownRow): the box takes the whole width, Send and Yes and Not now
+ * stand on the row under it, at its end. */
+.line[data-note-own-row] > :first-child {
+  flex-basis: 100%;
+}
+
+.line > :not(:first-child) {
+  flex: none;
+}
+
+
+
+.line .field {
+  min-height: 28px;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  line-height: 20px;
+}
+
+.line [data-reply-upload] {
+  width: 24px;
+  height: 24px;
+  margin: 2px;
+}
+
+.send {
+  flex: none;
+  box-sizing: border-box;
+  height: 30px;
+  padding: 0 14px;
+  border: 1px solid var(--t-btn-bg);
+  border-radius: var(--radius-field);
+  background: var(--t-btn-bg);
+  font: inherit;
+  font-size: var(--type-body);
+  font-weight: 600;
+  color: var(--t-btn-fg);
+  cursor: pointer;
+  transition: filter var(--dur-hover) var(--ease);
+}
+
+.send:hover:not(:disabled) {
+  filter: var(--t-btn-hover);
+}
+
+.send:disabled {
+  border-color: var(--t-line);
+  background: var(--t-active);
+  color: var(--t-mute-2);
+  cursor: default;
+}
+
+.said {
+  margin: 0;
+  font-size: var(--type-body);
+  line-height: 17px;
+  color: var(--t-mute);
+}

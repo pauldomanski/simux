@@ -1,0 +1,342 @@
+/* The seats tray's own furniture: the answer at the top and the one line at the foot. The tables
+ * between them are the account switcher's, unchanged in shape.
+ *
+ * NEITHER BLOCK MAY WIDEN THE TRAY. The slab is `fit-content` so it is exactly as wide as the
+ * table; a sentence's max-content would otherwise decide the width instead. `width: 0` with
+ * `min-width: 100%` makes each block contribute nothing to that measure and then fill what the
+ * table set, so the text wraps inside the table's width.
+ *
+ * THE LEFT EDGE IS THE NAME COLUMN'S: the panel's 6px padding, the row's 8px, the 18px lead track
+ * and the grid's 10px gap, 42px, measured in Chromium against the first name. The right keeps clear of the tray's close control. */
+.head,
+.foot {
+  box-sizing: border-box;
+  width: 0;
+  min-width: 100%;
+  margin: 0;
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 52px 12px 42px;
+  border-bottom: 1px solid var(--t-line);
+}
+
+.line {
+  margin: 0;
+  font-size: var(--type-title);
+  color: var(--t-text);
+}
+
+/* HEADER 3 and its gauges are gone (way A of the usage panel, 14 Oct 2026: "no summary text at the top"); the panel opens
+ * straight onto the lab cards at the foot of this sheet. */
+
+/* One cell per counted seat, in the table's order. Up to twelve at 5px, up to twenty four at 3px so
+ * the row never wraps; past that no cells, and the counts under the figure carry it. */
+.cells {
+  display: inline-flex;
+  align-self: center;
+  gap: 2px;
+  margin-left: 4px;
+}
+
+.cells[data-cells='narrow'] {
+  gap: 1px;
+}
+
+.cell {
+  box-sizing: border-box;
+  width: 5px;
+  height: 11px;
+  border-radius: var(--radius-hair);
+}
+
+.cells[data-cells='narrow'] .cell {
+  width: 3px;
+}
+
+.cell[data-cell='room'] {
+  background: var(--clay);
+}
+
+.cell[data-cell='low'] {
+  background: var(--t-line-2);
+  opacity: 0.55;
+}
+
+.cell[data-cell='walled'] {
+  border: 1px solid var(--t-line-2);
+}
+
+/* A reserved or unread seat has no figure to show: a short mark at the foot of its cell. */
+.cell[data-cell='reserved'],
+.cell[data-cell='unread'] {
+  align-self: flex-end;
+  height: 2px;
+  background: var(--t-line-2);
+}
+
+
+
+:root:not([data-register='paper']) .cell[data-cell='low'] {
+  background: var(--t-mute-2);
+  opacity: 0.45;
+}
+
+:root:not([data-register='paper']) .cell[data-cell='walled'] {
+  border-color: var(--t-mute-2);
+}
+
+:root:not([data-register='paper']) .cell[data-cell='reserved'],
+:root:not([data-register='paper']) .cell[data-cell='unread'] {
+  background: var(--t-mute-2);
+}
+
+.foot {
+  padding: 10px 24px 12px 42px;
+  border-top: 1px solid var(--t-line);
+  font-size: var(--type-label);
+  color: var(--t-mute);
+}
+
+/* THE USAGE DASHBOARD'S DOOR, the tray's last row (ship I, 2 Oct 2026), as the entry picture draws it: one
+ * quiet button in the DMUX button style and a hint beside it, on the names' 42px left edge. The same
+ * `width: 0; min-width: 100%` rule as the header, so the row never widens the tray. The slab is mono; the
+ * door speaks in the app's sans, as the picture does. */
+.usageFoot {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 0;
+  min-width: 100%;
+  margin: 0;
+  padding: 11px 24px 12px 24px;
+  border-top: 1px solid var(--t-line);
+}
+
+.usageDoor {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  height: 24px;
+  padding: 0 12px 0 10px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--t-text-2);
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+  font-size: var(--type-label-lg);
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease);
+}
+
+.usageDoor:hover {
+  border-color: var(--t-mute-2);
+  background: var(--t-press-wash);
+}
+
+.usageIcon {
+  display: block;
+  flex: none;
+  color: var(--clay-deep);
+}
+
+:root:not([data-register='paper']) .usageIcon {
+  color: var(--clay);
+}
+
+.usageHint {
+  min-width: 0;
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+  font-size: var(--type-label-lg);
+  white-space: nowrap;
+  color: var(--t-mute);
+}
+
+
+
+.lanesPress {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 16px;
+  height: 18px;
+  margin: 0 -4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--t-mute);
+  cursor: pointer;
+}
+
+.lanesPress:hover,
+.lanesPress[aria-expanded='true'] {
+  color: var(--t-text-2);
+}
+
+/* AN ACCOUNT'S LANES, OPENED (ship L's block, drawn as pills since 3 Oct). Since way b of the usage panel
+ * (13 Oct 2026) it sits under its row inside the usage table (the usage chips' grid), which has no side padding
+ * of its own, so its 24px is the row's own 24px and the first lane's edge stands on the seat names' own
+ * vertical. (It used to sit in the switcher's panel, whose 6px padding made 18px enough.) The same
+ * `width: 0; min-width: 100%` rule as every block here, so a long list wraps inside the table and never
+ * widens the tray. A walled account's "Move its lanes" is the last one, in the accent. */
+.lanes {
+  box-sizing: border-box;
+  width: 0;
+  min-width: 100%;
+  margin: 0;
+  padding: 10px 0 0;
+}
+
+.laneLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.laneList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+ 
+.laneName {
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+  font-size: var(--type-label);
+  font-weight: 500;
+  letter-spacing: var(--track-chip);
+  line-height: 18px;
+  white-space: nowrap;
+  color: var(--t-mute);
+}
+
+.laneProject {
+  font-weight: 400;
+  color: var(--t-mute-2);
+}
+
+.laneMove {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  box-sizing: border-box;
+  height: 18px;
+  margin: 0;
+  padding: 0 9px;
+  border: 1px solid var(--t-accent-2);
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--t-accent-2);
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+  font-size: var(--type-label);
+  font-weight: 600;
+  letter-spacing: var(--track-chip);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease);
+}
+
+.laneMove:hover:not(:disabled) {
+  background: var(--t-press-wash);
+  color: var(--t-on-word);
+}
+
+.laneMove:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.laneSaid {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--type-label);
+  line-height: 1.4;
+  color: var(--t-text-2);
+}
+
+
+
+
+
+/* ---- THE FULL LOOK (9 Oct 2026): the way into the usage board, as tile 7 of the nine screens draws it ----
+ * (passed 8 Oct 2026 at 03:53Z). A plain hairline button on the sheet itself, its meter mark in the quiet tone: no field
+ * fill and no clay or ochre behind it, at rest or under the pointer. */
+:root[data-look='studio'][data-register] .usageFoot {
+  border-top: var(--hair) solid var(--t-line-2);
+}
+
+:root[data-look='studio'][data-register] .usageDoor {
+  height: 26px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: var(--radius-button);
+  background: transparent;
+  color: var(--t-text);
+  font-size: var(--type-body);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 var(--hair) var(--edge-control);
+}
+
+:root[data-look='studio'][data-register] .usageDoor:hover {
+  background: var(--t-hover);
+}
+
+:root[data-look='studio'][data-register] .usageIcon {
+  color: var(--t-mute);
+}
+
+:root[data-look='studio'][data-register] .usageHint {
+  font-size: var(--type-body);
+}
+
+
+/* THE QUIET LINE under the tables: the homes with no reading yet (the Fable line went into the rows, way a of round three).
+ * It speaks in the app's sans (usage-r3.css .u-q), not the slab's mono. */
+.notes {
+  box-sizing: border-box;
+  width: 0;
+  min-width: 100%;
+  padding: 9px 24px 10px;
+  border-top: 1px solid var(--t-line-2);
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+  font-size: var(--type-small-lg);
+  line-height: 17px;
+  color: var(--t-mute);
+}
+
+.notes p {
+  margin: 0;
+}
+
+
+
+
+.panel {
+  box-sizing: border-box;
+  width: 1030px;
+}
+
+/* TRY AGAIN under the read line (ask 226e4d): the Open usage door's own quiet button, at its own width, never stretched
+ * across the column the head lays its line out in. */
+.retry {
+  align-self: flex-start;
+}

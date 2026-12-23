@@ -1,0 +1,13 @@
+/* A button that looks as the headline text it replaces: only the pointer changes. */
+:where(.copy) {
+  appearance: none;
+  background: none;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}

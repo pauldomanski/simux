@@ -1,0 +1,193 @@
+/* THE PAIR'S OWN SHEET (components/kinds/DocActions): View and Download, side by side, one family wherever they stand.
+ * Every colour is a register token, so Ink and Paper each draw it in their own light; every size, corner and tracking
+ * a step of the scale (tokens.css); motion on the --dur tokens and the one --ease, and nothing animates a box's size. */
+
+.pair {
+  /* On Ink the app's own filled pair, which is clay; on Paper the register's deep clay under the same light word, as
+   * the file's doors drew it (16 Oct 2026). */
+  --doc-fill: var(--t-btn-bg);
+  --doc-word: var(--t-btn-fg);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+:root[data-register='paper'] .pair {
+  --doc-fill: var(--clay-deep);
+}
+
+.key {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--t-line-2);
+  background: transparent;
+  color: var(--t-text);
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-hover) var(--ease),
+    border-color var(--dur-hover) var(--ease),
+    color var(--dur-hover) var(--ease),
+    filter var(--dur-hover) var(--ease);
+}
+
+/* The focused edge is the app's one ring (base.css), never one of this sheet's own. */
+
+.key[aria-busy='true'] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* A key that cannot be pressed steps back; the one at work keeps its colour and says so in its word. */
+.key:disabled {
+  cursor: default;
+}
+
+.key:disabled:not([data-doc-action-busy]) {
+  opacity: 0.45;
+}
+
+.word {
+  display: block;
+}
+
+.arrow {
+  flex: none;
+  display: block;
+}
+
+.arrowRight {
+  transform: rotate(-90deg);
+}
+
+/* Up and out, for a web address that opens in his browser. */
+.arrowOut {
+  transform: rotate(-135deg);
+}
+
+/* What the last press came to, under the pair: a fault in the alert tone, a landing in the quiet one. */
+.said {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--type-small-lg);
+  line-height: 16px;
+  color: var(--t-mute);
+}
+
+.said[data-doc-actions-said='fault'] {
+  color: var(--t-tone-red);
+}
+
+/* ---- the two sizes ---- */
+
+.size_sm .key {
+  height: 28px;
+  gap: 6px;
+  padding: 0 10px 0 12px;
+  border-radius: var(--radius-control);
+  font-size: var(--type-body);
+}
+
+.size_sm .arrow {
+  width: 13px;
+  height: 13px;
+}
+
+/* The folder's mark is a wider drawing than an arrow, so it stands a point larger to read at the same weight. */
+.size_sm .folder {
+  width: 14px;
+  height: 14px;
+}
+
+.size_md .key {
+  height: 34px;
+  gap: 7px;
+  padding: 0 13px 0 15px;
+  border-radius: var(--radius-field);
+  font-size: var(--type-title);
+}
+
+.size_md .arrow {
+  width: 14px;
+  height: 14px;
+}
+
+.size_md .folder {
+  width: 15px;
+  height: 15px;
+}
+
+/* ---- the two tones ---- */
+
+/* ACCENT: View is the card's act, filled in the orange; Download is the calm one beside it. */
+.tone_accent .view {
+  border-color: var(--doc-fill);
+  background: var(--doc-fill);
+  color: var(--doc-word);
+}
+
+.tone_accent .view:hover:not(:disabled) {
+  filter: var(--t-btn-hover);
+}
+
+.tone_accent .download {
+  color: var(--t-text-2);
+}
+
+.tone_accent .download:hover:not(:disabled) {
+  border-color: var(--t-accent-2);
+  background: var(--t-row-hover);
+  color: var(--t-text);
+}
+
+/* QUIET: both as outlines, so the sheet's own act stays the one filled key; View's arrow keeps the accent. */
+.tone_quiet .key:hover:not(:disabled) {
+  border-color: var(--t-accent-2);
+  background: var(--t-row-hover);
+}
+
+.tone_quiet .view .arrow {
+  color: var(--t-accent-2);
+}
+
+.tone_quiet .download {
+  color: var(--t-text-2);
+}
+
+.tone_quiet .download:hover:not(:disabled) {
+  color: var(--t-text);
+}
+
+ 
+
+/* At rest it is Download's calm twin, its folder mark in the word's own tone. Once the thing is in the folder it says
+ * "In folder", and its mark, now a tick in the folder, takes the accent View's arrow wears: done, and quiet about it. A
+ * second press takes it out, so it stays a key, never a label. */
+.folder {
+  flex: none;
+  display: block;
+}
+
+.keep {
+  color: var(--t-text-2);
+}
+
+.keep:hover:not(:disabled) {
+  border-color: var(--t-accent-2);
+  background: var(--t-row-hover);
+  color: var(--t-text);
+}
+
+.keep[aria-pressed='true'] {
+  color: var(--t-text);
+}
+
+.keep[aria-pressed='true'] .folder {
+  color: var(--t-accent-2);
+}

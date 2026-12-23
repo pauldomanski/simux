@@ -1,0 +1,56 @@
+/* The one line field the plus on a project head opens (ask 031924, 9 Oct 2026). The plus itself is the new look's
+ * rail's (ProjectModule.module.css and AgentRow.module.css .addLane); the field takes the rail's own type and lines. */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 4px 4px 2px 33px;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 8px;
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-row);
+  background: var(--t-head-bg);
+  color: var(--t-text);
+  font: inherit;
+}
+
+.input::placeholder {
+  color: var(--t-mute-2);
+}
+
+.add {
+  flex: none;
+  padding: 4px 10px;
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-row);
+  background: transparent;
+  color: var(--t-text-2);
+  font-family: var(--font-mono);
+  font-size: var(--type-caption);
+  letter-spacing: var(--track-caps);
+  cursor: pointer;
+}
+
+.add:hover {
+  color: var(--t-text);
+  border-color: var(--clay);
+}
+
+.sentence {
+  margin: 0;
+  font-size: var(--type-caption-lg);
+  line-height: 1.45;
+  color: var(--t-text-2);
+}

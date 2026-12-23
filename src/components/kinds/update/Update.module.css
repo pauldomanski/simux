@@ -1,0 +1,419 @@
+/* THE UPDATE TYPE'S OWN SHEET (components/kinds/update): its bullets under its row in the inbox panel, and its full
+ * details on the stage. Inside SIMUX's own tokens, Inter and JetBrains Mono, in Ink and Paper: every colour below is a
+ * register token, so both registers draw it with no rule of their own. */
+
+/* ---------- under its row, in the inbox panel ---------- */
+
+/* THE NOTE UNDER ITS ROW reads in the one order every note does (../NoteRead, whose sheet stands it on the head's own
+ * words column); this box only carries the update's own hook. */
+.drop {
+  min-width: 0;
+}
+
+/* ITS HEADLINE IN FULL WHILE IT IS OPEN (the presenter marks its own row `data-update-open` while the dropdown stands):
+ * the row's two line cut lifts on that one row, and nowhere else. Its words by their own hook: the rule counted the
+ * press's children until 19 Oct, and once the kicker opened the row the third child was the glyph's slot, so it made the
+ * kind mark a plain block and his WebKit set its line in the square's top left corner (ask acf454). */
+:global([data-answer-row][data-update-open] [data-answer-arrow] [data-row-words]) {
+  display: block;
+  overflow: visible;
+  white-space: normal;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* ---------- on the stage: the full update, read in SIMUX's own type ---------- */
+
+/* THE STAGE SCROLLS AS ONE PAGE: the list of sections stands still at its left while the update moves past it. */
+.stage {
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  container-type: inline-size;
+  animation: stageIn var(--dur-overlay) var(--ease) both;
+}
+
+@keyframes stageIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage {
+    animation: none;
+  }
+}
+
+.sheet {
+  display: grid;
+  grid-template-columns: 188px minmax(0, 680px);
+  justify-content: center;
+  column-gap: 56px;
+  padding: 46px 40px 80px;
+}
+
+/* ---- the list at its left ---- */
+
+.rail {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding-top: 8px;
+}
+
+.railHead {
+  margin: 0;
+  /* The head role (tokens.css, THE EYEBROW SET): the word at the top of a rail. */
+  font-family: var(--eyebrow-head-face);
+  font-size: var(--eyebrow-head-size);
+  font-weight: var(--eyebrow-head-weight);
+  line-height: 1;
+  letter-spacing: var(--eyebrow-head-track);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+}
+
+.railList {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  align-self: stretch;
+  border-left: var(--hair) solid var(--t-line-2);
+}
+
+.railLink {
+  display: block;
+  width: 100%;
+  margin-left: -1px;
+  padding: 5px 0 5px 12px;
+  border: 0;
+  border-left: 2px solid transparent;
+  background: transparent;
+  color: var(--t-mute);
+  font: inherit;
+  font-size: var(--type-body-lg);
+  line-height: 17px;
+  text-align: left;
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease);
+}
+
+.railLink:hover {
+  color: var(--t-text);
+}
+
+.railLink[aria-current] {
+  color: var(--t-text);
+  border-left-color: var(--t-accent-2);
+}
+
+.railLink:focus-visible,
+.railDone:focus-visible,
+.headDoor:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-offset);
+}
+
+.railDone {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px 0 10px;
+  border: var(--hair) solid var(--t-line-2);
+  border-radius: var(--radius-button);
+  background: transparent;
+  color: var(--t-text-2);
+  font: inherit;
+  font-size: var(--type-body);
+  font-weight: 550;
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease);
+}
+
+.railDone:hover {
+  color: var(--t-text);
+  border-color: var(--t-mute-2);
+}
+
+/* The page exactly as the lane made it, in the sheet's head beside its other doors. */
+.headDoor {
+  height: 24px;
+  padding: 0 10px;
+  border: var(--hair) solid var(--t-line-2);
+  border-radius: var(--radius-button);
+  background: transparent;
+  color: var(--t-text-2);
+  font: inherit;
+  font-size: var(--type-body);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.headDoor:hover {
+  color: var(--t-text);
+}
+
+/* ---- the update itself ---- */
+
+.read {
+  min-width: 0;
+}
+
+.title {
+  margin: 0 0 12px;
+  font-size: var(--type-display-lg);
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: var(--track-display);
+  color: var(--t-text);
+  text-wrap: balance;
+}
+
+.lede {
+  margin: 0 0 30px;
+  padding-bottom: 26px;
+  border-bottom: var(--hair) solid var(--t-line-2);
+  font-size: var(--type-heading-lg);
+  line-height: 1.5;
+  color: var(--t-text-2);
+}
+
+.flow > :first-child {
+  margin-top: 0;
+}
+
+.h2,
+.h3 {
+  scroll-margin-top: 28px;
+  color: var(--t-text);
+  font-weight: 650;
+  text-wrap: balance;
+}
+
+.h2 {
+  margin: 36px 0 10px;
+  font-size: var(--type-display-sm);
+  line-height: 1.3;
+  letter-spacing: var(--track-title);
+}
+
+.h3 {
+  margin: 30px 0 8px;
+  font-size: var(--type-heading);
+  line-height: 1.35;
+}
+
+.p,
+.li {
+  font-size: var(--type-heading-sm);
+  line-height: 1.65;
+  color: var(--t-text-2);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.p {
+  margin: 10px 0;
+}
+
+.furniture {
+  display: block;
+  margin: 18px 0 8px;
+  /* The subhead role (tokens.css, THE EYEBROW SET): a section head inside the page. */
+  font-family: var(--eyebrow-subhead-face);
+  font-size: var(--eyebrow-subhead-size);
+  font-weight: var(--eyebrow-subhead-weight);
+  letter-spacing: var(--eyebrow-subhead-track);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+}
+
+.ul,
+.ol {
+  margin: 10px 0 14px;
+  padding-left: 20px;
+}
+
+.li {
+  margin: 6px 0;
+  padding-left: 4px;
+}
+
+.ul > .li::marker {
+  color: var(--t-accent-2);
+}
+
+.ol > .li::marker {
+  font-family: var(--font-mono);
+  font-size: var(--type-body);
+  color: var(--t-mute-2);
+}
+
+.quote {
+  margin: 14px 0;
+  padding: 10px 16px;
+  border-left: 2px solid var(--t-accent-2);
+  border-radius: 0 var(--radius-control) var(--radius-control) 0;
+  background: var(--t-recess-bg);
+}
+
+.pre {
+  margin: 14px 0;
+  padding: 14px 16px;
+  overflow-x: auto;
+  border: var(--hair) solid var(--t-line);
+  border-radius: var(--radius-control);
+  background: var(--t-recess-bg);
+  font-family: var(--font-mono);
+  font-size: var(--type-body-lg);
+  line-height: 1.55;
+  color: var(--t-text);
+}
+
+.code {
+  padding: 1px 5px;
+  border-radius: var(--radius-hair);
+  background: var(--t-recess-bg);
+  font-family: var(--font-mono);
+  font-size: var(--type-inline-code);
+  color: var(--t-text);
+}
+
+.strong {
+  font-weight: 650;
+  color: var(--t-text);
+}
+
+.em {
+  color: var(--t-accent-2);
+}
+
+.link {
+  color: var(--t-accent-2);
+  text-decoration: underline;
+  text-decoration-color: var(--t-line-2);
+  text-underline-offset: 3px;
+}
+
+.picture {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 14px 0;
+  border-radius: var(--radius-control);
+}
+
+.table {
+  margin: 14px 0;
+  overflow-x: auto;
+}
+
+.table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--type-prose-lg);
+  color: var(--t-text-2);
+}
+
+.table th,
+.table td {
+  padding: 8px 10px;
+  border-bottom: var(--hair) solid var(--t-line-2);
+  text-align: left;
+  vertical-align: top;
+}
+
+.table th {
+  /* The subhead role (tokens.css, THE EYEBROW SET): a column's head inside the page. */
+  font-family: var(--eyebrow-subhead-face);
+  font-size: var(--eyebrow-subhead-size);
+  font-weight: var(--eyebrow-subhead-weight);
+  letter-spacing: var(--eyebrow-subhead-track);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+}
+
+.details {
+  margin: 12px 0;
+}
+
+.details > summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--t-text);
+}
+
+.figure {
+  margin: 16px 0;
+}
+
+.rule {
+  margin: 28px 0;
+  border: 0;
+  border-top: var(--hair) solid var(--t-line-2);
+}
+
+/* Where the page came from, said once, quietly, at its foot. */
+.provenance {
+  margin: 48px 0 0;
+  padding-top: 16px;
+  border-top: var(--hair) solid var(--t-line-2);
+  /* The group role (tokens.css, THE EYEBROW SET): a foot inside a sheet. Its weight stays the page's own, as before. */
+  font-family: var(--eyebrow-group-face);
+  font-size: var(--eyebrow-group-size);
+  letter-spacing: var(--eyebrow-group-track);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+}
+
+/* WHILE THE PAGE IS READ: its shape, still, in the place it will stand, so nothing moves when it lands. */
+.waiting {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.barTitle,
+.bar,
+.barShort {
+  display: block;
+  height: 14px;
+  border-radius: var(--radius-hair);
+  background: var(--t-recess-bg);
+}
+
+.barTitle {
+  height: 30px;
+  width: 62%;
+  margin-bottom: 12px;
+}
+
+.barShort {
+  width: 48%;
+}
+
+/* A NARROW STAGE (the inbox open beside a small window): the sections go under the update's foot, out of its way. */
+@container (max-width: 760px) {
+  .sheet {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 32px 24px 64px;
+  }
+
+  .rail {
+    position: static;
+    order: 2;
+    margin-top: 40px;
+  }
+}

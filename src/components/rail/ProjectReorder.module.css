@@ -1,0 +1,58 @@
+/* The project reorder gesture's dresses, worn by the WRAPPER the hook puts
+ * around each project module. The wrapper is the gesture's own element: the
+ * module inside keeps its own ground, its clay active border and its hover
+ * untouched, and nothing here has to out-rank ProjectModule.module.css to win.
+ *
+ * The same overlay grammar the lifted SEAT wears (SeatReorder.module.css) and
+ * for the same reasons, on the MODULE's own 13px radius rather than a row's
+ * 9px: a 1px `--t-line-2` edge, `var(--t-shadow)` and an opaque ground.
+ *
+ * THE GROUND IS `--t-panel` AND NOT `--t-popup`, since 2026-08-24 split the
+ * two. A card that floats OVER the app takes the popup ground, which is the
+ * paper white on parchment; a module in the air is not a card, it is a rail
+ * module the operator is still holding, and it has to keep reading as one all
+ * the way to where it lands.
+ *
+ * The ground is load-bearing, not decoration, and more so here than for a seat:
+ * `--t-group-bg` is 0.028 alpha in the dark register and 0.5 in the light one,
+ * so a module in the air would show every module it passes over straight
+ * through itself.
+ *
+ * Motion: 0.12s on `var(--ease)`, the estate's one easing. base.css flattens
+ * every transition under prefers-reduced-motion, and the hook's settle timer
+ * reads the same media query, so under reduced motion the gap and the glide are
+ * skipped in both halves and only the outcome remains.
+ */
+
+/* The module in the air. Its translateY is inline, set per pointer move by the
+ * hook; this class is the raised dress around it. The edge is a box-shadow ring
+ * rather than a border so lifting never changes the wrapper's size, and the
+ * ring follows the 13px radius the way a border would.
+ *
+ * user-select, both spellings: there is no native drag suppressing text
+ * selection any more, and the packaged webview is WebKit. */
+.lift {
+  position: relative;
+  z-index: 3;
+  border-radius: var(--radius-module);
+  background-color: var(--t-panel);
+  box-shadow: 0 0 0 1px var(--t-line-2), var(--t-shadow);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Every OTHER module while a drag is live. The transform (one module-step
+ * aside, or back to rest) is inline from the hook; this is the 0.12s that makes
+ * the gap OPEN rather than teleport. */
+.part {
+  transition: transform var(--dur-glide) var(--ease);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* The lifted module gliding home after a cancel, worn WITH `.lift` so the dress
+ * holds until it has landed. Split from `.part` because the module in flight
+ * must never transition while it is following the pointer. */
+.glide {
+  transition: transform var(--dur-glide) var(--ease);
+}

@@ -1,0 +1,113 @@
+/* The running tray's rows: plate, who and where, what it is doing, how long.
+ *
+ * THE ROW IS THE GLANCE VIEW'S ROW in the drawer's width, so a lane reads the same in both places:
+ * the same 26px plate, the same name and sub line, the same active ground on hover and on the
+ * keyboard's ring. Every row is one height whether or not it has a task, because an unknown cell is
+ * an empty track rather than a missing one. */
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 13rem) minmax(0, 1fr) 9ch;
+  align-items: center;
+  column-gap: 12px;
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 11px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-field);
+  background: transparent;
+  color: var(--t-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.row:hover {
+  background: var(--t-active);
+}
+
+.row:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-inset);
+}
+
+.plate {
+  display: flex;
+  width: 26px;
+  height: 26px;
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.name,
+.place,
+.task {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.name {
+  font-size: var(--type-prose);
+  font-weight: 500;
+}
+
+.place {
+  font-size: var(--type-label);
+  color: var(--t-mute-2);
+}
+
+.task {
+  font-size: var(--type-body);
+  color: var(--t-text-2);
+}
+
+.elapsed {
+  justify-self: end;
+  font-size: var(--type-small);
+  color: var(--t-mute-2);
+  white-space: nowrap;
+}
+
+.empty,
+.gap {
+  margin: 0;
+  padding: 8px 11px;
+  font-size: var(--type-body);
+  color: var(--t-mute-2);
+}
+
+.gap {
+  margin-top: 4px;
+  border-top: 1px solid var(--t-line);
+  padding-top: 10px;
+}
+
+/* THE HEADLINE IS THE TRAY'S ANSWER, so it reads at full ink, as the machines headline does. It is
+ * the cluster's own element, so it is reached by its data name rather than a second class. */
+:global(span[data-estate-headline='running']),
+:global(button[data-estate-headline='running']) {
+  color: var(--t-text);
+}
+
+
+
+
+:root[data-look='studio'][data-register] .row:hover {
+  background: var(--studio-row-fill);
+  background-image: var(--studio-row-sheen);
+  border-color: var(--studio-row-edge);
+  box-shadow: var(--studio-row-lift);
+}

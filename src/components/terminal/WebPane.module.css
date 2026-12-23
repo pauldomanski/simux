@@ -1,0 +1,109 @@
+/* ONE BROWSER TAB: a slim bar in the document bar's register, and the box the
+ * page's own WebKit view is laid over.
+ *
+ * The bar is HtmlPage's geometry (27px, the window ground, a hairline under
+ * it, mono caps at the door size), so a browser tab and a document read as one
+ * window. The box paints the panel ground only, which is what shows for the
+ * moment before a page draws and behind a tab that has no address yet: the
+ * page itself is WebKit's and nothing here reaches it.
+ */
+
+.pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.bar {
+  flex: none;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 27px;
+  padding: 0 8px 0 11px;
+  border-bottom: 1px solid var(--t-line);
+  background: var(--t-bg);
+  font-size: var(--eyebrow-door-size);
+  font-weight: var(--eyebrow-door-weight);
+  letter-spacing: var(--eyebrow-door-track);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+}
+
+/* THE WAY BACK TO THE LANE, the bar's first thing, keeps the gap the document's bar keeps after the same arrow
+ * (9px, ../html/HtmlPage.module.css `.bar`): this bar packs its own doors at 6px, so the arrow adds the other 3. It
+ * is the one button that leads the bar; the page's own BACK and FORWARD come after the globe and stay as they were. */
+.bar > button:first-child {
+  margin-right: 3px;
+}
+
+/* The globe: a ring and one meridian, drawn and not typed, because a glyph is
+ * text to the contrast audit and carries no reading of its own. */
+.globe {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-round);
+  background: linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat;
+}
+
+/* The address takes whatever the doors leave, and reads in the mono face at
+ * the size the page's own address would be read at, never shouting. */
+.address {
+  flex: 1 1 auto;
+  min-width: 60px;
+  height: 20px;
+  padding: 0 8px;
+  border: 1px solid var(--t-row-line);
+  border-radius: var(--radius-button);
+  background: var(--t-recess-bg);
+  color: var(--t-text-2);
+  font-family: inherit;
+  font-size: var(--type-small);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.address:focus-visible {
+  outline: none;
+  border-color: var(--t-focus);
+  color: var(--t-text);
+}
+
+.address::placeholder {
+  color: var(--t-mute-2);
+}
+
+.problem {
+  flex: none;
+  margin: 0;
+  padding: 4px 11px;
+  border-bottom: 1px solid var(--t-line);
+  font-size: var(--type-small);
+  color: var(--t-mute);
+}
+
+/* THE BOX THE PAGE IS LAID OVER. Its rectangle is the page's rectangle, so it
+ * takes every pixel under the bar and nothing else. */
+.view {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  background: var(--t-panel);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.empty {
+  margin: 0;
+  padding: 0 16px;
+  font-size: var(--type-body);
+  color: var(--t-mute);
+  text-align: center;
+}

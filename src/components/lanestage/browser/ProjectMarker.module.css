@@ -1,0 +1,45 @@
+/* THE PROJECT MARKER (browser build 1, step A5, 14 Oct 2026): the tile and the name in the sheet's head, in its quiet dress
+ * (the sheet's .mark is the quiet tone; the name is a size below the page's own). Not a key: no hover.
+ * It shrinks, by its name, before the page's name or the Close key do. */
+
+.marker {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: default;
+}
+
+.tile {
+  flex: none;
+  display: inline-flex;
+}
+
+.general {
+  flex: none;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-tag);
+  background: var(--face-fill);
+  box-shadow: inset 0 0 0 1px var(--t-line-2);
+  color: var(--t-mute);
+}
+
+.name {
+  min-width: 0;
+  font: 500 var(--type-body) / 18px 'Inter Variable', Inter, system-ui, sans-serif;
+  color: var(--t-mute);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* BESIDE THE CHAT THE MARKER IS ITS TILE (the browser beside the chat, 15 Nov 2026, ask ef3981; lib/laneStageSplit). The
+ * sheet beside the chat may be as narrow as 400 points, and there the marker's name, squeezed by the keys and the page's
+ * name, stood one letter to a line and the head grew over the page bar. So beside the chat the name steps back whole and
+ * the tile stays, which is how the marker always meant to give way (its name first); the lane's header right above names
+ * the project, and over the chat card the name is back. */
+:global([data-lane-sheet-beside]) .name {
+  display: none;
+}

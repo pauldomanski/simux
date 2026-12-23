@@ -1,0 +1,263 @@
+/* A PICTURE HANDED TO HIM, ON THE STAGE (components/kinds/picture). The picture stands on the stage's own canvas, whole
+ * and never above true size; the note's words stand beside it in one quiet column, like the label beside a picture on
+ * a wall. Every colour is a register token, so Ink and Paper each draw it in their own light; every size, radius and
+ * tracking is a step of the scale; the one move is the picture's fade in, on the overlay's own length. */
+
+.stage {
+  height: 100%;
+  min-height: 0;
+  container-type: inline-size;
+  container-name: picture-stage;
+}
+
+.layout {
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 328px;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+/* ---- the room: the stage's canvas, the picture in the middle of it ---- */
+
+.room {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  padding: 32px;
+  overflow: hidden;
+  /* Longhands only, as the stage's own canvas states them: a shorthand would wipe the image when the register moves. */
+  background-image: var(--t-stage-grid);
+  background-size: 32px 32px;
+  background-position: center center;
+}
+
+/* A picture larger than the room scrolls from its own corner (its auto margins fall to nothing), and the canvas moves
+ * with it. */
+.roomScroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  background-attachment: local;
+}
+
+.room > * {
+  margin: auto;
+  flex: none;
+}
+
+.picture {
+  display: block;
+  max-width: none;
+  border-radius: var(--radius-control);
+  background: var(--t-surface);
+  box-shadow: 0 0 0 1px var(--t-line-2), var(--t-shadow);
+  user-select: none;
+  -webkit-user-drag: none;
+  opacity: 0;
+  transition: opacity var(--dur-overlay) var(--ease);
+}
+
+.pictureShown {
+  opacity: 1;
+}
+
+.zoomIn { cursor: zoom-in; }
+.zoomOut { cursor: zoom-out; }
+.grab { cursor: grab; }
+.grabbing { cursor: grabbing; }
+
+/* ---- the label: what the note says, beside the picture ---- */
+
+.label {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 32px 30px 28px 28px;
+  border-left: 1px solid var(--t-line);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+/* Centred in the column while it fits, and read from the top when it does not. */
+.labelInner {
+  margin: auto 0;
+}
+
+.kicker {
+  margin: 0 0 10px;
+  font-family: var(--eyebrow-kicker-face);
+  font-size: var(--eyebrow-kicker-size);
+  font-weight: var(--eyebrow-kicker-weight);
+  letter-spacing: var(--eyebrow-kicker-track);
+  line-height: 14px;
+  text-transform: uppercase;
+  color: var(--t-mute);
+}
+
+.caption {
+  margin: 0;
+  font-size: var(--type-heading-lg);
+  font-weight: 600;
+  line-height: 24px;
+  letter-spacing: var(--track-title);
+  color: var(--t-text);
+  text-wrap: balance;
+}
+
+.words {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--t-line);
+}
+
+.lead {
+  margin: 0;
+  font-size: var(--type-prose-lg);
+  font-weight: 500;
+  line-height: 21px;
+  color: var(--t-text);
+}
+
+.more {
+  margin: 10px 0 0;
+  font-size: var(--type-prose);
+  line-height: 20px;
+  color: var(--t-text-2);
+}
+
+.points {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.point {
+  position: relative;
+  padding-left: 15px;
+  font-size: var(--type-prose);
+  line-height: 20px;
+  color: var(--t-text-2);
+}
+
+.point::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 1px;
+  width: 5px;
+  height: 5px;
+  border-radius: var(--radius-round);
+  background: var(--t-accent-2);
+}
+
+/* The facts and the one zoom: each line keeps its height while the picture is read, so nothing above or below moves. */
+.facts {
+  min-height: 16px;
+  margin: 8px 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--type-small);
+  line-height: 16px;
+  color: var(--t-mute);
+  white-space: normal;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.zoomRow {
+  min-height: 26px;
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+}
+
+.zoom {
+  flex: none;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px 0 10px;
+  border: 0;
+  border-radius: var(--radius-row);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--timeline-band-edge);
+  font-family: inherit;
+  font-size: var(--type-body);
+  font-weight: 500;
+  line-height: 26px;
+  color: var(--t-text-2);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.zoom:hover {
+  color: var(--t-text);
+}
+
+.key {
+  padding: 0 5px;
+  border-radius: var(--radius-tag);
+  box-shadow: inset 0 0 0 1px var(--timeline-band-edge);
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--t-mute);
+}
+
+/* The head's View and Download are the one pair's own sheet (../DocActions.module.css). */
+
+/* ---- reading and missing ---- */
+
+.waiting {
+  display: block;
+  width: 180px;
+  height: 2px;
+  border-radius: var(--radius-hair);
+  background: linear-gradient(90deg, transparent, var(--t-accent-2), transparent);
+  background-size: 200% 100%;
+  animation: pictureWait 1.4s linear infinite;
+}
+
+.miss {
+  max-width: 420px;
+  margin: auto;
+  font-size: var(--type-title);
+  line-height: 20px;
+  color: var(--t-text-2);
+  text-align: center;
+}
+
+@keyframes pictureWait {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+/* THE WAITING SHEEN RESTS WHILE NOBODY IS LOOKING (speed pass, 17 Oct 2026; lib/windowAway sets the attribute): a loop on
+ * a background position repaints every frame, so it pauses with the window hidden or not focused and runs again as it
+ * was the moment he is back. */
+:global(html[data-window-away]) .waiting {
+  animation-play-state: paused;
+}
+
+/* ---- a narrow stage: the label stands under the picture ---- */
+
+@container picture-stage (max-width: 760px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .label {
+    max-height: 45vh;
+    padding: 20px 24px 18px;
+    border-top: 1px solid var(--t-line);
+    border-left: 0;
+  }
+}

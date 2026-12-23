@@ -1,0 +1,103 @@
+/* Status dot.
+ *
+ * Five states, and the only visual DMUX draws about a live seat. Fill, ring and
+ * pulse are all load-bearing: `waiting` and `idle` differ only by ring colour,
+ * so the ring must stay 1.5px: thinner and the two read as the same dot.
+ *
+ * Sizing is border-box (base.css resets it globally), so a 7px dot is 7px on
+ * screen in every state and the ring states never sit a pixel proud of the
+ * filled ones.
+ */
+
+.dot {
+  flex: none;
+  border-radius: var(--radius-round);
+  background-color: transparent;
+  border-style: solid;
+  border-width: 0;
+  border-color: transparent;
+}
+
+/* The pulse easing is `ease-in-out` on purpose: it is the one motion in DMUX
+ * the handoff pins to that curve, because a breath should not snap. */
+.working {
+  background-color: var(--clay);
+  animation: dmuxPulse 1.8s ease-in-out infinite;
+}
+
+.waiting {
+  border-width: 1.5px;
+  border-color: var(--clay);
+}
+
+.idle {
+  border-width: 1.5px;
+  border-color: var(--t-ring);
+}
+
+/* --clay-deep, and NOT the design's --t-btn-bg, which a round of this work
+ * adopted and which had to be reverted.
+ *
+ * The token is not adoptable here because the prototype's dot has THREE states
+ * and this app's has five. On ink, tokens.css maps --t-btn-bg to var(--clay) -
+ * which is exactly `.working`'s fill - so a CRASHED seat and a BUSY seat became
+ * the same solid clay circle, and under `prefers-reduced-motion` the pulse that
+ * is meant to separate them is not drawn either. Two states that mean "come
+ * here now" and "leave it alone" would have read identically, everywhere: this
+ * component is the rail's as well as the dock's, so the swap repainted every
+ * seat row in the estate.
+ *
+ * See the header of this file - fill, ring and pulse are all load-bearing. A
+ * token that is right for a button is not therefore right for a dot that has to
+ * be told apart from four siblings. */
+.blocked {
+  background-color: var(--clay-deep);
+}
+
+.offline {
+  background-color: var(--t-off);
+}
+
+/* LOCAL COPY OF THE ESTATE'S dmuxPulse (base.css carries the originals).
+ * CSS modules hash animation names per file, so a reference to keyframes
+ * declared in another file points at nothing in the built sheet: this exact
+ * animation was DEAD in every shipped build until 2026-08-22, when the dist
+ * grep showed twelve of fourteen module animation references hashed away
+ * from their keyframes. tests/animationScope.test.ts now holds the law:
+ * a module owns the keyframes it animates. */
+
+@keyframes dmuxPulse {
+  from {
+    box-shadow: 0 0 0 0 var(--t-pulse-halo);
+  }
+  to {
+    box-shadow: 0 0 0 5px var(--t-pulse-halo-end);
+  }
+}
+
+
+
+.asking {
+  background-color: var(--t-tone-yellow);
+  border-width: 0;
+  animation: askingDotFlash 0.9s ease-in-out infinite;
+}
+
+@keyframes askingDotFlash {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 transparent; }
+  50% { opacity: 0.35; box-shadow: 0 0 0 3px rgba(197, 155, 36, 0.25); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .asking { animation: none; }
+}
+
+
+
+
+
+
+[data-rail-still] .working,
+[data-rail-still] .asking {
+  animation: none;
+}

@@ -1,0 +1,24 @@
+{
+  "bundle": {
+    "resources": {
+      "../host-runtime/core": "host-runtime/core",
+      "../host-runtime/agents": "host-runtime/agents",
+      "../scripts/lane-lifecycle.py": "scripts/lane-lifecycle.py",
+      "../scripts/recent-files.py": "scripts/recent-files.py",
+      "../target/dmux-tmux": "tmux"
+    },
+    "macOS": {
+      "minimumSystemVersion": "13.0",
+      "signingIdentity": "-",
+      "infoPlist": "Info.public.plist",
+      "entitlements": "Entitlements.public.plist"
+    }
+  },
+  "plugins": {
+    "updater": {
+      "endpoints": [],
+      "pubkey": "",
+      "requireSignedVersion": true
+    }
+  }
+}

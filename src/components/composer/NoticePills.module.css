@@ -1,0 +1,95 @@
+/* THE NOTICE PILLS, in the dock's lower row beside the work counts, and the
+ * small sheet a pill opens. The pill wears the row's own count dress (passed in
+ * from ComposerDock.module.css); this sheet adds only the dot and the sheet.
+ * The dot tones are the notice area's own: orange for a problem, the quiet mute
+ * for information. The sheet is the queued list's dress, smaller. */
+.row {
+  flex: 0 1 auto;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  overflow: hidden;
+}
+
+.pill {
+  gap: 7px;
+}
+
+.dotProblem,
+.dotInfo {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-round);
+}
+
+.dotProblem {
+  background-color: var(--t-tone-orange);
+}
+
+.dotInfo {
+  background-color: var(--t-mute-2);
+}
+
+.sheet {
+  position: fixed;
+  left: 14px;
+  bottom: 48px;
+  z-index: 60;
+  width: 340px;
+  max-width: calc(100vw - 16px);
+  padding: 10px 12px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-sheet);
+  background: var(--t-surface);
+  box-shadow: var(--t-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  box-sizing: border-box;
+}
+
+.sentence {
+  margin: 0 0 2px;
+  font-size: var(--type-body);
+  line-height: 1.5;
+  color: var(--t-text);
+}
+
+.detail {
+  font-size: var(--type-label);
+  line-height: 1.6;
+  color: var(--t-mute);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.note {
+  font-size: var(--type-label);
+  line-height: 1.6;
+  color: var(--t-mute-2);
+}
+
+.dismiss {
+  align-self: flex-start;
+  margin-top: 4px;
+  height: 22px;
+  padding: 0 9px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-button);
+  background: transparent;
+  font-family: var(--eyebrow-door-face);
+  font-size: var(--eyebrow-door-size);
+  font-weight: var(--eyebrow-door-weight);
+  letter-spacing: var(--eyebrow-door-track);
+  text-transform: uppercase;
+  color: var(--t-text-2);
+  cursor: pointer;
+  transition: border-color var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease);
+}
+
+.dismiss:hover {
+  border-color: var(--clay);
+  color: var(--t-text);
+}

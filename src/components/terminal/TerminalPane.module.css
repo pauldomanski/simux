@@ -1,0 +1,757 @@
+
+
+.pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  background: none;
+  border: 0;
+  padding: 1px;
+  box-shadow: none;
+  border-radius: var(--pane-radius);
+  overflow: hidden;
+
+  
+
+  --pane-ground-y: 20px;
+
+  /* ONE RADIUS FOR THE CARD AND THE RING, because they are one shape.
+   *
+   * The card's paint, its border and the focused clay ring are all the same
+   * `::before` box, so the radius may not be written twice - and the bars
+   * inside the card take it MINUS the 1px that border occupies, which is what
+   * `--pane-radius-in` is. Both are declared here so a change lands on every
+   * corner at once. The outer value is the pane step of the geometry scale in
+   * tokens.css, so the card and the ring wear the same corner as every other
+   * pane in the app. */
+  --pane-radius: var(--radius-pane);
+  --pane-radius-in: calc(var(--pane-radius) - 1px);
+
+  /* xterm's ITheme takes literal colours, so TerminalPane reads these back off
+   * the cascade. Selection is the one value the token layer has no name for;
+   * it belongs in tokens.css as --t-selection the moment anything else wants it. */
+  --pane-selection: rgba(200, 117, 85, 0.28);
+
+  
+
+  --pane-selection-armed: rgba(200, 117, 85, 0.56);
+
+  /* The terminal's own ground, and it must be NOTHING: the pane above paints
+   * --t-pane, which is translucent so the stage's 32px ruled grid reads through
+   * the terminal field. That is the depth device.
+   *
+   * NOT the keyword `transparent`. xterm has no name table - it hands an
+   * unrecognised colour string to a canvas and then REJECTS any result whose
+   * alpha is not 255, falling back to opaque black
+   * (@xterm/xterm/src/common/Color.ts, `css.toColor`). `transparent` therefore
+   * lands on #000 and the grid disappears. The rgba() form takes xterm's own
+   * numeric branch, which keeps alpha 0. Same value in both registers. */
+  --pane-ground: rgba(0, 0, 0, 0);
+
+  /* ANSI red / bright red for shell output. Plain clay in INK.
+   *
+   * The only ANSI slot declared here rather than in tokens.css, because it is
+   * the only one that IS a brand colour - clay is the design system's red - and
+   * because the paper value below needs the two-clays argument stated next to
+   * the ground it is about. The other twelve are --pane-ansi-* in tokens.css. */
+  --pane-ansi-red: var(--clay);
+}
+
+.pane::before {
+  content: '';
+  position: absolute;
+  /* `--veil-card` is the cosmetic inset, written by paintCardEdge in
+   * TerminalPane.tsx and ABSENT when the card's own bottom is the edge that
+   * wins - a mid-window pane in a split, or any pane with no dock under it. */
+  inset: 0 0 var(--veil-card, 0px) 0;
+  z-index: 0;
+  /* Translucent on purpose: the stage's ruled grid must read through it. This
+   * is the depth device, strongest on paper. Never make it opaque. */
+  background: var(--t-pane);
+  border: 1px solid var(--t-line);
+  border-radius: var(--pane-radius);
+  box-shadow: var(--t-pane-shadow);
+  transition: border-color var(--dur-hover) var(--ease);
+  pointer-events: none;
+}
+
+
+
+.dress:first-child,
+.label:first-child {
+  border-radius: var(--pane-radius-in) var(--pane-radius-in) 0 0;
+}
+
+.note:last-child,
+.exit:last-child {
+  border-radius: 0 0 var(--pane-radius-in) var(--pane-radius-in);
+}
+
+/* Everything in the card sits above its paint layer. */
+.pane > * {
+  position: relative;
+  z-index: 1;
+}
+
+:root[data-register='paper'] .pane {
+  --pane-selection: rgba(200, 117, 85, 0.24);
+
+  /* Paper's armed wash, one step lighter than INK's for the same reason its
+     ordinary selection is: the ground under it is light, so the same alpha
+     reads heavier. Measured against paper's own solid pane ground in
+     tests/selectAllReplace.test.ts. */
+  --pane-selection-armed: rgba(200, 117, 85, 0.48);
+
+  /* Paper's terminal ground is SOLID, and INK's is not. See --t-pane-solid in
+   * tokens.css for the whole argument: xterm measures its contrast floor
+   * against the ground it was handed, and on a light register a transparent
+   * ground makes it treat light 256-colour and truecolor text as though it were
+   * on black. The floor then never lifts it and the text is unreadable at about
+   * 1.72:1. This is the only ground in the app that is opaque on purpose. */
+  --pane-ground: var(--t-pane-solid);
+
+  /* Deep clay #9B513A is not --clay-deepest, and that differs from
+   * .labelFocused a few rules down, which keeps --t-accent-2 (#7F4230). Both are
+   * right; it only reads as an inconsistency because the two sit on different
+   * grounds, and the gate is a property of the pair, not of the ink.
+   *
+   *   terminal text, 13px on the solid pane ground, measures 5.06:1 and passes
+   *   pane label, 9px on the opaque panel, measures 3.62:1 and fails
+   *
+   * Only the label fails on deep clay, so only the label is darkened. Pulling
+   * the terminal's red down to match would be correcting a colour that was never
+   * wrong, and it is the handoff's ANSI red. Both ratios are measured, not
+   * asserted, in tests/terminalTheme.test.ts; do not unify these two values
+   * without re-running that. */
+  --pane-ansi-red: var(--clay-deep);
+}
+
+/* Only a split shows focus. A lone pane is always the focused one, and a clay
+ * ring around it would read as an alert rather than as a cursor. The ring
+ * lives on the paint layer, where the border it colours now lives. */
+.focused::before {
+  border-color: var(--clay);
+}
+
+.span {
+  composes: sidePaneSpan from global;
+}
+
+/* The bar is the side pane primitive's, composed from
+ * ../pane/SidePane.css in its spread form: the pane's word at one end,
+ * the close mark at the other. Its line height, and the measurement behind
+ * it, live there. The card itself (`.pane`, its paint layer and its ground)
+ * stays here: it is the terminal's, drawn under the veil. */
+.label {
+  composes: sidePaneBar sidePaneBarSpread from global;
+}
+
+.labelFocused {
+  composes: sidePaneBarFocused from global;
+}
+
+.close {
+  composes: sidePaneClose from global;
+}
+
+
+
+.body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: var(--pane-ground-y) 16px;
+}
+
+/* The frame the grid is MEASURED against, and the frame the grid now overflows.
+ *
+ * `overflow: hidden` and `min-height: 0` are load-bearing under the lock rather
+ * than tidy. The grid is `boxRows + overgrow` rows tall, so `.xterm-screen` is
+ * taller than this box by up to 14 rows; without both declarations the content
+ * would push this flex item taller, the next `proposeDimensions` would read the
+ * grown frame, and the read-resize-redraw loop would close for real. The same
+ * pair is on `.body` and `.pane` above. Only a run against a real PTY can prove
+ * it in the rendered DOM - jsdom lays nothing out - and it is the first check on
+ * the Mac list for exactly that reason. */
+.term {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+
+
+.term[data-pane-unreachable='true'] {
+  visibility: hidden;
+}
+
+
+
+.body[data-chat-cover='true'] > :not([data-pane-chat]) {
+  visibility: hidden;
+}
+
+.xtermHost {
+  transform-origin: top left;
+  transform: scale(var(--viewer-scale));
+  width: 100%;
+  height: 100%;
+  /* THE BOX THE GRID HANGS IN. `position: relative` is load-bearing since the
+   * bottom anchor of 2026-08-18: the grid is absolutely positioned against THIS
+   * element's bottom edge, and without a positioned host it would resolve
+   * against `.body` and land a padding's worth below the line. */
+  position: relative;
+  /* THE CLIP, and its remaining jobs. `--veil-vis` is the painted height the
+   * veil lets through, written by applyVeil in TerminalPane.tsx; ABSENT on the
+   * ordinary pane, where the inset computes to 0 and the clip is exactly this
+   * element's own box.
+   *
+   * That is not "nothing": clipping to the host box is what removes the grid
+   * BELOW the line and the overgrow ABOVE it, beside `.term`'s own
+   * `overflow: hidden` - two independent mechanisms and neither trusted alone.
+   * What the property carries when it IS written is the dock's belt, for a
+   * grown draft floating over a card measured against the resting band, and
+   * `0px` for a pane that stood down whole.
+   *
+   * `max(0px, ...)` because the belt is a viewport distance and can exceed this
+   * box's own height; a negative inset would be a clip that grew the paint.
+   *
+   * Still a PAINT property: it changes no layout, so nothing `FitAddon`
+   * measures can move because of it. HISTORICAL: that used to be stated as
+   * "which is the property that separates this from every failed veil before
+   * it". It is not, any more - the grid is deliberately resized elsewhere. What
+   * separates this design from failure 2 is the FIELD the resize is fed; see
+   * src/lib/paneLock.ts. */
+  clip-path: inset(0 0 max(0px, calc(100% - var(--veil-vis, 100%))) 0);
+}
+
+/* Codex does not paint the two composer rules Claude paints around its prompt.
+ * This frame is allowed only after the scanner has proven the prompt and its
+ * status row. It follows the same pinned bottom edge as the terminal grid and
+ * carries no text of its own. */
+.codexPromptFrame {
+  position: absolute;
+  z-index: 4;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 21px;
+  box-sizing: border-box;
+  border-top: 1px solid var(--t-line-2);
+  border-bottom: 1px solid var(--t-line-2);
+  pointer-events: none;
+}
+
+/* tmux paints its copy pager over Codex's top row. The exact text is relayed
+ * in the dock, while this opaque patch consumes the proven duplicate from the
+ * grid. Its width is the measured fragment, never a guessed top band. */
+.codexPagerMask {
+  position: absolute;
+  z-index: 9;
+  top: 0;
+  right: 0;
+  width: calc(var(--codex-pager-chars) * 1ch);
+  min-height: 1.62em;
+  overflow: hidden;
+  color: transparent;
+  background: var(--t-panel);
+  white-space: pre;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* A PTY-exit receipt plus the scanner's final suffix can wear this calm cover.
+ * Its explicit height is written from the proven suffix row count, so the
+ * opaque ground never reaches earlier terminal content. */
+.codexTranscript {
+  position: absolute;
+  z-index: 8;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 3px;
+  box-sizing: border-box;
+  padding: 4px 12px;
+  overflow: hidden;
+  /* The register's own words: the cover sits on --t-panel, which is dark in Ink, so the notice's ink on sand
+   * (--ink, --ink-2) drew its lines at 1.4 to 1 there. */
+  color: var(--t-text-2);
+  background: var(--t-panel);
+  border-top: 1px solid var(--t-line-2);
+  border-bottom: 1px solid var(--t-line-2);
+}
+
+.codexTranscriptHead,
+.codexTranscriptElision,
+.codexTranscriptMeta {
+  font: 650 9px/1.2 var(--font-mono);
+  letter-spacing: var(--eyebrow-group-track);
+  text-transform: uppercase;
+}
+
+.codexTranscriptHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  color: var(--t-accent-2);
+}
+
+.codexTranscriptHead > span {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.codexTranscriptElision,
+.codexTranscriptMeta {
+  color: var(--t-mute-2);
+}
+
+.codexTranscriptBody {
+  display: grid;
+  gap: 0;
+  max-width: 92ch;
+  font: 500 12px/1.25 var(--font-mono);
+  color: var(--t-text-2);
+  white-space: pre;
+  overflow: hidden;
+}
+
+.codexTranscriptReveal {
+  flex: none;
+  margin-left: auto;
+  padding: 1px 6px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-mark);
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--t-mute);
+  background: transparent;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.codexTranscriptReveal:hover {
+  color: var(--t-text);
+  border-color: var(--clay);
+}
+
+
+
+.xtermHost > :global(.xterm) {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  transform: translateY(var(--veil-shift, 0px));
+}
+
+/* The second line of defence for the DOM ground, and it has to be !important.
+ *
+ * xterm's own stylesheet hard-codes `.xterm-viewport { background-color: #000 }`
+ * and, worse, its Viewport writes the parsed theme background onto that element
+ * as an INLINE style on every theme change (@xterm/xterm/src/browser/
+ * Viewport.ts). An ordinary rule here loses to the inline one, which is how a
+ * black field survived a correct-looking stylesheet through round 3.
+ *
+ * --pane-ground is what actually makes the RENDERER transparent - the WebGL
+ * viewport-clear rectangle takes its alpha straight from the theme background.
+ * This rule only guarantees the surrounding DOM cannot re-blacken it. */
+.term :global(.xterm),
+.term :global(.xterm-viewport),
+.term :global(.xterm-screen) {
+  background-color: transparent !important;
+}
+
+/* The caret - DMUX's own element, not xterm's cursor.
+ *
+ * WHY THIS EXISTS AT ALL. The prototype's caret is a native WebKit text caret
+ * on an <input> (`caret-color:#C87555` in the handoff), so it is sized off the
+ * FONT - 35 device px at 2x on a 13px face, i.e. 17.5 CSS px. xterm's cursor is
+ * sized off the CELL, which at 13px x 1.62 leading is 21.06 px. There is no
+ * cursor-height option in xterm 5.5: the WebGL RectangleRenderer draws the bar
+ * at `dimensions.device.cell.height` and the canvas renderers do the same, so
+ * no stylesheet can reshape it - the shape is baked into the canvas. The only
+ * cursor knobs the API has are style, inactive style and WIDTH.
+ *
+ * Two ways out, and the trade-off that decided it: xterm's DOM renderer draws
+ * the cursor as a real element that CSS can size, but round 3 kept the WebGL
+ * renderer specifically because it is what holds the pane smooth under heavy
+ * output, and dropping to the DOM renderer to win 3.5px of caret would trade a
+ * measured property for a cosmetic one. So the renderer stays WebGL, xterm's
+ * own cursor is suppressed (transparent `cursor` in the ITheme, and
+ * `cursorInactiveStyle: 'none'`), and this element is drawn over the canvas
+ * from the same cell metrics xterm publishes on .xterm-screen. It is one
+ * absolutely-positioned div per pane, moved by transform, outside the hot
+ * render path entirely.
+ *
+ * Position, size and visibility are written by paintCaret in TerminalPane.tsx;
+ * only what does not depend on the buffer lives here. z-index 5 clears both
+ * canvases (xterm leaves them at auto) and stays under its decoration layers
+ * at 6 and 7. */
+.caret {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 5;
+  pointer-events: none;
+  background-color: var(--clay);
+}
+
+/* 1s step-end, the same cadence as xterm's own cursor blink, so the rhythm is
+ * unchanged from the build the operator has been reading all day. Only the
+ * FOCUSED pane blinks: a blinking caret is an invitation to type, and in a
+ * split every unfocused pane offering one is noise. paintCaret restarts this
+ * on a cursor move so a keystroke never lands in the dark half of the cycle. */
+@keyframes caretBlink {
+  0%,
+  50% {
+    opacity: 1;
+  }
+  50.01%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.term :global(.xterm.focus) .caretBlink {
+  animation: caretBlink 1s step-end infinite;
+}
+
+/* An unfocused pane keeps the caret's SHAPE - it is still where the cursor is,
+ * and a shape that changed with focus would read as a different kind of thing -
+ * but drops it back so the pane holding the keyboard is the one that draws the
+ * eye. The pane border and label already say which that is; this agrees with
+ * them rather than competing. */
+.term :global(.xterm:not(.focus)) .caret {
+  opacity: 0.5;
+}
+
+/* DMUX's own state, not shell output: muted, centred, and gone the moment the
+ * PTY answers. Since 2026-08-22 it is a composed cluster rather than one bare
+ * line: the whole block arrives on dmuxFade, and the breath above the words is
+ * StatusDot's working pulse at StatusDot's own metrics, because an attach in
+ * flight is work in flight and the app already has exactly one way of drawing
+ * that. Everything here is from the estate's existing vocabulary; base.css's
+ * reduced-motion block stills both animations and leaves a solid clay dot over
+ * legible words. */
+.booting {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  animation: dmuxFade var(--dur-layout) var(--ease);
+}
+
+/* The rail's working dot, breathing where the attach is happening. 7px and
+ * clay, exactly as StatusDot draws it, and the same deliberate ease-in-out:
+ * a breath should not snap. */
+.bootBreath {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-round);
+  background-color: var(--clay);
+  animation: dmuxPulse 1.8s ease-in-out infinite;
+}
+
+.bootWord {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--type-small);
+  letter-spacing: var(--track-eyebrow-sm);
+  color: var(--t-mute-2);
+}
+
+/* The honest notice. Ink on sand in BOTH registers: it is a plaque, not chrome,
+ * and it should look like something went wrong wherever you are reading it. */
+.notice {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  max-width: calc(100% - 24px);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  border: 1px solid var(--clay);
+  border-radius: var(--radius-pane);
+  background-color: var(--sand);
+  color: var(--ink);
+  text-align: center;
+}
+
+.noticeHead {
+  font-family: var(--font-mono);
+  font-size: var(--type-small);
+  font-weight: 600;
+  letter-spacing: var(--track-notice);
+  line-height: 1.5;
+}
+
+
+
+.reattach {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100% - 24px);
+  animation: dmuxFade var(--dur-layout) var(--ease);
+}
+
+.reattachPress {
+  padding: 8px 16px;
+  border: 1px solid var(--clay);
+  border-radius: var(--radius-control);
+  background-color: var(--sand);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--type-small);
+  letter-spacing: var(--track-label);
+  cursor: pointer;
+}
+
+.reattachPress:hover {
+  background-color: rgb(200 117 85 / 14%);
+}
+
+/* THE REFUSAL, and it sits on the same sand the button does so its ink is the
+ * pair the contrast gate already measures on `.noticeBody`. It is a sentence
+ * about the ATTACH and never about the lane's life; see TerminalPane. */
+.reattachWhy {
+  margin: 0;
+  max-width: 36ch;
+  padding: 8px 12px;
+  border: 1px solid var(--clay);
+  border-radius: var(--pane-radius-in);
+  background-color: var(--sand);
+  color: var(--ink-2);
+  font-size: var(--type-body);
+  line-height: 1.55;
+  text-align: center;
+  text-wrap: pretty;
+  word-break: break-word;
+}
+
+/* THE PANE THAT MAY NOT DRAW ITS GRID.
+ *
+ * Same plaque family as `.notice` - ink on sand, clay edge, centred - because
+ * it is the same kind of thing: DMUX's own statement standing where the lane's
+ * output would be. It is deliberately the smallest member of that family: the
+ * panes that wear it are the shortest panes the app has, and a plaque that
+ * overflowed its own card would be one more thing drawn where it does not fit.
+ *
+ * Nothing here is a sentence. A state word and one fact line, per the purge
+ * law - and the fact line is always a measurement against the floor that
+ * refused this pane: its height against the height that would let its chrome be
+ * proven, or the rows left visible against the fewest that are still a pane.
+ * Which pair is drawn is the state's own, in TerminalPane. */
+.veilDress {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  max-width: calc(100% - 16px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 12px;
+  border: 1px solid var(--clay);
+  border-radius: var(--pane-radius-in);
+  background-color: var(--sand);
+  color: var(--ink);
+  text-align: center;
+}
+
+.veilFact {
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  letter-spacing: var(--track-label);
+  line-height: 1.4;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.noticeBody {
+  font-size: var(--type-body);
+  line-height: 1.55;
+  color: var(--ink-2);
+  text-wrap: pretty;
+  word-break: break-word;
+}
+
+/* A footnote about the attach itself - quieter than the notice plaque, because
+ * the terminal above it is live and must stay the thing you look at. */
+.note {
+  flex: none;
+  padding: 6px 12px;
+  border-top: 1px solid var(--t-line);
+  background: var(--t-panel);
+  color: var(--t-mute-2);
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  letter-spacing: var(--track-notice);
+  white-space: normal;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* An exit keeps the scrollback on screen and states the fact underneath it. */
+.exit {
+  flex: none;
+  padding: 8px 12px;
+  border-top: 1px solid var(--clay);
+  background-color: var(--sand);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  letter-spacing: var(--track-label);
+  white-space: normal;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* THE PRESSED ATTACH'S DRESS.
+ *
+ * A terminal in this app is normally earned: the seat's own host proved the
+ * session is there before anything mounted. Two verbs mount one without that
+ * proof - BRING UP on a lane that is gone but registered, ATTACH ANYWAY on a
+ * host that did not answer - and a pane in that state may not be
+ * indistinguishable from a proven one.
+ *
+ * Ink on sand, the same plaque family as the notice and the exit strip below it,
+ * and at the TOP of the card because it is a statement about what this pane is
+ * rather than a footnote about how the attach went. It comes off when a RECEIPT
+ * arrives and never when bytes do - see the first-output re-probe in
+ * TerminalPane. */
+.dress {
+  flex: none;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--clay);
+  background-color: var(--sand);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  font-weight: 600;
+  letter-spacing: var(--track-eyebrow-sm);
+  white-space: normal;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* LOCAL COPY OF THE ESTATE'S dmuxFade and dmuxPulse (base.css carries the originals).
+ * CSS modules hash animation names per file, so a reference to keyframes
+ * declared in another file points at nothing in the built sheet: this exact
+ * animation was DEAD in every shipped build until 2026-08-22, when the dist
+ * grep showed twelve of fourteen module animation references hashed away
+ * from their keyframes. tests/animationScope.test.ts now holds the law:
+ * a module owns the keyframes it animates. */
+
+@keyframes dmuxFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dmuxPulse {
+  from {
+    box-shadow: 0 0 0 0 var(--t-pulse-halo);
+  }
+  to {
+    box-shadow: 0 0 0 5px var(--t-pulse-halo-end);
+  }
+}
+
+
+
+
+:root[data-look='studio'][data-register='ink'] .pane::before {
+  background: var(--studio-card-fill);
+  border-color: rgba(245, 239, 230, 0.08);
+}
+
+/* ---- THE FULL LOOK (9 Oct 2026): the pane's head as tile 8 of the nine screens draws it (passed 8 Oct at 03:53Z) ----
+ * One hairline row, 34px, on a faint lift of the pane's own ground: the pane's name once in the head's quiet capitals,
+ * then the set's split and close marks as quiet 24px keys at its right. The terminal's own text colours are untouched. */
+.headName {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.headActs {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.headAct {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-button);
+  background: transparent;
+  color: var(--t-mute);
+  cursor: pointer;
+}
+
+.headAct:hover {
+  background: var(--t-hover);
+  color: var(--t-text);
+}
+
+:root[data-look='studio'][data-register] .label {
+  height: 34px;
+  padding: 0 6px 0 14px;
+  border-bottom: var(--hair) solid var(--t-line-2);
+  background: var(--t-row-bg);
+  color: var(--t-text-2);
+}
+
+:root[data-look='studio'][data-register] .labelFocused {
+  color: var(--t-text);
+}
+
+:root[data-look='studio'][data-register] .close {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-button);
+  color: var(--t-mute);
+}

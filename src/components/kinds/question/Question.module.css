@@ -1,0 +1,357 @@
+/* THE QUESTION TYPE'S OWN SHEET (components/kinds/question). One quiet sheet under its row in the inbox, or in a
+ * bounded column on the stage: the lane's words, the thing it asks about as one door, and his answer. Inside SIMUX's own
+ * tokens, Inter and JetBrains Mono, in Ink and Paper. Motion is one short settle, on the app's own clock. */
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  /* 1 on top, so the row's own 13 under its head and this make the card's 14, never more (19 Oct 2026). */
+  padding: 1px 16px 16px 65px;
+  animation: settle var(--dur-glide) var(--ease) both;
+}
+
+@keyframes settle {
+  from { opacity: 0; transform: translateY(-3px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet { animation: none; }
+}
+
+/* ---- The lane's words: the opening sentence, then its points, held to the panel's reading size -------------------- */
+
+.words {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* Its points folded under the card's More row (components/kinds/CardMore) and no lead: the words take no room. */
+.words:empty {
+  display: none;
+}
+
+.lead {
+  margin: 0;
+  font-size: var(--type-prose);
+  line-height: 1.5;
+  color: var(--t-text);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.points {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.points li {
+  position: relative;
+  padding-left: 14px;
+  font-size: var(--type-body);
+  line-height: 1.5;
+  color: var(--t-mute);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.points li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.62em;
+  width: 4px;
+  height: 4px;
+  border-radius: var(--radius-round);
+  background: var(--clay);
+}
+
+.code {
+  font-family: var(--font-mono);
+  font-size: var(--type-inline-door);
+}
+
+.linkWords {
+  text-decoration: underline;
+  text-decoration-thickness: var(--hair);
+  text-underline-offset: 2px;
+}
+
+/* ---- Pieces: words he judges, numbered, each in full (no clamp, no max height, no hidden overflow) ------------------- */
+
+.pieces {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.piece {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  padding: 8px 12px 8px 9px;
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-control);
+  background: var(--t-surface);
+  color: var(--t-text);
+}
+
+.pieceNo {
+  font-family: var(--font-mono);
+  font-size: var(--type-inline-door);
+  line-height: 1.5;
+  color: var(--clay);
+}
+
+.pieceText {
+  min-width: 0;
+  font-size: var(--type-body);
+  line-height: 1.5;
+  color: var(--t-text);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+
+
+
+.door {
+  display: grid;
+  /* Two columns: the sheet's mark and the name. The keys (View, Download, Save to folder) stand on their own row under the
+   * name, in the name's column, since three keys beside it left the name a single letter wide or ran past the tile. */
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px 12px;
+  width: 100%;
+  margin: 0;
+  padding: 8px 12px 8px 9px;
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-control);
+  background: var(--t-surface);
+  color: var(--t-text);
+}
+
+.door > :nth-child(n + 3) {
+  grid-column: 2 / -1;
+  justify-self: start;
+}
+
+.doorMark {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-button);
+  background: var(--t-recess-bg);
+  color: var(--clay);
+}
+
+.doorLabel {
+  min-width: 0;
+  font-size: var(--type-body);
+  font-weight: 550;
+  line-height: 1.35;
+  color: var(--t-text);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+ 
+
+.answer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding-top: 2px;
+}
+
+.how {
+  margin: 0;
+  font-size: var(--type-body);
+  line-height: 1.45;
+  color: var(--t-text);
+}
+
+/* Under the card's More row (components/kinds/CardMore) it reads as every folded line does: quiet. */
+.howFolded {
+  font-size: var(--type-small-lg);
+  color: var(--t-mute);
+}
+
+.box {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'field field'
+    'word send';
+  align-items: center;
+  gap: 8px;
+}
+
+.field {
+  grid-area: field;
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: 38px;
+  max-height: 180px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-field);
+  resize: none;
+  background: var(--t-surface);
+  color: var(--t-text);
+  font: inherit;
+  font-size: var(--type-prose);
+  line-height: 1.45;
+  overflow-y: auto;
+  transition: border-color var(--dur-hover) var(--ease);
+}
+
+.field:hover {
+  border-color: var(--edge-control);
+}
+
+.field::placeholder {
+  color: var(--t-mute-2);
+}
+
+.oneWord {
+  grid-area: word;
+  justify-self: start;
+  min-width: 64px;
+  height: 28px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--radius-button);
+  background: var(--t-btn-bg);
+  color: var(--t-btn-fg);
+  font: inherit;
+  font-size: var(--type-body);
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter var(--dur-hover) var(--ease), transform var(--dur-press) var(--ease);
+}
+
+.oneWord:hover { filter: brightness(1.08); }
+.oneWord:active { transform: scale(0.98); }
+
+.oneWord:focus-visible,
+.send:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-offset);
+}
+
+.send {
+  grid-area: send;
+  justify-self: end;
+  height: 28px;
+  padding: 0 14px;
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-button);
+  background: transparent;
+  color: var(--t-text);
+  font: inherit;
+  font-size: var(--type-body);
+  font-weight: 550;
+  cursor: pointer;
+  transition: background-color var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease),
+    border-color var(--dur-hover) var(--ease);
+}
+
+.send:not(:disabled) {
+  border-color: var(--t-btn-bg);
+  background: var(--t-btn-bg);
+  color: var(--t-btn-fg);
+}
+
+.send:disabled {
+  color: var(--t-mute-2);
+  cursor: default;
+}
+
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  color: var(--t-mute-2);
+}
+
+.keys kbd {
+  font-family: inherit;
+  font-size: inherit;
+  color: var(--t-mute);
+}
+
+.failed {
+  margin: 0;
+  font-size: var(--type-small);
+  color: var(--clay);
+}
+
+/* ---- How his answer goes, under its calm row (../../terminal/card-foot-looks/CardFootSent) ---------------------------- */
+
+.saidState {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  color: var(--t-mute);
+}
+
+/* ---- On the stage: the same sheet, top aligned at a reading measure, never a small card in the middle --------------- */
+
+.stage {
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.stageColumn {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 36px 24px 48px;
+}
+
+.stageColumn .sheet {
+  gap: 16px;
+  padding: 0;
+}
+
+.stageColumn .lead {
+  font-size: var(--type-prose-lg);
+}
+
+.stageColumn .points li {
+  font-size: var(--type-prose);
+}
+
+
+ 
+.box:has(.field:not(:placeholder-shown)) .oneWord {
+  background: transparent;
+  color: var(--t-text);
+  box-shadow: inset 0 0 0 1px var(--t-line);
+}

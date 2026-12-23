@@ -1,0 +1,227 @@
+/* THE ONE LIGHTBOX'S SHEET. See MediaLightbox.tsx for the rules it holds.
+ *
+ * NO VIEWER CHROME (rule seven). There is one box, the frame, and it is the
+ * interface. The counter, the caption and the close mark are drawn at zero
+ * opacity and come in on hover or on focus, so a picture being read is a
+ * picture and nothing else. F takes the row away entirely.
+ *
+ * The z level is 240, which is where this app already puts a surface that
+ * fills the whole window: the expanded document reader (html/HtmlPage) and the
+ * detached window's veil sit there. A lightbox opens over a dialog, because a
+ * dialog is where a picture can be pressed from, so it may not sit at the
+ * dialog levels (40 to 48).
+ */
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 240;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 34px;
+  background: var(--t-overlay);
+  animation: dmuxMediaIn var(--dur-overlay) var(--ease);
+}
+
+/* THE FRAME. It is the whole sheet less the ground, and the ground is what a
+ * press outside the picture lands on. */
+.frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* FIT: the picture inside the frame, whole, at whatever size that takes. */
+.fitted {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+}
+
+/* ONE HUNDRED PERCENT AND EVERY ZOOM ABOVE AND BELOW IT: the picture at its
+ * OWN pixels, scaled by the transform the component writes. That is what makes
+ * zoom 1 mean one hundred percent whatever the window is doing, which is the
+ * only reading worth anything when the question is whether a mark is legible.
+ * The transform origin is the middle because the pan is measured from there. */
+.zoomed {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  transform-origin: center center;
+  cursor: grab;
+  user-select: none;
+}
+
+.zoomed:active {
+  cursor: grabbing;
+}
+
+.waiting {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--type-label);
+  letter-spacing: var(--track-label);
+  color: var(--t-mute-2);
+}
+
+/* WHAT A FILM THAT WILL NOT LOAD SAYS, standing in the box the film would have
+ * filled. It is the waiting line's shape in the contact sheet's refusal colour,
+ * so the two surfaces say the same kind of thing the same way, and it carries
+ * the padding the shorter waiting line has no need of: this is a sentence in a
+ * frame that can be most of a screen, and it should not run edge to edge. */
+.refusal {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  font-size: var(--type-label);
+  letter-spacing: var(--track-label);
+  color: var(--t-accent-2);
+}
+
+/* ---- the chrome, which gets out of the way ---- */
+
+.chrome {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  opacity: 0;
+  transition: opacity var(--dur-overlay) var(--ease);
+  pointer-events: none;
+}
+
+.lightbox:hover .chrome,
+.lightbox:focus-within .chrome {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.chrome[hidden] {
+  display: none;
+}
+
+.counter {
+  font-size: var(--type-caption);
+  letter-spacing: var(--track-caps);
+  color: var(--t-mute);
+}
+
+/* THE VERDICT THIS FRAME IS CARRYING, where a verdict is being asked. It is the
+ * one thing in the chrome that is a state rather than a label, so it takes the
+ * accent ink the card uses for the same word, on the same dark ground as the
+ * counter beside it. */
+.verdict {
+  flex: none;
+  padding: 2px 8px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-tag);
+  font-size: var(--type-caption);
+  letter-spacing: var(--track-caps);
+  color: var(--t-text-2);
+}
+
+/* WORDS, NOT MACHINE WORDS (rule four). One line, clipped: the caption is the
+ * item's own sentence and it has no length this row can rely on. */
+.caption {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--type-caption);
+  letter-spacing: var(--track-note);
+  color: var(--t-mute);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.close {
+  padding: 4px 9px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-control);
+  background: none;
+  font-size: var(--type-label);
+  letter-spacing: var(--track-label);
+  color: var(--t-mute);
+  cursor: pointer;
+  transition: border-color var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease);
+}
+
+.close:hover {
+  border-color: var(--clay);
+  color: var(--t-text-2);
+}
+
+/* LOCAL KEYFRAMES, because a CSS module hashes animation names per file and a
+ * reference to keyframes declared elsewhere points at nothing in the built
+ * sheet. tests/animationScope.test.ts holds that law. */
+@keyframes dmuxMediaIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* A SOUND HAS NOTHING TO LOOK AT.
+ *
+ * Stretching an absent picture across the frame would draw a broken image
+ * where a mark and a control belong, so the frame centres a glyph and the
+ * player instead. The door agrees there is no picture to ask for: an audio
+ * sidecar names no thumb and /t for one 404s by design. */
+.sound {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+
+.soundMark {
+  
+
+  font-size: var(--type-display);
+  line-height: 1;
+  opacity: 0.55;
+  user-select: none;
+}
+
+/* A REFUSED SOUND'S WORDS SIT WHERE ITS TRANSPORT SAT, IN THE FLOW.
+ *
+ * `.refusal` above is `position: absolute; inset: 0`, which is right for a film
+ * because the film WAS the frame. Inside `.sound` it would lift the sentence
+ * out of the column and lay it over the mark instead of under it, and a test
+ * in jsdom cannot see that happen: jsdom has no layout, so this is a decision
+ * the stylesheet has to get right rather than one a suite can catch. */
+.soundRefusal {
+  max-width: min(560px, 80%);
+  text-align: center;
+  font-size: var(--type-label);
+  letter-spacing: var(--track-label);
+  color: var(--t-accent-2);
+}
+
+.soundPlayer {
+  width: min(560px, 80%);
+}

@@ -1,0 +1,473 @@
+
+
+
+/* THE INBOX STANDS FLAT IN ITS COLUMN: no card, no edge and no shadow of its own (the column draws the ground and the
+ * hairline, InboxPanel.module.css). Doubled, so it outranks the side pane primitive the section composes. */
+.pane.pane {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* THE PANEL'S RULES THAT MEET THE PANE'S OWN STUDIO LOOK (AnswersPane.module.css, whose look rules carry five parts:
+ * :root, two attributes, a class and the hook) carry six, so the first prototype's values hold in the panel. Each one
+ * only sets what the first prototype draws; no focus ring is cleared anywhere. */
+:root[data-register] .pane.pane.pane [data-answer-rows] {
+  gap: 0;
+  padding: 4px 0 24px;
+}
+
+.pane [data-answer-group] {
+  gap: 0;
+}
+
+/* SEARCH, BY ITS KEY: the field shows under the head only while he searches (the key /, or Search at the foot). */
+.searchRow {
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding: 10px 14px 8px 20px;
+  border-bottom: var(--hair) solid var(--t-line);
+}
+
+.searchRow > * {
+  flex: 1;
+  min-width: 0;
+}
+
+/* THE REPORTS KEY: one quiet line under the head, only while there are reports (or the drawer is open). */
+.reportsRow {
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding: 8px 14px 6px 20px;
+}
+
+.reportsKey {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border: var(--hair) solid var(--t-line);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--type-small);
+  letter-spacing: var(--track-count);
+  cursor: pointer;
+  opacity: 0.8;
+}
+
+.reportsKeyOn {
+  opacity: 1;
+  background: var(--t-line);
+}
+
+/* ---------- the two sections ---------- */
+
+.section {
+  display: flex;
+  flex-direction: column;
+}
+
+.sectionHead {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 18px 20px 8px;
+  /* The word role (tokens.css): caption, eyebrow-lg, 600, mono, the values this head was drawn at. */
+  font-family: var(--eyebrow-word-face);
+  font-size: var(--eyebrow-word-size);
+  font-weight: var(--eyebrow-word-weight);
+  line-height: 1;
+  letter-spacing: var(--eyebrow-word-track);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+}
+
+/* THE PINNED HEADING STAYS IN VIEW (polish F17): while the column scrolls through the pinned notes, whose open chats can be
+ * tall, the word Pinned stands at the top of the column over them, on the column's own ground, and leaves with its section. */
+.section[data-inbox-panel-section='pinned'] > .sectionHead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background-color: var(--t-side);
+}
+
+/* A SECTION WITH NOTHING IN IT SAYS SO in one calm line in the app's own face, never the old mono notice. */
+.empty {
+  margin: 0;
+  padding: 6px 20px 10px;
+  font-size: var(--type-prose);
+  line-height: 20px;
+  color: var(--t-mute);
+}
+
+/* ---------- one note ---------- */
+
+.row {
+  position: relative;
+  width: 100%;
+  border-bottom: var(--hair) solid var(--t-line);
+  transition: background var(--dur-hover) var(--ease);
+}
+
+/* The row the keys stand on is marked only while the keys are in the panel: a click that opens a note on the stage
+ * leaves no second mark on its row. */
+:root[data-register] .pane.pane.pane .row[data-inbox-selected] {
+  background: transparent;
+  box-shadow: none;
+}
+
+/* The keys are in the panel while the keyboard is inside it: AnswersPane's own `panelKeys`, drawn on the pane as
+ * `data-inbox-panel-keys`, the same state that turns the keys on. A focus selector here would draw an edge of its own
+ * (tests/focusRing). */
+.row:hover,
+:root[data-register] .pane.pane.pane[data-inbox-panel-keys] .row[data-inbox-selected] {
+  background: var(--t-row-hover);
+}
+
+/* THE NOTE ON THE STAGE: the active ground and the clay edge at its left, as in his picture of the first prototype. */
+.row[data-open='true'],
+:root[data-register] .pane.pane.pane .row[data-open='true'] {
+  background: var(--studio-active-fill);
+  box-shadow: inset 2px 0 0 var(--clay);
+}
+
+
+
+:root[data-register] :global([data-inbox-column]) .pane.pane.pane .row[data-open='true'],
+:root[data-register] :global([data-inbox-column]) .pane.pane.pane .row[data-open='true']:hover {
+  background: var(--t-hover);
+  box-shadow: none;
+}
+
+
+
+.kicker {
+  grid-column: 1 / -1;
+  min-height: 15px;
+  margin: 0 0 6px;
+  font-size: var(--type-label-lg);
+  line-height: 15px;
+  color: var(--t-mute);
+  white-space: normal;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.row[data-answer-expanded] .line {
+  color: var(--t-text-2);
+}
+
+.row[data-answer-expanded] .tick {
+  top: 30px;
+}
+
+.summary {
+  position: relative;
+}
+
+.press {
+  display: grid;
+  grid-template-columns: 6px 22px minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: 12px;
+  width: 100%;
+  padding: 13px 16px 13px 14px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.press:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-inset);
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  margin-top: 8px;
+  border-radius: var(--radius-round);
+}
+
+.dot[data-answer-unread] {
+  background: var(--t-text-2);
+}
+
+.dot[data-answer-wait] {
+  background: var(--ask-dot);
+}
+
+.glyph {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+}
+
+.row:hover .glyph > *,
+.row[data-open='true'] .glyph > * {
+  color: var(--t-text);
+}
+
+.words {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.title,
+.line {
+  display: block;
+  overflow-wrap: break-word;
+  white-space: normal;
+  min-width: 0;
+  word-break: break-word;
+}
+
+.title {
+  font-size: var(--type-prose-lg);
+  font-weight: 450;
+  line-height: 20px;
+  letter-spacing: var(--track-tab);
+  color: var(--t-text);
+}
+
+.line {
+  font-size: var(--type-title);
+  line-height: 19px;
+  color: var(--t-mute);
+}
+
+/* "Default in 4 h", the last short line of an unanswered decision's row (inbox/RowDeadlineTag carries its size and its
+ * two colours; this gives it the line's own measure so it sits under the words as one more line of them). */
+.deadline {
+  display: block;
+  line-height: 16px;
+}
+
+.side {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  padding-top: 3px;
+  /* The tick stands at the right end on the row he points at; the words keep clear of it. */
+  min-width: 24px;
+}
+
+.time {
+  font-family: var(--font-mono);
+  font-size: var(--type-label-lg);
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--t-mute-2);
+  white-space: nowrap;
+  transition: opacity var(--dur-hover) var(--ease);
+}
+
+/* The time rides the agent's quiet line, in that line's own words (polish pass 11). */
+.from .time,
+.kicker .time {
+  font: inherit;
+  color: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+/* THE TICK RESTS OUT OF SIGHT and stands in the time's place on the row he points at, the row the keys stand on, and a
+ * row the first e has armed; a filed row's tick, which puts it back, shows the same way. It is never taken out of the
+ * page, so the key e can still reach it.
+ *
+ * ONE OR THE OTHER, NEVER BOTH (round two's fold, 17 Oct 2026): the one that arrives fades in on the hover length and
+ * the one that leaves goes at once, so the tick's ring never stands over the time's digits while the two swap. The
+ * stray ring over an open row's time in round two's pictures was this swap, caught the moment the pointer left the row:
+ * the tick at 0.07, the time at 0.93. Each state's own rule carries its transition, since a transition is read off the
+ * state it goes to. */
+.tick {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-round);
+  background: var(--t-recess-bg);
+  box-shadow: inset 0 0 0 var(--hair) var(--edge-control);
+  color: var(--t-mute);
+  cursor: pointer;
+  opacity: 0;
+  transition: color var(--dur-hover) var(--ease);
+}
+
+.tick:hover,
+.tick[aria-pressed='true'] {
+  color: var(--t-text);
+}
+
+.tick:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-offset);
+}
+
+.row:hover .tick,
+.row:has(:focus-visible) .tick,
+.row[data-key-armed] .tick,
+.pane:focus-within .row[data-inbox-selected] .tick {
+  opacity: 1;
+  transition: opacity var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease);
+}
+
+.row:hover .ticked,
+.row:has(:focus-visible) .ticked,
+.row[data-key-armed] .ticked,
+.pane:focus-within .row[data-inbox-selected] .ticked {
+  opacity: 0;
+  transition: none;
+}
+
+/* The first e's line ("Press e again to file this note") stands in the row's top padding, left of the tick. */
+:root[data-register] .pane.pane.pane [data-key-armed-line] {
+  right: 44px;
+}
+
+/* ---------- a fold of notes, as one row (the overnight notes of one lane) ---------- */
+
+/* Its chevron stands in the glyph's place and turns down while its notes are open. */
+.foldMark {
+  color: var(--t-mute);
+  transition: transform var(--dur-hover) var(--ease);
+}
+
+.foldMark[data-open] {
+  transform: rotate(90deg);
+}
+
+/* Its notes, inset under it on the clay rule, so where the fold ends is never a guess. */
+.groupNotes {
+  display: flex;
+  flex-direction: column;
+  margin-left: 24px;
+  border-left: var(--hair) solid var(--t-line-2);
+}
+
+/* ---------- the quiet foot: Done, and the search key ---------- */
+
+.foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 40px;
+  padding: 0 14px 0 20px;
+  border-top: var(--hair) solid var(--t-line);
+  
+
+  background-color: var(--t-side);
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  contain: layout paint;
+}
+
+.footKey {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 24px;
+  padding: 0 8px;
+  margin: 0 -8px;
+  border: 0;
+  border-radius: var(--radius-button);
+  background: none;
+  color: var(--t-mute);
+  font-family: inherit;
+  font-size: var(--type-body);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease), background var(--dur-hover) var(--ease);
+}
+
+.footKey:hover,
+.footKey[aria-pressed='true'],
+.footKey[aria-expanded='true'] {
+  color: var(--t-text);
+}
+
+.footKey[aria-pressed='true'] {
+  background: var(--t-row-hover);
+}
+
+/* UNREAD ONLY stands at the right with Search, both of them narrowing the list (the column's key, AnswersPane). Its mark is
+ * the rows' own unread dot, so what it keeps is never a guess. */
+.footPush {
+  margin-left: auto;
+  margin-right: 0;
+}
+
+.footDot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-round);
+  background: var(--t-text-2);
+}
+
+.footCount {
+  font-size: var(--type-label-lg);
+  font-variant-numeric: tabular-nums;
+  color: var(--t-mute-2);
+}
+
+.kcap {
+  display: inline-grid;
+  place-items: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: var(--radius-tag);
+  box-shadow: inset 0 0 0 var(--hair) var(--edge-control);
+  font-size: var(--type-caption);
+  color: var(--t-mute-2);
+}
+
+
+
+.from {
+  display: block;
+  font-size: var(--type-label-lg);
+  line-height: 15px;
+  color: var(--t-mute);
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+
+
+.row[data-answer-unread] .title {
+  font-weight: 650;
+}
+
+/* THE PIN's outline on an open note (components/terminal/RowChat `PinKey`, his pick B, ask 83673e): the agent's quiet line
+ * keeps clear of it when it opens leftward; the title under it is untouched. */
+.summary:has(> [data-note-pin-slot]) .from {
+  padding-right: 20px;
+}

@@ -1,0 +1,583 @@
+/* THE SCREENING ROOM (components/kinds/film): films to judge, on the stage. Inside SIMUX's own tokens, Inter and
+ * JetBrains Mono, in Ink and Paper.
+ *
+ * Top to bottom: what he is judging, in the lane's words; the screen, a dark ground the width of the stage with the
+ * film on it at its own shape and its transport under it, the one dark thing in either register; the deck, the film he
+ * is watching with Pass, Fail and his line on the left and the reel of every film on the right; and the foot, his other
+ * words and Send. The screen takes whatever height the rest leaves, so the film is as large as the stage allows. */
+
+.room {
+  /* THE SCREEN'S OWN LIGHT, taken from the register here so the screen can draw its transport light on dark in Paper
+   * as it already is in Ink. */
+  --film-ground: color-mix(in srgb, var(--t-bg) 55%, black);
+  --film-ink: var(--t-text);
+  --film-ink-2: var(--t-text-2);
+  --film-mute: var(--t-mute);
+  --film-line: var(--t-line-2);
+
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  min-height: 0;
+  padding: 18px 24px 14px;
+  overflow: hidden;
+  outline: none;
+  container: filmroom / inline-size;
+}
+
+/* Everything but the foot, which is pinned under it. */
+.body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+:root[data-register='paper'] .room {
+  --film-ground: var(--t-text);
+  --film-ink: var(--t-surface);
+  --film-ink-2: var(--t-bg);
+  --film-mute: color-mix(in srgb, var(--t-surface) 64%, transparent);
+  --film-line: color-mix(in srgb, var(--t-surface) 20%, transparent);
+}
+
+/* THE ONE COLUMN: the lead, the screen and the deck keep their places by their order. THE SIDE (2 Dec 2026), the column
+ * beside a tall film, is drawn only in that layout (below). */
+.lead { order: 0; }
+.screen { order: 1; }
+.deck { order: 2; }
+
+/* ---------------- WHAT HE IS JUDGING ---------------- */
+
+.lead {
+  flex: none;
+  max-width: 780px;
+}
+
+.ask {
+  margin: 0;
+  font-size: var(--type-heading-sm);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--t-text);
+}
+
+.help {
+  margin: 4px 0 0;
+  font-size: var(--type-title);
+  line-height: 1.5;
+  color: var(--t-mute);
+}
+
+/* ---------------- THE SCREEN ---------------- */
+
+.screen {
+  --t-text: var(--film-ink);
+  --t-text-2: var(--film-ink-2);
+  --t-mute: var(--film-mute);
+  --t-line: var(--film-line);
+  --t-bg: var(--film-ground);
+
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 200px;
+  display: grid;
+  place-items: center;
+  padding: 14px 18px 6px;
+  border-radius: var(--radius-card);
+  background: var(--film-ground);
+  container-type: size;
+}
+
+/* THE FILM AND ITS BAR, as one: the largest box at the film's own shape that the screen holds above a 44 point bar.
+ * Pure CSS from the note's own numbers, so the box is right in the first frame and never moves when the film lands. */
+.projector {
+  display: flex;
+  flex-direction: column;
+  width: min(100cqw, calc((100cqh - 44px) * var(--film-ratio)));
+  min-width: 0;
+}
+
+.picture {
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--film-ratio);
+  overflow: hidden;
+  border-radius: var(--radius-tile);
+  background: var(--film-ground);
+  animation: filmIn var(--dur-overlay) var(--ease);
+}
+
+@keyframes filmIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.picture > :global([data-media-tile]) {
+  width: 100%;
+  height: 100%;
+}
+
+.picture :global(video) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: var(--film-ground);
+}
+
+.waiting {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: var(--type-title);
+  color: var(--film-mute);
+}
+
+.transport {
+  height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.transport > * {
+  flex: 1;
+}
+
+.save {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--film-line);
+  border-radius: var(--radius-control);
+  background: transparent;
+  font: 500 var(--type-label) / 1 var(--font-mono);
+  color: var(--film-ink-2);
+  cursor: pointer;
+  transition: border-color var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease);
+}
+
+.save:hover:not(:disabled) { color: var(--film-ink); border-color: var(--film-mute); }
+.save:disabled { opacity: 0.6; cursor: default; }
+
+/* ---------------- THE DECK: THIS FILM, AND THE REEL ---------------- */
+
+.deck {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 380px);
+  gap: 28px;
+  align-items: start;
+}
+
+.deckAlone {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 760px;
+}
+
+.judge {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'which keys'
+    'caption keys'
+    'note note';
+  column-gap: 20px;
+  row-gap: 6px;
+  align-items: start;
+}
+
+.which {
+  grid-area: which;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+}
+
+/* The head role of the eyebrow set (tokens.css, tests/eyebrowRoles). */
+.whichWord {
+  font-family: var(--eyebrow-head-face);
+  font-size: var(--eyebrow-head-size);
+  font-weight: var(--eyebrow-head-weight);
+  letter-spacing: var(--eyebrow-head-track);
+  text-transform: uppercase;
+  color: var(--t-mute);
+}
+
+.whichLength {
+  font: 500 var(--type-label) / 1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--t-mute);
+}
+
+.caption {
+  grid-area: caption;
+  margin: 0;
+  font-size: var(--type-prose);
+  line-height: 1.5;
+  color: var(--t-text);
+}
+
+.keys {
+  grid-area: keys;
+  display: flex;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-width: 112px;
+  height: 42px;
+  padding: 0 14px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-field);
+  background: var(--t-active);
+  font-size: var(--type-title);
+  font-weight: 600;
+  color: var(--t-text-2);
+  cursor: pointer;
+  transition:
+    border-color var(--dur-hover) var(--ease),
+    color var(--dur-hover) var(--ease),
+    background-color var(--dur-hover) var(--ease),
+    transform var(--dur-press) var(--ease);
+}
+
+.key:active:not(:disabled) { transform: translateY(1px); }
+.keyPass:hover:not(:disabled) { border-color: var(--t-tone-green); color: var(--t-tone-green); }
+.keyFail:hover:not(:disabled) { border-color: var(--t-tone-red); color: var(--t-tone-red); }
+
+.keyOn.keyPass {
+  border-color: var(--c-cell-green);
+  background: var(--c-cell-green);
+  color: var(--t-verdict-fg);
+}
+
+.keyOn.keyFail {
+  border-color: var(--c-cell-red);
+  background: var(--c-cell-red);
+  color: var(--t-verdict-fg);
+}
+
+.key:disabled { cursor: default; }
+.key:disabled:not(.keyOn) { color: var(--t-mute-2); border-color: var(--t-line); }
+
+.keyDot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid currentColor;
+  border-radius: var(--radius-round);
+}
+
+.keyOn .keyDot { background: currentColor; }
+
+.cap {
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-tag);
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  font-weight: 500;
+  opacity: 0.55;
+}
+
+.note {
+  grid-area: note;
+  margin-top: 6px;
+}
+
+/* THE REEL: every film in the round as a card he can tell apart, the one on the screen ringed. */
+.reel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 228px;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+
+.card {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  padding: 6px;
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-row);
+  background: transparent;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color var(--dur-hover) var(--ease), background-color var(--dur-hover) var(--ease);
+}
+
+.card:hover { background: var(--t-hover); }
+
+.card[aria-current='true'] {
+  border-color: var(--t-accent-2);
+  background: var(--t-active);
+}
+
+.cardFrame {
+  position: relative;
+  display: block;
+  width: 112px;
+  max-height: 64px;
+  overflow: hidden;
+  border-radius: var(--radius-tag);
+  background: var(--film-ground);
+}
+
+.cardFrame > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cardBlank {
+  position: absolute;
+  inset: 0;
+  background: var(--film-ground);
+}
+
+.cardNumber {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  display: grid;
+  place-items: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: var(--radius-tag);
+  background: var(--film-ground);
+  font: 600 var(--type-label) / 1 var(--font-mono);
+  color: var(--film-ink);
+}
+
+.cardWords {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.cardCaption {
+  display: block;
+  font-size: var(--type-body);
+  line-height: 1.4;
+  color: var(--t-text-2);
+  white-space: normal;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.cardFacts {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cardLength {
+  font: 500 var(--type-label) / 1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--t-mute);
+}
+
+.cardVerdict {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--type-label);
+  color: var(--t-mute);
+}
+
+.cardDot {
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid currentColor;
+  border-radius: var(--radius-round);
+}
+
+.cardVerdict[data-film-card-verdict='pass'] { color: var(--t-tone-green); }
+.cardVerdict[data-film-card-verdict='fail'] { color: var(--t-tone-red); }
+.cardVerdict[data-film-card-verdict='pass'] .cardDot,
+.cardVerdict[data-film-card-verdict='fail'] .cardDot { background: currentColor; }
+
+/* ---------------- THE FOOT: HIS OTHER WORDS AND SEND ---------------- */
+
+.foot {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--t-line);
+}
+
+.sendRow {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.extra {
+  flex: 1;
+  min-width: 0;
+}
+
+.send {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--t-accent-2);
+  border-radius: var(--radius-field);
+  background: var(--t-accent-2);
+  font-size: var(--type-title);
+  font-weight: 600;
+  color: var(--t-verdict-fg);
+  cursor: pointer;
+  transition: opacity var(--dur-hover) var(--ease), transform var(--dur-press) var(--ease);
+}
+
+.send:active:not(:disabled) { transform: translateY(1px); }
+
+.send:disabled {
+  border-color: var(--t-line-2);
+  background: transparent;
+  color: var(--t-mute-2);
+  cursor: default;
+}
+
+.sendCap {
+  font: 500 var(--type-label) / 1 var(--font-mono);
+  opacity: 0.7;
+}
+
+.summary {
+  min-height: 1.5em;
+  margin: 0;
+  font-size: var(--type-body);
+  line-height: 1.5;
+  color: var(--t-text-2);
+}
+
+.fault { color: var(--t-tone-red); }
+
+.after {
+  margin: 0;
+  font-size: var(--type-small);
+  line-height: 1.5;
+  color: var(--t-mute);
+}
+
+.footLine {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 40px;
+}
+
+.done {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--type-title);
+  font-weight: 600;
+  color: var(--t-text);
+}
+
+.quiet {
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-control);
+  background: transparent;
+  font-size: var(--type-body);
+  color: var(--t-text-2);
+  cursor: pointer;
+}
+
+/* A NARROW STAGE: the reel goes under the film he is judging. */
+@container filmroom (max-width: 820px) {
+  .deck { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  /* The reel lies along the deck, so the stage keeps its height for the film. */
+  .reel { flex-direction: row; max-height: none; overflow-x: auto; }
+  .reel > li { flex: 1 1 0; min-width: 240px; }
+}
+
+
+
+.room[data-film-layout='beside'] .body { flex-direction: row; gap: 24px; overflow: hidden; }
+.room[data-film-layout='beside'] .screen {
+  order: -1;
+  flex: none;
+  height: 100%;
+  aspect-ratio: var(--film-ratio);
+  max-width: 58%;
+  min-width: 340px;
+  min-height: 0;
+}
+/* The film's own bar is as wide as the film, so beside a tall film Download shows its mark alone (its name stays its
+ * aria-label) and the bar fits under the film. */
+.room[data-film-layout='beside'] .save { padding: 0 7px; }
+.room[data-film-layout='beside'] .save > span { display: none; }
+.room[data-film-layout='beside'] .side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.room[data-film-layout='beside'] .sideScroll {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.room[data-film-layout='beside'] .deck { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.room[data-film-layout='beside'] .reel { flex-direction: column; max-height: none; overflow: visible; }
+.room[data-film-layout='beside'] .reel > li { min-width: 0; }
+/* The foot stands at the bottom of the column, under the part that scrolls, whatever the reel's length. */
+.room[data-film-layout='beside'] .foot { margin-top: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  .picture { animation: none; }
+  .key,
+  .card,
+  .save,
+  .send { transition: none; }
+}

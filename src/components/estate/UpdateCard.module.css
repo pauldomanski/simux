@@ -1,0 +1,160 @@
+/* THE NEXT UPDATE CARD, inside the estate drawer's sheet (EstateCluster.module.css draws the sheet, its head and its
+ * foot's frame; `.slab[data-estate-drawer='update']`).
+ *
+ * The SIMUX look only: every colour, size, step and curve is a token. The stage's dot speaks the left side's one dot
+ * (rail/oneDot): clay while the update moves, as a working lane's dot; red while it is held, the usage tray's own
+ * warning tone; green when it is ready, the tone of a passed check. A hub check wears green when passed and red when
+ * failed, a quiet ring while it waits, and a short level stroke in the quiet tone for an item the hub cannot check. No
+ * opacity carries a state.
+ *
+ * NOTHING CUT: an item's words wrap inside their column (break-word, which the WebKit of macOS 11.0 has), and the column
+ * of checks keeps its words whole on one line, taking the room its longest word needs. */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 15px 20px 8px;
+}
+
+/* The stage and, only while the estate has stopped writing, its age under it. */
+.status {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* ---------- the stage, in one plain line ---------- */
+
+.stage {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 0;
+  font-size: var(--type-prose);
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--t-text);
+}
+
+.stageDot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-top: 6.5px;
+  border-radius: var(--radius-round);
+  background: var(--clay);
+}
+
+.stageDot[data-tone='held'] { background: var(--t-tone-red); }
+.stageDot[data-tone='ready'] { background: var(--t-tone-green); }
+
+.stageWords {
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* Only while the estate has stopped writing: how old the reading is, under the stage, in the quiet tone. */
+.stale {
+  margin: 0 0 0 16px;
+  font-size: var(--type-body);
+  line-height: 17px;
+  color: var(--t-mute);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* ---------- what it carries, and each item's hub check ---------- */
+
+.items {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+/* The two column heads speak the inbox panel's section heads (InboxPanelLook.module.css `.sectionHead`): the word role. */
+.head {
+  padding: 0 0 9px;
+  font-family: var(--eyebrow-word-face);
+  font-size: var(--eyebrow-word-size);
+  font-weight: var(--eyebrow-word-weight);
+  line-height: 1;
+  letter-spacing: var(--eyebrow-word-track);
+  text-align: left;
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+}
+
+.headCheck {
+  padding-left: 18px;
+}
+
+.item > td {
+  padding: 8px 0;
+  border-top: var(--hair) solid var(--t-line-2);
+  vertical-align: top;
+}
+
+.words {
+  font-size: var(--type-title);
+  line-height: 19px;
+  color: var(--t-text-2);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* The column of checks takes only the room its words need (the width of one percent asks for the least), and each
+ * check keeps its words on one line. */
+.item > .check {
+  width: 1%;
+  padding-left: 18px;
+  white-space: nowrap;
+  font-size: var(--type-body);
+  font-weight: 500;
+  line-height: 19px;
+  color: var(--t-mute);
+}
+
+.checkMark {
+  display: inline-block;
+  box-sizing: border-box;
+  width: 7px;
+  height: 7px;
+  margin-right: 7px;
+  border: var(--hair) solid var(--t-mute-2);
+  border-radius: var(--radius-round);
+  vertical-align: 0.5px;
+}
+
+.check[data-tone='passed'] { color: var(--t-tone-green); }
+.check[data-tone='passed'] .checkMark { border-color: var(--t-tone-green); background: var(--t-tone-green); }
+.check[data-tone='failed'] { color: var(--t-tone-red); }
+.check[data-tone='failed'] .checkMark { border-color: var(--t-tone-red); background: var(--t-tone-red); }
+.check[data-tone='unknown'] { color: var(--t-mute-2); }
+/* Not checkable on the hub: a short level stroke, the mark for a check that does not apply, where a ring would read as one
+ * still to come. It stands on the dots' own centre line. */
+.check[data-tone='unknown'] .checkMark {
+  height: 1.5px;
+  border: 0;
+  border-radius: var(--radius-hair);
+  background: var(--t-mute-2);
+  vertical-align: 3.25px;
+}
+
+/* ---------- the foot: when it installs ---------- */
+
+.install {
+  margin: 0;
+  font-size: var(--type-title);
+  line-height: 19px;
+  color: var(--t-mute);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* A measured time is the answer he opened the card for, so it reads at full ink. */
+.install[data-update-install='measured'] {
+  font-weight: 500;
+  color: var(--t-text);
+}

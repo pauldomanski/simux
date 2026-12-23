@@ -1,0 +1,41 @@
+# Dependencies (a directory, or a symlink to one)
+node_modules/
+node_modules
+
+# Build output
+dist/
+target/
+/target/
+src-tauri/target/
+
+# Editor and OS noise
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# Local audit artifacts and logs
+*.audit.json
+*.log
+
+# Your own estate: seats, paths and avatar locations. It lives in
+# ~/Library/Application Support/DMUX and never belongs in the repository.
+estate.json
+
+# Python bytecode
+__pycache__/
+*.pyc
+
+# Scratch roots that tests and probes create
+.scratch-entry/
+.scratch/
+.scratch-er/
+.scratch-ef/
+ship-receipts/
+
+# Secrets. Nothing needs a .env file: the public edition is the default. Keep
+# anything secret in .env.local, which stays ignored.
+.env
+.env.*
+*.pem
+*.key

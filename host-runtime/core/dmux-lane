@@ -1,0 +1,503 @@
+#!/usr/bin/env python3
+"""dmux-lane: list, start, stop and heal the lanes in this machine's registry.
+
+A lane is one agent in its own tmux session. The machine's lane registry is one
+file, written by DMUX's lane lifecycle when the app creates a lane, one row per
+lane:
+
+    name|folder|seat folder|-|boot verb
+
+The boot verb is what runs in the lane's terminal, with LANE_SEAT set to the
+seat folder. A row with no boot verb ("-") boots the agent runtime's own verb,
+`dmux-agent-boot <name>`.
+
+Verbs, each printing exactly one JSON value on stdout, refusals included
+(host-runtime/README.md):
+
+    list                    every registered lane: running, archived, paused
+    start NAME [--respawn]  start one lane; a start resumes a stopped lane
+    stop NAME               stop one lane and mark it paused, so heal leaves it
+    heal [NAME] [--respawn] start every registered lane that is not running,
+                            archived or paused; with a name, that lane only,
+                            and --respawn replaces what its terminal runs
+
+heal never touches a tmux session the registry does not list, never stops
+anything, and never starts an archived or paused lane. The scheduled heal (a
+launchd user agent on a Mac, a systemd user timer or a cron line on Linux, each
+installed by dmux-host) runs `dmux-lane heal` every few minutes. The lane
+lifecycle reaches the single lane form through the `lane-heal` file beside this
+one, as `lane-heal NAME --respawn`.
+
+The PATH this program runs with is the PATH it hands every lane it starts: the
+one an agent gets, DMUX's own folders first (AGENT_DIRS). The scheduled heal
+and the lifecycle's entry point start it with that PATH; the app's plain ssh
+command starts it with the system's folders alone, so main() puts DMUX's first.
+Python 3.8 or later, standard library only.
+"""
+
+import fcntl
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import time
+
+sys.dont_write_bytecode = True
+
+SCHEMA = "dmux_lane@1"
+HOME = os.environ.get("HOME") or os.path.expanduser("~")
+# DMUX's root folder in the home folder; the public tree renames it.
+ROOT = os.path.join(HOME, ".dmux")
+STATE = os.path.join(ROOT, "state")
+LANES = os.path.join(ROOT, "lanes")
+# DMUX's own folders, first on the PATH an agent gets: the runtime's programs,
+# DMUX's own bin folder (the tmux it installs) and ~/.local/bin (the Claude
+# Code and Codex it installs). dmux-host keeps the same three and says why.
+AGENT_DIRS = (os.path.join(ROOT, "runtime", "current", "bin"), os.path.join(ROOT, "bin"),
+              os.path.join(HOME, ".local", "bin"))
+# The machine's lane registry. The lifecycle's entry point sets the
+# lifecycle's registry and exports the same path as DMUX_LANES_CONF, so the
+# two always read and write the same file.
+REGISTRY = os.environ.get("DMUX_LANES_CONF") or os.path.join(LANES, "lanes.conf")
+# The markers the app already writes and reads on every lane host: an archived
+# lane never runs, and a paused lane is left alone.
+ARCHIVED = os.path.join(STATE, "lane-archived")
+LANE_STATE = os.path.join(STATE, "lanes")
+LAST_HEAL = os.path.join(LANE_STATE, "last-heal.json")
+HEAL_LOCK = os.path.join(LANE_STATE, "heal.lock")
+OWNED = os.path.join(STATE, "host", "owned.json")
+LOCK_WAIT = 20.0
+SAFE_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$")
+DEFAULT_BOOT = "dmux-agent-boot"
+PAUSED_BY = "Stopped with dmux-lane stop. dmux-lane start resumes it.\n"
+
+# A machine another setup runs (the estate, or a client box it built) is never
+# DMUX's to heal. dmux-host keeps the same list; tests/hostRuntime/
+# estateRefusal holds the two to it.
+ESTATE_MARKERS = (
+    os.path.join(ROOT, "estate"),
+    os.path.join(ROOT, "client-box"),
+    os.path.join(HOME, "bin", "lane-heal.sh"),
+    os.path.join(HOME, ".lanes.conf"),
+)
+ESTATE_SHIPPED = os.path.join(HOME, ".dmux/shipped")
+
+
+class Refusal(Exception):
+    def __init__(self, code, detail, exit_code=1, **extra):
+        Exception.__init__(self, detail)
+        self.code = code
+        self.detail = detail
+        self.exit_code = exit_code
+        self.extra = extra
+
+
+def emit(value, code=0):
+    sys.stdout.write(json.dumps(value, sort_keys=True) + "\n")
+    sys.stdout.flush()
+    return code
+
+
+def answer(verb, ok, **fields):
+    out = {"schema": SCHEMA, "verb": verb, "ok": ok}
+    out.update(fields)
+    return out
+
+
+def now():
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def write_atomic(path, text):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path), prefix=".tmp-")
+    with os.fdopen(fd, "w") as handle:
+        handle.write(text)
+    os.replace(tmp, path)
+
+
+# ---------- the machine ----------
+
+def owned_by_dmux(path):
+    try:
+        with open(OWNED) as handle:
+            entries = json.load(handle).get("entries", [])
+    except (OSError, ValueError, AttributeError):
+        return False
+    return any(isinstance(e, dict) and e.get("path") == path for e in entries)
+
+
+def estate_markers():
+    """What says another setup runs this machine; empty on a machine of DMUX's."""
+    found = []
+    runtime = os.environ.get("DMUX_MACHINE_RUNTIME", "")
+    if runtime and runtime != "dmux":
+        found.append("DMUX_MACHINE_RUNTIME=" + runtime)
+    found.extend(path for path in ESTATE_MARKERS if os.path.lexists(path))
+    if os.path.lexists(ESTATE_SHIPPED) and not owned_by_dmux(ESTATE_SHIPPED):
+        found.append(ESTATE_SHIPPED)
+    return found
+
+
+def refuse_estate():
+    found = estate_markers()
+    if found:
+        raise Refusal("estate", "Another setup runs the lanes on this machine, so SIMUX leaves them alone.",
+                      markers=found)
+
+
+# ---------- the registry ----------
+
+class Lane:
+    def __init__(self, name, cwd, seat, boot, line):
+        self.name = name
+        self.cwd = cwd
+        self.seat = seat
+        self.boot = boot
+        self.line = line
+
+
+def registry_rows():
+    """The registry's lanes in file order, and the rows it could not use.
+
+    A row is a line with a pipe that is not a comment. The FIRST row for a
+    name is the one that counts, as the lane lifecycle reads it."""
+    try:
+        with open(REGISTRY, encoding="utf-8", errors="surrogateescape") as handle:
+            lines = handle.read().split("\n")
+    except FileNotFoundError:
+        return None, []
+    lanes, bad, seen = [], [], set()
+    for number, line in enumerate(lines, 1):
+        if not line.strip() or line.lstrip().startswith("#") or "|" not in line:
+            continue
+        fields = [field.strip() for field in line.split("|")]
+        name = fields[0]
+        if not SAFE_NAME.match(name):
+            bad.append({"line": number, "why": "the name is not one SIMUX starts"})
+            continue
+        if name in seen:
+            continue
+        seen.add(name)
+        cwd = fields[1] if len(fields) > 1 else ""
+        seat = fields[2] if len(fields) > 2 else ""
+        boot = fields[4] if len(fields) > 4 else ""
+        lanes.append(Lane(name, cwd, "" if seat == "-" else seat, "" if boot == "-" else boot, number))
+    return lanes, bad
+
+
+def find_lane(name):
+    if not SAFE_NAME.match(name or ""):
+        raise Refusal("usage", "That isn't a lane name.")
+    lanes, _ = registry_rows()
+    for lane in lanes or []:
+        if lane.name == name:
+            return lane
+    raise Refusal("unregistered", "%s isn't in this machine's lane registry." % name, lane=name)
+
+
+def paused_marker(name):
+    return os.path.join(STATE, name + ".paused")
+
+
+def archived(name):
+    return os.path.lexists(os.path.join(ARCHIVED, name))
+
+
+def paused(name):
+    return os.path.lexists(paused_marker(name))
+
+
+# ---------- tmux ----------
+
+def tmux_env():
+    env = dict(os.environ)
+    # A lane is started on the machine's own tmux server, never on whichever
+    # server a caller's terminal happens to belong to.
+    env.pop("TMUX", None)
+    env.pop("TMUX_PANE", None)
+    return env
+
+
+def tmux(args, timeout=20):
+    try:
+        done = subprocess.run(["tmux"] + args, capture_output=True, text=True, timeout=timeout,
+                              stdin=subprocess.DEVNULL, env=tmux_env())
+    except FileNotFoundError:
+        raise Refusal("no-tmux", "tmux isn't installed where SIMUX's lanes can find it.")
+    except subprocess.TimeoutExpired:
+        raise Refusal("tmux", "tmux didn't answer in time.")
+    return done
+
+
+def running(name):
+    return tmux(["has-session", "-t", "=" + name]).returncode == 0
+
+
+def which(program):
+    for folder in os.environ.get("PATH", "").split(os.pathsep):
+        if folder:
+            candidate = os.path.join(folder, program)
+            if os.path.isfile(candidate) and os.access(candidate, os.X_OK):
+                return candidate
+    return None
+
+
+def boot_argv(lane):
+    """The command a lane's terminal runs: its boot verb, with LANE_SEAT and the
+    PATH an agent gets, and no shell in between."""
+    words = (lane.boot or "%s %s" % (DEFAULT_BOOT, lane.name)).split()
+    program = os.path.expanduser(words[0])
+    if "/" not in program:
+        program = which(program) or program
+    if not (os.path.isfile(program) and os.access(program, os.X_OK)):
+        raise Refusal("no-boot", "%s can't start: %s isn't installed here." % (lane.name, words[0]),
+                      lane=lane.name, boot=" ".join(words))
+    # A lane with no seat must not inherit one from the tmux server's own
+    # environment, which is whoever started the server.
+    env = ["LANE_SEAT=" + lane.seat] if lane.seat else ["-u", "LANE_SEAT"]
+    return ["/usr/bin/env"] + env + ["PATH=" + os.environ.get("PATH", ""), program] + words[1:]
+
+
+STATUS_OFF_TIMEOUT = 5
+
+
+def lane_log(name, line):
+    """Append one line to the lane's own log, <state>/lanes/NAME.log. A log that
+    can't be written is dropped: logging never refuses anything."""
+    try:
+        os.makedirs(LANE_STATE, exist_ok=True)
+        with open(os.path.join(LANE_STATE, name + ".log"), "a") as handle:
+            handle.write("%s dmux-lane: %s\n" % (time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), line))
+    except OSError:
+        pass
+
+
+def status_row_off(name):
+    """Turn tmux's status row off for a session this program just made. It is
+    cosmetic, so it is best effort on its own short timeout: a hang, a failure
+    or a missing tmux is one line in the lane's log, never a refusal."""
+    try:
+        done = subprocess.run(["tmux", "set-option", "-t", "=%s:" % name, "status", "off"],
+                              capture_output=True, text=True, errors="replace", timeout=STATUS_OFF_TIMEOUT,
+                              stdin=subprocess.DEVNULL, env=tmux_env())
+    except subprocess.TimeoutExpired:
+        lane_log(name, "%s started, but tmux set-option status off timed out after %ds; left as it is."
+                 % (name, STATUS_OFF_TIMEOUT))
+        return
+    except OSError as err:
+        lane_log(name, "%s started, but tmux set-option status off could not run (%s); left as it is."
+                 % (name, err.__class__.__name__))
+        return
+    if done.returncode != 0:
+        detail = " ".join((done.stderr or done.stdout or "").split())[:200]
+        lane_log(name, "%s started, but tmux set-option status off exited %d%s; left as it is."
+                 % (name, done.returncode, ": " + detail if detail else ""))
+
+
+def start_session(lane, respawn):
+    """Start a lane's terminal, or replace what it runs. Reads the archived and
+    paused markers again at the last moment: a later order wins."""
+    if not lane.cwd or not os.path.isdir(lane.cwd):
+        raise Refusal("no-folder", "%s can't start: its folder %s isn't here." % (lane.name, lane.cwd or "(none)"),
+                      lane=lane.name)
+    argv = boot_argv(lane)
+    if archived(lane.name) or paused(lane.name):
+        raise Refusal("held", "%s is archived or paused, so it wasn't started." % lane.name, 3, lane=lane.name)
+    if respawn and running(lane.name):
+        done = tmux(["respawn-pane", "-k", "-t", "=%s:" % lane.name, "-c", lane.cwd] + argv)
+        action = "respawned"
+    else:
+        done = tmux(["new-session", "-d", "-s", lane.name, "-c", lane.cwd] + argv)
+        action = "started"
+        if done.returncode == 0:
+            # DMUX draws its own chrome, so tmux's status row only adds a stray
+            # bottom row its pane reader refuses. Off for this session only:
+            # never the global option, never a session DMUX did not create.
+            status_row_off(lane.name)
+    if done.returncode != 0:
+        raise Refusal("tmux", "tmux didn't start %s: %s" % (lane.name, (done.stderr or done.stdout).strip()[:300]),
+                      lane=lane.name)
+    return action
+
+
+# ---------- the heal lock ----------
+
+class HealLock:
+    def __enter__(self):
+        os.makedirs(LANE_STATE, exist_ok=True)
+        self.handle = open(HEAL_LOCK, "a")
+        deadline = time.monotonic() + LOCK_WAIT
+        while True:
+            try:
+                fcntl.flock(self.handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                return self
+            except OSError:
+                if time.monotonic() >= deadline:
+                    self.handle.close()
+                    raise Refusal("busy", "Another heal is still running.")
+                time.sleep(0.1)
+
+    def __exit__(self, *_):
+        try:
+            fcntl.flock(self.handle, fcntl.LOCK_UN)
+        finally:
+            self.handle.close()
+
+
+# ---------- verbs ----------
+
+def describe(lane, live):
+    return {"name": lane.name, "cwd": lane.cwd, "seat": lane.seat or None,
+            "boot": lane.boot or "%s %s" % (DEFAULT_BOOT, lane.name),
+            "running": live, "archived": archived(lane.name), "paused": paused(lane.name)}
+
+
+def cmd_list(args):
+    lanes, bad = registry_rows()
+    if lanes is None:
+        return emit(answer("list", True, registry={"path": REGISTRY, "present": False}, lanes=[], unreadable=[]))
+    rows = []
+    for lane in lanes:
+        try:
+            live = running(lane.name)
+        except Refusal:
+            live = None
+        rows.append(describe(lane, live))
+    return emit(answer("list", True, registry={"path": REGISTRY, "present": True}, lanes=rows, unreadable=bad))
+
+
+def cmd_start(args):
+    name = args.name
+    refuse_estate()
+    with HealLock():
+        lane = find_lane(name)
+        if archived(name):
+            raise Refusal("archived", "%s is archived. Unarchive it in SIMUX to start it." % name, 3, lane=name)
+        resumed = False
+        if paused(name):
+            os.unlink(paused_marker(name))
+            resumed = True
+        if running(name) and not args.respawn:
+            return emit(answer("start", True, lane=name, action="already-running", resumed=resumed))
+        action = start_session(lane, args.respawn)
+    return emit(answer("start", True, lane=name, action=action, resumed=resumed))
+
+
+def cmd_stop(args):
+    name = args.name
+    refuse_estate()
+    with HealLock():
+        find_lane(name)
+        write_atomic(paused_marker(name), PAUSED_BY)
+        was = running(name)
+        if was:
+            done = tmux(["kill-session", "-t", "=" + name])
+            if done.returncode != 0 and running(name):
+                raise Refusal("tmux", "tmux didn't stop %s." % name, lane=name, paused=True)
+    return emit(answer("stop", True, lane=name, stopped=was, paused=True))
+
+
+def heal_one(args):
+    name = args.name
+    with HealLock():
+        lane = find_lane(name)
+        if archived(name):
+            raise Refusal("archived", "%s is archived, so it wasn't started." % name, 3, lane=name)
+        if paused(name):
+            raise Refusal("paused", "%s is paused, so it wasn't started." % name, 3, lane=name)
+        if running(name) and not args.respawn:
+            return emit(answer("heal", True, lane=name, action="already-running"))
+        action = start_session(lane, args.respawn)
+    return emit(answer("heal", True, lane=name, action=action))
+
+
+def heal_all():
+    result = {"at": now(), "registry": REGISTRY, "started": [], "running": [], "skipped": [], "failed": []}
+    with HealLock():
+        lanes, bad = registry_rows()
+        result["unreadable"] = bad
+        for lane in lanes or []:
+            if archived(lane.name):
+                result["skipped"].append({"lane": lane.name, "why": "archived"})
+                continue
+            if paused(lane.name):
+                result["skipped"].append({"lane": lane.name, "why": "paused"})
+                continue
+            try:
+                if running(lane.name):
+                    result["running"].append(lane.name)
+                    continue
+                start_session(lane, False)
+                result["started"].append(lane.name)
+            except Refusal as err:
+                if err.code == "held":
+                    result["skipped"].append({"lane": lane.name, "why": "archived or paused"})
+                else:
+                    result["failed"].append({"lane": lane.name, "error": err.code, "detail": err.detail})
+    ok = not result["failed"]
+    final = answer("heal", ok, **result)
+    try:
+        write_atomic(LAST_HEAL, json.dumps(final, sort_keys=True) + "\n")
+    except OSError:
+        pass
+    return emit(final, 0 if ok else 1)
+
+
+def cmd_heal(args):
+    refuse_estate()
+    if args.name:
+        return heal_one(args)
+    return heal_all()
+
+
+# ---------- arguments ----------
+
+class Args:
+    def __init__(self):
+        self.name = None
+        self.respawn = False
+
+
+def parse(verb, argv):
+    args = Args()
+    for word in argv:
+        if word == "--respawn" and verb in ("start", "heal"):
+            args.respawn = True
+        elif not word.startswith("-") and args.name is None and verb != "list":
+            args.name = word
+        else:
+            raise Refusal("usage", "dmux-lane %s doesn't take %s." % (verb, word), 2)
+    if verb in ("start", "stop") and not args.name:
+        raise Refusal("usage", "dmux-lane %s needs a lane name." % verb, 2)
+    return args
+
+
+VERBS = {"list": cmd_list, "start": cmd_start, "stop": cmd_stop, "heal": cmd_heal}
+
+
+def with_agent_dirs(path):
+    """PATH with DMUX's own folders first, then every other folder of PATH in
+    its order, as dmux-host and the lifecycle's entry point build it."""
+    rest = [folder for folder in (path or "").split(os.pathsep) if folder and folder not in AGENT_DIRS]
+    return os.pathsep.join(list(AGENT_DIRS) + rest)
+
+
+def main(argv):
+    # tmux, and every lane this starts, with the PATH an agent gets.
+    os.environ["PATH"] = with_agent_dirs(os.environ.get("PATH", ""))
+    verb = argv[0] if argv else ""
+    if verb not in VERBS:
+        return emit(answer(verb, False, error="usage", detail="Use one of: " + ", ".join(VERBS) + "."), 2)
+    try:
+        return VERBS[verb](parse(verb, argv[1:]))
+    except Refusal as err:
+        return emit(answer(verb, False, error=err.code, detail=err.detail, **err.extra), err.exit_code)
+    except Exception as err:  # every path answers in JSON
+        return emit(answer(verb, False, error="internal", detail="%s: %s" % (type(err).__name__, err)), 1)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

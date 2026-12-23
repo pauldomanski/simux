@@ -1,0 +1,418 @@
+
+
+
+.island {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 12px;
+  padding: 14px;
+  border-radius: var(--radius-tile);
+  background: var(--t-row-bg);
+  box-shadow: inset 0 0 0 1px var(--t-line);
+  color: var(--t-text);
+}
+
+/* A QUESTION IS OPEN: the island's edge is the accent (the walk's frame 2, "the island's edge turns orange"). */
+.asking {
+  box-shadow: inset 0 0 0 1px var(--clay);
+}
+
+/* ---------------------------------------------------------------- the type */
+
+.eyebrow {
+  display: block;
+  margin: 0 0 10px;
+  font-family: var(--eyebrow-head-face);
+  font-size: var(--eyebrow-head-size);
+  line-height: 14px;
+  font-weight: var(--eyebrow-head-weight);
+  letter-spacing: var(--eyebrow-head-track);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+}
+
+.eyebrowLive {
+  color: var(--t-accent-2);
+}
+
+.title {
+  margin: 0;
+  font-weight: 600;
+  color: var(--t-text);
+  letter-spacing: var(--track-title);
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+  word-break: break-word;
+}
+
+.sub {
+  margin: 6px 0 0;
+  font-size: var(--type-title);
+  line-height: 20px;
+  color: var(--t-mute);
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+  word-break: break-word;
+}
+
+.full .title {
+  font-size: var(--type-display-sm);
+  line-height: 25px;
+}
+
+.small .title {
+  font-size: var(--type-heading);
+  line-height: 22px;
+}
+
+.small .sub {
+  font-size: var(--type-body-lg);
+  line-height: 18px;
+}
+
+/* ---------------------------------------------------------------- the marks */
+
+.mark {
+  flex: none;
+  position: relative;
+  display: block;
+  width: 12px;
+  height: 12px;
+  margin-top: 4px;
+  border-radius: var(--radius-round);
+  box-shadow: inset 0 0 0 1.5px var(--t-ring);
+}
+
+.mark b {
+  position: absolute;
+  inset: 31%;
+  border-radius: var(--radius-round);
+  background: var(--t-ring);
+}
+
+.mark_live {
+  box-shadow: inset 0 0 0 1.5px var(--clay);
+}
+
+.mark_live b {
+  background: var(--clay);
+}
+
+.mark_wait {
+  box-shadow: inset 0 0 0 1.5px var(--t-mute-2);
+}
+
+.mark_wait b,
+.mark_open b {
+  display: none;
+}
+
+/* ---------------------------------------------------------------- a card */
+
+.card {
+  min-width: 0;
+  padding: 16px 16px 18px;
+  border-radius: var(--radius-dialog);
+  background: linear-gradient(var(--t-row-bg), var(--t-row-bg)), var(--t-panel);
+  box-shadow: inset 0 0 0 1px var(--t-line-2);
+}
+
+.card.small {
+  padding: 14px 14px 16px;
+}
+
+.answer {
+  margin-top: 14px;
+  min-width: 0;
+}
+
+/* ---------------------------------------------------------------- another lane needs him */
+
+.other {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 10px 10px 10px 12px;
+  border: 0;
+  border-radius: var(--radius-dialog);
+  background: linear-gradient(var(--t-row-bg), var(--t-row-bg)), var(--t-panel);
+  box-shadow: inset 0 0 0 1px var(--clay);
+  color: var(--t-mute);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.otherFace {
+  flex: none;
+  display: inline-flex;
+}
+
+.otherWords {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--type-title);
+  line-height: 19px;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.otherName {
+  color: var(--t-accent-2);
+}
+
+.otherGo {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: var(--radius-field);
+  box-shadow: inset 0 0 0 1px var(--t-line-2);
+  font-family: var(--eyebrow-door-face);
+  font-size: var(--eyebrow-door-size);
+  font-weight: var(--eyebrow-door-weight);
+  letter-spacing: var(--eyebrow-door-track);
+  text-transform: uppercase;
+  color: var(--t-text-2);
+}
+
+/* ---------------------------------------------------------------- the terminal's own question */
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  margin: 0;
+  padding: 8px 10px 8px 14px;
+  border: 0;
+  border-radius: var(--radius-dialog);
+  background: var(--t-row-bg);
+  box-shadow: inset 0 0 0 1px var(--t-line-2);
+  color: var(--t-text);
+  font: inherit;
+  font-size: var(--type-title);
+  line-height: 19px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.choiceOn {
+  box-shadow: inset 0 0 0 1px var(--clay);
+}
+
+.choice[aria-disabled='true'] {
+  cursor: default;
+}
+
+.choiceLabel {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.key {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-tag);
+  box-shadow: inset 0 0 0 1px var(--t-line-2);
+  font-family: var(--font-mono);
+  font-size: var(--type-small);
+  color: var(--t-mute);
+}
+
+/* A DECISION, ANSWERED (fix round one): the option he pressed keeps the accent edge, and one line under the options
+ * says what was sent until the note closes. A send that failed says so in one sentence, in the accent, because it
+ * needs him. */
+.answered,
+.failed {
+  margin: 10px 0 0;
+  font-size: var(--type-title);
+  line-height: 19px;
+  color: var(--t-text-2);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.failed {
+  color: var(--t-accent-2);
+}
+
+/* ---------------------------------------------------------------- ready to open */
+
+.acts {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  height: 34px;
+  margin: 0;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-field);
+  background: var(--t-row-bg);
+  box-shadow: inset 0 0 0 1px var(--clay);
+  color: var(--t-text);
+  font: inherit;
+  font-size: var(--type-title);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tick {
+  flex: none;
+  position: relative;
+  width: 34px;
+  height: 34px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-field);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--t-line-2);
+  cursor: pointer;
+}
+
+.tick i {
+  position: absolute;
+  left: 13px;
+  top: 9px;
+  width: 7px;
+  height: 12px;
+  border-right: 1.5px solid var(--t-mute);
+  border-bottom: 1.5px solid var(--t-mute);
+  transform: rotate(45deg);
+}
+
+/* ---------------------------------------------------------------- being made now, and its helpers */
+
+.helpers {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 14px 0 0 5px;
+  padding: 2px 0 2px 14px;
+  list-style: none;
+  box-shadow: inset 1px 0 0 var(--t-line-2);
+}
+
+.helper {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  font-size: var(--type-title);
+  line-height: 20px;
+  color: var(--t-text-2);
+}
+
+.helperLive {
+  color: var(--t-accent-2);
+}
+
+.helperWords {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+  word-break: break-word;
+}
+
+.tag {
+  flex: none;
+  max-width: 40%;
+  font-family: var(--eyebrow-subhead-face);
+  font-size: var(--eyebrow-subhead-size);
+  font-weight: var(--eyebrow-subhead-weight);
+  line-height: 20px;
+  letter-spacing: var(--eyebrow-subhead-track);
+  text-transform: uppercase;
+  text-align: right;
+  color: var(--t-mute-2);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.tagLive {
+  color: var(--t-accent-2);
+}
+
+/* ---------------------------------------------------------------- quiet */
+
+.quiet {
+  min-width: 0;
+  padding: 4px 4px 2px;
+}
+
+.quietHead {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.quietHead .mark {
+  margin-top: 6px;
+}
+
+.quietText {
+  flex: 1;
+  min-width: 0;
+}
+
+.asked {
+  margin-top: 18px;
+  padding-top: 16px;
+  box-shadow: inset 0 1px 0 var(--t-line);
+}
+
+.askList {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.askRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  font-size: var(--type-title);
+  line-height: 20px;
+  color: var(--t-text-2);
+}
+
+.askLive {
+  color: var(--t-accent-2);
+}
+
+.askTitle {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}

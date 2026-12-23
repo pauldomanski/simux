@@ -1,0 +1,218 @@
+/* THE FRAMED OBJECT, the chat's one card (design round 7, 2026-09-02).
+ *
+ * A delivered block, a fenced code block and a task card are one shape in the
+ * thread: a translucent card with a strip across its head, a label in the
+ * strip, and a body under it. Message.tsx draws the first two and TaskCard.tsx
+ * draws the third, so `.objBlock`, `.objBar` and `.objBarLabel` were read by
+ * two components out of one sheet. The design gap audit of 2026-09-01 (row 10)
+ * named that sheet, ProjectChat.module.css, "the chat family's shared sheet
+ * without being named as one"; scripts/design-chat-audit.mjs prints the
+ * readers, and this file is the card's home.
+ *
+ * THE CONTRACT. This is a plain sheet of global classes, prefixed `chatObject`,
+ * the idiom base.css uses for `.mono` and `.hit-target` and round 4 used for
+ * the side pane. A chat module that draws a framed object reads it through
+ * `composes ... from global` and keeps the class name its components already
+ * read:
+ *
+ *   .objBlock      { composes: chatObject from global; }
+ *   .objBar        { composes: chatObjectBar from global; }
+ *   .objBarHint    { composes: chatObjectBarHint from global; }
+ *   .objBarClosed  { composes: chatObjectBarClosed from global; }
+ *   .objBarLabel   { composes: chatObjectBarLabel from global; }
+ *   .copyButton    { composes: chatObjectCopy from global; }
+ *   .artifactBody  { composes: chatObjectRow from global; }
+ *   .artifactGlyph { composes: chatObjectGlyph from global; }
+ *   .cardGlyph     { composes: chatObjectKind from global; }
+ *   .cardTag       { composes: chatObjectTag from global; }
+ *   .artifactTitle { composes: chatObjectTitle from global; }
+ *   .objBody       { composes: chatObjectBody from global; }
+ *   .objBodyCode   { composes: chatObjectBodyCode from global; }
+ *
+ * WHY `composes` AND NOT A NEW IMPORT. Every rule below moved byte for byte
+ * out of ProjectChat.module.css, comments and all. Composing keeps every
+ * element, handler and local class name the chat already emits, so the thread's
+ * own rules still reach the card: `.freshTurn .objBlock` in the chat sheet
+ * gives a card in a new turn its entrance, and it can only do that while
+ * `.objBlock` is still a class of that sheet.
+ *
+ * WHAT DID NOT MOVE. `.stripButton` stays in ProjectChat.module.css. It is not
+ * the card: it is a 19px override of the side pane's `dp.barButton`, and it
+ * only wins that override while it is later in the bundle than DocPane's sheet.
+ * This one loads with the base sheets, third, so an override placed here would
+ * lose. tests/chatSheet.test.ts holds that and every value below.
+ *
+ * THIS SHEET LOADS WITH THE BASE SHEETS, AND THAT IS WHY IT IS NOT A CSS
+ * MODULE. src/main.tsx imports it after base.css and SidePane.css, before any
+ * component, so every reader's own rules come later in the bundle and a
+ * reader's override at the same weight wins the cascade. As a module the
+ * bundler would place it wherever its resolver first met it, which round 4
+ * measured at 34th of 50 and had to correct.
+ */
+
+/* The donor's cd-block wash, both registers, transcribed literally from the
+ * page's own tail sheet: a translucent wash so the pane tint and the stage
+ * grid carry through, never an opaque fill. The rgba pairs are the donor's
+ * own values and the paper override rides the register attribute exactly as
+ * the donor's rule does. The half-pixel blur is the treatment's other half
+ * (reference .cd-block, both pages, both registers): it is what section 4
+ * hands the pane pages, and the first transcription dropped it here. */
+.chatObject {
+  min-width: 0;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-pane);
+  overflow: hidden;
+  background: var(--t-chat-block);
+  backdrop-filter: blur(0.5px);
+  box-shadow: var(--t-group-shadow);
+}
+
+/* THE POINTER IS THE CLICKABLE CARD'S ALONE. The reference puts
+ * `cursor: pointer` inline on the baton card, the one block with an onclick;
+ * its plain code block and its task card compute `cursor: auto` (measured,
+ * both pages). This class is worn by all three here, so the pointer rides the
+ * delivered card's own attribute: a code block or a task card wearing it
+ * would promise a door those two do not have. */
+.chatObject[data-delivered-card] {
+  cursor: pointer;
+}
+
+.chatObjectBar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 27px;
+  padding: 0 8px 0 12px;
+  border-bottom: 1px solid var(--t-line);
+  background: var(--t-chat-block-bar);
+}
+
+
+
+.chatObjectBarHint {
+  flex: none;
+  font-size: var(--eyebrow-kicker-size);
+  font-weight: var(--eyebrow-kicker-weight);
+  letter-spacing: var(--eyebrow-kicker-track);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+}
+
+/* A collapsed object is its strip alone, so the strip's own bottom border
+ * would double the frame's edge. The task card still folds this way. */
+.chatObjectBarClosed {
+  border-bottom: 0;
+}
+
+/* --t-mute AND NOT --t-mute-2, and it is a measured correction rather than
+ * a taste. This label sits on a STACK of two washes: the block's own row
+ * ground, then the strip's head ground over it. Measured with the repo's
+ * maths, that composites to rgb(42,38,36) in ink, where --t-mute-2 is
+ * 4.41:1 and the floor a 9px word takes is 4.5:1; on the single wash the
+ * quiet grade is measured against elsewhere it is 4.94:1, which is why this
+ * never showed. PR F's task states are the first contrast states that put a
+ * framed object on screen, and they found it on the thinking strip and the
+ * delivered strip as well as on the task card. --t-mute holds the same hue
+ * family at 5.14:1 in ink and 11.55:1 on paper. */
+.chatObjectBarLabel {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+  font-family: var(--eyebrow-word-face);
+  font-size: var(--eyebrow-word-size);
+  font-weight: var(--eyebrow-word-weight);
+  letter-spacing: var(--eyebrow-word-track);
+  text-transform: uppercase;
+  color: var(--t-mute);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.chatObjectCopy {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 19px;
+  padding: 0 7px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-button);
+  background: transparent;
+  font-family: var(--eyebrow-group-face);
+  font-size: var(--eyebrow-group-size);
+  font-weight: var(--eyebrow-group-weight);
+  letter-spacing: var(--eyebrow-group-track);
+  text-transform: uppercase;
+  color: var(--t-mute);
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease);
+}
+
+.chatObjectCopy:hover {
+  border-color: var(--t-line-2);
+  background: var(--t-hover);
+}
+
+.chatObjectCopy[data-copied] {
+  color: var(--clay);
+}
+
+.chatObjectRow {
+  padding: 11px 14px 13px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.chatObjectGlyph {
+  flex: none;
+}
+
+/* The kind glyph: the file shape and the kind's short tag, one unit. */
+.chatObjectKind {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chatObjectTag {
+  padding: 1px 4px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-tag);
+  font-size: var(--type-tag);
+  font-weight: 600;
+  letter-spacing: var(--track-label);
+  color: var(--t-mute-2);
+}
+
+.chatObjectTitle {
+  min-width: 0;
+  font-size: var(--type-title);
+  font-weight: 600;
+  letter-spacing: var(--track-title);
+  color: var(--t-text);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* A delivered block's body: prose or code. Only a code body may scroll
+ * sideways (section 11); everything else wraps. */
+.chatObjectBody {
+  margin: 0;
+  padding: 12px 14px;
+  font-family: var(--font-mono);
+  font-size: var(--type-body);
+  line-height: 1.62;
+  color: var(--t-text-2);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+.chatObjectBodyCode {
+  white-space: pre;
+  overflow-x: auto;
+}

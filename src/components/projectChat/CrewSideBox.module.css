@@ -1,0 +1,87 @@
+/* THE MESSAGE BOX UNDER AN AGENT'S CHAT BESIDE THE PROJECT CHAT (./CrewSideBox). Tokens only, the pass box's field dress
+ * (components/rail/PassBox.module.css): its frame takes the focus colour while it holds the keyboard. */
+.box {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px 10px;
+}
+
+.field {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  resize: none;
+  padding: 7px 9px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-button);
+  background-color: var(--t-surface);
+  color: var(--t-text);
+  font: inherit;
+  font-size: var(--type-body);
+}
+
+.field:focus {
+  outline: none;
+  border-color: var(--t-focus);
+}
+
+.field::placeholder {
+  color: var(--t-mute);
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  min-width: 0;
+}
+
+.why {
+  flex: 1;
+  margin: 0;
+  min-width: 0;
+  font-size: var(--type-small-lg);
+  color: var(--t-tone-red);
+  overflow-wrap: break-word;
+}
+
+.send {
+  flex: none;
+  padding: 4px 12px;
+  border: 1px solid var(--clay);
+  border-radius: var(--radius-button);
+  background-color: var(--p-accent-soft);
+  color: var(--t-text);
+  font: inherit;
+  font-size: var(--type-body);
+  cursor: pointer;
+}
+
+.send:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+
+
+.herBox {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+:global(:root[data-look='studio'][data-register='ink']) .herRow,
+:global(.registerScope[data-look='studio'][data-register='ink']) .herRow {
+  --studio-box-lift: var(--band-al-box-lift);
+}
+
+/* A refusal under her card, on the card's own edges. */
+.herWhy {
+  display: flex;
+  padding: 2px 14px 0;
+  min-width: 0;
+}

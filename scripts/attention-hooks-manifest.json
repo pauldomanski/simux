@@ -1,0 +1,70 @@
+{
+  "schema": "dmux_hook_manifest@1",
+  "manifestVersion": 1,
+  "sidecarLedgerSchema": "lane_subagents@1",
+  "bindings": [
+    {
+      "family": "attention",
+      "event": "Notification",
+      "matcher": "permission_prompt|idle_prompt|worker_permission_prompt",
+      "command": "/home/operator/.dmux/bin/lane-attention-hook.sh",
+      "mode": "ask"
+    },
+    {
+      "family": "attention",
+      "event": "UserPromptSubmit",
+      "matcher": null,
+      "command": "/home/operator/.dmux/bin/lane-attention-hook.sh",
+      "mode": "clear"
+    },
+    {
+      "family": "attention",
+      "event": "Stop",
+      "matcher": null,
+      "command": "/home/operator/.dmux/bin/lane-attention-hook.sh",
+      "mode": "clear"
+    },
+    {
+      "family": "attention",
+      "event": "SessionEnd",
+      "matcher": null,
+      "command": "/home/operator/.dmux/bin/lane-attention-hook.sh",
+      "mode": "clear"
+    },
+    {
+      "family": "attention",
+      "event": "PostToolUse",
+      "matcher": null,
+      "command": "/home/operator/.dmux/bin/lane-attention-hook.sh",
+      "mode": "clear"
+    },
+    {
+      "family": "subagent",
+      "event": "PreToolUse",
+      "matcher": "Bash|Monitor",
+      "command": "$HOME/.dmux/bin/subagent-sidecar-hook.sh",
+      "mode": "work"
+    },
+    {
+      "family": "subagent",
+      "event": "SubagentStart",
+      "matcher": null,
+      "command": "$HOME/.dmux/bin/subagent-sidecar-hook.sh",
+      "mode": "start"
+    },
+    {
+      "family": "subagent",
+      "event": "SubagentStop",
+      "matcher": null,
+      "command": "$HOME/.dmux/bin/subagent-sidecar-hook.sh",
+      "mode": "stop"
+    },
+    {
+      "family": "subagent",
+      "event": "SessionEnd",
+      "matcher": null,
+      "command": "$HOME/.dmux/bin/subagent-sidecar-hook.sh",
+      "mode": "clear"
+    }
+  ]
+}

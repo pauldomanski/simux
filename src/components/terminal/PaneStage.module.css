@@ -1,0 +1,119 @@
+.stage {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  /* The drafting grid. Longhands only — a `background` shorthand here would
+   * wipe the image the moment any register-dependent style re-applies. */
+  background-image: var(--t-stage-grid);
+  background-size: 32px 32px;
+  
+
+  background-position: 0 38px;
+}
+
+
+
+.stage > * {
+  animation: dmuxFade var(--dur-layout) var(--ease);
+}
+
+.single {
+  grid-template-rows: 1fr;
+  grid-template-columns: 1fr;
+}
+
+/* Split down: two rows. */
+.v {
+  grid-template-rows: 1fr 1fr;
+  grid-template-columns: 1fr;
+}
+
+/* Split right: two columns. */
+.h {
+  grid-template-rows: 1fr;
+  grid-template-columns: 1fr 1fr;
+}
+
+.tri {
+  grid-template-rows: 1fr 1fr;
+  grid-template-columns: 1fr 1fr;
+}
+
+/* THE LANE'S INBOX BESIDE ONE PANE (tile 4 of the nine screens: the chat about 898 wide, the inbox about 518). The pane
+ * keeps 1.73 shares to the inbox's one, and the inbox never falls under a width its notes can be read at while the
+ * window has it to give. */
+.h[data-stage-inbox='right'] {
+  grid-template-columns: minmax(0, 1.73fr) minmax(min(420px, 50%), 1fr);
+}
+
+.h[data-stage-inbox='left'] {
+  grid-template-columns: minmax(min(420px, 50%), 1fr) minmax(0, 1.73fr);
+}
+
+
+
+.single > :global([data-closed-card]),
+.h > :global([data-closed-card]),
+.v > :global([data-closed-card]):last-child,
+.tri > :global([data-closed-card]):nth-child(3) {
+  margin-bottom: max(0px, calc(var(--dock-band, 0px) - 2px));
+}
+
+/* AND A CARD WITH A LIVE GRID BEHIND IT RESERVES AGAINST THE RESTING BAND.
+ *
+ * THE VALUE IS THE TEST, and the value is written only while the pane holds a
+ * live terminal: `data-closed-card="grid"` when TerminalPane's `hasGrid` is
+ * true, the bare attribute otherwise. An attaching pane and a failed pane fall
+ * through to the rule above and follow the live band. That is not a detail of
+ * the markup, it is the premise of everything below: the belt this rule spends
+ * exists only where a veil entry does.
+ *
+ * `--dock-rest` is the dock's RESTING height - its band with the draft box at
+ * one line - published onto the document root by ComposerDock beside the live
+ * `--dock-band`. The resting one, and this is load bearing rather than tidy: a
+ * terminal's box is what its PTY grid is FITTED to, so reserving against a band
+ * that grows with the draft would fire a SIGWINCH at every lane in the window
+ * per wrapped line. `--dock-band` is the fallback so a stage still closes this
+ * card if the resting publish is ever missing.
+ *
+ * BOTH NUMBERS SIT ON A FLOOR SINCE 2026-08-20, and the floor is what stopped
+ * this rule from moving every card when a status row appeared. The band holds a
+ * height sized for every row it can need (`--dock-hold` in
+ * src/styles/tokens.css), so a sub-agent row, a Codex worker line or the life
+ * banner arriving spends the band's own slack instead of this margin.
+ *
+ * WHAT PAYS FOR THE DIFFERENCE is the belt above: while the draft is grown, the
+ * card's box runs under the band and `--veil-card` lifts its PAINT back to the
+ * live dock top, so its visible bottom edge lands on the same line as every
+ * other card's. The clip does the same for the grid inside it (`dockLimitPx` in
+ * lib/rowVeil). Both live in TerminalPane.tsx and reach this card alone, which
+ * is why this rule reaches this card alone.
+ *
+ * Same specificity as the rule above (one attribute selector either way), so
+ * the ORDER is what makes this one win. It must stay below it. */
+.single > :global([data-closed-card='grid']),
+.h > :global([data-closed-card='grid']),
+.v > :global([data-closed-card='grid']):last-child,
+.tri > :global([data-closed-card='grid']):nth-child(3) {
+  margin-bottom: max(0px, calc(var(--dock-rest, var(--dock-band, 0px)) - 2px));
+}
+
+/* LOCAL COPY OF THE ESTATE'S dmuxFade (base.css carries the originals).
+ * CSS modules hash animation names per file, so a reference to keyframes
+ * declared in another file points at nothing in the built sheet: this exact
+ * animation was DEAD in every shipped build until 2026-08-22, when the dist
+ * grep showed twelve of fourteen module animation references hashed away
+ * from their keyframes. tests/animationScope.test.ts now holds the law:
+ * a module owns the keyframes it animates. */
+
+@keyframes dmuxFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

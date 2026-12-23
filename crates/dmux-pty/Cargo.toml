@@ -1,0 +1,32 @@
+[package]
+name = "dmux-pty"
+description = "PTY plumbing and honest status derivation for DMUX. No Tauri, no UI."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[lib]
+name = "dmux_pty"
+path = "src/lib.rs"
+
+[dependencies]
+anyhow.workspace = true
+libc = "0.2"
+portable-pty.workspace = true
+regex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+base64 = "0.22"
+png = "0.17.16"
+sha2 = "0.10.9"
+# The wire gate (src/wire_gate.rs) hands a waiting call's worker back to the runtime the app already runs.
+tokio = { version = "1.53", features = ["rt", "rt-multi-thread"] }
+
+[features]
+# A press build only, never shipped: honours DMUX_PRESS_HIDE (src/press.rs).
+# src-tauri's own `press` feature turns it on; nothing else does.
+press = []

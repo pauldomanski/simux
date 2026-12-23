@@ -1,0 +1,104 @@
+/* The project step's own pieces (DESIGN.md S13). The frame, the fields, the
+ * chips and the problem box are the setup sheet's, the overlay's and the seats
+ * step's; this sheet adds only what those do not draw. Every colour and size is
+ * a token. */
+
+/* CHOOSE FOLDER and NEW FOLDER, side by side. */
+.pick {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+}
+
+/* The large button: the row fill and border, not the clay primary, which
+ * belongs to CREATE PROJECT (one primary action per screen). */
+.choose {
+  flex: 1;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: var(--radius-card);
+  background: var(--t-row-bg);
+  border: 1px solid var(--t-row-line);
+  color: var(--t-text);
+  font-family: var(--font-mono);
+  font-size: var(--type-title);
+  cursor: pointer;
+}
+
+.choose:hover {
+  background: var(--t-recess-bg);
+}
+
+.choose:disabled {
+  color: var(--t-mute);
+  cursor: default;
+}
+
+/* The chosen folder, as the machine spelled it. */
+.path {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--type-small);
+  color: var(--t-text-2);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* A server's folder field with CHECK beside it. */
+.checkRow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.checkRow > input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* After a folder is chosen: the glyph tile beside NAME and the Git line. */
+.chosen {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.chosenFields {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.gitCheck {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: var(--type-title);
+  line-height: 1.5;
+  color: var(--t-text-2);
+  cursor: pointer;
+}
+
+.gitCheck > input {
+  margin-top: 3px;
+}
+
+.line {
+  margin: 0;
+  font-size: var(--type-title);
+  line-height: 1.5;
+  color: var(--t-text-2);
+}
+
+.warn {
+  margin: 0;
+  font-size: var(--type-small);
+  line-height: 1.5;
+  color: var(--t-tone-red);
+}
+
+.inlineAction {
+  align-self: flex-start;
+}

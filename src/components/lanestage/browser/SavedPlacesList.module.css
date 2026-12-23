@@ -1,0 +1,232 @@
+
+
+
+.placesKey[data-browser-saved-key] {
+  color: var(--t-text-2);
+  cursor: pointer;
+  transition: background-color var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease);
+}
+
+.placesKey[data-browser-saved-key]:hover,
+.placesKey[data-browser-saved-key][aria-expanded='true'] {
+  background: var(--t-row-hover);
+  color: var(--t-text);
+}
+
+/* The list, over the page's place. z-index 1 lifts it over the page's place and the rows above it, all earlier in the
+ * body's column. */
+.list {
+  position: absolute;
+  z-index: 1;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background-color: var(--t-popup);
+  border: 1px solid var(--t-line-2);
+  box-shadow: var(--t-shadow);
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+  animation: savedPlacesIn var(--dur-overlay) var(--ease);
+}
+
+/* TOWARD THE CHAT, while the page stands beside the lane's chat (the browser beside the chat, 15 Nov 2026): drawn at the
+ * window's root and placed in the window's own points, over the chat and never over the page, at the rail's menu's own
+ * layer (rail/RowMenu.module.css `.menu`), the house's one raised surface this list shares. */
+.list.toChat {
+  position: fixed;
+  z-index: 51;
+}
+
+/* The menus' 1 point between rows, and every other space in a row, is a margin and not a flex gap, which the WebKit of
+ * macOS 11.0 to 11.2 (Safari 14.0) does not draw: the list is the same on every Mac. */
+.rows {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.row + .row {
+  margin-top: 1px;
+}
+
+.row {
+  flex: none;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  /* 5 points above and below, so a title that wraps keeps air from the next row; a row on one line is still 44. */
+  padding: 5px 4px 5px 9px;
+  border-radius: var(--radius-row);
+  color: var(--t-text-2);
+  font-size: var(--type-body-lg);
+  letter-spacing: var(--track-title);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease);
+}
+
+.row:hover {
+  background-color: var(--t-head-open);
+  color: var(--t-text);
+}
+
+.row:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-inset);
+}
+
+/* The title over the host, as the model menu's two line row (composer/ComposerDock.module.css .modelRowBody). */
+.words {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.name {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  line-height: 16px;
+}
+
+.host {
+  min-width: 0;
+  margin-top: 2px;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  font-size: var(--type-small);
+  line-height: 14px;
+  color: var(--t-mute-2);
+}
+
+/* The remove key at the row's end: the quietest ink at rest, the row's quiet ink while the row is under the pointer, and
+ * the strong ink under the pointer itself. */
+.remove {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-left: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--t-mute-2);
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease);
+}
+
+.remove svg {
+  display: block;
+}
+
+.row:hover .remove {
+  color: var(--t-mute);
+}
+
+.row .remove:hover {
+  color: var(--t-text);
+}
+
+/* THE ONE QUIET LINE when nothing is saved (the rail's menu's .note): words, not a row, so it cannot be pressed. Its words
+ * start where a row's title starts, 9 points in, which keeps the line on one line in a list of full width; a narrower
+ * list wraps it. */
+.empty {
+  margin: 0;
+  padding: 6px 9px 7px;
+  font-size: var(--type-body);
+  line-height: 16px;
+  white-space: normal;
+  color: var(--t-mute-2);
+}
+
+/* FROM CHROME (the Chrome mirror, 25 Oct 2026), in every browser's list: his Chrome bookmarks as one group under that
+ * browser's own saves, inside the same scrolling box. Nothing new is invented for it: the group opens with the rail's menu's own
+ * hairline (rail/RowMenu.module.css .rule) and its small head in the eyebrow set's group role, the role tokens.css names
+ * for a group label inside a menu, starting where a row's title starts. Its rows are the list's own .row, .words, .name
+ * and .host, the folder standing where his rows name the host; with no remove key at their end they keep the row's 9
+ * points of air on the right as on the left. A read that could not reach the bookmarks puts the list's one quiet line
+ * (.empty) in place of the rows. Spaced with margins and padding, never a flex gap, as the rows above are. */
+.group {
+  flex: none;
+}
+
+.rule {
+  height: 1px;
+  margin: 4px 8px;
+  background: var(--t-line-2);
+}
+
+.head {
+  padding: 7px 9px 5px;
+  font-family: var(--eyebrow-group-face);
+  font-size: var(--eyebrow-group-size);
+  font-weight: var(--eyebrow-group-weight);
+  line-height: 1;
+  letter-spacing: var(--eyebrow-group-track);
+  text-transform: uppercase;
+  white-space: normal;
+  color: var(--t-mute-2);
+}
+
+.chromeRow {
+  padding-right: 9px;
+}
+
+/* LOCAL COPY OF THE ESTATE'S dmuxFade, the rail's menu's own entrance (base.css carries the original). CSS modules hash
+ * animation names per file, so this module owns the keyframes it animates (tests/animationScope.test.ts). */
+@keyframes savedPlacesIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---- THE STUDIO LOOK: the rail's menu as tile 9 of the nine screens draws it (passed 8 Oct 2026 at 03:53Z) ----
+ * The look's sheet with its edge drawn inside it, and each row on the look's radius and title size; the row under the
+ * pointer on a faint neutral wash with one hairline, never clay. THE SHEET LIES ON THE WINDOW'S OWN GROUND: Studio Dark's
+ * sheet fill lets a twentieth of what is under it through, which over the rail is the rail's own dark, but here would be
+ * the page bar's words and the picture of a page behind every title. So the same fill is laid over --t-bg, the ground
+ * every other menu stands over, and the list reads as they do while nothing of the page shows through (the look's glass
+ * blur belongs to the trays and the palette alone, tests/sharedValues.test.ts). Where the fill is opaque, the ground is
+ * never seen. */
+:root[data-look='studio'][data-register] .list {
+  padding: 5px;
+  border: 0;
+  border-radius: var(--radius-field);
+  background-color: var(--t-bg);
+  background-image: linear-gradient(var(--studio-sheet-fill), var(--studio-sheet-fill));
+  box-shadow: inset 0 0 0 var(--hair) var(--studio-sheet-edge), var(--studio-sheet-lift);
+}
+
+:root[data-look='studio'][data-register] .row {
+  border-radius: var(--radius-button);
+  font-size: var(--type-title);
+  letter-spacing: normal;
+}
+
+:root[data-look='studio'][data-register] .row:hover {
+  background-color: var(--t-hover);
+  box-shadow: inset 0 0 0 var(--hair) var(--t-line-2);
+}
+
+/* The look's hairline and the head's air, as the rail's menu wears them under the look. */
+:root[data-look='studio'][data-register] .rule {
+  height: var(--hair);
+  margin: 5px 8px;
+}
+
+:root[data-look='studio'][data-register] .head {
+  padding: 8px 9px 6px;
+}

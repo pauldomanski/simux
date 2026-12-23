@@ -1,0 +1,213 @@
+/* The chooser wears the same frame as every other pane, for the same reason the
+ * doc pane does: a split is a split whatever is standing in it.
+ */
+
+/* The frame, its focused edge, the bar, the title and the close mark are the
+ * side pane primitive, composed from ../pane/SidePane.css. Nothing
+ * here adds to them: a change to the card is made there, once. */
+.pane {
+  composes: sidePane from global;
+}
+
+.focused {
+  composes: sidePaneFocused from global;
+}
+
+.span {
+  composes: sidePaneSpan from global;
+}
+
+.bar {
+  composes: sidePaneBar sidePaneBarSpread from global;
+}
+
+.barFocused {
+  composes: sidePaneBarFocused from global;
+}
+
+.close {
+  composes: sidePaneClose from global;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-content: start;
+}
+
+.lead {
+  margin: 0;
+  font-size: var(--type-title);
+  color: var(--t-mute);
+}
+
+/* Photoshop's projects pane, in the app's own register: a shelf of tiles rather
+ * than a list of menu items. It wraps rather than scrolling sideways, because a
+ * split can be any width and a menu that needed a horizontal scrollbar would
+ * hide its own options. */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+.menuTiles {
+  grid-template-columns: minmax(250px, 1fr);
+  gap: 6px;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 13px 14px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-pane);
+  background: var(--t-row-bg);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--dur-hover) var(--ease), background var(--dur-hover) var(--ease);
+}
+
+.tile:hover:not(:disabled) {
+  border-color: var(--t-ring);
+  background: var(--t-hover);
+}
+
+/* The keyboard's own mark is the app's one ring (base.css). The coding tile
+ * takes focus when the split opens, so that ring is what tells him Enter is
+ * already aimed at the thing he wanted. */
+
+/* Declared and not built. Dimmed rather than hidden: the operator asked for
+ * these four tiles, and a menu that quietly drops the two that are not ready
+ * would leave him wondering whether he had been heard. */
+.tile:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.tileName {
+  font-size: var(--type-title);
+  font-weight: 600;
+  color: var(--t-text);
+}
+
+.tileNote {
+  font-size: var(--type-small-lg);
+  line-height: 1.45;
+  color: var(--t-mute);
+}
+
+
+
+
+.shelf {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--t-line);
+}
+
+.shelfHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: var(--type-caption);
+  letter-spacing: var(--track-caps);
+  color: var(--t-mute);
+}
+
+.shelfAction {
+  flex: none;
+  height: 18px;
+  padding: 0 7px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-button);
+  background: transparent;
+  color: var(--t-mute);
+  font-size: var(--type-caption-sm);
+  letter-spacing: var(--track-eyebrow);
+  cursor: pointer;
+}
+
+.shelfAction:hover:not(:disabled) {
+  color: var(--t-text-2);
+  border-color: var(--t-ring);
+}
+
+.shelfAction:disabled {
+  cursor: default;
+  color: var(--t-mute-2);
+}
+
+/* Every absence lands here: in flight, unreachable, and genuinely empty. They
+ * read differently because the text differs, never because one of them is
+ * silently rendered as another. */
+.shelfNote {
+  margin: 0;
+  font-size: var(--type-small-lg);
+  line-height: 1.45;
+  color: var(--t-mute);
+}
+
+.files {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 6px;
+}
+
+.file {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-row);
+  background: var(--t-row-bg);
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+  transition: border-color var(--dur-hover) var(--ease), background var(--dur-hover) var(--ease);
+}
+
+.file:hover:not(:disabled) {
+  border-color: var(--t-ring);
+  background: var(--t-hover);
+}
+
+/* Listed but not openable: the far side offers PDF and HTML, which no doc pane
+ * draws yet. Shown rather than filtered out, so the shelf is an honest account
+ * of what was delivered and not a shorter list that looks complete. */
+.file:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.fileName {
+  font-size: var(--type-body);
+  font-weight: 600;
+  color: var(--t-text);
+  white-space: normal;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.fileMeta {
+  font-family: var(--font-mono);
+  font-size: var(--type-caption);
+  letter-spacing: var(--track-count);
+  color: var(--t-mute);
+  white-space: normal;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}

@@ -1,0 +1,68 @@
+
+
+.mark {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--t-tone-red);
+}
+
+button.mark {
+  cursor: pointer;
+}
+
+/* The ring is base.css's; this only gives it the disc's corner to follow. */
+.mark:focus-visible {
+  border-radius: var(--radius-count);
+}
+
+.markGlyph {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
+/* ON THE LEFT SIDE THE FAULT IS THE ROWS' ONE SMALL DOT (rail/oneDot.ts, 13 Oct 2026): 5 px in this mark's own colour,
+ * centred in the same fixed 14 px press. */
+.markDot {
+  display: block;
+  width: 5px;
+  height: 5px;
+  border-radius: var(--radius-round);
+  background-color: currentColor;
+}
+
+/* A MARK THAT ALSO CARRIES A COUNT is glyph plus badge, so the fixed square
+ * stays on the GLYPH and only this row grows: by the badge and the one gap.
+ * The height follows the badge, which is the taller of the two, so the numeral
+ * is never clipped by a box sized for the glyph. */
+.counted {
+  width: auto;
+  height: 16px;
+  gap: 5px;
+}
+
+
+
+.count {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 17px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: var(--radius-count);
+  background-color: var(--t-mark-fill);
+  color: var(--t-btn-fg);
+  font-size: var(--type-label);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}

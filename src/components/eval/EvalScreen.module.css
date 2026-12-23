@@ -1,0 +1,1108 @@
+
+
+
+/* THE FRAME IS THE CONTAINER, so the screen lays itself out by the width of its
+ * own tab (a split halves it) rather than by the window. */
+.frame {
+  flex: 1 1 auto;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  container: evalscreen / inline-size;
+}
+
+.screen {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(340px, 26vw, 440px);
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  background: var(--t-bg);
+  color: var(--t-text);
+  outline: none;
+}
+
+/* ---------------- THE STAGE ---------------- */
+
+/* THE STAGE CENTRES ONE GROUP: the hero, its verdict bar, the reason field and
+ * the strip. The hero's height is set from the room the others leave, so the
+ * group fills the stage exactly when the hero is bound by height, and any spare
+ * height when it is bound by width sits above and below the group. */
+.stage {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 20px 28px 18px;
+  gap: 14px;
+  overflow: hidden;
+}
+
+.stage > * { flex: none; }
+
+.heroArea {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.hero {
+  position: relative;
+  flex: none;
+  max-width: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: #0d0b09;
+  box-shadow: 0 0 0 1px var(--t-line), 0 18px 48px rgba(0, 0, 0, 0.28);
+  animation: evalHeroIn var(--dur-overlay) var(--ease);
+}
+
+@keyframes evalHeroIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero { animation: none; }
+}
+
+.hero > :global([data-media-tile]) {
+  width: 100%;
+  height: 100%;
+}
+
+.hero :global(video) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #0d0b09;
+}
+
+/* THE PICTURE VIEWER (2026-09-29). A picture sits on a plane that scrolls
+ * inside the hero: a tall sheet opens at the stage's width and scrolls, and a
+ * zoomed picture pans. The sizes are set inline from lib/evalReview's layout. */
+.viewport {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  background: #0d0b09;
+}
+
+.viewport[data-eval-pan='yes'] { cursor: grab; }
+.viewport[data-eval-panning='yes'] { cursor: grabbing; }
+
+.canvas {
+  position: relative;
+}
+
+.picture {
+  position: absolute;
+}
+
+.picture > :global([data-media-tile]) {
+  width: 100%;
+  height: 100%;
+}
+
+/* THE ZOOM, a small quiet pill in the hero's lower corner, clear of the scroll
+ * bar; Pass and Fail stand under the hero, so it never covers them. */
+.zoom {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid rgba(245, 239, 230, 0.18);
+  border-radius: var(--radius-control);
+  /* Over a picture the scrim is the only ground: 0.9 keeps the words at 4.5 to 1 on a white picture through the
+   * resting fade. */
+  background: rgba(13, 11, 9, 0.9);
+  color: #f5efe6;
+  /* QUIET AT REST (ask 644bc9): nothing lies on the picture until the pointer comes to it. */
+  opacity: 0;
+  transition: opacity var(--dur-hover) var(--ease);
+}
+
+.hero:hover .zoom,
+.zoom:focus-within { opacity: 1; }
+
+.zoomKey {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color var(--dur-hover) var(--ease);
+}
+
+.zoomKey:hover:not(:disabled) { background: rgba(245, 239, 230, 0.12); }
+.zoomKey:disabled { opacity: 0.38; cursor: default; }
+
+.zoomLevel {
+  min-width: 44px;
+  padding: 0 2px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  font-variant-numeric: tabular-nums;
+  color: #cfc6b6;
+}
+
+.measure {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+
+
+.heroWaiting,
+.stripWaiting {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, rgba(245, 239, 230, 0.03) 30%, rgba(245, 239, 230, 0.07) 50%, rgba(245, 239, 230, 0.03) 70%);
+  background-size: 200% 100%;
+  animation: evalShimmer 1.6s linear infinite;
+}
+
+@keyframes evalShimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heroWaiting,
+  .stripWaiting { animation: none; }
+}
+
+.heroMiss {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+  font-size: var(--type-prose);
+  color: #cfc6b6;
+}
+
+.heroMiss p { margin: 0; }
+
+
+
+.save {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid rgba(245, 239, 230, 0.18);
+  border-radius: var(--radius-control);
+  background: rgba(13, 11, 9, 0.68);
+  color: #f5efe6;
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  cursor: pointer;
+  transition: border-color var(--dur-hover) var(--ease);
+}
+
+.save:disabled { cursor: progress; }
+
+.save:hover:not(:disabled) { border-color: var(--clay); }
+
+/* THE ARROWS sit inside the hero's edges, quiet until the pointer is over it. */
+.arrow {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 56px;
+  margin-top: -28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: rgba(13, 11, 9, 0.68);
+  color: #f5efe6;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--dur-hover) var(--ease), background var(--dur-hover) var(--ease);
+}
+
+.arrowPrev { left: 10px; }
+.arrowNext { right: 10px; }
+.hero:hover .arrow:not(:disabled),
+.arrow:focus-visible { opacity: 1; }
+.arrow:hover:not(:disabled) { background: rgba(13, 11, 9, 0.75); }
+.arrow:disabled { cursor: default; }
+
+/* ---------------- THE VERDICT BAR ---------------- */
+
+.verdictBar {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-width: 0;
+}
+
+.leftElsewhere {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  font-size: var(--type-small-lg);
+  line-height: 1.45;
+  color: var(--t-mute);
+  cursor: pointer;
+}
+
+.itemWords {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.itemAsk {
+  margin: 0;
+  font-size: var(--type-heading-sm);
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--t-text);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.itemCaption {
+  margin: 3px 0 0;
+  font-size: var(--type-prose);
+  line-height: 1.4;
+  color: var(--t-text-2);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.itemHelp {
+  margin: 3px 0 0;
+  font-size: var(--type-body-lg);
+  line-height: 1.4;
+  color: var(--t-mute);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.keys {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 280px;
+}
+
+.key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-field);
+  background: var(--t-active);
+  font-size: var(--type-title);
+  font-weight: 600;
+  color: var(--t-text-2);
+  cursor: pointer;
+  transition:
+    border-color var(--dur-hover) var(--ease),
+    color var(--dur-hover) var(--ease),
+    background-color var(--dur-hover) var(--ease),
+    transform var(--dur-press) var(--ease);
+}
+
+.key:active:not(:disabled) { transform: translateY(1px); }
+.keyPass:hover:not(:disabled) { border-color: var(--t-tone-green); color: var(--t-tone-green); }
+.keyFail:hover:not(:disabled) { border-color: var(--t-tone-red); color: var(--t-tone-red); }
+
+.keyOn.keyPass {
+  border-color: var(--c-cell-green);
+  background: var(--c-cell-green);
+  color: #fbf6eb;
+}
+
+.keyOn.keyFail {
+  border-color: var(--c-cell-red);
+  background: var(--c-cell-red);
+  color: #fbf6eb;
+}
+
+
+
+:root[data-register='ink'] .keyOn.keyPass,
+:root[data-register='ink'] .keyOn.keyFail {
+  color: var(--t-verdict-fg);
+}
+
+.key:disabled { cursor: default; }
+/* A key that cannot be pressed says so in the quiet word on its own ground; the 0.45 fade drew it at 2.7 to 1. */
+.key:disabled:not(.keyOn) { color: var(--t-mute-2); border-color: var(--t-line); }
+
+.dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid currentColor;
+  border-radius: var(--radius-round);
+}
+
+.keyOn .dot { background: currentColor; }
+
+/* THE KEY CAP: the key that does this, drawn, never a counter. */
+.cap {
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-tag);
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  font-weight: 500;
+  opacity: 0.55;
+}
+
+
+
+
+/* The task, above both pieces: the verdict bar's own words (.itemAsk and
+ * .itemHelp), in a box of its own that the measure pays for. */
+.pairTask { min-width: 0; }
+
+/* TWO EQUAL COLUMNS that fill the hero. The hairline between them is the gap,
+ * in the tile frame's own edge (--t-line, the block's inset hairline). */
+.pair {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1px;
+  background: var(--t-line);
+}
+
+/* One side: its letter, then its piece. The ground is the text tile's frame
+ * (--t-panel), so the letter stands on the same ground as the piece under it. */
+.pairSide {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--t-panel);
+}
+
+/* THE LETTER, and nothing else: the verdict key's own word (--type-title at
+ * 600, .key) in the text colour, centred over its column. The 18px is the
+ * text frame's own padding (.frameFill), so the letter sits one step above
+ * the piece. */
+.pairLetter {
+  flex: none;
+  margin: 0;
+  padding: 14px 18px 0;
+  text-align: center;
+  font-size: var(--type-title);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--t-text);
+}
+
+/* THE PIECE'S OWN BOX. The text tile's fill frame is laid over it and SCROLLS
+ * BY ITSELF (.frameFill, overflow auto), so a long piece on one side moves
+ * alone and the other stays where it is. */
+.pairPiece {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* ONE SCROLL A SIDE. On a tile the block stops at about forty lines and
+ * scrolls inside itself; here the column is the piece's room and already
+ * scrolls, so the block is as tall as its words and never a scroll inside a
+ * scroll. */
+.pairPiece :global([data-text-piece]) {
+  max-height: none;
+  overflow-y: visible;
+}
+
+/* THREE VERDICTS, centred under the two pieces: three cells of exactly the
+ * width a Pass or a Fail has (280 less its gap, halved, is 136; three of them
+ * and two gaps is 424). */
+.verdictBarPair { justify-content: center; }
+.keysPair {
+  grid-template-columns: 1fr 1fr 1fr;
+  width: 424px;
+  max-width: 100%;
+}
+
+/* ---------------- THE REASON FIELD ---------------- */
+
+.reason {
+  animation: evalReasonIn var(--dur-layout) var(--ease);
+}
+
+@keyframes evalReasonIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reason { animation: none; }
+}
+
+.reasonField {
+  display: block;
+  width: 100%;
+  max-height: 104px;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-field);
+  background: var(--t-active);
+  font: inherit;
+  font-size: var(--type-prose);
+  line-height: 1.45;
+  color: var(--t-text);
+  resize: none;
+  overflow-y: auto;
+}
+
+
+
+.noteInKeys { grid-column: 1 / -1; }
+
+.reasonField:focus { outline: none; border-color: var(--t-focus); }
+.reasonField::placeholder { color: var(--t-mute-2); }
+
+
+
+.pageWords {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pageWords .pageLine {
+  margin: 0;
+  font-size: var(--type-label);
+  letter-spacing: var(--track-caps);
+  color: var(--t-mute);
+}
+
+.pageWordsFrame {
+  display: block;
+  min-width: 0;
+}
+
+/* ---------------- THE FILMSTRIP ---------------- */
+
+.stripRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.position {
+  flex: none;
+  font-size: var(--type-body-lg);
+  color: var(--t-mute);
+  font-variant-numeric: tabular-nums;
+}
+
+.strip {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  padding: 3px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+
+
+.stripCell {
+  position: relative;
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
+  width: 96px;
+  height: 54px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-control);
+  background: #0d0b09;
+  cursor: pointer;
+  transition: border-color var(--dur-hover) var(--ease), box-shadow var(--dur-hover) var(--ease);
+}
+
+.stripCell img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.stripCell:hover { border-color: var(--t-mute-2); }
+
+.stripOn,
+.stripOn:hover {
+  border-color: var(--clay);
+  box-shadow: 0 0 0 1px var(--clay);
+}
+
+
+
+.stripGone {
+  position: absolute;
+  inset: 0;
+}
+
+/* A piece of writing's cell: its caption, quiet, in the middle. */
+.stripWords {
+  font-size: var(--type-label);
+  letter-spacing: var(--track-label);
+  color: var(--t-mute-2);
+}
+
+/* A sound's cell: its mark, quiet, in the middle. */
+.stripSound {
+  color: var(--t-mute-2);
+}
+
+/* A judged cell wears its verdict as a filled dot; a cell not judged, a ring. */
+.stripMark {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid rgba(245, 239, 230, 0.7);
+  border-radius: var(--radius-round);
+  background: rgba(13, 11, 9, 0.4);
+}
+
+.stripPass { border-color: var(--c-cell-green); background: var(--c-cell-green); }
+.stripFail { border-color: var(--c-cell-red); background: var(--c-cell-red); }
+
+.nothing {
+  margin: 0;
+  align-self: center;
+  max-width: 440px;
+  text-align: center;
+  font-size: var(--type-prose-lg);
+  line-height: 1.5;
+  color: var(--t-text-2);
+}
+
+/* ---------------- THE PANEL ---------------- */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-left: 1px solid var(--t-line);
+  background: var(--t-panel);
+}
+
+.panelScroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 24px 24px 12px;
+}
+
+.head { margin-bottom: 18px; }
+
+.title {
+  margin: 0;
+  font-size: var(--type-display-sm);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: var(--track-title-lg);
+  color: var(--t-text);
+}
+
+.intro {
+  margin: 8px 0 0;
+  font-size: var(--type-prose);
+  line-height: 1.5;
+  color: var(--t-text-2);
+}
+
+.lane {
+  margin: 10px 0 0;
+  font-size: var(--type-label);
+  letter-spacing: var(--track-caps);
+  color: var(--t-mute);
+}
+
+.noteBody {
+  max-height: calc(12 * 1.5em);
+  margin-top: 16px;
+  padding: 12px 14px;
+  overflow-y: auto;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-field);
+  background: var(--t-bg);
+  font-size: var(--type-prose);
+  line-height: 1.5;
+  color: var(--t-text-2);
+}
+
+.noteBody p,
+.noteBody ul { margin: 0; }
+.noteBody p + p,
+.noteBody p + ul,
+.noteBody ul + p { margin-top: 8px; }
+.noteBody ul { padding-left: 18px; }
+
+.unshown {
+  margin: 12px 0 0;
+  font-size: var(--type-body-lg);
+  line-height: 1.45;
+  color: var(--t-mute);
+}
+
+.questions {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--t-line);
+}
+
+.question { min-width: 0; }
+
+.section {
+  margin: 0 0 8px;
+  font-size: var(--eyebrow-subhead-size);
+  font-weight: var(--eyebrow-subhead-weight);
+  letter-spacing: var(--eyebrow-subhead-track);
+  text-transform: uppercase;
+  color: var(--clay);
+}
+
+.ask {
+  margin: 0;
+  font-size: var(--type-prose-lg);
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--t-text);
+}
+
+.help {
+  margin: 4px 0 0;
+  font-size: var(--type-body-lg);
+  line-height: 1.45;
+  color: var(--t-mute);
+}
+
+.copy {
+  max-height: 220px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  overflow-y: auto;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-field);
+  font-size: var(--type-prose);
+  line-height: 1.5;
+  color: var(--t-text-2);
+}
+
+.copy p { margin: 0; }
+.copy p + p { margin-top: 8px; }
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-field);
+  background: var(--t-active);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--dur-hover) var(--ease), background var(--dur-hover) var(--ease);
+}
+
+.row:hover:not(:disabled) { border-color: var(--clay); }
+
+.rowOn {
+  border-color: var(--clay);
+  background-image: linear-gradient(rgba(200, 117, 85, 0.12), rgba(200, 117, 85, 0.12));
+}
+
+.row:disabled { cursor: default; }
+.row:disabled:not(.rowOn) { opacity: 0.55; }
+
+.rowText {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rowLabel {
+  font-size: var(--type-prose);
+  line-height: 1.35;
+  color: var(--t-text);
+}
+
+.gloss {
+  font-size: var(--type-body-lg);
+  line-height: 1.35;
+  color: var(--t-mute);
+}
+
+.recommend {
+  flex: none;
+  margin-top: 2px;
+  font-size: var(--type-label-lg);
+  color: var(--clay);
+}
+
+.mark {
+  position: relative;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 2px;
+  border: 1.5px solid var(--t-mute-2);
+}
+
+.markRound { border-radius: var(--radius-round); }
+.markSquare { border-radius: var(--radius-mark); }
+.markOn { border-color: var(--clay); }
+
+.markFill {
+  position: absolute;
+  inset: 2.5px;
+  border-radius: inherit;
+  background: var(--clay);
+}
+
+.pill {
+  display: flex;
+  margin-top: 10px;
+  padding: 3px;
+  gap: 3px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-field);
+  background: var(--t-active);
+}
+
+.cell {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  font-size: var(--type-prose);
+  color: var(--t-text-2);
+  cursor: pointer;
+}
+
+.cell:hover:not(:disabled) { color: var(--t-text); }
+
+.cellOn {
+  background: var(--t-btn-bg);
+  color: var(--t-btn-fg);
+}
+
+.cellOn:hover:not(:disabled) { color: var(--t-btn-fg); }
+.cell:disabled { cursor: default; }
+
+.ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  font-size: var(--type-body);
+  color: var(--t-mute);
+}
+
+.field {
+  display: block;
+  width: 100%;
+  max-height: 160px;
+  margin-top: 10px;
+  box-sizing: border-box;
+  padding: 9px 11px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-field);
+  background: var(--t-bg);
+  font: inherit;
+  font-size: var(--type-prose);
+  line-height: 1.45;
+  color: var(--t-text);
+  resize: none;
+  overflow-y: auto;
+}
+
+.rows .field { margin-top: 0; }
+.field:focus { outline: none; border-color: var(--t-focus); }
+.field::placeholder { color: var(--t-mute-2); }
+
+/* ---------------- THE SEND BAR, PINNED ---------------- */
+
+.sendBar {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 24px 20px;
+  border-top: 1px solid var(--t-line);
+  background: var(--t-panel);
+}
+
+.summary {
+  margin: 0;
+  font-size: var(--type-prose);
+  line-height: 1.45;
+  color: var(--t-text-2);
+}
+
+.fault {
+  margin: 0;
+  font-size: var(--type-body-lg);
+  color: var(--t-tone-red);
+}
+
+.extra { min-width: 0; }
+
+.send {
+  height: 40px;
+  border: 1px solid var(--t-btn-bg);
+  border-radius: var(--radius-field);
+  background: var(--t-btn-bg);
+  font-size: var(--type-prose);
+  font-weight: 600;
+  color: var(--t-btn-fg);
+  cursor: pointer;
+  transition: filter var(--dur-hover) var(--ease);
+}
+
+.send:hover:not(:disabled) { filter: var(--t-btn-hover); }
+
+.send:disabled {
+  background: var(--t-active);
+  border-color: var(--t-line);
+  color: var(--t-mute-2);
+  cursor: not-allowed;
+}
+
+.caption {
+  margin: 0;
+  font-size: var(--type-small-lg);
+  line-height: 1.45;
+  color: var(--t-mute);
+}
+
+.done {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--type-prose);
+  color: var(--t-text);
+}
+
+.tick { flex: none; color: var(--t-tone-green); }
+
+.quiet {
+  align-self: flex-start;
+  padding: 6px 12px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-button);
+  background: none;
+  font-size: var(--type-body-lg);
+  color: var(--t-text-2);
+  cursor: pointer;
+  transition: border-color var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease);
+}
+
+.quiet:hover { border-color: var(--clay); color: var(--t-text); }
+
+/* ---------------- THE STATES THAT ARE NOT THE REVIEW ---------------- */
+
+.message {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 32px;
+  background: var(--t-bg);
+  text-align: center;
+  font-size: var(--type-prose-lg);
+  color: var(--t-text-2);
+}
+
+.message p { margin: 0; }
+.message .quiet { align-self: center; }
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border-radius: var(--radius-round);
+  border: 2px solid var(--t-line-2);
+  border-top-color: var(--clay);
+  animation: evalSpin 0.8s linear infinite;
+}
+
+@keyframes evalSpin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation-duration: 2s; }
+}
+
+/* ---------------- NARROW: ONE COLUMN, SEND STICKY ---------------- */
+
+@container evalscreen (max-width: 1099px) {
+  /* THE SCROLL BAR'S ROOM IS KEPT WHETHER OR NOT IT SHOWS (2026-09-29). A bar
+   * that takes room and comes and goes changes the stage's width, the width
+   * sizes the film, and the film's height decides whether the bar shows: a
+   * film that just fills the screen drew, lost its bar, grew, drew it again,
+   * and the screen fell over. The measure pays for the bar too (EvalScreen). */
+  .screen {
+    display: block;
+    height: 100%;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+  }
+
+  .stage {
+    height: auto;
+    overflow: visible;
+    padding: 16px 20px 12px;
+  }
+
+  /* THE PANEL'S BOX DISSOLVES, so Send's bar is the screen's own child: a
+   * sticky element cannot leave its parent, and the panel starts below the fold,
+   * so inside it Send would only appear once he had scrolled down to it. */
+  .panel { display: contents; }
+  .panelScroll { overflow: visible; border-top: 1px solid var(--t-line); background: var(--t-panel); }
+
+  
+
+  .sendBar {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 10px;
+    row-gap: 8px;
+    padding: 12px 20px 14px;
+    box-shadow: 0 -12px 24px rgba(0, 0, 0, 0.18);
+  }
+
+  .sendBar > * { grid-column: 1 / -1; }
+  .sendBar > .extra { grid-column: 1; align-self: center; }
+  .sendBar > .send { grid-column: 2; padding: 0 28px; }
+}
+
+/* VERY NARROW, the keys take their own row under the words. */
+@container evalscreen (max-width: 640px) {
+  .verdictBar { flex-wrap: wrap; gap: 12px; }
+  .keys { width: 100%; }
+}
+
+/* ---------------- UNDER THE MEDIA (ask 644bc9) ---------------- */
+
+/* A film's own transport, or a picture's facts, in the hero's column, with the Download door at the far end. Nothing
+ * is laid over the media itself: his ask "Video evals controls cover the film". */
+.mediaBar {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  margin-top: -6px;
+}
+
+.mediaBar > [data-film-bar] {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.pictureBar {
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 30px;
+}
+
+.pictureFacts {
+  min-width: 0;
+  font: 500 10.5px / 16px var(--font-mono);
+  letter-spacing: var(--track-count);
+  text-transform: uppercase;
+  color: var(--t-mute);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.saveDoor {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--t-text-2);
+  font: 500 11px / 1 var(--font-mono);
+  cursor: pointer;
+  transition: border-color var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease);
+}
+
+.saveDoor:hover:not(:disabled) { border-color: var(--t-accent-2); color: var(--t-text); }
+.saveDoor:disabled { cursor: progress; }

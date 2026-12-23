@@ -1,0 +1,130 @@
+
+
+
+/* HER COLOUR, DECLARED ONCE: her badge's four stops (avatar/assistantMarkShapes.ts draws the same four), under names her
+ * plate can read when it wears this light. Top to bottom for the light that travels (alive-motion.css line 12); left
+ * to right, at her still rim's own stops, for the line that stands still (plate.css line 34). */
+.light {
+  --assistant-light-1: #FF8F4A;
+  --assistant-light-2: #FF5A55;
+  --assistant-light-3: #FF4B79;
+  --assistant-light-4: #FF3A9F;
+  --assistant-light-down: linear-gradient(180deg, var(--assistant-light-1) 0%, var(--assistant-light-2) 55%, var(--assistant-light-3) 78%, var(--assistant-light-4) 100%);
+  --assistant-light-across: linear-gradient(90deg, var(--assistant-light-1) 0%, var(--assistant-light-2) 45%, var(--assistant-light-3) 72%, var(--assistant-light-4) 100%);
+
+  /* It fills its nearest positioned parent inside that parent's edge, takes the parent's corner, and paints above
+   * the rows' own grounds. Nothing in it takes a press. */
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  /* The colour is the box's own size by container units, so it needs no measurement (see .colour). */
+  container-type: size;
+  opacity: 0;
+  /* ON AND OFF OVER 0.6 SECONDS, LINEAR: her live sheet's own transition (alive-motion.css line 111). The motion law
+   * names its allow list entry in tests/motionTokens.test.ts. */
+  transition: opacity 0.6s linear;
+}
+
+.light[data-living-light='on'] {
+  opacity: 1;
+}
+
+/* HER RIM: a still ring one point wide on the box's edge, made with a ring mask (alive-motion.css line 8). The light
+ * shows only inside it. */
+.ring {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: inherit;
+  padding: 1px;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+/* HER LIGHT: a round window 96 points across, its centre on its point of the path by the negative margin, so the
+ * translate LivingLight.tsx runs is the path point itself (alive-motion.css lines 11 and 92). Its profile is her radial
+ * mask, stop for stop: full at the centre, 0.9 at 22%, 0.5 at 55%, 0.16 at 82%, gone at 100%. */
+.window {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  width: 96px;
+  height: 96px;
+  margin: -48px 0 0 -48px;
+  -webkit-mask-image: radial-gradient(closest-side, #000 0%, rgba(0,0,0,0.9) 22%, rgba(0,0,0,0.5) 55%, rgba(0,0,0,0.16) 82%, rgba(0,0,0,0) 100%);
+  mask-image: radial-gradient(closest-side, #000 0%, rgba(0,0,0,0.9) 22%, rgba(0,0,0,0.5) 55%, rgba(0,0,0,0.16) 82%, rgba(0,0,0,0) 100%);
+}
+
+/* HER COLOUR IN THE WINDOW: the box's own size, its top left corner on the window's centre, moved back by the
+ * opposite translate so her gradient stays upright on the box (alive-motion.css lines 12 and 93). 100cqw and 100cqh
+ * are the root's width and height, the size container above; an engine without container units drops them, and
+ * LivingLight.tsx then writes the same two lengths from the box it measured. */
+.colour {
+  position: absolute;
+  left: 48px;
+  top: 48px;
+  display: block;
+  width: 100cqw;
+  height: 100cqh;
+  background: var(--assistant-light-down);
+}
+
+/* Their own layers only while lit; unlit, nothing here asks the engine for one. */
+.light[data-living-light='on'] .window,
+.light[data-living-light='on'] .colour {
+  will-change: transform;
+}
+
+/* HER STILL RIM (plate.css lines 31 to 36): the one point line on the top edge, orange at the left to pink at the
+ * right, at 0.9, dying away down the sides from 6 to 30 points. Drawn instead of the light under Reduce Motion and
+ * where the engine runs no animation; hidden while the light travels. */
+.rim {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: inherit;
+  opacity: 0;
+  -webkit-mask-image: linear-gradient(180deg, #000 0, #000 6px, transparent 30px);
+  mask-image: linear-gradient(180deg, #000 0, #000 6px, transparent 30px);
+}
+
+.rimLine {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--assistant-light-across);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0.9;
+}
+
+/* STILL: LivingLight.tsx says why on the root (data-light-still: "reduce" or "static"), and Reduce Motion says it
+ * again here, so a page that runs no script of the app still draws the still rim when he asks for less motion. */
+.light[data-light-still] .ring {
+  opacity: 0;
+}
+
+.light[data-light-still] .rim {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring {
+    opacity: 0;
+  }
+
+  .rim {
+    opacity: 1;
+  }
+}

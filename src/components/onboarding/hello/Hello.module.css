@@ -1,0 +1,106 @@
+/* The hello screens' own pieces (DESIGN.md S16 to S18). The coach card's frame
+ * is the setup sheet's (`.coach` in ../SetupSheet.module.css) and the buttons
+ * are the overlay's; this sheet adds only what those do not draw. Every colour
+ * and size is a token. */
+
+/* S16's suggestion chip: the whole message, pressed to put it in the composer. */
+.chip {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  text-align: left;
+  border-radius: var(--radius-control);
+  background: var(--t-surface);
+  border: 1px solid var(--t-line);
+  color: var(--t-text);
+  font-size: var(--type-body);
+  line-height: 1.5;
+  cursor: pointer;
+  transition: border-color var(--dur-hover) var(--ease);
+}
+
+.chip:hover {
+  border-color: var(--clay);
+}
+
+/* "Waiting for the question · {elapsed}", in mono under the sentence. */
+.working {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--type-caption);
+  color: var(--t-mute);
+}
+
+/* The clay ring on the Send control until the first send. Drawn over the
+ * control, never on it, and it takes no clicks. */
+.ring {
+  position: fixed;
+  z-index: 43;
+  pointer-events: none;
+  border-radius: var(--radius-control);
+  box-shadow: 0 0 0 2px var(--clay);
+}
+
+/* S18: the small sheet over the app. */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 49;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--t-overlay);
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 420px;
+  max-width: calc(100vw - 24px);
+  padding: 22px 24px 18px;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--type-display);
+  font-weight: 600;
+  color: var(--t-text);
+}
+
+.body {
+  margin: 0;
+  font-size: var(--type-prose);
+  line-height: 1.5;
+  color: var(--t-text-2);
+}
+
+.tips {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding-left: 18px;
+  font-size: var(--type-body);
+  line-height: 1.5;
+  color: var(--t-text-2);
+}
+
+.foot {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 4px;
+}
+
+/* Settings, Setup: its three doors in a row. */
+.setup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.doors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

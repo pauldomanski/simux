@@ -1,0 +1,140 @@
+
+
+
+/* THE READINGS STAND 24 APART, as the sheet sets them (bar-band.css, `.bb-read`). The read block keeps everything
+ * else the dock gives it: it still shrinks first and clips nothing, because the ladder drops whole readings. */
+[data-status-strip] .read {
+  gap: 24px;
+}
+
+/* ONE READING: its label, its meter and its figure, 7 apart (bar-band.css, `.bb-m`). */
+.reading {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+/* THE LABEL in the tray's small caps, in the quietest word colour (bar-band.css, `.bb-k`: 9.5 points, 0.14em,
+ * weight 500). The eyebrow set's word role carries the sheet's own tracking, 0.14em; its size is the caption step, 9,
+ * and its weight 600, because an uppercase rule here reads one role whole. The two numbers that differ from the sheet
+ * are reported with the build. */
+.label {
+  font-family: var(--eyebrow-word-face);
+  font-size: var(--eyebrow-word-size);
+  font-weight: var(--eyebrow-word-weight);
+  letter-spacing: var(--eyebrow-word-track);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+}
+
+
+
+.meter {
+  flex: none;
+  position: relative;
+  display: block;
+  width: calc(var(--dock-meter) * 0.75);
+  height: 2px;
+  border-radius: var(--radius-hair);
+  background: var(--meter-track, var(--t-line-2));
+  overflow: hidden;
+}
+
+/* The filled part, as long as the percent left; HairMeter.tsx sets its length and its colour. */
+.fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: var(--radius-hair);
+  background: var(--hair-fill);
+}
+
+
+
+.lineMeter {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 2px;
+  border-radius: var(--radius-hair);
+  background: var(--meter-track, var(--t-line-2));
+  overflow: hidden;
+}
+
+.lineFill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  min-width: 2px;
+  border-radius: var(--radius-hair);
+  background: var(--hair-fill);
+}
+
+/* THE FIGURE, tabular, in the tone the caller handed over (bar-band.css, `.bb-p`). Its size is the row's own type. */
+.figure {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--track-chip);
+}
+
+/* THE BACK AT TIME after the five hour figure, the time alone, in the quietest word colour and never the figure's tone
+ * (bar-band.css, `.bb-r`). */
+.back {
+  flex: none;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--track-chip);
+  color: var(--t-mute-2);
+}
+
+
+
+.job {
+  flex: none;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--track-chip);
+  color: var(--t-mute-2);
+}
+
+/* A QUIET DOT PARTS IT FROM THE BACK TIME, in the same ink, so "12:40 PM" and "this job used 6%" never read as one
+ * phrase; the space after the dot is a named margin, the reading's own 7. */
+.job::before {
+  content: '\00b7';
+  margin-right: 7px;
+}
+
+/* THE MODEL'S MARK: the glyph set's outline crown in the quiet tone, 8 from the words (bar-band.css, `.bb-model`). Only
+ * the door that wears the crown takes the wider gap; the dock's ident keeps its own for every other mark. */
+[data-status-strip] .crownDoor {
+  gap: 8px;
+}
+
+.crown {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  color: var(--t-mute);
+}
+
+
+
+
+[data-sole-window] .meter { width: calc(var(--dock-meter) * 1.5); }
+
+/* ---- THE BAR UNDER THE STAGE ONLY (the stage prototype, change c): see ComposerDock.module.css, the dock-stage
+ * queries. The windows close up first, then drop their hairlines, keeping every word and figure. */
+@container dock-stage (max-width: 1240px) {
+  [data-status-strip] .read { gap: 14px; }
+  .meter { width: calc(var(--dock-meter) * 0.4); }
+  [data-sole-window] .meter { width: calc(var(--dock-meter) * 0.9); }
+}
+
+@container dock-stage (max-width: 1000px) {
+  [data-status-strip] .read { gap: 12px; }
+  .meter { display: none; }
+}

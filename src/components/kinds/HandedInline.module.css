@@ -1,0 +1,202 @@
+/* A THING HANDED TO HIM, UNDER ITS ROW (./HandedInline). Every part stands at the row title's column, 66 points in, as
+ * every card under a row lays its words (components/terminal/InboxPanelLook.module.css `.press`). The words are the
+ * update's own (./update/Update.module.css `.para`, `.point`), each file line is the action card's (./action/
+ * Action.module.css `.docLine`, `.docMark`, `.docName`) with the one shared pair (./DocActions), and Done is the
+ * update's quiet Done, at the end of its line. */
+
+/* Under its row the note reads in the one order (./NoteRead), whose sheet stands it on the head's words column. */
+.handedRead {
+  min-width: 0;
+}
+
+.handed {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 0 16px 12px 66px;
+  margin-top: -3px;
+  animation: handedIn var(--dur-overlay) var(--ease) both;
+}
+
+@keyframes handedIn {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .handed {
+    animation: none;
+  }
+}
+
+/* ---- the lane's words ---- */
+
+.words {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.para {
+  margin: 0;
+  font-size: var(--type-prose);
+  line-height: 20px;
+  color: var(--t-text-2);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.points {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.point {
+  position: relative;
+  padding-left: 14px;
+  font-size: var(--type-prose);
+  line-height: 20px;
+  color: var(--t-text-2);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.point::before {
+  content: '';
+  position: absolute;
+  left: 1px;
+  top: 8px;
+  width: 4px;
+  height: 4px;
+  border-radius: var(--radius-round);
+  background: var(--t-accent-2);
+}
+
+/* ---- the picture itself, small; a press is View ---- */
+
+.thumb {
+  align-self: flex-start;
+  display: block;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-field);
+  background: var(--t-recess-bg);
+  box-shadow: inset 0 0 0 var(--hair) var(--t-line-2);
+  overflow: hidden;
+  cursor: zoom-in;
+}
+
+.thumb img {
+  display: block;
+  max-width: 100%;
+  max-height: 180px;
+  width: auto;
+  height: auto;
+}
+
+.thumb:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-offset);
+}
+
+/* ---- each file it hands over ---- */
+
+.files {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.file {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  min-width: 0;
+}
+
+/* The mark and the name stay together on their line; a long name gives way with an ellipsis, never its mark. */
+.label {
+  flex: 0 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 24px;
+  color: var(--t-mute-2);
+}
+
+/* The file's name, as the lane named it, in the quiet reading colour; it gives way before the pair does. */
+.name {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  font-size: var(--type-body-lg);
+  line-height: 24px;
+  color: var(--t-text-2);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.label + * {
+  margin-left: 6px;
+}
+
+/* ---- Done, quiet, at the end of its line: the row's own tick, with its word ---- */
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.doneOnly {
+  padding: 10px 16px 4px 66px;
+}
+
+.done {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 11px 0 9px;
+  border: var(--hair) solid var(--t-line-2);
+  border-radius: var(--radius-button);
+  background: transparent;
+  color: var(--t-mute);
+  font: inherit;
+  font-size: var(--type-body);
+  font-weight: 550;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease);
+}
+
+.done:hover {
+  color: var(--t-text);
+  border-color: var(--t-mute-2);
+}
+
+.done:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-offset);
+}

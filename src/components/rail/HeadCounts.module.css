@@ -1,0 +1,16 @@
+
+
+.counts {
+  margin-left: auto;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* The dot's spoken mark: a box its own size, so the dot stands where a bare dot would. */
+.said {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}

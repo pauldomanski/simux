@@ -1,0 +1,80 @@
+/* THE DOCUMENT BAR'S TWO MARKS AND ITS MENU'S LAYER.
+ *
+ * The back arrow and the "more" mark are the one door (`sidePaneDoor` in
+ * ./SidePane.css), squared to the close mark's 20px box so a drawn mark sits
+ * in a door exactly as a word does. Nothing here picks a colour: the marks
+ * paint in `currentColor`, which is the door's own ink in every state.
+ */
+
+/* Squared. Doubled and element qualified because the html bar's narrow split
+ * steps every door's side inset in at the same weight as one class (see
+ * ../html/HtmlPage.module.css), and a square door has no side inset to step. */
+button.icon.icon {
+  width: 20px;
+  min-width: 20px;
+  padding: 0;
+}
+
+.mark {
+  display: block;
+  flex: none;
+}
+
+/* WHAT THE LAST PICK DID, in the kind word's quiet ink and the bar's own
+ * type. It gives way before the title does, and never pushes the mark off
+ * the bar. */
+.receipt {
+  flex: 0 1 auto;
+  min-width: 0;
+  color: var(--t-mute);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+
+
+.bare {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-control);
+  color: var(--t-mute);
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease);
+}
+
+.bare:hover,
+.bare[aria-expanded='true'] {
+  color: var(--t-text);
+}
+
+/* WHAT THE LAST PICK DID, beside the bare mark, in the head's own type: the sans face at 12 points in the quiet
+ * tone. It gives way before the head's name does and never pushes the mark off the head. */
+.bareReceipt {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 0 4px;
+  font-size: var(--type-body);
+  font-weight: 400;
+  line-height: 15px;
+  color: var(--t-mute);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* THE MENU'S LAYER, on the page's own body. A fixed box of no size is a
+ * stacking context and not a containing block, so the menu inside it is still
+ * placed against the window and stands over an expanded page (240). */
+.layer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  z-index: 250;
+}

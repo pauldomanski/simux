@@ -1,0 +1,6245 @@
+{
+ "cases": [
+  {
+   "id": "wallNote/wall",
+   "fn": "wallNote",
+   "out": true
+  },
+  {
+   "id": "wallNote/credits",
+   "fn": "wallNote",
+   "out": true
+  },
+  {
+   "id": "wallNote/wallEmojiPresentation",
+   "fn": "wallNote",
+   "out": true
+  },
+  {
+   "id": "wallNote/creditsEmojiPresentation",
+   "fn": "wallNote",
+   "out": true
+  },
+  {
+   "id": "wallNote/wallPadded",
+   "fn": "wallNote",
+   "out": true
+  },
+  {
+   "id": "wallNote/wallNoSpace",
+   "fn": "wallNote",
+   "out": true
+  },
+  {
+   "id": "wallNote/wallBare",
+   "fn": "wallNote",
+   "out": true
+  },
+  {
+   "id": "wallNote/noGlyph",
+   "fn": "wallNote",
+   "out": false
+  },
+  {
+   "id": "wallNote/lowerCase",
+   "fn": "wallNote",
+   "out": false
+  },
+  {
+   "id": "wallNote/wordRunOn",
+   "fn": "wallNote",
+   "out": false
+  },
+  {
+   "id": "wallNote/otherWarning",
+   "fn": "wallNote",
+   "out": false
+  },
+  {
+   "id": "wallNote/subAgent",
+   "fn": "wallNote",
+   "out": false
+  },
+  {
+   "id": "wallNote/empty",
+   "fn": "wallNote",
+   "out": false
+  },
+  {
+   "id": "wallNote/creditsInText",
+   "fn": "wallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wall/none",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wall/none",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wall/continued",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wall/continued",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wall/five0",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wall/five0",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wall/seven0",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wall/seven0",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wall/fable0",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wall/fable0",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wall/five1",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wall/five1",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wall/seven1",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wall/seven1",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wall/fable1",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wall/fable1",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wall/five4",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wall/five4",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wall/seven4",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wall/seven4",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wall/fable4",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wall/fable4",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wall/five5",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wall/five5",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wall/seven5",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wall/seven5",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wall/fable5",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wall/fable5",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wall/five6",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wall/five6",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wall/seven6",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wall/seven6",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wall/fable6",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wall/fable6",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wall/five50",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wall/five50",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wall/seven50",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wall/seven50",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wall/fable50",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wall/fable50",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wall/noFable",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wall/noFable",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wall/fableCut",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wall/fableCut",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wall/fableCutAtZero",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wall/fableCutAtZero",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wall/impossibleTail",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wall/impossibleTail",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wall/fiveOnly",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wall/fiveOnly",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wall/fiveOnlyWalled",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wall/fiveOnlyWalled",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wall/sevenOnly",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wall/sevenOnly",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wall/codex",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wall/codex",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wall/codexWalled",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wall/codexWalled",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wall/workerRow",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wall/workerRow",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wall/emptyRow",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wall/emptyRow",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wall/prose",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wall/prose",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/credits/none",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/credits/none",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/credits/continued",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/credits/continued",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/credits/five0",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/credits/five0",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/credits/seven0",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/credits/seven0",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/credits/fable0",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/credits/fable0",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/credits/five1",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/credits/five1",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/credits/seven1",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/credits/seven1",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/credits/fable1",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/credits/fable1",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/credits/five4",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/credits/five4",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/credits/seven4",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/credits/seven4",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/credits/fable4",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/credits/fable4",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/credits/five5",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/credits/five5",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/credits/seven5",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/credits/seven5",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/credits/fable5",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/credits/fable5",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/credits/five6",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/credits/five6",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/credits/seven6",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/credits/seven6",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/credits/fable6",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/credits/fable6",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/credits/five50",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/credits/five50",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/credits/seven50",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/credits/seven50",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/credits/fable50",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/credits/fable50",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/credits/noFable",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/credits/noFable",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/credits/fableCut",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/credits/fableCut",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/credits/fableCutAtZero",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/credits/fableCutAtZero",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/credits/impossibleTail",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/credits/impossibleTail",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/credits/fiveOnly",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/credits/fiveOnly",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/credits/fiveOnlyWalled",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/credits/fiveOnlyWalled",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/credits/sevenOnly",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/credits/sevenOnly",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/credits/codex",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/credits/codex",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/credits/codexWalled",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/credits/codexWalled",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/credits/workerRow",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/credits/workerRow",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/credits/emptyRow",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/credits/emptyRow",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/credits/prose",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/credits/prose",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallEmojiPresentation/none",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallEmojiPresentation/none",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallEmojiPresentation/continued",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wallEmojiPresentation/continued",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallEmojiPresentation/five0",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallEmojiPresentation/five0",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wallEmojiPresentation/seven0",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallEmojiPresentation/seven0",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wallEmojiPresentation/fable0",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallEmojiPresentation/fable0",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wallEmojiPresentation/five1",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallEmojiPresentation/five1",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wallEmojiPresentation/seven1",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallEmojiPresentation/seven1",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wallEmojiPresentation/fable1",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallEmojiPresentation/fable1",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wallEmojiPresentation/five4",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallEmojiPresentation/five4",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wallEmojiPresentation/seven4",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallEmojiPresentation/seven4",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wallEmojiPresentation/fable4",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallEmojiPresentation/fable4",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wallEmojiPresentation/five5",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wallEmojiPresentation/five5",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallEmojiPresentation/seven5",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wallEmojiPresentation/seven5",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallEmojiPresentation/fable5",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wallEmojiPresentation/fable5",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallEmojiPresentation/five6",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wallEmojiPresentation/five6",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallEmojiPresentation/seven6",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wallEmojiPresentation/seven6",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallEmojiPresentation/fable6",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wallEmojiPresentation/fable6",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallEmojiPresentation/five50",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wallEmojiPresentation/five50",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallEmojiPresentation/seven50",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wallEmojiPresentation/seven50",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallEmojiPresentation/fable50",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wallEmojiPresentation/fable50",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallEmojiPresentation/noFable",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wallEmojiPresentation/noFable",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallEmojiPresentation/fableCut",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallEmojiPresentation/fableCut",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallEmojiPresentation/fableCutAtZero",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallEmojiPresentation/fableCutAtZero",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wallEmojiPresentation/impossibleTail",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallEmojiPresentation/impossibleTail",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallEmojiPresentation/fiveOnly",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallEmojiPresentation/fiveOnly",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallEmojiPresentation/fiveOnlyWalled",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallEmojiPresentation/fiveOnlyWalled",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallEmojiPresentation/sevenOnly",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallEmojiPresentation/sevenOnly",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallEmojiPresentation/codex",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallEmojiPresentation/codex",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallEmojiPresentation/codexWalled",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallEmojiPresentation/codexWalled",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallEmojiPresentation/workerRow",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallEmojiPresentation/workerRow",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallEmojiPresentation/emptyRow",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallEmojiPresentation/emptyRow",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallEmojiPresentation/prose",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallEmojiPresentation/prose",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsEmojiPresentation/none",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsEmojiPresentation/none",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsEmojiPresentation/continued",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/creditsEmojiPresentation/continued",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsEmojiPresentation/five0",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsEmojiPresentation/five0",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/creditsEmojiPresentation/seven0",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsEmojiPresentation/seven0",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/creditsEmojiPresentation/fable0",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsEmojiPresentation/fable0",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/creditsEmojiPresentation/five1",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsEmojiPresentation/five1",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/creditsEmojiPresentation/seven1",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsEmojiPresentation/seven1",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/creditsEmojiPresentation/fable1",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsEmojiPresentation/fable1",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/creditsEmojiPresentation/five4",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsEmojiPresentation/five4",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/creditsEmojiPresentation/seven4",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsEmojiPresentation/seven4",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/creditsEmojiPresentation/fable4",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsEmojiPresentation/fable4",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/creditsEmojiPresentation/five5",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/creditsEmojiPresentation/five5",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsEmojiPresentation/seven5",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/creditsEmojiPresentation/seven5",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsEmojiPresentation/fable5",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/creditsEmojiPresentation/fable5",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsEmojiPresentation/five6",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/creditsEmojiPresentation/five6",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsEmojiPresentation/seven6",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/creditsEmojiPresentation/seven6",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsEmojiPresentation/fable6",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/creditsEmojiPresentation/fable6",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsEmojiPresentation/five50",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/creditsEmojiPresentation/five50",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsEmojiPresentation/seven50",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/creditsEmojiPresentation/seven50",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsEmojiPresentation/fable50",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/creditsEmojiPresentation/fable50",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsEmojiPresentation/noFable",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/creditsEmojiPresentation/noFable",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsEmojiPresentation/fableCut",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsEmojiPresentation/fableCut",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsEmojiPresentation/fableCutAtZero",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsEmojiPresentation/fableCutAtZero",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/creditsEmojiPresentation/impossibleTail",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsEmojiPresentation/impossibleTail",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsEmojiPresentation/fiveOnly",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsEmojiPresentation/fiveOnly",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsEmojiPresentation/fiveOnlyWalled",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsEmojiPresentation/fiveOnlyWalled",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsEmojiPresentation/sevenOnly",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsEmojiPresentation/sevenOnly",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsEmojiPresentation/codex",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsEmojiPresentation/codex",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsEmojiPresentation/codexWalled",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsEmojiPresentation/codexWalled",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsEmojiPresentation/workerRow",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsEmojiPresentation/workerRow",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsEmojiPresentation/emptyRow",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsEmojiPresentation/emptyRow",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsEmojiPresentation/prose",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsEmojiPresentation/prose",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallPadded/none",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallPadded/none",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallPadded/continued",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wallPadded/continued",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallPadded/five0",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallPadded/five0",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wallPadded/seven0",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallPadded/seven0",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wallPadded/fable0",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallPadded/fable0",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wallPadded/five1",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallPadded/five1",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wallPadded/seven1",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallPadded/seven1",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wallPadded/fable1",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallPadded/fable1",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wallPadded/five4",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallPadded/five4",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wallPadded/seven4",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallPadded/seven4",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wallPadded/fable4",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallPadded/fable4",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wallPadded/five5",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wallPadded/five5",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallPadded/seven5",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wallPadded/seven5",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallPadded/fable5",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wallPadded/fable5",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallPadded/five6",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wallPadded/five6",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallPadded/seven6",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wallPadded/seven6",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallPadded/fable6",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wallPadded/fable6",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallPadded/five50",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wallPadded/five50",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallPadded/seven50",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wallPadded/seven50",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallPadded/fable50",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wallPadded/fable50",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallPadded/noFable",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wallPadded/noFable",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallPadded/fableCut",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallPadded/fableCut",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallPadded/fableCutAtZero",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallPadded/fableCutAtZero",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wallPadded/impossibleTail",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallPadded/impossibleTail",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallPadded/fiveOnly",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallPadded/fiveOnly",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallPadded/fiveOnlyWalled",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallPadded/fiveOnlyWalled",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallPadded/sevenOnly",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallPadded/sevenOnly",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallPadded/codex",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallPadded/codex",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallPadded/codexWalled",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallPadded/codexWalled",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallPadded/workerRow",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallPadded/workerRow",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallPadded/emptyRow",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallPadded/emptyRow",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallPadded/prose",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallPadded/prose",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallNoSpace/none",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallNoSpace/none",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallNoSpace/continued",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wallNoSpace/continued",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallNoSpace/five0",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallNoSpace/five0",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wallNoSpace/seven0",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallNoSpace/seven0",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wallNoSpace/fable0",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallNoSpace/fable0",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wallNoSpace/five1",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallNoSpace/five1",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wallNoSpace/seven1",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallNoSpace/seven1",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wallNoSpace/fable1",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallNoSpace/fable1",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wallNoSpace/five4",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallNoSpace/five4",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wallNoSpace/seven4",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallNoSpace/seven4",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wallNoSpace/fable4",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallNoSpace/fable4",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wallNoSpace/five5",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wallNoSpace/five5",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallNoSpace/seven5",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wallNoSpace/seven5",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallNoSpace/fable5",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wallNoSpace/fable5",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallNoSpace/five6",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wallNoSpace/five6",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallNoSpace/seven6",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wallNoSpace/seven6",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallNoSpace/fable6",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wallNoSpace/fable6",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallNoSpace/five50",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wallNoSpace/five50",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallNoSpace/seven50",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wallNoSpace/seven50",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallNoSpace/fable50",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wallNoSpace/fable50",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallNoSpace/noFable",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wallNoSpace/noFable",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallNoSpace/fableCut",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallNoSpace/fableCut",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallNoSpace/fableCutAtZero",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallNoSpace/fableCutAtZero",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wallNoSpace/impossibleTail",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallNoSpace/impossibleTail",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallNoSpace/fiveOnly",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallNoSpace/fiveOnly",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallNoSpace/fiveOnlyWalled",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallNoSpace/fiveOnlyWalled",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallNoSpace/sevenOnly",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallNoSpace/sevenOnly",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallNoSpace/codex",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallNoSpace/codex",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallNoSpace/codexWalled",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallNoSpace/codexWalled",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallNoSpace/workerRow",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallNoSpace/workerRow",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallNoSpace/emptyRow",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallNoSpace/emptyRow",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallNoSpace/prose",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallNoSpace/prose",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallBare/none",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallBare/none",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallBare/continued",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wallBare/continued",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallBare/five0",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallBare/five0",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wallBare/seven0",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallBare/seven0",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wallBare/fable0",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallBare/fable0",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wallBare/five1",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallBare/five1",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wallBare/seven1",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallBare/seven1",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wallBare/fable1",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallBare/fable1",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wallBare/five4",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallBare/five4",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wallBare/seven4",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallBare/seven4",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wallBare/fable4",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallBare/fable4",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wallBare/five5",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wallBare/five5",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallBare/seven5",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wallBare/seven5",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallBare/fable5",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wallBare/fable5",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallBare/five6",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wallBare/five6",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallBare/seven6",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wallBare/seven6",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallBare/fable6",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wallBare/fable6",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallBare/five50",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wallBare/five50",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallBare/seven50",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wallBare/seven50",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallBare/fable50",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wallBare/fable50",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallBare/noFable",
+   "fn": "spentWallNote",
+   "out": true
+  },
+  {
+   "id": "liveWallNote/wallBare/noFable",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallBare/fableCut",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallBare/fableCut",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallBare/fableCutAtZero",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallBare/fableCutAtZero",
+   "fn": "liveWallNote",
+   "out": true
+  },
+  {
+   "id": "spentWallNote/wallBare/impossibleTail",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallBare/impossibleTail",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallBare/fiveOnly",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallBare/fiveOnly",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallBare/fiveOnlyWalled",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallBare/fiveOnlyWalled",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallBare/sevenOnly",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallBare/sevenOnly",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallBare/codex",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallBare/codex",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallBare/codexWalled",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallBare/codexWalled",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallBare/workerRow",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallBare/workerRow",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallBare/emptyRow",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallBare/emptyRow",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wallBare/prose",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wallBare/prose",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/noGlyph/none",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/noGlyph/none",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/noGlyph/continued",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/noGlyph/continued",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/noGlyph/five0",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/noGlyph/five0",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/noGlyph/seven0",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/noGlyph/seven0",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/noGlyph/fable0",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/noGlyph/fable0",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/noGlyph/five1",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/noGlyph/five1",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/noGlyph/seven1",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/noGlyph/seven1",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/noGlyph/fable1",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/noGlyph/fable1",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/noGlyph/five4",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/noGlyph/five4",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/noGlyph/seven4",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/noGlyph/seven4",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/noGlyph/fable4",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/noGlyph/fable4",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/noGlyph/five5",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/noGlyph/five5",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/noGlyph/seven5",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/noGlyph/seven5",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/noGlyph/fable5",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/noGlyph/fable5",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/noGlyph/five6",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/noGlyph/five6",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/noGlyph/seven6",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/noGlyph/seven6",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/noGlyph/fable6",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/noGlyph/fable6",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/noGlyph/five50",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/noGlyph/five50",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/noGlyph/seven50",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/noGlyph/seven50",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/noGlyph/fable50",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/noGlyph/fable50",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/noGlyph/noFable",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/noGlyph/noFable",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/noGlyph/fableCut",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/noGlyph/fableCut",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/noGlyph/fableCutAtZero",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/noGlyph/fableCutAtZero",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/noGlyph/impossibleTail",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/noGlyph/impossibleTail",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/noGlyph/fiveOnly",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/noGlyph/fiveOnly",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/noGlyph/fiveOnlyWalled",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/noGlyph/fiveOnlyWalled",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/noGlyph/sevenOnly",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/noGlyph/sevenOnly",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/noGlyph/codex",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/noGlyph/codex",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/noGlyph/codexWalled",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/noGlyph/codexWalled",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/noGlyph/workerRow",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/noGlyph/workerRow",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/noGlyph/emptyRow",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/noGlyph/emptyRow",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/noGlyph/prose",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/noGlyph/prose",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/lowerCase/none",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/lowerCase/none",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/lowerCase/continued",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/lowerCase/continued",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/lowerCase/five0",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/lowerCase/five0",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/lowerCase/seven0",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/lowerCase/seven0",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/lowerCase/fable0",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/lowerCase/fable0",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/lowerCase/five1",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/lowerCase/five1",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/lowerCase/seven1",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/lowerCase/seven1",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/lowerCase/fable1",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/lowerCase/fable1",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/lowerCase/five4",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/lowerCase/five4",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/lowerCase/seven4",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/lowerCase/seven4",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/lowerCase/fable4",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/lowerCase/fable4",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/lowerCase/five5",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/lowerCase/five5",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/lowerCase/seven5",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/lowerCase/seven5",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/lowerCase/fable5",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/lowerCase/fable5",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/lowerCase/five6",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/lowerCase/five6",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/lowerCase/seven6",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/lowerCase/seven6",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/lowerCase/fable6",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/lowerCase/fable6",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/lowerCase/five50",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/lowerCase/five50",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/lowerCase/seven50",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/lowerCase/seven50",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/lowerCase/fable50",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/lowerCase/fable50",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/lowerCase/noFable",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/lowerCase/noFable",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/lowerCase/fableCut",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/lowerCase/fableCut",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/lowerCase/fableCutAtZero",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/lowerCase/fableCutAtZero",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/lowerCase/impossibleTail",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/lowerCase/impossibleTail",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/lowerCase/fiveOnly",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/lowerCase/fiveOnly",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/lowerCase/fiveOnlyWalled",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/lowerCase/fiveOnlyWalled",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/lowerCase/sevenOnly",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/lowerCase/sevenOnly",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/lowerCase/codex",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/lowerCase/codex",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/lowerCase/codexWalled",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/lowerCase/codexWalled",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/lowerCase/workerRow",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/lowerCase/workerRow",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/lowerCase/emptyRow",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/lowerCase/emptyRow",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/lowerCase/prose",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/lowerCase/prose",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wordRunOn/none",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wordRunOn/none",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wordRunOn/continued",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wordRunOn/continued",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wordRunOn/five0",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wordRunOn/five0",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wordRunOn/seven0",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wordRunOn/seven0",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wordRunOn/fable0",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wordRunOn/fable0",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wordRunOn/five1",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wordRunOn/five1",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wordRunOn/seven1",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wordRunOn/seven1",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wordRunOn/fable1",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wordRunOn/fable1",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wordRunOn/five4",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wordRunOn/five4",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wordRunOn/seven4",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wordRunOn/seven4",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wordRunOn/fable4",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wordRunOn/fable4",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wordRunOn/five5",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wordRunOn/five5",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wordRunOn/seven5",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wordRunOn/seven5",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wordRunOn/fable5",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wordRunOn/fable5",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wordRunOn/five6",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wordRunOn/five6",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wordRunOn/seven6",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wordRunOn/seven6",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wordRunOn/fable6",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wordRunOn/fable6",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wordRunOn/five50",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wordRunOn/five50",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wordRunOn/seven50",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wordRunOn/seven50",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wordRunOn/fable50",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wordRunOn/fable50",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wordRunOn/noFable",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wordRunOn/noFable",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wordRunOn/fableCut",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wordRunOn/fableCut",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wordRunOn/fableCutAtZero",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wordRunOn/fableCutAtZero",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wordRunOn/impossibleTail",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wordRunOn/impossibleTail",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wordRunOn/fiveOnly",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wordRunOn/fiveOnly",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wordRunOn/fiveOnlyWalled",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wordRunOn/fiveOnlyWalled",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wordRunOn/sevenOnly",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wordRunOn/sevenOnly",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wordRunOn/codex",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wordRunOn/codex",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wordRunOn/codexWalled",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wordRunOn/codexWalled",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wordRunOn/workerRow",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wordRunOn/workerRow",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wordRunOn/emptyRow",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wordRunOn/emptyRow",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/wordRunOn/prose",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/wordRunOn/prose",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/otherWarning/none",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/otherWarning/none",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/otherWarning/continued",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/otherWarning/continued",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/otherWarning/five0",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/otherWarning/five0",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/otherWarning/seven0",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/otherWarning/seven0",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/otherWarning/fable0",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/otherWarning/fable0",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/otherWarning/five1",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/otherWarning/five1",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/otherWarning/seven1",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/otherWarning/seven1",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/otherWarning/fable1",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/otherWarning/fable1",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/otherWarning/five4",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/otherWarning/five4",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/otherWarning/seven4",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/otherWarning/seven4",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/otherWarning/fable4",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/otherWarning/fable4",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/otherWarning/five5",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/otherWarning/five5",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/otherWarning/seven5",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/otherWarning/seven5",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/otherWarning/fable5",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/otherWarning/fable5",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/otherWarning/five6",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/otherWarning/five6",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/otherWarning/seven6",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/otherWarning/seven6",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/otherWarning/fable6",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/otherWarning/fable6",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/otherWarning/five50",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/otherWarning/five50",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/otherWarning/seven50",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/otherWarning/seven50",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/otherWarning/fable50",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/otherWarning/fable50",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/otherWarning/noFable",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/otherWarning/noFable",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/otherWarning/fableCut",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/otherWarning/fableCut",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/otherWarning/fableCutAtZero",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/otherWarning/fableCutAtZero",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/otherWarning/impossibleTail",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/otherWarning/impossibleTail",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/otherWarning/fiveOnly",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/otherWarning/fiveOnly",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/otherWarning/fiveOnlyWalled",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/otherWarning/fiveOnlyWalled",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/otherWarning/sevenOnly",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/otherWarning/sevenOnly",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/otherWarning/codex",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/otherWarning/codex",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/otherWarning/codexWalled",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/otherWarning/codexWalled",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/otherWarning/workerRow",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/otherWarning/workerRow",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/otherWarning/emptyRow",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/otherWarning/emptyRow",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/otherWarning/prose",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/otherWarning/prose",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/subAgent/none",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/subAgent/none",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/subAgent/continued",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/subAgent/continued",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/subAgent/five0",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/subAgent/five0",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/subAgent/seven0",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/subAgent/seven0",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/subAgent/fable0",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/subAgent/fable0",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/subAgent/five1",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/subAgent/five1",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/subAgent/seven1",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/subAgent/seven1",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/subAgent/fable1",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/subAgent/fable1",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/subAgent/five4",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/subAgent/five4",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/subAgent/seven4",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/subAgent/seven4",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/subAgent/fable4",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/subAgent/fable4",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/subAgent/five5",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/subAgent/five5",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/subAgent/seven5",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/subAgent/seven5",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/subAgent/fable5",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/subAgent/fable5",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/subAgent/five6",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/subAgent/five6",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/subAgent/seven6",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/subAgent/seven6",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/subAgent/fable6",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/subAgent/fable6",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/subAgent/five50",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/subAgent/five50",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/subAgent/seven50",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/subAgent/seven50",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/subAgent/fable50",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/subAgent/fable50",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/subAgent/noFable",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/subAgent/noFable",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/subAgent/fableCut",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/subAgent/fableCut",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/subAgent/fableCutAtZero",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/subAgent/fableCutAtZero",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/subAgent/impossibleTail",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/subAgent/impossibleTail",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/subAgent/fiveOnly",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/subAgent/fiveOnly",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/subAgent/fiveOnlyWalled",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/subAgent/fiveOnlyWalled",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/subAgent/sevenOnly",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/subAgent/sevenOnly",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/subAgent/codex",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/subAgent/codex",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/subAgent/codexWalled",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/subAgent/codexWalled",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/subAgent/workerRow",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/subAgent/workerRow",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/subAgent/emptyRow",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/subAgent/emptyRow",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/subAgent/prose",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/subAgent/prose",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/empty/none",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/empty/none",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/empty/continued",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/empty/continued",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/empty/five0",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/empty/five0",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/empty/seven0",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/empty/seven0",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/empty/fable0",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/empty/fable0",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/empty/five1",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/empty/five1",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/empty/seven1",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/empty/seven1",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/empty/fable1",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/empty/fable1",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/empty/five4",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/empty/five4",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/empty/seven4",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/empty/seven4",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/empty/fable4",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/empty/fable4",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/empty/five5",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/empty/five5",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/empty/seven5",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/empty/seven5",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/empty/fable5",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/empty/fable5",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/empty/five6",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/empty/five6",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/empty/seven6",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/empty/seven6",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/empty/fable6",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/empty/fable6",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/empty/five50",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/empty/five50",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/empty/seven50",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/empty/seven50",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/empty/fable50",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/empty/fable50",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/empty/noFable",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/empty/noFable",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/empty/fableCut",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/empty/fableCut",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/empty/fableCutAtZero",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/empty/fableCutAtZero",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/empty/impossibleTail",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/empty/impossibleTail",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/empty/fiveOnly",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/empty/fiveOnly",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/empty/fiveOnlyWalled",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/empty/fiveOnlyWalled",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/empty/sevenOnly",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/empty/sevenOnly",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/empty/codex",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/empty/codex",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/empty/codexWalled",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/empty/codexWalled",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/empty/workerRow",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/empty/workerRow",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/empty/emptyRow",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/empty/emptyRow",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/empty/prose",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/empty/prose",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsInText/none",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsInText/none",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsInText/continued",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsInText/continued",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsInText/five0",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsInText/five0",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsInText/seven0",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsInText/seven0",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsInText/fable0",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsInText/fable0",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsInText/five1",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsInText/five1",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsInText/seven1",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsInText/seven1",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsInText/fable1",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsInText/fable1",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsInText/five4",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsInText/five4",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsInText/seven4",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsInText/seven4",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsInText/fable4",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsInText/fable4",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsInText/five5",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsInText/five5",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsInText/seven5",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsInText/seven5",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsInText/fable5",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsInText/fable5",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsInText/five6",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsInText/five6",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsInText/seven6",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsInText/seven6",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsInText/fable6",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsInText/fable6",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsInText/five50",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsInText/five50",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsInText/seven50",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsInText/seven50",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsInText/fable50",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsInText/fable50",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsInText/noFable",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsInText/noFable",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsInText/fableCut",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsInText/fableCut",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsInText/fableCutAtZero",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsInText/fableCutAtZero",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsInText/impossibleTail",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsInText/impossibleTail",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsInText/fiveOnly",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsInText/fiveOnly",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsInText/fiveOnlyWalled",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsInText/fiveOnlyWalled",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsInText/sevenOnly",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsInText/sevenOnly",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsInText/codex",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsInText/codex",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsInText/codexWalled",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsInText/codexWalled",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsInText/workerRow",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsInText/workerRow",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsInText/emptyRow",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsInText/emptyRow",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "spentWallNote/creditsInText/prose",
+   "fn": "spentWallNote",
+   "out": false
+  },
+  {
+   "id": "liveWallNote/creditsInText/prose",
+   "fn": "liveWallNote",
+   "out": false
+  },
+  {
+   "id": "statuslineSeat/none",
+   "fn": "statuslineSeat",
+   "out": null
+  },
+  {
+   "id": "statuslineSeat/continued",
+   "fn": "statuslineSeat",
+   "out": "claude-alpha"
+  },
+  {
+   "id": "statuslineRead/continued",
+   "fn": "statuslineRead",
+   "out": {
+    "family": "claude",
+    "version": null,
+    "seat": "claude-alpha",
+    "model": "Opus 5",
+    "effort": null,
+    "speed": null,
+    "ctx": 36,
+    "compactions": null,
+    "fiveHour": {
+     "left": 85,
+     "resetText": "4h41m",
+     "cut": false
+    },
+    "sevenDay": {
+     "left": 97,
+     "resetText": "Tue 3:00pm",
+     "cut": false
+    },
+    "fable": {
+     "left": 79,
+     "resetText": null,
+     "cut": false
+    },
+    "monthly": null,
+    "relay": "👤 claude-alpha · user@example.com │ 🤖 Opus 5 │ 🧠 CTX ▓▓░░░░░░ 36% │ 🔋 5H ▓▓▓▓▓▓░░ 85% ⏳ 4h41m │ 🔋 7D ▓▓▓▓▓▓▓░ 97% ƒ ━━━─ 79% ⏳ Tue 3:00pm",
+    "dropped": [],
+    "unparsed": false,
+    "refused": null
+   }
+  },
+  {
+   "id": "statuslineSegments/continued",
+   "fn": "statuslineSegments",
+   "out": [
+    "👤 claude-alpha",
+    "🤖 Opus 5",
+    "🧠 CTX ▓▓░░░░░░ 36%",
+    "🔋 5H ▓▓▓▓▓▓░░ 85% ⏳ 4h41m",
+    "🔋 7D ▓▓▓▓▓▓▓░ 97% ƒ ━━━─ 79% ⏳ Tue 3:00pm"
+   ]
+  },
+  {
+   "id": "isCodexStatusRow/continued",
+   "fn": "isCodexStatusRow",
+   "out": false
+  },
+  {
+   "id": "statuslineSeat/five0",
+   "fn": "statuslineSeat",
+   "out": "claude-alpha"
+  },
+  {
+   "id": "statuslineRead/five0",
+   "fn": "statuslineRead",
+   "out": {
+    "family": "claude",
+    "version": null,
+    "seat": "claude-alpha",
+    "model": "Opus 5",
+    "effort": null,
+    "speed": null,
+    "ctx": 36,
+    "compactions": null,
+    "fiveHour": {
+     "left": 0,
+     "resetText": "4h41m",
+     "cut": false
+    },
+    "sevenDay": {
+     "left": 97,
+     "resetText": "Tue 3:00pm",
+     "cut": false
+    },
+    "fable": {
+     "left": 79,
+     "resetText": null,
+     "cut": false
+    },
+    "monthly": null,
+    "relay": "👤 claude-alpha · user@example.com │ 🤖 Opus 5 │ 🧠 CTX ▓▓░░░░░░ 36% │ 🔋 5H ░░░░░░░░ 0% ⏳ 4h41m │ 🔋 7D ▓▓▓▓▓▓▓░ 97% ƒ ━━━─ 79% ⏳ Tue 3:00pm",
+    "dropped": [],
+    "unparsed": false,
+    "refused": null
+   }
+  },
+  {
+   "id": "statuslineSegments/five0",
+   "fn": "statuslineSegments",
+   "out": [
+    "👤 claude-alpha",
+    "🤖 Opus 5",
+    "🧠 CTX ▓▓░░░░░░ 36%",
+    "🔋 5H ░░░░░░░░ 0% ⏳ 4h41m",
+    "🔋 7D ▓▓▓▓▓▓▓░ 97% ƒ ━━━─ 79% ⏳ Tue 3:00pm"
+   ]
+  },
+  {
+   "id": "isCodexStatusRow/five0",
+   "fn": "isCodexStatusRow",
+   "out": false
+  },
+  {
+   "id": "statuslineSeat/seven0",
+   "fn": "statuslineSeat",
+   "out": "claude-alpha"
+  },
+  {
+   "id": "statuslineRead/seven0",
+   "fn": "statuslineRead",
+   "out": {
+    "family": "claude",
+    "version": null,
+    "seat": "claude-alpha",
+    "model": "Opus 5",
+    "effort": null,
+    "speed": null,
+    "ctx": 36,
+    "compactions": null,
+    "fiveHour": {
+     "left": 85,
+     "resetText": "4h41m",
+     "cut": false
+    },
+    "sevenDay": {
+     "left": 0,
+     "resetText": "Tue 3:00pm",
+     "cut": false
+    },
+    "fable": {
+     "left": 79,
+     "resetText": null,
+     "cut": false
+    },
+    "monthly": null,
+    "relay": "👤 claude-alpha · user@example.com │ 🤖 Opus 5 │ 🧠 CTX ▓▓░░░░░░ 36% │ 🔋 5H ▓▓▓▓▓▓░░ 85% ⏳ 4h41m │ 🔋 7D ░░░░░░░░ 0% ƒ ━━━─ 79% ⏳ Tue 3:00pm",
+    "dropped": [],
+    "unparsed": false,
+    "refused": null
+   }
+  },
+  {
+   "id": "statuslineSegments/seven0",
+   "fn": "statuslineSegments",
+   "out": [
+    "👤 claude-alpha",
+    "🤖 Opus 5",
+    "🧠 CTX ▓▓░░░░░░ 36%",
+    "🔋 5H ▓▓▓▓▓▓░░ 85% ⏳ 4h41m",
+    "🔋 7D ░░░░░░░░ 0% ƒ ━━━─ 79% ⏳ Tue 3:00pm"
+   ]
+  },
+  {
+   "id": "isCodexStatusRow/seven0",
+   "fn": "isCodexStatusRow",
+   "out": false
+  },
+  {
+   "id": "statuslineSeat/fable0",
+   "fn": "statuslineSeat",
+   "out": "claude-alpha"
+  },
+  {
+   "id": "statuslineRead/fable0",
+   "fn": "statuslineRead",
+   "out": {
+    "family": "claude",
+    "version": null,
+    "seat": "claude-alpha",
+    "model": "Opus 5",
+    "effort": null,
+    "speed": null,
+    "ctx": 36,
+    "compactions": null,
+    "fiveHour": {
+     "left": 85,
+     "resetText": "4h41m",
+     "cut": false
+    },
+    "sevenDay": {
+     "left": 97,
+     "resetText": "Tue 3:00pm",
+     "cut": false
+    },
+    "fable": {
+     "left": 0,
+     "resetText": null,
+     "cut": false
+    },
+    "monthly": null,
+    "relay": "👤 claude-alpha · user@example.com │ 🤖 Opus 5 │ 🧠 CTX ▓▓░░░░░░ 36% │ 🔋 5H ▓▓▓▓▓▓░░ 85% ⏳ 4h41m │ 🔋 7D ▓▓▓▓▓▓▓░ 97% ƒ ──── 0% ⏳ Tue 3:00pm",
+    "dropped": [],
+    "unparsed": false,
+    "refused": null
+   }
+  },
+  {
+   "id": "statuslineSegments/fable0",
+   "fn": "statuslineSegments",
+   "out": [
+    "👤 claude-alpha",
+    "🤖 Opus 5",
+    "🧠 CTX ▓▓░░░░░░ 36%",
+    "🔋 5H ▓▓▓▓▓▓░░ 85% ⏳ 4h41m",
+    "🔋 7D ▓▓▓▓▓▓▓░ 97% ƒ ──── 0% ⏳ Tue 3:00pm"
+   ]
+  },
+  {
+   "id": "isCodexStatusRow/fable0",
+   "fn": "isCodexStatusRow",
+   "out": false
+  },
+  {
+   "id": "statuslineSeat/five1",
+   "fn": "statuslineSeat",
+   "out": "claude-alpha"
+  },
+  {
+   "id": "statuslineRead/five1",
+   "fn": "statuslineRead",
+   "out": {
+    "family": "claude",
+    "version": null,
+    "seat": "claude-alpha",
+    "model": "Opus 5",
+    "effort": null,
+    "speed": null,
+    "ctx": 36,
+    "compactions": null,
+    "fiveHour": {
+     "left": 1,
+     "resetText": "4h41m",
+     "cut": false
+    },
+    "sevenDay": {
+     "left": 97,
+     "resetText": "Tue 3:00pm",
+     "cut": false
+    },
+    "fable": {
+     "left": 79,
+     "resetText": null,
+     "cut": false
+    },
+    "monthly": null,
+    "relay": "👤 claude-alpha · user@example.com │ 🤖 Opus 5 │ 🧠 CTX ▓▓░░░░░░ 36% │ 🔋 5H ░░░░░░░░ 1% ⏳ 4h41m │ 🔋 7D ▓▓▓▓▓▓▓░ 97% ƒ ━━━─ 79% ⏳ Tue 3:00pm",
+    "dropped": [],
+    "unparsed": false,
+    "refused": null
+   }
+  },
+  {
+   "id": "statuslineSegments/five1",
+   "fn": "statuslineSegments",
+   "out": [
+    "👤 claude-alpha",
+    "🤖 Opus 5",
+    "🧠 CTX ▓▓░░░░░░ 36%",
+    "🔋 5H ░░░░░░░░ 1% ⏳ 4h41m",
+    "🔋 7D ▓▓▓▓▓▓▓░ 97% ƒ ━━━─ 79% ⏳ Tue 3:00pm"
+   ]
+  },
+  {
+   "id": "isCodexStatusRow/five1",
+   "fn": "isCodexStatusRow",
+   "out": false
+  },
+  {
+   "id": "statuslineSeat/seven1",
+   "fn": "statuslineSeat",
+   "out": "claude-alpha"
+  },
+  {
+   "id": "statuslineRead/seven1",
+   "fn": "statuslineRead",
+   "out": {
+    "family": "claude",
+    "version": null,
+    "seat": "claude-alpha",
+    "model": "Opus 5",
+    "effort": null,
+    "speed": null,
+    "ctx": 36,
+    "compactions": null,
+    "fiveHour": {
+     "left": 85,
+     "resetText": "4h41m",
+     "cut": false
+    },
+    "sevenDay": {
+     "left": 1,
+     "resetText": "Tue 3:00pm",
+     "cut": false
+    },
+    "fable": {
+     "left": 79,
+     "resetText": null,
+     "cut": false
+    },
+    "monthly": null,
+    "relay": "👤 claude-alpha · user@example.com │ 🤖 Opus 5 │ 🧠 CTX ▓▓░░░░░░ 36% │ 🔋 5H ▓▓▓▓▓▓░░ 85% ⏳ 4h41m │ 🔋 7D ░░░░░░░░ 1% ƒ ━━━─ 79% ⏳ Tue 3:00pm",
+    "dropped": [],
+    "unparsed": false,
+    "refused": null
+   }
+  },
+  {
+   "id": "statuslineSegments/seven1",
+   "fn": "statuslineSegments",
+   "out": [
+    "👤 claude-alpha",
+    "🤖 Opus 5",
+    "🧠 CTX ▓▓░░░░░░ 36%",
+    "🔋 5H ▓▓▓▓▓▓░░ 85% ⏳ 4h41m",
+    "🔋 7D ░░░░░░░░ 1% ƒ ━━━─ 79% ⏳ Tue 3:00pm"
+   ]
+  },
+  {
+   "id": "isCodexStatusRow/seven1",
+   "fn": "isCodexStatusRow",
+   "out": false
+  },
+  {
+   "id": "statuslineSeat/fable1",
+   "fn": "statuslineSeat",
+   "out": "claude-alpha"
+  },
+  {
+   "id": "statuslineRead/fable1",
+   "fn": "statuslineRead",
+   "out": {
+    "family": "claude",
+    "version": null,
+    "seat": "claude-alpha",
+    "model": "Opus 5",
+    "effort": null,
+    "speed": null,
+    "ctx": 36,
+    "compactions": null,
+    "fiveHour": {
+     "left": 85,
+     "resetText": "4h41m",
+     "cut": false
+    },
+    "sevenDay": {
+     "left": 97,
+     "resetText": "Tue 3:00pm",
+     "cut": false
+    },
+    "fable": {
+     "left": 1,
+     "resetText": null,
+     "cut": false
+    },
+    "monthly": null,
+    "relay": "👤 claude-alpha · user@example.com │ 🤖 Opus 5 │ 🧠 CTX ▓▓░░░░░░ 36% │ 🔋 5H ▓▓▓▓▓▓░░ 85% ⏳ 4h41m │ 🔋 7D ▓▓▓▓▓▓▓░ 97% ƒ ──── 1% ⏳ Tue 3:00pm",
+    "dropped": [],
+    "unparsed": false,
+    "refused": null
+   }
+  },
+  {
+   "id": "statuslineSegments/fable1",
+   "fn": "statuslineSegments",
+   "out": [
+    "👤 claude-alpha",
+    "🤖 Opus 5",
+    "🧠 CTX ▓▓░░░░░░ 36%",
+    "🔋 5H ▓▓▓▓▓▓░░ 85% ⏳ 4h41m",
+    "🔋 7D ▓▓▓▓▓▓▓░ 97% ƒ ──── 1% ⏳ Tue 3:00pm"
+   ]
+  },
+  {
+   "id": "isCodexStatusRow/fable1",
+   "fn": "isCodexStatusRow",
+   "out": false
+  },
+  {
+   "id": "statuslineSeat/five4",
+   "fn": "statuslineSeat",
+   "out": "claude-alpha"
+  },
+  {
+   "id": "statuslineRead/five4",
+   "fn": "statuslineRead",
+   "out": {
+    "family": "claude",
+    "version": null,
+    "seat": "claude-alpha",
+    "model": "Opus 5",
+    "effort": null,
+    "speed": null,
+    "ctx": 36,
+    "compactions": null,
+    "fiveHour": {
+     "left": 4,
+     "resetText": "4h41m",
+     "cut": false
+    },
+    "sevenDay": {
+     "left": 97,
+     "resetText": "Tue 3:00pm",
+     "cut": false
+    },
+    "fable": {
+     "left": 79,
+     "resetText": null,
+     "cut": false
+    },
+    "monthly": null,
+    "relay": "👤 claude-alpha · user@example.com │ 🤖 Opus 5 │ 🧠 CTX ▓▓░░░░░░ 36% │ 🔋 5H ░░░░░░░░ 4% ⏳ 4h41m │ 🔋 7D ▓▓▓▓▓▓▓░ 97% ƒ ━━━─ 79% ⏳ Tue 3:00pm",
+    "dropped": [],
+    "unparsed": false,
+    "refused": null
+   }
+  },
+  {
+   "id": "statuslineSegments/five4",
+   "fn": "statuslineSegments",
+   "out": [
+    "👤 claude-alpha",
+    "🤖 Opus 5",
+    "🧠 CTX ▓▓░░░░░░ 36%",
+    "🔋 5H ░░░░░░░░ 4% ⏳ 4h41m",
+    "🔋 7D ▓▓▓▓▓▓▓░ 97% ƒ ━━━─ 79% ⏳ Tue 3:00pm"
+   ]
+  },
+  {
+   "id": "isCodexStatusRow/five4",
+   "fn": "isCodexStatusRow",
+   "out": false
+  },
+  {
+   "id": "statuslineSeat/seven4",
+   "fn": "statuslineSeat",
+   "out": "claude-alpha"
+  },
+  {
+   "id": "statuslineRead/seven4",
+   "fn": "statuslineRead",
+   "out": {
+    "family": "claude",
+    "version": null,
+    "seat": "claude-alpha",
+    "model": "Opus 5",
+    "effort": null,
+    "speed": null,
+    "ctx": 36,
+    "compactions": null,
+    "fiveHour": {
+     "left": 85,
+     "resetText": "4h41m",
+     "cut": false
+    },
+    "sevenDay": {
+     "left": 4,
+     "resetText": "Tue 3:00pm",
+     "cut": false
+    },
+    "fable": {
+     "left": 79,
+     "resetText": null,
+     "cut": false
+    },
+    "monthly": null,
+    "relay": "👤 claude-alpha · user@example.com │ 🤖 Opus 5 │ 🧠 CTX ▓▓░░░░░░ 36% │ 🔋 5H ▓▓▓▓▓▓░░ 85% ⏳ 4h41m │ 🔋 7D ░░░░░░░░ 4% ƒ ━━━─ 79% ⏳ Tue 3:00pm",
+    "dropped": [],
+    "unparsed": false,
+    "refused": null
+   }
+  },
+  {
+   "id": "statuslineSegments/seven4",
+   "fn": "statuslineSegments",
+   "out": [
+    "👤 claude-alpha",
+    "🤖 Opus 5",
+    "🧠 CTX ▓▓░░░░░░ 36%",
+    "🔋 5H ▓▓▓▓▓▓░░ 85% ⏳ 4h41m",
+    "🔋 7D ░░░░░░░░ 4% ƒ ━━━─ 79% ⏳ Tue 3:00pm"
+   ]
+  },
+  {
+   "id": "isCodexStatusRow/seven4",
+   "fn": "isCodexStatusRow",
+   "out": false
+  },
+  {
+   "id": "statuslineSeat/fable4",
+   "fn": "statuslineSeat",
+   "out": "claude-alpha"
+  },
+  {
+   "id": "statuslineRead/fable4",
+   "fn": "statuslineRead",
+   "out": {
+    "family": "claude",
+    "version": null,
+    "seat": "claude-alpha",
+    "model": "Opus 5",
+    "effort": null,
+    "speed": null,
+    "ctx": 36,
+    "compactions": null,
+    "fiveHour": {
+     "left": 85,
+     "resetText": "4h41m",
+     "cut": false
+    },
+    "sevenDay": {
+     "left": 97,
+     "resetText": "Tue 3:00pm",
+     "cut": false
+    },
+    "fable": {
+     "left": 4,
+     "resetText": null,
+     "cut": false
+    },
+    "monthly": null,
+    "relay": "👤 claude-alpha · user@example.com │ 🤖 Opus 5 │ 🧠 CTX ▓▓░░░░░░ 36% │ 🔋 5H ▓▓▓▓▓▓░░ 85% ⏳ 4h41m │ 🔋 7D ▓▓▓▓▓▓▓░ 97% ƒ ──── 4% ⏳ Tue 3:00pm",
+    "dropped": [],
+    "unparsed": false,
+    "refused": null
+   }
+  },
+  {
+   "id": "statuslineSegments/fable4",
+   "fn": "statuslineSegments",
+   "out": [
+    "👤 claude-alpha",
+    "🤖 Opus 5",
+    "🧠 CTX ▓▓░░░░░░ 36%",
+    "🔋 5H ▓▓▓▓▓▓░░ 85% ⏳ 4h41m",
+    "🔋 7D ▓▓▓▓▓▓▓░ 97% ƒ ──── 4% ⏳ Tue 3:00pm"
+   ]
+  },
+  {
+   "id": "isCodexStatusRow/fable4",
+   "fn": "isCodexStatusRow",
+   "out": false
+  },
+  {
+   "id": "statuslineSeat/five5",
+   "fn": "statuslineSeat",
+   "out": "claude-alpha"
+  },
+  {
+   "id": "statuslineRead/five5",
+   "fn": "statuslineRead",
+   "out": {
+    "family": "claude",
+    "version": null,
+    "seat": "claude-alpha",
+    "model": "Opus 5",
+    "effort": null,
+    "speed": null,
+    "ctx": 36,
+    "compactions": null,
+    "fiveHour": {
+     "left": 5,
+     "resetText": "4h41m",
+     "cut": false
+    },
+    "sevenDay": {
+     "left": 97,
+     "resetText": "Tue 3:00pm",
+     "cut": false
+    },
+    "fable": {
+     "left": 79,
+     "resetText": null,
+     "cut": false
+    },
+    "monthly": null,
+    "relay": "👤 claude-alpha · user@example.com │ 🤖 Opus 5 │ 🧠 CTX ▓▓░░░░░░ 36% │ 🔋 5H ░░░░░░░░ 5% ⏳ 4h41m │ 🔋 7D ▓▓▓▓▓▓▓░ 97% ƒ ━━━─ 79% ⏳ Tue 3:00pm",
+    "dropped": [],
+    "unparsed": false,
+    "refused": null
+   }
+  },
+  {
+   "id": "statuslineSegments/five5",
+   "fn": "statuslineSegments",
+   "out": [
+    "👤 claude-alpha",
+    "🤖 Opus 5",
+    "🧠 CTX ▓▓░░░░░░ 36%",
+    "🔋 5H ░░░░░░░░ 5% ⏳ 4h41m",
+    "🔋 7D ▓▓▓▓▓▓▓░ 97% ƒ ━━━─ 79% ⏳ Tue 3:00pm"
+   ]
+  },
+  {
+   "id": "isCodexStatusRow/five5",
+   "fn": "isCodexStatusRow",
+   "out": false
+  },
+  {
+   "id": "statuslineSeat/seven5",
+   "fn": "statuslineSeat",
+   "out": "claude-alpha"
+  },
+  {
+   "id": "statuslineRead/seven5",
+   "fn": "statuslineRead",
+   "out": {
+    "family": "claude",
+    "version": null,
+    "seat": "claude-alpha",
+    "model": "Opus 5",
+    "effort": null,
+    "speed": null,
+    "ctx": 36,
+    "compactions": null,
+    "fiveHour": {
+     "left": 85,
+     "resetText": "4h41m",
+     "cut": false
+    },
+    "sevenDay": {
+     "left": 5,
+     "resetText": "Tue 3:00pm",
+     "cut": false
+    },
+    "fable": {
+     "left": 79,
+     "resetText": null,
+     "cut": false
+    },
+    "monthly": null,
+    "relay": "👤 claude-alpha · user@example.com │ 🤖 Opus 5 │ 🧠 CTX ▓▓░░░░░░ 36% │ 🔋 5H ▓▓▓▓▓▓░░ 85% ⏳ 4h41m │ 🔋 7D ░░░░░░░░ 5% ƒ ━━━─ 79% ⏳ Tue 3:00pm",
+    "dropped": [],
+    "unparsed": false,
+    "refused": null
+   }
+  },
+  {
+   "id": "statuslineSegments/seven5",
+   "fn": "statuslineSegments",
+   "out": [
+    "👤 claude-alpha",
+    "🤖 Opus 5",
+    "🧠 CTX ▓▓░░░░░░ 36%",
+    "🔋 5H ▓▓▓▓▓▓░░ 85% ⏳ 4h41m",
+    "🔋 7D ░░░░░░░░ 5% ƒ ━━━─ 79% ⏳ Tue 3:00pm"
+   ]
+  },
+  {
+   "id": "isCodexStatusRow/seven5",
+   "fn": "isCodexStatusRow",
+   "out": false
+  },
+  {
+   "id": "statuslineSeat/fable5",
+   "fn": "statuslineSeat",
+   "out": "claude-alpha"
+  },
+  {
+   "id": "statuslineRead/fable5",
+   "fn": "statuslineRead",
+   "out": {
+    "family": "claude",
+    "version": null,
+    "seat": "claude-alpha",
+    "model": "Opus 5",
+    "effort": null,
+    "speed": null,
+    "ctx": 36,
+    "compactions": null,
+    "fiveHour": {
+     "left": 85,
+     "resetText": "4h41m",
+     "cut": false
+    },
+    "sevenDay": {
+     "left": 97,
+     "resetText": "Tue 3:00pm",
+     "cut": false
+    },
+    "fable": {
+     "left": 5,
+     "resetText": null,
+     "cut": false
+    },
+    "monthly": null,
+    "relay": "👤 claude-alpha · user@example.com │ 🤖 Opus 5 │ 🧠 CTX ▓▓░░░░░░ 36% │ 🔋 5H ▓▓▓▓▓▓░░ 85% ⏳ 4h41m │ 🔋 7D ▓▓▓▓▓▓▓░ 97% ƒ ──── 5% ⏳ Tue 3:00pm",
+    "dropped": [],
+    "unparsed": false,
+    "refused": null
+   }
+  },
+  {
+   "id": "statuslineSegments/fable5",
+   "fn": "statuslineSegments",
+   "out": [
+    "👤 claude-alpha",
+    "🤖 Opus 5",
+    "🧠 CTX ▓▓░░░░░░ 36%",
+    "🔋 5H ▓▓▓▓▓▓░░ 85% ⏳ 4h41m",
+    "🔋 7D ▓▓▓▓▓▓▓░ 97% ƒ ──── 5% ⏳ Tue 3:00pm"
+   ]
+  },
+  {
+   "id": "isCodexStatusRow/fable5",
+   "fn": "isCodexStatusRow",
+   "out": false
+  },
+  {
+   "id": "statuslineSeat/five6",
+   "fn": "statuslineSeat",
+   "out": "claude-alpha"
+  },
+  {
+   "id": "statuslineRead/five6",
+   "fn": "statuslineRead",
+   "out": {
+    "family": "claude",
+    "version": null,
+    "seat": "claude-alpha",
+    "model": "Opus 5",
+    "effort": null,
+    "speed": null,
+    "ctx": 36,
+    "compactions": null,
+    "fiveHour": {
+     "left": 6,
+     "resetText": "4h41m",
+     "cut": false
+    },
+    "sevenDay": {
+     "left": 97,
+     "resetText": "Tue 3:00pm",
+     "cut": false
+    },
+    "fable": {
+     "left": 79,
+     "resetText": null,
+     "cut": false
+    },
+    "monthly": null,
+    "relay": "👤 claude-alpha · user@example.com │ 🤖 Opus 5 │ 🧠 CTX ▓▓░░░░░░ 36% │ 🔋 5H ░░░░░░░░ 6% ⏳ 4h41m │ 🔋 7D ▓▓▓▓▓▓▓░ 97% ƒ ━━━─ 79% ⏳ Tue 3:00pm",
+    "dropped": [],
+    "unparsed": false,
+    "refused": null
+   }
+  },
+  {
+   "id": "statuslineSegments/five6",
+   "fn": "statuslineSegments",
+   "out": [
+    "👤 claude-alpha",
+    "🤖 Opus 5",
+    "🧠 CTX ▓▓░░░░░░ 36%",
+    "🔋 5H ░░░░░░░░ 6% ⏳ 4h41m",
+    "🔋 7D ▓▓▓▓▓▓▓░ 97% ƒ ━━━─ 79% ⏳ Tue 3:00pm"
+   ]
+  },
+  {
+   "id": "isCodexStatusRow/five6",
+   "fn": "isCodexStatusRow",
+   "out": false
+  },
+  {
+   "id": "statuslineSeat/seven6",
+   "fn": "statuslineSeat",
+   "out": "claude-alpha"
+  },
+  {
+   "id": "statuslineRead/seven6",
+   "fn": "statuslineRead",
+   "out": {
+    "family": "claude",
+    "version": null,
+    "seat": "claude-alpha",
+    "model": "Opus 5",
+    "effort": null,
+    "speed": null,
+    "ctx": 36,
+    "compactions": null,
+    "fiveHour": {
+     "left": 85,
+     "resetText": "4h41m",
+     "cut": false
+    },
+    "sevenDay": {
+     "left": 6,
+     "resetText": "Tue 3:00pm",
+     "cut": false
+    },
+    "fable": {
+     "left": 79,
+     "resetText": null,
+     "cut": false
+    },
+    "monthly": null,
+    "relay": "👤 claude-alpha · user@example.com │ 🤖 Opus 5 │ 🧠 CTX ▓▓░░░░░░ 36% │ 🔋 5H ▓▓▓▓▓▓░░ 85% ⏳ 4h41m │ 🔋 7D ░░░░░░░░ 6% ƒ ━━━─ 79% ⏳ Tue 3:00pm",
+    "dropped": [],
+    "unparsed": false,
+    "refused": null
+   }
+  },
+  {
+   "id": "statuslineSegments/seven6",
+   "fn": "statuslineSegments",
+   "out": [
+    "👤 claude-alpha",
+    "🤖 Opus 5",
+    "🧠 CTX ▓▓░░░░░░ 36%",
+    "🔋 5H ▓▓▓▓▓▓░░ 85% ⏳ 4h41m",
+    "🔋 7D ░░░░░░░░ 6% ƒ ━━━─ 79% ⏳ Tue 3:00pm"
+   ]
+  },
+  {
+   "id": "isCodexStatusRow/seven6",
+   "fn": "isCodexStatusRow",
+   "out": false
+  },
+  {
+   "id": "statuslineSeat/fable6",
+   "fn": "statuslineSeat",
+   "out": "claude-alpha"
+  },
+  {
+   "id": "statuslineRead/fable6",
+   "fn": "statuslineRead",
+   "out": {
+    "family": "claude",
+    "version": null,
+    "seat": "claude-alpha",
+    "model": "Opus 5",
+    "effort": null,
+    "speed": null,
+    "ctx": 36,
+    "compactions": null,
+    "fiveHour": {
+     "left": 85,
+     "resetText": "4h41m",
+     "cut": false
+    },
+    "sevenDay": {
+     "left": 97,
+     "resetText": "Tue 3:00pm",
+     "cut": false
+    },
+    "fable": {
+     "left": 6,
+     "resetText": null,
+     "cut": false
+    },
+    "monthly": null,
+    "relay": "👤 claude-alpha · user@example.com │ 🤖 Opus 5 │ 🧠 CTX ▓▓░░░░░░ 36% │ 🔋 5H ▓▓▓▓▓▓░░ 85% ⏳ 4h41m │ 🔋 7D ▓▓▓▓▓▓▓░ 97% ƒ ──── 6% ⏳ Tue 3:00pm",
+    "dropped": [],
+    "unparsed": false,
+    "refused": null
+   }
+  },
+  {
+   "id": "statuslineSegments/fable6",
+   "fn": "statuslineSegments",
+   "out": [
+    "👤 claude-alpha",
+    "🤖 Opus 5",
+    "🧠 CTX ▓▓░░░░░░ 36%",
+    "🔋 5H ▓▓▓▓▓▓░░ 85% ⏳ 4h41m",
+    "🔋 7D ▓▓▓▓▓▓▓░ 97% ƒ ──── 6% ⏳ Tue 3:00pm"
+   ]
+  },
+  {
+   "id": "isCodexStatusRow/fable6",
+   "fn": "isCodexStatusRow",
+   "out": false
+  },
+  {
+   "id": "statuslineSeat/five50",
+   "fn": "statuslineSeat",
+   "out": "claude-alpha"
+  },
+  {
+   "id": "statuslineRead/five50",
+   "fn": "statuslineRead",
+   "out": {
+    "family": "claude",
+    "version": null,
+    "seat": "claude-alpha",
+    "model": "Opus 5",
+    "effort": null,
+    "speed": null,
+    "ctx": 36,
+    "compactions": null,
+    "fiveHour": {
+     "left": 50,
+     "resetText": "4h41m",
+     "cut": false
+    },
+    "sevenDay": {
+     "left": 97,
+     "resetText": "Tue 3:00pm",
+     "cut": false
+    },
+    "fable": {
+     "left": 79,
+     "resetText": null,
+     "cut": false
+    },
+    "monthly": null,
+    "relay": "👤 claude-alpha · user@example.com │ 🤖 Opus 5 │ 🧠 CTX ▓▓░░░░░░ 36% │ 🔋 5H ░░░░░░░░ 50% ⏳ 4h41m │ 🔋 7D ▓▓▓▓▓▓▓░ 97% ƒ ━━━─ 79% ⏳ Tue 3:00pm",
+    "dropped": [],
+    "unparsed": false,
+    "refused": null
+   }
+  },
+  {
+   "id": "statuslineSegments/five50",
+   "fn": "statuslineSegments",
+   "out": [
+    "👤 claude-alpha",
+    "🤖 Opus 5",
+    "🧠 CTX ▓▓░░░░░░ 36%",
+    "🔋 5H ░░░░░░░░ 50% ⏳ 4h41m",
+    "🔋 7D ▓▓▓▓▓▓▓░ 97% ƒ ━━━─ 79% ⏳ Tue 3:00pm"
+   ]
+  },
+  {
+   "id": "isCodexStatusRow/five50",
+   "fn": "isCodexStatusRow",
+   "out": false
+  },
+  {
+   "id": "statuslineSeat/seven50",
+   "fn": "statuslineSeat",
+   "out": "claude-alpha"
+  },
+  {
+   "id": "statuslineRead/seven50",
+   "fn": "statuslineRead",
+   "out": {
+    "family": "claude",
+    "version": null,
+    "seat": "claude-alpha",
+    "model": "Opus 5",
+    "effort": null,
+    "speed": null,
+    "ctx": 36,
+    "compactions": null,
+    "fiveHour": {
+     "left": 85,
+     "resetText": "4h41m",
+     "cut": false
+    },
+    "sevenDay": {
+     "left": 50,
+     "resetText": "Tue 3:00pm",
+     "cut": false
+    },
+    "fable": {
+     "left": 79,
+     "resetText": null,
+     "cut": false
+    },
+    "monthly": null,
+    "relay": "👤 claude-alpha · user@example.com │ 🤖 Opus 5 │ 🧠 CTX ▓▓░░░░░░ 36% │ 🔋 5H ▓▓▓▓▓▓░░ 85% ⏳ 4h41m │ 🔋 7D ░░░░░░░░ 50% ƒ ━━━─ 79% ⏳ Tue 3:00pm",
+    "dropped": [],
+    "unparsed": false,
+    "refused": null
+   }
+  },
+  {
+   "id": "statuslineSegments/seven50",
+   "fn": "statuslineSegments",
+   "out": [
+    "👤 claude-alpha",
+    "🤖 Opus 5",
+    "🧠 CTX ▓▓░░░░░░ 36%",
+    "🔋 5H ▓▓▓▓▓▓░░ 85% ⏳ 4h41m",
+    "🔋 7D ░░░░░░░░ 50% ƒ ━━━─ 79% ⏳ Tue 3:00pm"
+   ]
+  },
+  {
+   "id": "isCodexStatusRow/seven50",
+   "fn": "isCodexStatusRow",
+   "out": false
+  },
+  {
+   "id": "statuslineSeat/fable50",
+   "fn": "statuslineSeat",
+   "out": "claude-alpha"
+  },
+  {
+   "id": "statuslineRead/fable50",
+   "fn": "statuslineRead",
+   "out": {
+    "family": "claude",
+    "version": null,
+    "seat": "claude-alpha",
+    "model": "Opus 5",
+    "effort": null,
+    "speed": null,
+    "ctx": 36,
+    "compactions": null,
+    "fiveHour": {
+     "left": 85,
+     "resetText": "4h41m",
+     "cut": false
+    },
+    "sevenDay": {
+     "left": 97,
+     "resetText": "Tue 3:00pm",
+     "cut": false
+    },
+    "fable": {
+     "left": 50,
+     "resetText": null,
+     "cut": false
+    },
+    "monthly": null,
+    "relay": "👤 claude-alpha · user@example.com │ 🤖 Opus 5 │ 🧠 CTX ▓▓░░░░░░ 36% │ 🔋 5H ▓▓▓▓▓▓░░ 85% ⏳ 4h41m │ 🔋 7D ▓▓▓▓▓▓▓░ 97% ƒ ──── 50% ⏳ Tue 3:00pm",
+    "dropped": [],
+    "unparsed": false,
+    "refused": null
+   }
+  },
+  {
+   "id": "statuslineSegments/fable50",
+   "fn": "statuslineSegments",
+   "out": [
+    "👤 claude-alpha",
+    "🤖 Opus 5",
+    "🧠 CTX ▓▓░░░░░░ 36%",
+    "🔋 5H ▓▓▓▓▓▓░░ 85% ⏳ 4h41m",
+    "🔋 7D ▓▓▓▓▓▓▓░ 97% ƒ ──── 50% ⏳ Tue 3:00pm"
+   ]
+  },
+  {
+   "id": "isCodexStatusRow/fable50",
+   "fn": "isCodexStatusRow",
+   "out": false
+  },
+  {
+   "id": "statuslineSeat/noFable",
+   "fn": "statuslineSeat",
+   "out": "claude-alpha"
+  },
+  {
+   "id": "statuslineRead/noFable",
+   "fn": "statuslineRead",
+   "out": {
+    "family": "claude",
+    "version": null,
+    "seat": "claude-alpha",
+    "model": "Opus 5",
+    "effort": null,
+    "speed": null,
+    "ctx": 36,
+    "compactions": null,
+    "fiveHour": {
+     "left": 85,
+     "resetText": "4h41m",
+     "cut": false
+    },
+    "sevenDay": {
+     "left": 97,
+     "resetText": "Tue 3:00pm",
+     "cut": false
+    },
+    "fable": {
+     "left": null,
+     "resetText": null,
+     "cut": false
+    },
+    "monthly": null,
+    "relay": "👤 claude-alpha · user@example.com │ 🤖 Opus 5 │ 🧠 CTX ▓▓░░░░░░ 36% │ 🔋 5H ▓▓▓▓▓▓░░ 85% ⏳ 4h41m │ 🔋 7D ▓▓▓▓▓▓▓░ 97% ⏳ Tue 3:00pm",
+    "dropped": [],
+    "unparsed": false,
+    "refused": null
+   }
+  },
+  {
+   "id": "statuslineSegments/noFable",
+   "fn": "statuslineSegments",
+   "out": [
+    "👤 claude-alpha",
+    "🤖 Opus 5",
+    "🧠 CTX ▓▓░░░░░░ 36%",
+    "🔋 5H ▓▓▓▓▓▓░░ 85% ⏳ 4h41m",
+    "🔋 7D ▓▓▓▓▓▓▓░ 97% ⏳ Tue 3:00pm"
+   ]
+  },
+  {
+   "id": "isCodexStatusRow/noFable",
+   "fn": "isCodexStatusRow",
+   "out": false
+  },
+  {
+   "id": "statuslineSeat/fableCut",
+   "fn": "statuslineSeat",
+   "out": "claude-alpha"
+  },
+  {
+   "id": "statuslineRead/fableCut",
+   "fn": "statuslineRead",
+   "out": {
+    "family": "claude",
+    "version": null,
+    "seat": "claude-alpha",
+    "model": "Opus 5",
+    "effort": null,
+    "speed": null,
+    "ctx": 36,
+    "compactions": null,
+    "fiveHour": {
+     "left": 85,
+     "resetText": "4h41m",
+     "cut": false
+    },
+    "sevenDay": {
+     "left": 97,
+     "resetText": null,
+     "cut": false
+    },
+    "fable": {
+     "left": null,
+     "resetText": null,
+     "cut": true
+    },
+    "monthly": null,
+    "relay": "👤 claude-alpha · user@example.com │ 🤖 Opus 5 │ 🧠 CTX ▓▓░░░░░░ 36% │ 🔋 5H ▓▓▓▓▓▓░░ 85% ⏳ 4h41m │ 🔋 7D ▓▓▓▓▓▓▓░ 97% ƒ ━━━─ 7…",
+    "dropped": [],
+    "unparsed": false,
+    "refused": null
+   }
+  },
+  {
+   "id": "statuslineSegments/fableCut",
+   "fn": "statuslineSegments",
+   "out": [
+    "👤 claude-alpha",
+    "🤖 Opus 5",
+    "🧠 CTX ▓▓░░░░░░ 36%",
+    "🔋 5H ▓▓▓▓▓▓░░ 85% ⏳ 4h41m",
+    "🔋 7D ▓▓▓▓▓▓▓░ 97% ƒ ━━━─ 7…"
+   ]
+  },
+  {
+   "id": "isCodexStatusRow/fableCut",
+   "fn": "isCodexStatusRow",
+   "out": false
+  },
+  {
+   "id": "statuslineSeat/fableCutAtZero",
+   "fn": "statuslineSeat",
+   "out": "claude-alpha"
+  },
+  {
+   "id": "statuslineRead/fableCutAtZero",
+   "fn": "statuslineRead",
+   "out": {
+    "family": "claude",
+    "version": null,
+    "seat": "claude-alpha",
+    "model": "Opus 5",
+    "effort": null,
+    "speed": null,
+    "ctx": 36,
+    "compactions": null,
+    "fiveHour": {
+     "left": 85,
+     "resetText": "4h41m",
+     "cut": false
+    },
+    "sevenDay": {
+     "left": 97,
+     "resetText": null,
+     "cut": false
+    },
+    "fable": {
+     "left": 0,
+     "resetText": null,
+     "cut": false
+    },
+    "monthly": null,
+    "relay": "👤 claude-alpha · user@example.com │ 🤖 Opus 5 │ 🧠 CTX ▓▓░░░░░░ 36% │ 🔋 5H ▓▓▓▓▓▓░░ 85% ⏳ 4h41m │ 🔋 7D ▓▓▓▓▓▓▓░ 97% ƒ ──── 0…",
+    "dropped": [],
+    "unparsed": false,
+    "refused": null
+   }
+  },
+  {
+   "id": "statuslineSegments/fableCutAtZero",
+   "fn": "statuslineSegments",
+   "out": [
+    "👤 claude-alpha",
+    "🤖 Opus 5",
+    "🧠 CTX ▓▓░░░░░░ 36%",
+    "🔋 5H ▓▓▓▓▓▓░░ 85% ⏳ 4h41m",
+    "🔋 7D ▓▓▓▓▓▓▓░ 97% ƒ ──── 0…"
+   ]
+  },
+  {
+   "id": "isCodexStatusRow/fableCutAtZero",
+   "fn": "isCodexStatusRow",
+   "out": false
+  },
+  {
+   "id": "statuslineSeat/impossibleTail",
+   "fn": "statuslineSeat",
+   "out": "claude-alpha"
+  },
+  {
+   "id": "statuslineRead/impossibleTail",
+   "fn": "statuslineRead",
+   "out": {
+    "family": "claude",
+    "version": null,
+    "seat": "claude-alpha",
+    "model": "Opus 5",
+    "effort": null,
+    "speed": null,
+    "ctx": null,
+    "compactions": null,
+    "fiveHour": {
+     "left": null,
+     "resetText": null,
+     "cut": false
+    },
+    "sevenDay": {
+     "left": null,
+     "resetText": null,
+     "cut": false
+    },
+    "fable": {
+     "left": null,
+     "resetText": null,
+     "cut": false
+    },
+    "monthly": null,
+    "relay": "👤 claude-alpha · user@example.com │ 🤖 Opus 5 │ 🧠 CTX ▓▓░░░░░░ 36% │ 🔋 5H ▓▓▓▓▓▓░░ 85% ⏳ 51h19m │ 🔋 7D ▓▓▓▓▓▓▓░ 97% ƒ ━━━─ 79% ⏳ Tue 3:00pm",
+    "dropped": [],
+    "unparsed": false,
+    "refused": "impossible-tail"
+   }
+  },
+  {
+   "id": "statuslineSegments/impossibleTail",
+   "fn": "statuslineSegments",
+   "out": [
+    "👤 claude-alpha",
+    "🤖 Opus 5",
+    "🧠 CTX ▓▓░░░░░░ 36%",
+    "🔋 5H ▓▓▓▓▓▓░░ 85% ⏳ 51h19m",
+    "🔋 7D ▓▓▓▓▓▓▓░ 97% ƒ ━━━─ 79% ⏳ Tue 3:00pm"
+   ]
+  },
+  {
+   "id": "isCodexStatusRow/impossibleTail",
+   "fn": "isCodexStatusRow",
+   "out": false
+  },
+  {
+   "id": "statuslineSeat/fiveOnly",
+   "fn": "statuslineSeat",
+   "out": "claude-alpha"
+  },
+  {
+   "id": "statuslineRead/fiveOnly",
+   "fn": "statuslineRead",
+   "out": {
+    "family": "claude",
+    "version": null,
+    "seat": "claude-alpha",
+    "model": null,
+    "effort": null,
+    "speed": null,
+    "ctx": null,
+    "compactions": null,
+    "fiveHour": {
+     "left": null,
+     "resetText": null,
+     "cut": false
+    },
+    "sevenDay": {
+     "left": null,
+     "resetText": null,
+     "cut": false
+    },
+    "fable": {
+     "left": null,
+     "resetText": null,
+     "cut": false
+    },
+    "monthly": null,
+    "relay": "👤 claude-alpha │ 🔋 5H ▓▓▓ 85% ⏳ 4h41m",
+    "dropped": [],
+    "unparsed": false,
+    "refused": "torn-row"
+   }
+  },
+  {
+   "id": "statuslineSegments/fiveOnly",
+   "fn": "statuslineSegments",
+   "out": [
+    "👤 claude-alpha",
+    "🔋 5H ▓▓▓ 85% ⏳ 4h41m"
+   ]
+  },
+  {
+   "id": "isCodexStatusRow/fiveOnly",
+   "fn": "isCodexStatusRow",
+   "out": false
+  },
+  {
+   "id": "statuslineSeat/fiveOnlyWalled",
+   "fn": "statuslineSeat",
+   "out": "claude-alpha"
+  },
+  {
+   "id": "statuslineRead/fiveOnlyWalled",
+   "fn": "statuslineRead",
+   "out": {
+    "family": "claude",
+    "version": null,
+    "seat": "claude-alpha",
+    "model": null,
+    "effort": null,
+    "speed": null,
+    "ctx": null,
+    "compactions": null,
+    "fiveHour": {
+     "left": null,
+     "resetText": null,
+     "cut": false
+    },
+    "sevenDay": {
+     "left": null,
+     "resetText": null,
+     "cut": false
+    },
+    "fable": {
+     "left": null,
+     "resetText": null,
+     "cut": false
+    },
+    "monthly": null,
+    "relay": "👤 claude-alpha │ 🔋 5H ░░░ 0% ⏳ 4h41m",
+    "dropped": [],
+    "unparsed": false,
+    "refused": "torn-row"
+   }
+  },
+  {
+   "id": "statuslineSegments/fiveOnlyWalled",
+   "fn": "statuslineSegments",
+   "out": [
+    "👤 claude-alpha",
+    "🔋 5H ░░░ 0% ⏳ 4h41m"
+   ]
+  },
+  {
+   "id": "isCodexStatusRow/fiveOnlyWalled",
+   "fn": "isCodexStatusRow",
+   "out": false
+  },
+  {
+   "id": "statuslineSeat/sevenOnly",
+   "fn": "statuslineSeat",
+   "out": "claude-alpha"
+  },
+  {
+   "id": "statuslineRead/sevenOnly",
+   "fn": "statuslineRead",
+   "out": {
+    "family": "claude",
+    "version": null,
+    "seat": "claude-alpha",
+    "model": null,
+    "effort": null,
+    "speed": null,
+    "ctx": null,
+    "compactions": null,
+    "fiveHour": {
+     "left": null,
+     "resetText": null,
+     "cut": false
+    },
+    "sevenDay": {
+     "left": 60,
+     "resetText": "Tue 3:00pm",
+     "cut": false
+    },
+    "fable": {
+     "left": null,
+     "resetText": null,
+     "cut": false
+    },
+    "monthly": null,
+    "relay": "👤 claude-alpha │ 🔋 7D ▓▓▓ 60% ⏳ Tue 3:00pm",
+    "dropped": [],
+    "unparsed": false,
+    "refused": null,
+    "fiveHourOmitted": true
+   }
+  },
+  {
+   "id": "statuslineSegments/sevenOnly",
+   "fn": "statuslineSegments",
+   "out": [
+    "👤 claude-alpha",
+    "🔋 7D ▓▓▓ 60% ⏳ Tue 3:00pm"
+   ]
+  },
+  {
+   "id": "isCodexStatusRow/sevenOnly",
+   "fn": "isCodexStatusRow",
+   "out": false
+  },
+  {
+   "id": "statuslineSeat/codex",
+   "fn": "statuslineSeat",
+   "out": null
+  },
+  {
+   "id": "statuslineRead/codex",
+   "fn": "statuslineRead",
+   "out": {
+    "family": "codex",
+    "version": null,
+    "seat": null,
+    "model": "gpt-5.6-sol",
+    "effort": "high",
+    "speed": "fast",
+    "ctx": 52,
+    "compactions": null,
+    "fiveHour": {
+     "left": null,
+     "resetText": null,
+     "cut": false
+    },
+    "sevenDay": {
+     "left": 92,
+     "resetText": null,
+     "cut": false
+    },
+    "fable": {
+     "left": null,
+     "resetText": null,
+     "cut": false
+    },
+    "monthly": null,
+    "relay": "gpt-5.6-sol high fast · Ready · Context 52% left · weekly 92% left",
+    "dropped": [],
+    "unparsed": false,
+    "refused": null
+   }
+  },
+  {
+   "id": "statuslineSegments/codex",
+   "fn": "statuslineSegments",
+   "out": [
+    "gpt-5.6-sol high fast · Ready · Context 52% left · weekly 92% left"
+   ]
+  },
+  {
+   "id": "isCodexStatusRow/codex",
+   "fn": "isCodexStatusRow",
+   "out": true
+  },
+  {
+   "id": "statuslineSeat/codexWalled",
+   "fn": "statuslineSeat",
+   "out": null
+  },
+  {
+   "id": "statuslineRead/codexWalled",
+   "fn": "statuslineRead",
+   "out": {
+    "family": "claude",
+    "version": null,
+    "seat": null,
+    "model": null,
+    "effort": null,
+    "speed": null,
+    "ctx": null,
+    "compactions": null,
+    "fiveHour": {
+     "left": null,
+     "resetText": null,
+     "cut": false
+    },
+    "sevenDay": {
+     "left": null,
+     "resetText": null,
+     "cut": false
+    },
+    "fable": {
+     "left": null,
+     "resetText": null,
+     "cut": false
+    },
+    "monthly": null,
+    "relay": null,
+    "dropped": [
+     "gpt-5.6-sol high fast · Context 52% left · weekly 0% left"
+    ],
+    "unparsed": true,
+    "refused": null
+   }
+  },
+  {
+   "id": "statuslineSegments/codexWalled",
+   "fn": "statuslineSegments",
+   "out": [
+    "gpt-5.6-sol high fast · Context 52% left · weekly 0% left"
+   ]
+  },
+  {
+   "id": "isCodexStatusRow/codexWalled",
+   "fn": "isCodexStatusRow",
+   "out": false
+  },
+  {
+   "id": "statuslineSeat/workerRow",
+   "fn": "statuslineSeat",
+   "out": null
+  },
+  {
+   "id": "statuslineRead/workerRow",
+   "fn": "statuslineRead",
+   "out": {
+    "family": "claude",
+    "version": null,
+    "seat": null,
+    "model": null,
+    "effort": null,
+    "speed": null,
+    "ctx": 40,
+    "compactions": null,
+    "fiveHour": {
+     "left": null,
+     "resetText": null,
+     "cut": false
+    },
+    "sevenDay": {
+     "left": 60,
+     "resetText": "Tue 3:00pm",
+     "cut": false
+    },
+    "fable": {
+     "left": null,
+     "resetText": null,
+     "cut": false
+    },
+    "monthly": null,
+    "relay": "🧠 CTX 40% │ 🔋 7D ▓▓ 60% ⏳ Tue 3:00pm",
+    "dropped": [
+     "🧩 sub-agent: dmux-round · codex-epsilon (gpt-6-astra)",
+     "Σ 1200 tok"
+    ],
+    "unparsed": false,
+    "refused": null,
+    "fiveHourOmitted": true
+   }
+  },
+  {
+   "id": "statuslineSegments/workerRow",
+   "fn": "statuslineSegments",
+   "out": [
+    "🧩 sub-agent: dmux-round · codex-epsilon (gpt-6-astra)",
+    "🧠 CTX 40%",
+    "Σ 1200 tok",
+    "🔋 7D ▓▓ 60% ⏳ Tue 3:00pm"
+   ]
+  },
+  {
+   "id": "isCodexStatusRow/workerRow",
+   "fn": "isCodexStatusRow",
+   "out": false
+  },
+  {
+   "id": "statuslineSeat/emptyRow",
+   "fn": "statuslineSeat",
+   "out": null
+  },
+  {
+   "id": "statuslineRead/emptyRow",
+   "fn": "statuslineRead",
+   "out": {
+    "family": "claude",
+    "version": null,
+    "seat": null,
+    "model": null,
+    "effort": null,
+    "speed": null,
+    "ctx": null,
+    "compactions": null,
+    "fiveHour": {
+     "left": null,
+     "resetText": null,
+     "cut": false
+    },
+    "sevenDay": {
+     "left": null,
+     "resetText": null,
+     "cut": false
+    },
+    "fable": {
+     "left": null,
+     "resetText": null,
+     "cut": false
+    },
+    "monthly": null,
+    "relay": null,
+    "dropped": [],
+    "unparsed": false,
+    "refused": null
+   }
+  },
+  {
+   "id": "statuslineSegments/emptyRow",
+   "fn": "statuslineSegments",
+   "out": []
+  },
+  {
+   "id": "isCodexStatusRow/emptyRow",
+   "fn": "isCodexStatusRow",
+   "out": false
+  },
+  {
+   "id": "statuslineSeat/prose",
+   "fn": "statuslineSeat",
+   "out": null
+  },
+  {
+   "id": "statuslineRead/prose",
+   "fn": "statuslineRead",
+   "out": {
+    "family": "claude",
+    "version": null,
+    "seat": null,
+    "model": null,
+    "effort": null,
+    "speed": null,
+    "ctx": null,
+    "compactions": null,
+    "fiveHour": {
+     "left": null,
+     "resetText": null,
+     "cut": false
+    },
+    "sevenDay": {
+     "left": null,
+     "resetText": null,
+     "cut": false
+    },
+    "fable": {
+     "left": null,
+     "resetText": null,
+     "cut": false
+    },
+    "monthly": null,
+    "relay": null,
+    "dropped": [
+     "the lane is thinking about something"
+    ],
+    "unparsed": true,
+    "refused": null
+   }
+  },
+  {
+   "id": "statuslineSegments/prose",
+   "fn": "statuslineSegments",
+   "out": [
+    "the lane is thinking about something"
+   ]
+  },
+  {
+   "id": "isCodexStatusRow/prose",
+   "fn": "isCodexStatusRow",
+   "out": false
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+
+
+
+.summons {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  display: grid;
+  place-items: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: var(--radius-field);
+  background-color: var(--t-mark-fill);
+  
+
+  box-shadow: 0 0 0 2px var(--t-side);
+}
+
+.figure {
+  font-size: var(--type-caption-lg);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--t-btn-fg);
+}

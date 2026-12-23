@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  THE PUBLIC APP'S OWN PERMISSION WORDS (the stranger's first run read, fix three, 26 Oct 2026).
+
+  The bundler reads src-tauri/Info.plist first, then the file that the config's bundle.macOS.infoPlist
+  names, and a key in the later file wins. Only src-tauri/tauri.public.conf.json names this file, so a
+  key here replaces the private one in the public app and nowhere else, and the private build keeps
+  src-tauri/Info.plist exactly as it is.
+
+  Every usage sentence of src-tauri/Info.plist has a public form here. macOS shows it under its own
+  line in the Automation prompt ("SIMUX" wants access to control "Finder" ...). SIMUX's own code sends
+  no Apple Events: the prompt comes when an agent or a command running inside SIMUX tries to control
+  another app, because macOS asks in the name of the app those processes run in. So the sentence says
+  that, and promises nothing the public app does not do.
+
+  tests/publicShippedFiles.script.test.ts merges the two files the same way and fails on any private
+  word in the result.
+-->
+<plist version="1.0">
+<dict>
+  <key>NSAppleEventsUsageDescription</key>
+  <string>An agent or a command you run in SIMUX wants to control this app. Allow it only if you asked for that.</string>
+  <key>NSCameraUsageDescription</key>
+  <string>A site you open in SIMUX's browser can ask to use your camera for a call.</string>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>A site you open in SIMUX's browser can ask to use your microphone for a call.</string>
+  <key>NSLocalNetworkUsageDescription</key>
+  <string>SIMUX looks for printers on your network when you print a page. Pages on your network that you open in its browser need this too.</string>
+</dict>
+</plist>

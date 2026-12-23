@@ -1,0 +1,122 @@
+/* THE PAGE ON HIS OTHER SCREEN, AS THIS SCREEN SHOWS IT (components/secondscreen/SecondScreen). Every key wears the stage
+ * head's own door dress (components/kinds/page/Page.module.css `.door`), handed in; these rules add only the glyph's
+ * place, the quiet line for one screen, the head while the page is away and the plain line when it comes back. Tokens
+ * only; motion by transform and opacity on the motion tokens; base.css draws the one focus ring and stills everything
+ * under Reduce Motion. */
+
+/* A KEY WITH ITS GLYPH: the glyph before the words, the head's gap between. */
+.key {
+  gap: 6px;
+}
+
+.key > svg {
+  flex: none;
+  color: var(--t-text-2);
+}
+
+/* The chord after the words, in the head's key dress (LaneSheet.module.css `.key`). */
+.chord {
+  margin-left: 2px;
+  padding: 0 5px;
+  border-radius: var(--radius-tag);
+  box-shadow: inset 0 0 0 1px var(--timeline-band-edge);
+  font: 500 10px / 16px var(--font-mono);
+  color: var(--t-mute);
+}
+
+/* ON A NARROW STAGE THE KEY GIVES UP ITS WORDS, so the page's name keeps its room (the head is a container,
+ * LaneSheet.module.css `.protoHead`): its glyph stays, with its tip and its name for the screen reader. */
+@container proto-head (max-width: 1000px) {
+  .keyWords {
+    display: none;
+  }
+
+  .key[data-second-screen-key] {
+    padding: 0 7px;
+  }
+}
+
+/* ONLY ONE SCREEN: the words in the head's quietest dress, and Pop out instead beside them. */
+.one {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  animation: secondScreenIn var(--dur-overlay) var(--ease) both;
+}
+
+.oneWords {
+  font: 500 12px / 26px 'Inter Variable', Inter, system-ui, sans-serif;
+  color: var(--t-text-2);
+  white-space: nowrap;
+}
+
+/* On a narrow stage, while the line stands, the page's name and the width keys step back and the line takes their room,
+ * so the head keeps its one line, whole (the page itself draws over everything under the head, so nothing may stand
+ * there). They come back with the key. */
+@container proto-head (max-width: 1000px) {
+  :global([data-second-screen-one-open]) > :global([data-lane-sheet-name]),
+  :global([data-second-screen-one-open]) :global([data-kind-page-widths]) {
+    display: none;
+  }
+}
+
+/* THE HEAD WHILE THE PAGE IS OVER THERE: its state, and Bring back. */
+.away {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  animation: secondScreenIn var(--dur-overlay) var(--ease) both;
+}
+
+.awayState {
+  color: var(--t-text);
+}
+
+/* The dot in the accent while the page is over there: it is live, and it is elsewhere. */
+.awayDot,
+.awayDot::after {
+  background: var(--t-accent-2);
+}
+
+[data-second-screen-phase='opening'] .awayDot::after {
+  animation: secondScreenWait var(--dur-assistant-glow) var(--ease) infinite alternate;
+}
+
+/* THE PLAIN LINE when the page comes back on its own: a closed window, a screen gone, a window that never opened. */
+.line {
+  color: var(--t-text-2);
+  animation: secondScreenIn var(--dur-overlay) var(--ease) both;
+}
+
+@keyframes secondScreenIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes secondScreenWait {
+  from {
+    opacity: 0.12;
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 0.4;
+    transform: scale(1.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .one,
+  .away,
+  .line,
+  [data-second-screen-phase='opening'] .awayDot::after {
+    animation: none;
+  }
+}

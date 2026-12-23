@@ -1,0 +1,233 @@
+
+
+
+.section {
+  border-top: 1px solid var(--t-line);
+  display: flex;
+  flex-direction: column;
+  /* Her light along the reach, as a polished edge catches it: a soft silver at Low's end that warms through her amber
+   * into her rose at the level. On Ink each colour is lifted toward the reading ink, so it reads as light, never as a
+   * dark orange on a dark ground. */
+  --light-from: color-mix(in oklab, var(--t-text) 30%, transparent);
+  --light-mid: color-mix(in oklab, var(--assistant-1) 58%, var(--t-text));
+  --light-to: color-mix(in oklab, var(--assistant-3) 62%, var(--t-text));
+  --light: linear-gradient(90deg, var(--light-from), var(--light-mid) 58%, var(--light-to));
+  --groove: color-mix(in oklab, var(--t-text) 13%, transparent);
+  }
+
+:global([data-register='paper']) .section {
+  --light-from: color-mix(in oklab, var(--assistant-1) 48%, var(--t-surface));
+  --light-mid: color-mix(in oklab, var(--assistant-2) 86%, var(--t-text));
+  --light-to: color-mix(in oklab, var(--assistant-3) 74%, var(--t-text));
+  --groove: color-mix(in oklab, var(--t-text) 12%, transparent);
+}
+
+/* ---- THE HEAD: THE MODEL BESIDE THE LEVEL ----
+ * "Opus" in the reading ink, its number beside it in the mono face in a soft tint of her amber, and the level's name on the right
+ * at a lighter weight than the model, so the line reads as one calm lockup rather than two bold words. */
+.head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 10px 9px 6px;
+}
+
+.model {
+  flex: 1;
+  min-width: 0;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.modelName {
+  font-size: var(--type-body-lg);
+  font-weight: 600;
+  letter-spacing: var(--track-title);
+  color: var(--t-text);
+}
+
+.modelVersion {
+  font-family: var(--font-mono);
+  font-size: var(--type-body-lg);
+  font-weight: 500;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in oklab, var(--assistant-1) 36%, var(--t-text-2));
+}
+
+:global([data-register='paper']) .modelVersion {
+  color: color-mix(in oklab, var(--assistant-1) 40%, var(--t-text-2));
+}
+
+.level {
+  white-space: nowrap;
+  font-size: var(--type-body-lg);
+  font-weight: 500;
+  letter-spacing: var(--track-title);
+  color: var(--t-text-2);
+}
+
+/* ---- THE SCALE ----
+ * The track keeps today's 24 points and the full width, so the pointer's column is still its stop; only the drawing
+ * inside it is finer. */
+.scale {
+  padding: 0 9px 4px;
+}
+
+.track {
+  position: relative;
+  height: 24px;
+  border-radius: var(--radius-row);
+  cursor: pointer;
+  touch-action: none;
+}
+
+.scaleClosed .track {
+  cursor: default;
+}
+
+.stops {
+  display: grid;
+  grid-template-columns: repeat(var(--stops, 5), minmax(0, 1fr));
+}
+
+/* A stop's word and its press target, as today's: one line where five stops share the width, a six stop Codex ladder
+ * keeps today's balanced wrap. The words step back to the quieter mute; the chosen one is the reading ink at 600. */
+.stop {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+  padding: 3px 1px;
+  border: 0;
+  border-radius: var(--radius-row);
+  background: transparent;
+  color: var(--t-mute-2);
+  font: inherit;
+  font-size: var(--type-small);
+  line-height: 1.25;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease);
+}
+
+.scale:not([data-stops='5']):not([data-stops='4']):not([data-stops='3']) .stop {
+  white-space: normal;
+  text-wrap: balance;
+}
+
+.stop:not(:disabled):not([aria-disabled='true']):hover {
+  color: var(--t-text);
+}
+
+.stopHere {
+  color: var(--t-text);
+  font-weight: 600;
+}
+
+.stop:disabled,
+.stop[aria-disabled='true'] {
+  cursor: default;
+}
+
+.stopClosed {
+  color: color-mix(in oklab, var(--t-mute-2) 70%, transparent);
+}
+
+ 
+.pip {
+  position: absolute;
+  top: 4px;
+  width: 3px;
+  height: 3px;
+  margin-left: -1.5px;
+  border-radius: var(--radius-round);
+  background: color-mix(in oklab, var(--t-text) 36%, transparent);
+}
+
+/* ===================================================================================================================
+ * SEGMENTS: ONE SEGMENT A LEVEL, THE REACH LIT WITH A THIN SHEEN
+ * Each level is a short bar filling its own column, with a small gap between. Unlit, a bar is the groove; lit, it wears
+ * one slice of her light, laid over the run reached so it rises toward the level, and a hairline of light along its top
+ * edge, the mirror's sheen. The level is the last bar lit and its word below.
+ * =================================================================================================================== */
+.segment {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--i) / var(--stops) * 100% + 2px);
+  width: calc(100% / var(--stops) - 4px);
+  height: 4px;
+  margin-top: -2px;
+  border-radius: var(--radius-hair);
+  background: var(--groove);
+}
+
+.segment::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--light);
+  background-size: calc(var(--reach) * 100%) 100%;
+  background-position: calc(var(--i) / max(1, var(--reach) - 1) * 100%) 0;
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--t-text) 55%, transparent);
+  opacity: 0;
+  transition: opacity var(--dur-layout) var(--ease);
+}
+
+:global([data-register='paper']) .segment::after {
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--t-popup) 70%, transparent);
+}
+
+.segmentOn::after {
+  opacity: 1;
+}
+
+/* ---- ULTRACODE, THE MODE BESIDE THE SLIDER ----
+ * A lighter pill: the word a step smaller at 500, a hairline edge in the panel's line ink, and when the mode is on, the
+ * edge and the word in the accent over a faint wash of it. Its box is today's pill's height (11 points at 1.4 there,
+ * 10 at 1.54 here, the same two points of padding and one of edge), so the foot and the menu keep their size. */
+.mode {
+  margin: 0 0 0 auto;
+  padding: 2px 9px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--t-mute);
+  font: inherit;
+  font-size: var(--type-label);
+  font-weight: 500;
+  letter-spacing: var(--track-chip);
+  line-height: 1.54;
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease);
+}
+
+.mode:not(:disabled):not([aria-disabled='true']):hover {
+  color: var(--t-text);
+}
+
+.modeOn {
+  border-color: color-mix(in oklab, var(--t-accent-2) 60%, transparent);
+  background: color-mix(in oklab, var(--t-accent-2) 10%, transparent);
+  color: var(--t-accent-2);
+}
+
+.mode:disabled,
+.mode[aria-disabled='true'] {
+  cursor: default;
+}
+
+.modeClosed {
+  color: var(--t-mute-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .segment::after,
+  .stop,
+  .mode {
+    transition: none;
+  }
+}

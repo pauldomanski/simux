@@ -1,0 +1,124 @@
+/* A FILM'S OWN TRANSPORT, UNDER THE FILM (ask 644bc9). One calm row in the eval's own column: a round play key, the
+ * time, a hairline to scrub along with a clay share and a small knob, the length, sound, and the media's doors at the
+ * far end. Register tokens throughout, so Ink and Paper each draw it in their own light. */
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 40px;
+  padding: 0 2px;
+  user-select: none;
+}
+
+.play {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0 0 0 1px;
+  border: 0;
+  border-radius: var(--radius-round);
+  background: var(--t-text);
+  color: var(--t-bg);
+  cursor: pointer;
+  transition: transform var(--dur-hover) var(--ease), opacity var(--dur-hover) var(--ease);
+}
+
+.play:hover:not(:disabled) { transform: scale(1.06); }
+.play:active:not(:disabled) { transform: scale(0.97); }
+.play:disabled { opacity: 0.4; cursor: default; }
+[data-film-playing='yes'] > .play { padding-left: 0; }
+
+.time {
+  flex: none;
+  min-width: 34px;
+  font: 500 11px / 16px var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--track-chip);
+  color: var(--t-text-2);
+}
+
+.timeEnd {
+  color: var(--t-mute);
+  text-align: right;
+}
+
+/* THE LINE: a 14 point tall target with a 2 point rail in its middle. */
+.track {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 80px;
+  height: 14px;
+  cursor: pointer;
+  outline: none;
+  touch-action: none;
+}
+
+.rail,
+.fill {
+  position: absolute;
+  top: 6px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  border-radius: var(--radius-hair);
+}
+
+.rail { background: var(--t-line); }
+
+.fill {
+  background: var(--t-accent-2);
+  transform-origin: 0 50%;
+}
+
+.knob {
+  position: absolute;
+  top: 2px;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: var(--radius-round);
+  background: var(--t-text);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--t-accent-2) 22%, transparent);
+  opacity: 0;
+  transition: opacity var(--dur-hover) var(--ease);
+}
+
+.track:hover .knob,
+.trackOn .knob,
+.track:focus-visible .knob { opacity: 1; }
+
+/* The focused track wears the app's one ring, drawn by base.css's `:root :focus-visible`, which outweighs `.track`'s
+ * outline reset; the rail draws no edge of its own. */
+
+.sound {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--t-mute);
+  cursor: pointer;
+}
+
+.sound:hover:not(:disabled) { color: var(--t-text); }
+.sound:disabled { opacity: 0.4; cursor: default; }
+
+.doors {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play,
+  .knob { transition: none; }
+}

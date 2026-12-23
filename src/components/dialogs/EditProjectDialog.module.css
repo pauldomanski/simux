@@ -1,0 +1,52 @@
+
+
+
+/* THE REMOVE ROW, ruled off from the fields above it (`ov.ruled`): the button
+ * at the left and the sentence that says what removing really does at the
+ * right, on one baseline. The page's own numbers, 12px between them.
+ *
+ * The sentence is not decoration and it is not a warning either - it is the
+ * whole safety claim of the act, and it belongs beside the control that performs
+ * it rather than in a confirm nobody reads. */
+.removeRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* The page draws REMOVE PROJECT as a CANCEL-weight button in the accent, so it
+ * reads as a way out rather than as the panel's primary act. */
+.remove {
+  color: var(--t-accent-2);
+  border-color: var(--t-accent-2);
+}
+
+/* Dead while removing would leave the estate with no usable seat. The reason is
+ * always on screen beside it; see `LAST_SEATS_REFUSAL`. */
+.removeOff {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.removeNote {
+  text-align: right;
+  min-width: 0;
+}
+
+/* A chip whose choice this project cannot take, with the reason under the row.
+ * The Mac folder chip wears it when the repo path is not inside his Documents
+ * folder, because only that folder is mounted on the estate server. Same weight
+ * as `removeOff`, which is the panel's other refused control. */
+.chipOff {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+
+
+.prefixInput {
+  font-family: var(--font-mono);
+  font-size: var(--type-body);
+  letter-spacing: var(--track-note);
+}

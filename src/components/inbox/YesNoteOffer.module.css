@@ -1,0 +1,137 @@
+/* The question and its picks sit above the note and its one Send. */
+.act {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.offer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.question {
+  margin: 0;
+  font-size: var(--type-prose);
+  line-height: 20px;
+  color: var(--t-text);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* THE QUESTION'S KEYS, on their own line under the question, from its left edge. */
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 14px 0 9px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--t-text);
+  font: inherit;
+  font-size: var(--type-body-lg);
+  font-weight: 450;
+  letter-spacing: var(--track-tab);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color var(--dur-hover) var(--ease), box-shadow var(--dur-hover) var(--ease),
+    background-color var(--dur-hover) var(--ease);
+}
+
+.pick:hover:not([aria-pressed='true']) {
+  border-color: var(--t-mute-2);
+}
+
+.mark {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-round);
+  box-shadow: inset 0 0 0 1px var(--t-mute-2);
+  color: var(--t-btn-fg);
+  transition: background-color var(--dur-hover) var(--ease), box-shadow var(--dur-hover) var(--ease);
+}
+
+.pick[aria-pressed='true'] {
+  border-color: var(--clay);
+  background: color-mix(in srgb, var(--clay) 7%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--clay) 16%, transparent);
+  font-weight: 550;
+}
+
+.pick[aria-pressed='true'] .mark {
+  background: var(--t-btn-bg);
+  box-shadow: none;
+}
+
+/* ---------- his answer, settled, with the words that went with it ---------- */
+
+/* WITH HIS NOTE: the check, his word and his time on the first line, as the row always reads, and his note under the
+ * word on a line of its own, out to the row's far edge. Two classes, so the card foot's own flex row gives way. */
+.withNote.withNote {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 2px;
+}
+
+.sentNote {
+  grid-column: 2 / -1;
+  min-width: 0;
+  font-size: var(--type-prose);
+  line-height: 20px;
+  font-weight: 450;
+  color: var(--t-text-2);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* ---------- the box and its own Send ---------- */
+
+.box {
+  min-width: 0;
+}
+
+.pick:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-offset);
+}
+
+.pick:disabled {
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pick,
+  .mark {
+    transition: none;
+  }
+}
+
+/* ---------- on the inbox's own card ---------- */
+
+.card {
+  min-width: 0;
+}
+
+/* The card's own gap between its parts stands between his answer and the box, as it stood over today's reply box. */
+.cardBox {
+  min-width: 0;
+}

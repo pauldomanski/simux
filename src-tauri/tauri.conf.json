@@ -1,0 +1,83 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/schema.json",
+  "productName": "SIMUX",
+  "mainBinaryName": "DMUX",
+  "version": "0.1.0",
+  "identifier": "si.domanski.dmux.public",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build",
+    "devUrl": "http://localhost:5183",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "create": false,
+        "backgroundThrottling": "disabled",
+        "title": "SIMUX",
+        "width": 1440,
+        "height": 900,
+        "minWidth": 1100,
+        "minHeight": 620,
+        "center": true,
+        "resizable": true,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true,
+        "trafficLightPosition": {
+          "x": 14,
+          "y": 17
+        },
+        "backgroundColor": "#151210",
+        "acceptFirstMouse": true,
+        "dragDropEnabled": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; frame-src 'self' asset: http://asset.localhost http://127.0.0.1:*; object-src 'none'; style-src 'self' 'unsafe-inline' asset: http://asset.localhost; img-src 'self' asset: http://asset.localhost http://127.0.0.1:* data: blob:; font-src 'self' data: asset: http://asset.localhost; media-src 'self' asset: http://asset.localhost http://127.0.0.1:* data: blob:; connect-src 'self' ipc: http://ipc.localhost asset: http://asset.localhost http://127.0.0.1:*",
+      "assetProtocol": {
+        "enable": true,
+        "scope": {
+          "allow": [
+            "$APPLOCALDATA/**",
+            "$APPDATA/**",
+            "$APPCACHE/**",
+            "$TEMP/**"
+          ],
+          "deny": [
+            "$HOME/.ssh/**",
+            "$HOME/.aws/**",
+            "$HOME/.gnupg/**",
+            "$HOME/.config/**",
+            "$HOME/.claude/**",
+            "$HOME/.codex/**",
+            "$HOME/Library/Keychains/**",
+            "**/.env",
+            "**/.env.*"
+          ]
+        }
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "app",
+      "dmg"
+    ],
+    "category": "public.app-category.developer-tools",
+    "shortDescription": "A face on CMUX.",
+    "longDescription": "DMUX is presentation. CMUX is the engine. AGENTS.md, the constitutions and the loops are the authority. DMUX reads; it never owns.",
+    "copyright": "Copyright 2026 Paul Domanski, Domanski.AI",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns"
+    ],
+    "macOS": {
+      "minimumSystemVersion": "11.0"
+    }
+  }
+}

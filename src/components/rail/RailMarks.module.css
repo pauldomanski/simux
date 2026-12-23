@@ -1,0 +1,393 @@
+/* The slim rail's faces and marks (slim line 2, passed 8 Oct 2026). Tones from the passed tile, set on the rail itself
+ * (EstateRail.module.css): --face-fg for a resting face, --cm-fg and --cm-solid for a project's own mark, --mark-frame
+ * for the set's project frame. */
+
+.col {
+  flex: none;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+}
+
+/* A lane's face: the set's bare line glyph, resting in the quiet tone. The row lights it (AgentRow.module.css). */
+.face {
+  color: var(--face-fg, var(--t-mute));
+}
+
+.faceLine {
+  transition: color var(--dur-hover) var(--ease);
+}
+
+/* Assistant's face: the one filled face, edge to edge, never lit and never glowing. It is her mark since 12 Oct 2026, a
+ * disc that this round corner does not reach. */
+.faceFilled {
+  border-radius: var(--radius-button);
+  overflow: hidden;
+}
+
+
+
+.mark {
+  color: var(--cm-fg, var(--t-text-2));
+}
+
+.markSolid {
+  color: var(--cm-solid, var(--t-mute));
+}
+
+/* No mark on file: the first letter inside the set's project frame. */
+.letter {
+  color: var(--t-text-2);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.frame {
+  position: absolute;
+  inset: 0;
+  color: var(--mark-frame, var(--t-ring));
+}
+
+.letterText {
+  position: relative;
+}
+
+
+
+.oneDot {
+  flex: none;
+  display: block;
+  box-sizing: border-box;
+  width: 5px;
+  height: 5px;
+  border-radius: var(--radius-round);
+}
+
+.oneDotFault {
+  background-color: var(--fault-fill, var(--t-tone-red));
+}
+
+.oneDotGold {
+  background-color: var(--mark-gold-fill, var(--ask-dot));
+  box-shadow: inset 0 0 0 var(--mark-gold-width, 0px) var(--mark-gold-edge, transparent);
+}
+
+.oneDotWorking {
+  background-color: var(--work-arc, var(--clay));
+}
+
+
+
+.oneDotAccount {
+  background-color: var(--c-cell-red);
+}
+
+:root[data-register='paper'] .oneDotAccount {
+  background-color: var(--t-tone-red);
+}
+
+
+
+.oneWaiting {
+  position: relative;
+  overflow: visible;
+}
+
+.oneWaiting::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  box-sizing: border-box;
+  width: 11px;
+  height: 11px;
+  margin: -5.5px 0 0 -5.5px;
+  border: 1.25px solid var(--mark-gold-fill, var(--ask-dot));
+  border-radius: var(--radius-round);
+  pointer-events: none;
+}
+
+/* The fault's dot inside its 14 px press, centred, so the dot stands exactly where a plain dot stands. */
+.oneHold {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+
+/* THE RING'S BOX keeps the one dot's 5 px and its clay as its fill, so every reader of the mark (the real app walk's
+ * steps 38 and 42 read the mark's fill colour and its width) still finds a 5 px clay mark; the fill is clipped to the
+ * box's empty middle (`background-clip: content-box` inside 2.5 px of padding), so nothing of it paints and the hole
+ * of the donut stays open. What paints is the ring drawn round the box's centre (`.ringTurn`), in the same clay. */
+.oneRing {
+  position: relative;
+  overflow: visible;
+  padding: 2.5px;
+  background-color: var(--work-arc, var(--clay));
+  background-clip: content-box;
+  color: var(--work-arc, var(--clay));
+}
+
+/* The slot's older rules dress any `[data-dot='working']` in it with a clay fill and a halo (AgentRow.module.css, the
+ * slim dress and the still dress). The ring wears no halo, and outranks them by the attribute it alone carries. */
+:root[data-look][data-register] [data-rail-state] > [data-dot][data-one-ring],
+:root [data-rail-state] > [data-dot][data-one-ring] {
+  background-color: var(--work-arc, var(--clay));
+  background-clip: content-box;
+  box-shadow: none;
+}
+
+/* The ring fades in on the layout token and the one curve, as every one shot animation does (tests/motionTokens.test.ts:
+ * 0.26 s, the token nearest the page's 0.3 s); the turn is a loop and keeps its own even 2.4 s. */
+.ringTurn {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: block;
+  overflow: visible;
+  stroke: currentColor;
+  transform: rotate(-40deg);
+  animation:
+    oneRingIn var(--dur-layout) var(--ease) both,
+    oneRingTurn 2.4s linear infinite;
+  animation-delay: 0s, var(--one-turn, 0s);
+}
+
+/* A row's and her plate's ring: 7 px across round the 5 px box. A head's: 6 px. */
+.ringRow {
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+}
+
+.ringHead {
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+}
+
+.ringTrack {
+  stroke-opacity: var(--work-track, 0.2);
+}
+
+.ringArc {
+  stroke-opacity: var(--work-arc-a, 0.8);
+}
+
+.ringHead .ringTrack {
+  stroke-opacity: var(--work-project-track, 0.16);
+}
+
+.ringHead .ringArc {
+  stroke-opacity: var(--work-project-arc-a, 0.62);
+}
+
+@keyframes oneRingTurn {
+  from {
+    transform: rotate(-40deg);
+  }
+  to {
+    transform: rotate(320deg);
+  }
+}
+
+@keyframes oneRingIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* THE PING: the gold dot as it is, and one soft gold ring growing out of its edge. A 1 px ring drawn at its full size
+ * and scaled up from the dot's own size, so the motion is transform and opacity alone: a row's grows from 5 to 15 px
+ * and fades from 0.5, a head's from 5 to 12 px and from 0.4, in the first half of the 3.2 s beat; the second half
+ * rests with the dot alone. */
+.onePing {
+  position: relative;
+  overflow: visible;
+}
+
+.onePing::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  box-sizing: border-box;
+  width: var(--ping-to);
+  height: var(--ping-to);
+  margin: calc(var(--ping-to) / -2) 0 0 calc(var(--ping-to) / -2);
+  border: 1px solid var(--mark-gold-ping, var(--ask-dot));
+  border-radius: var(--radius-round);
+  opacity: 0;
+  transform: scale(var(--ping-from));
+  pointer-events: none;
+  animation: onePing 3.2s infinite;
+  animation-delay: var(--one-beat, 0s);
+}
+
+/* The red dot's ping: the gold ping's ring, in the dot's own red. */
+.pingAccount::after {
+  border-color: var(--c-cell-red);
+}
+
+:root[data-register='paper'] .pingAccount::after {
+  border-color: var(--t-tone-red);
+}
+
+.pingRow {
+  --ping-to: 15px;
+  --ping-from: 0.3333;
+  --ping-alpha: var(--mark-gold-ping-a, 0.5);
+}
+
+.pingHead {
+  --ping-to: 12px;
+  --ping-from: 0.4167;
+  --ping-alpha: var(--mark-gold-project-a, 0.4);
+}
+
+@keyframes onePing {
+  0% {
+    opacity: var(--ping-alpha);
+    transform: scale(var(--ping-from));
+    animation-timing-function: cubic-bezier(0.25, 0.6, 0.4, 1);
+  }
+  50% {
+    opacity: 0;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+
+
+.ringWide {
+  color: var(--work-arc, var(--clay));
+  animation: oneRingTurn 2.4s linear infinite;
+  animation-delay: var(--one-turn, 0s);
+}
+
+.ringWideRow {
+  width: 15px;
+  height: 15px;
+  margin: -7.5px 0 0 -7.5px;
+}
+
+.ringWideHead {
+  width: 13px;
+  height: 13px;
+  margin: -6.5px 0 0 -6.5px;
+}
+
+.ringWideRow .ringTrack {
+  stroke-opacity: var(--work-wide-track, 0.13);
+}
+
+.ringWideRow .ringArc {
+  stroke-opacity: var(--work-wide-arc-a, 0.56);
+}
+
+.ringWideHead .ringTrack {
+  stroke-opacity: var(--work-wide-project-track, 0.11);
+}
+
+.ringWideHead .ringArc {
+  stroke-opacity: var(--work-wide-project-arc-a, 0.5);
+}
+
+/* The ring's holder: a point at the dot's centre. It fades the ring in on the layout token and the one curve, growing it
+ * out of the working ring's own size (7 of 15 on a row, 6 of 13 on a head), so a lane at work that gets a note reads as
+ * its ring widening, and the line only ever thins. The turn owns the ring's own transform, so the growth lives here. */
+.bothGrow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  animation: oneBothIn var(--dur-layout) var(--ease) both;
+}
+
+.bothGrowRow {
+  --both-from: 0.4667;
+}
+
+.bothGrowHead {
+  --both-from: 0.4615;
+}
+
+.pingBothRow {
+  --ping-to: 11px;
+  --ping-from: 0.4545;
+  --ping-alpha: var(--mark-gold-ping-a, 0.5);
+}
+
+.pingBothHead {
+  --ping-to: 9px;
+  --ping-from: 0.5556;
+  --ping-alpha: var(--mark-gold-project-a, 0.4);
+}
+
+@keyframes oneBothIn {
+  from {
+    opacity: 0;
+    transform: scale(var(--both-from));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* REDUCE MOTION: the ring stands still at minus 40 degrees with its gap showing, and no ping is drawn. Written out in
+ * full, because the app's global rule (base.css) only shortens a run, and a shortened turn would end at 320 degrees.
+ * The both mark's wide ring is a `.ringTurn` too, so it stands still the same way, and its holder does not grow: the
+ * gold dot inside the still ring still shows both. */
+@media (prefers-reduced-motion: reduce) {
+  .ringTurn {
+    animation: none;
+    transform: rotate(-40deg);
+  }
+
+  .onePing::after {
+    content: none;
+    animation: none;
+  }
+
+  .bothGrow {
+    animation: none;
+  }
+}
+
+
+
+.openDot {
+  flex: none;
+  display: block;
+  box-sizing: border-box;
+  width: 3px;
+  height: 3px;
+  border-radius: var(--radius-round);
+  background-color: var(--mark-gold-fill, var(--ask-dot));
+  box-shadow: inset 0 0 0 var(--mark-gold-width, 0px) var(--mark-gold-edge, transparent);
+  transform: translateY(0.5px);
+}
+
+:root[data-look='studio'][data-register] .openDotRow {
+  margin-left: -4px;
+}
+
+:root[data-look='studio'][data-register] .openDotProject {
+  margin-left: -3px;
+}

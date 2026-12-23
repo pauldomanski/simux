@@ -1,0 +1,2384 @@
+
+
+
+/* The frame, its focused edge, the bar, the title and the close mark are the
+ * side pane primitive, composed from ../pane/SidePane.css. Nothing
+ * here adds to them: a change to the card is made there, once. */
+.pane {
+  composes: sidePane from global;
+}
+
+.focused {
+  composes: sidePaneFocused from global;
+}
+
+.span {
+  composes: sidePaneSpan from global;
+}
+
+.keyboard {
+  position: relative;
+}
+
+/* The keyboard's chosen note wears the ring outside the Studio look; in the look it wears the faint wash and hairline
+ * of the full look's rule at the foot of this sheet. Scoped here, never cleared there, so no rule ever takes a focus
+ * ring away (tests/focusRing.test.ts). */
+:root:not([data-look='studio']) .keyboard [data-inbox-selected] {
+  outline: var(--ring);
+  outline-offset: var(--ring-inset);
+}
+
+.keyHelpSlot {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  height: 0;
+  flex-shrink: 0;
+}
+
+.keyHelp {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 12px;
+  border: 1px solid var(--t-ring);
+  border-radius: var(--radius-card);
+  background: var(--t-panel);
+  color: var(--t-text);
+  font-size: var(--type-body);
+}
+
+/* NO BAR AND NO TITLE: since ship W (4 Oct 2026) both inboxes draw one head
+ * row (.laneHead below) where the side pane bar stood, and the close mark sits
+ * at its end. */
+.close {
+  composes: sidePaneClose from global;
+}
+
+/* THREE BANDS, the page's own frame (etag 1787409914225083): the one head row
+ * pinned at the top (above this body, since 4 Oct 2026), the list scrolling
+ * between, the footer pinned under it.
+ * The pane used to scroll the whole column, controls and footer included; on
+ * the page the filters and the foot line hold still while the answers move,
+ * which is the shape a mailbox keeps. */
+.body {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+}
+
+/* ---------- the chips ---------- */
+
+
+
+.filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+
+
+.filter {
+  flex: none;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 11px;
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--t-mute);
+  font-family: var(--font-mono);
+  font-size: var(--type-caption);
+  font-weight: 600;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    color var(--dur-hover) var(--ease),
+    border-color var(--dur-hover) var(--ease),
+    background-color var(--dur-hover) var(--ease);
+}
+
+.filter:hover {
+  color: var(--t-text-2);
+  border-color: var(--clay);
+}
+
+.filterOn {
+  color: var(--t-on-word);
+  border-color: var(--clay);
+  background: var(--t-recess-bg);
+  box-shadow: var(--t-recess-shadow);
+}
+
+/* THE NUMBER ON A CHIP IS A NUMBER AND NOT A WORD, so it keeps its own weight
+ * and drops the caps track the label wears. */
+.filterCount {
+  color: var(--t-text-2);
+  font-size: var(--type-caption);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+
+
+.filterQuiet {
+  border-color: color-mix(in oklab, var(--t-line-2) 45%, transparent);
+}
+
+/* THE WAY BACK OUT OF A LANE'S OWN INBOX. It wears the filter chip's frame
+ * because it stands where the filter strip does and does the same class of job,
+ * and it is never `filterOn`: it is a door rather than a selection, and a lit
+ * chip would say the estate view was the one he is looking at. */
+.back {
+  color: var(--t-mute);
+}
+
+.back:hover {
+  color: var(--t-text-2);
+  border-color: var(--clay);
+}
+
+/* ---------- one filed answer ---------- */
+
+
+
+.rows {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overflow-y: scroll;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+}
+
+/* ONE ANSWER AND EVERY FILING OF IT. The group is a column so the pile can hang
+ * under the row it belongs to; with one filing, which is the ordinary case, it
+ * is a wrapper around a single row and costs nothing. */
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* THE PILE: the earlier filings, inset under the newest so it is clear at a
+ * glance which row they hang from. The clay rule on the left is the same device
+ * the app uses wherever something belongs to the thing above it. */
+.pile {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-left: 14px;
+  padding-left: 10px;
+  border-left: 1px solid var(--t-line-2);
+}
+
+/* The plain sentence that says what the pile is. --t-mute on --t-surface is the
+ * measured pair every quiet line on this pane takes, 6.42:1 ink and 11.55:1
+ * paper. */
+.pileNote {
+  margin: 0;
+  font-size: var(--type-small);
+  line-height: 1.5;
+  color: var(--t-mute);
+}
+
+/* An earlier filing reads as a lesser thing than the row it hangs from: same
+ * geometry, no ground of its own. Nothing about it is hidden. */
+.repeat {
+  background: transparent;
+}
+
+/* THE PILE CONTROL, on the summary line between the question and the tick. It
+ * takes the lane chip's frame, not the tick's, because it is a fact about this
+ * answer rather than a gesture on it, and it says the NUMBER OF OTHERS so the
+ * row can never imply that what he sees is all there is. */
+.more {
+  flex: none;
+  height: 20px;
+  padding: 0 7px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-button);
+  background: transparent;
+  color: var(--t-mute);
+  font-size: var(--type-caption-sm);
+  letter-spacing: var(--track-eyebrow);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease);
+}
+
+.more:hover {
+  color: var(--t-text-2);
+  border-color: var(--clay);
+}
+
+.moreOn {
+  color: var(--t-text-2);
+  border-color: var(--clay);
+}
+
+
+
+.row {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  text-align: left;
+}
+
+/* THE CARD IS THE UNREAD STATE, the page's whole treatment (1c): an answer
+ * still owed to him is a raised frost card on the pane's ground, and the tick
+ * turns the same object into the bare line below - same arrow, same note, same
+ * position, nothing hidden by being read. The values are the page's own. */
+.card {
+  border: 1px solid var(--t-frost-edge);
+  border-radius: var(--radius-pane);
+  background: var(--t-frost);
+  box-shadow: var(--t-frost-sheen), var(--t-pane-shadow);
+}
+
+/* THE BARE LINE: a filed answer, and a report, which the page never raises -
+ * a lane talking about an order is not something owed to him. */
+.line {
+  border-top: 1px solid var(--t-row-line);
+}
+
+/* The open row is a state, not a second dress: the page moves nothing when a
+ * card unfolds, so this class only unclamps the title below. */
+.rowOpen {
+  border-color: var(--t-frost-edge);
+}
+
+
+
+.sweep {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-field);
+  background: var(--t-arm-sweep);
+  transform-origin: left center;
+  pointer-events: none;
+  z-index: 0;
+  animation: answerFlash var(--dur-exit) linear both;
+}
+
+/* Declared HERE, in the module that names it: a module rule referring to a
+ * keyframes block in base.css compiles to a name that resolves to nothing and
+ * the element never moves (the animation scope law, tests/animationScope). */
+@keyframes answerFlash {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+
+
+.summary {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  /* THE CARD AND THE LINE RECONCILE THEIR PADDING so the title does not move
+   * by a pixel when the same object crosses between the two: the card's 13px
+   * sits inside a 1px border, the bare row takes 14px. The page's numbers. */
+  padding: 10px 13px;
+}
+
+.line .summary {
+  padding: 11px 13px 7px 14px;
+}
+
+/* THE DISCLOSURE IS THE WHOLE SUMMARY LINE, arrow included: a 12px chevron is a
+ * thing to aim at, and the line is what the pointer is over anyway. */
+.disclose {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 10px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* The ring is base.css's; this only gives it the tag's corner to follow. */
+.disclose:focus-visible {
+  border-radius: var(--radius-tag);
+}
+
+/* The arrow turns rather than swaps: one glyph, one state, no second character
+ * to keep in step with the aria-expanded beside it. `inline-block` because a
+ * transform does nothing to an inline box, and it is a flex item on its own line
+ * now rather than a float over a stacked one. */
+/* THE NOTE'S FACE, its lane's face from the set (tile 4 of the nine screens), on the headline's first line. */
+.face {
+  flex: none;
+  align-self: flex-start;
+  display: flex;
+}
+
+.arrow {
+  flex: none;
+  display: inline-block;
+  width: 9px;
+  font-size: var(--type-small);
+  line-height: 1;
+  color: var(--t-mute);
+  transition: transform var(--dur-hover) var(--ease);
+}
+
+.rowOpen .arrow {
+  transform: rotate(90deg);
+}
+
+.category {
+  flex: none;
+  padding: 1px 5px;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: var(--type-micro);
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: var(--track-category);
+  white-space: nowrap;
+}
+
+.category[data-category='decision'] { color: var(--t-accent-2); }
+.category[data-category='eval'] { color: var(--t-tone-green); }
+.category[data-category='question'] { color: var(--pane-ansi-bright-blue); }
+.category[data-category='news'] { color: var(--pane-ansi-bright-magenta); }
+.category[data-category='recommendation'] { color: var(--pane-ansi-bright-yellow); }
+.category[data-category='alert'] { color: var(--t-tone-red); }
+
+/* THE TICK, in the page's two dresses. On a card it is the clay-edged square -
+ * the one control the unread state offers - and on the bare line it is the
+ * quiet borderless glyph, because putting a filed row back is a smaller act
+ * than filing one. The ink is --t-accent-2 rather than the page's literal
+ * --clay: they are the same colour in the ink register, and plain clay on
+ * paper is 2.14:1 against this app's 4.5:1 any-size floor (the dock's
+ * monogram measured it), so the accent token is how the page's clay is spelt
+ * wherever it has to survive both registers as TEXT. */
+.tick {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--t-accent-2);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--t-accent-2);
+  font-size: var(--type-small);
+  line-height: 1;
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease);
+}
+
+.line .tick {
+  border: 0;
+  border-radius: var(--radius-button);
+  color: var(--t-mute-2);
+}
+
+.tick:hover {
+  color: var(--t-text-2);
+}
+
+/* THE KEY e ASKS TWICE (src/lib/inboxKeyArm.ts): the first press arms the row, and an armed row shows it in two quiet
+ * ways. Its tick wears the look it has on hover and focus, and one small line says what the next e does. The line is
+ * out of the flow, so nothing on the row moves, and it uses the page's own tokens and type in both looks.
+ *
+ * WHERE THE LINE SITS, AND WHY IT COVERS NOTHING. It is one line of the label step, exactly as tall as its type, in
+ * the row's own top padding, above the time and the tick: 13px of padding on a note's card and on a tray row, 11px on
+ * a bare line. Nothing a row draws lives in its padding, so the line is over no word, chip, time or button at any
+ * width, and it is beside the tick whether the note is folded or open. It was at the row's bottom right, where the
+ * last line of a long answer runs under it. tests/inboxKeyArmChromium.test.tsx paints it and measures it. */
+.keyboard [data-key-armed] [data-answer-tick] {
+  color: var(--t-text-2);
+  border-color: var(--t-text-2);
+}
+
+.keyboard [data-key-armed] {
+  position: relative;
+}
+
+.keyboard [data-key-armed-line] {
+  position: absolute;
+  top: 1px;
+  right: 14px;
+  font-size: var(--type-label);
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--t-mute-2);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .keyboard [data-key-armed] [data-answer-tick] {
+    transition: none;
+  }
+}
+
+
+
+
+/* THE QUESTION LINE LEADS, because it is the one line he recognises: it is his
+ * own ask, compressed by the lane that answered it.
+ *
+ * IT CLAMPS TO ITS LINE WHILE THE ROW IS CLOSED, and NOTHING IS LOST BY THAT:
+ * the whole question is the control's accessible name and its tooltip, and one
+ * press lets it wrap in full under the arrow. A closed list is a list to scan,
+ * and a scan wants one answer per line. */
+/* The first line uses the bold headline dress in cards and plain rows. */
+.question {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--type-prose);
+  line-height: 1.45;
+  font-weight: 600;
+  color: var(--t-text);
+  overflow-wrap: break-word;
+  text-wrap: wrap;
+  word-break: break-word;
+}
+
+.card .question {
+  font-size: var(--type-prose);
+  font-weight: 600;
+  color: var(--t-text);
+}
+
+/* The header and answer form one column beside the row metadata. */
+.headlineStack {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* The lane or fallback detail stays quiet beside or below the headline. */
+.subheadline {
+  font-weight: 400;
+  min-width: 0;
+  font-size: var(--type-small);
+  line-height: 1.4;
+  color: var(--t-mute-2);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* THE LANE AND THE STAMP, at the far end of the question's own line. `flex:
+ * none` is what makes the question the part that gives way when the pane is
+ * narrow: which seat answered and when is two short tokens, and shrinking those
+ * to fit a long question would cost the row both facts to save a few
+ * characters of one. */
+.meta {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+/* THE LANE IS A PLAIN MONO WORD on the page, not a chip: it appears only on
+ * the estate view with more than one lane, where it is a fact and never a
+ * control, and a bordered token there read as one. */
+.lane {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--type-caption);
+  letter-spacing: var(--track-notice);
+  color: var(--t-mute-2);
+  white-space: normal;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* THE LANE WORD AS A DOOR to that lane's terminal: the same quiet word,
+ * answering the pointer only when it is over it. */
+.laneDoor {
+  align-self: baseline;
+  max-width: 28ch;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.laneDoor:hover {
+  color: var(--t-text-2);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+
+
+.host {
+  flex: none;
+  padding: 1px 5px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-tag);
+  font-size: var(--type-caption-sm);
+  font-weight: 600;
+  letter-spacing: var(--track-notice);
+  color: var(--t-mute-2);
+  max-width: 16ch;
+  white-space: normal;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* THE REPORT BADGE, the page's own token for a lane talking about an order:
+ * drawn on the row so a report can never dress as an answer. */
+.reportBadge {
+  flex: none;
+  padding: 1px 5px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-tag);
+  font-size: var(--type-caption-sm);
+  font-weight: 600;
+  letter-spacing: var(--track-eyebrow-sm);
+  color: var(--t-mute-2);
+}
+
+
+
+.stamp {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--type-caption);
+  letter-spacing: var(--track-notice);
+  color: var(--t-mute-2);
+  white-space: nowrap;
+}
+
+.card .stamp {
+  color: var(--t-accent-2);
+}
+
+
+
+.important {
+  flex: none;
+  align-self: center;
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-round);
+  background: var(--t-accent-2);
+}
+
+
+
+/* THE NOTE RIDES INSIDE THE ROW'S OWN SHELL, indented under the title past the
+ * arrow, at the page's paddings: no rule between head and body, because the
+ * card's edge already holds the object together. The body ink follows the
+ * row's state through one custom property, so a filed answer reads quiet
+ * without a second set of block rules. */
+.note {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 13px 12px 32px;
+  --note-ink: var(--t-mute);
+  --note-key-ink: var(--t-text-2);
+}
+
+.card .note {
+  --note-ink: var(--t-text-2);
+  --note-key-ink: var(--t-text);
+}
+
+.line .note {
+  padding: 0 13px 12px 33px;
+}
+
+/* The answer's prose, the page's paragraph: 12.5px on a 1.6 line, inked by
+ * the row's state. Both inks are measured pairs on this ground. */
+.para {
+  margin: 0;
+  font-size: var(--type-body-lg);
+  line-height: 1.6;
+  color: var(--note-ink);
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+  word-break: break-word;
+}
+
+/* THE POINTS: the page's bullet drawing, a 4px clay dot in its own 13px
+ * column so a wrapped point lines up under itself. The dot carries no text. */
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 13px minmax(0, 1fr);
+  gap: 9px;
+  align-items: baseline;
+  font-size: var(--type-body-lg);
+  line-height: 1.55;
+  color: var(--note-ink);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+
+
+.item::before {
+  content: '';
+  justify-self: center;
+  align-self: start;
+  margin-top: calc((1.55em - 4px) / 2);
+  width: 4px;
+  height: 4px;
+  border-radius: var(--radius-round);
+  background: var(--clay);
+}
+
+
+
+.said {
+  min-width: 0;
+}
+
+/* AND THE MARKER'S COLUMN IS THE MARKER'S. The wrapper above is what makes a
+ * row right; this is what stops a row being catastrophic when a renderer added
+ * later forgets it. A second box then draws a second LINE of body, in the body
+ * column, rather than a letter ladder down the marker's. `.beatBody` and
+ * `.beatAt` already place themselves by number, so this is the file's own
+ * idiom rather than a new one. */
+.item > * {
+  grid-column: 2;
+}
+
+.step > *:not(.stepNum) {
+  grid-column: 2;
+}
+
+.listItem > *:not(.marker) {
+  grid-column: 2;
+}
+
+/* THE STEPS: an ordered reproduction, the number in the accent where the dot
+ * would be. The page's own column widths. */
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.step {
+  display: grid;
+  grid-template-columns: 15px minmax(0, 1fr);
+  gap: 9px;
+  align-items: baseline;
+  font-size: var(--type-body-lg);
+  line-height: 1.55;
+  color: var(--note-ink);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.stepNum {
+  justify-self: end;
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  font-weight: 600;
+  color: var(--t-accent-2);
+}
+
+/* THE PAIRS: the convention's bold point and its descriptor, drawn as the
+ * page's label-and-value grid - "where the six-colon list used to be". The
+ * key takes the stronger ink, the value the row's own. */
+.pairs {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 14px;
+  align-items: baseline;
+}
+
+.pairKey {
+  font-size: var(--type-body);
+  line-height: 1.5;
+  font-weight: 600;
+  color: var(--note-key-ink);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.pairVal {
+  font-size: var(--type-body);
+  line-height: 1.5;
+  color: var(--note-ink);
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+  word-break: break-word;
+}
+
+/* A heading inside a note - the convention's own `Files` section is one - in
+ * the pane's label register rather than as a second title. --t-mute-2 on
+ * --t-surface is 5.50:1 ink and 9.28:1 paper, the pair the section heads take. */
+.subhead {
+  margin: 6px 0 0;
+  font-family: var(--eyebrow-subhead-face);
+  font-size: var(--eyebrow-subhead-size);
+  font-weight: var(--eyebrow-subhead-weight);
+  letter-spacing: var(--eyebrow-subhead-track);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+}
+
+/* A MARKDOWN LINK IS A CONTROL, because pressing it opens a file. */
+.link {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font: inherit;
+  color: var(--t-accent-2);
+  text-align: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--clay);
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.link:hover {
+  color: var(--t-text-2);
+}
+
+/* Links are small labelled chips. The address stays behind the control. */
+.linkChip {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-pill);
+  padding: 2px 7px;
+  background: var(--t-frost-bar);
+  color: var(--t-accent-2);
+  font: inherit;
+  font-size: var(--type-label-lg);
+  line-height: 1.35;
+  text-align: left;
+  text-decoration: none;
+  vertical-align: baseline;
+  cursor: pointer;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.linkChip:hover {
+  border-color: var(--clay);
+  color: var(--t-text-2);
+}
+
+.code {
+  font-family: var(--font-mono);
+  font-size: var(--type-small);
+  color: var(--t-text-2);
+}
+
+.pre {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--radius-control);
+  background: var(--t-panel);
+  font-family: var(--font-mono);
+  font-size: var(--type-label-lg);
+  line-height: 1.5;
+  color: var(--t-mute);
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.rule {
+  display: block;
+  height: 1px;
+  background: var(--t-line-2);
+}
+
+/* What the row says while its file is on its way, and what it says when the
+ * read failed. Both are the same register: a state, not a sentence. */
+.state {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--type-caption);
+  letter-spacing: var(--track-notice);
+  color: var(--t-mute);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* One quiet foot control owns every optional delivery detail on the card. */
+.attachmentsToggle {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--type-caption-sm);
+  height: 20px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--t-mute);
+  font-family: var(--eyebrow-subhead-face);
+  font-size: var(--eyebrow-subhead-size);
+  font-weight: var(--eyebrow-subhead-weight);
+  letter-spacing: var(--eyebrow-subhead-track);
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease);
+}
+
+.attachmentsToggle:hover,
+.attachmentsToggle[aria-expanded='true'] {
+  color: var(--t-text-2);
+}
+
+.attachmentArrow {
+  flex: none;
+  display: inline-block;
+  width: var(--type-caption);
+  font-size: var(--type-small);
+  line-height: 1;
+  transition: transform var(--dur-hover) var(--ease);
+}
+
+.attachmentsToggle[aria-expanded='true'] .attachmentArrow {
+  transform: rotate(90deg);
+}
+
+/* The rule belongs to the revealed material, so it leaves with the fold. */
+.attachments {
+  display: flex;
+  flex-direction: column;
+  gap: var(--type-label);
+  padding-top: var(--type-caption-sm);
+  border-top: 1px solid var(--t-line);
+}
+
+/* The filed note's own name, and the one door left to a pane of its own: the
+ * page's dotted underline chip rather than a boxed token. */
+.file {
+  align-self: flex-start;
+  max-width: 100%;
+  border: 0;
+  border-bottom: 1px dotted var(--t-line-2);
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: var(--type-caption);
+  letter-spacing: var(--track-count);
+  color: var(--t-mute-2);
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease);
+  white-space: normal;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.file:hover {
+  color: var(--t-text-2);
+  border-bottom-color: var(--clay);
+}
+
+/* THE ARCHIVE: what the ticks took off the list, and the way back to it. In the
+ * filter strip's own register, because it is the same kind of control, it
+ * changes what is drawn and nothing else, and it is the chip standing next to
+ * them. 8.5px --t-mute on --t-surface is the pair the filters already measure
+ * in tests/tokens.contrast.test.ts, so this control adds none. */
+.archive {
+  flex: none;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 11px;
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--t-mute);
+  font-family: var(--font-mono);
+  font-size: var(--type-caption);
+  font-weight: 600;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    color var(--dur-hover) var(--ease),
+    border-color var(--dur-hover) var(--ease),
+    background-color var(--dur-hover) var(--ease);
+}
+
+.archive:hover {
+  color: var(--t-text-2);
+  border-color: var(--clay);
+}
+
+/* OPEN, and it is the filters' own pressed dress: clay edge and the stronger
+ * ink. The rows themselves are the other half of the answer, because the ticked
+ * ones appear in the list the moment it opens. */
+.archiveOn {
+  color: var(--t-on-word);
+  border-color: var(--clay);
+  background: var(--t-recess-bg);
+  box-shadow: var(--t-recess-shadow);
+}
+
+/* REPORTS and SNOOZED, the drawers the all messages view keeps: each holds
+ * notes that are filed, whole, and one press away, and neither counts what is
+ * behind it. They follow the chips on the head row's strip (ship W). */
+.drawers {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 4px;
+}
+
+/* AN INBOX HEAD IS ONE ROW (audit cut 10 for a lane's inbox, ship W for the
+ * all messages view, 4 Oct 2026): the Inbox tab (and a lane's Queue) on the
+ * left, a narrower search and one archive icon on the right, and the close
+ * mark at the end in a split. It stands on the band the tabs and the controls
+ * row stood on, with the one rule under it that the tab he is on draws its
+ * clay line over (InboxTabs.module.css). 40 pixels, the tabs' own height, so
+ * the row is no taller than the tab strip it replaces. */
+.laneHead {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 10px 0 12px;
+  border-bottom: 1px solid var(--t-line);
+  background: var(--t-band);
+}
+
+/* THE CHIPS STRIP: the project chips exactly as they were, the open
+ * project's agents after them, then REPORTS and SNOOZED. One line that gives
+ * way before the search and scrolls sideways under the pointer when the pane
+ * is narrow (as the lane's row keeps only what fits). The block padding keeps
+ * a chip's focus ring inside the strip's clip. */
+.headStrip {
+  flex: 0 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 2px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.headStrip::-webkit-scrollbar {
+  display: none;
+}
+
+.headStrip > .filters {
+  flex: none;
+  flex-wrap: nowrap;
+}
+
+/* AND THE SEARCH KEEPS A FIELD'S WIDTH beside the strip: the chips give way
+ * first, so in a narrow split the field he types into is never squeezed to a
+ * sliver (about 96 pixels of field beside its icon). */
+.headStrip + .laneFind {
+  min-width: 132px;
+}
+
+
+
+.laneFind {
+  flex: 0 1 280px;
+  min-width: 0;
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  
+
+  gap: 8px;
+}
+
+
+
+.laneArchive {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--t-mute);
+  cursor: pointer;
+  transition:
+    color var(--dur-hover) var(--ease),
+    border-color var(--dur-hover) var(--ease),
+    background-color var(--dur-hover) var(--ease);
+}
+
+.laneArchive:hover {
+  color: var(--t-text-2);
+  border-color: var(--clay);
+}
+
+.laneArchive:active {
+  background: var(--t-btn-bg);
+  border-color: var(--t-btn-bg);
+  color: var(--t-btn-fg);
+  transition-duration: var(--dur-press);
+}
+
+.laneArchiveOn,
+.laneArchiveOn:hover {
+  color: var(--t-on-word);
+  border-color: var(--clay);
+  background: var(--t-recess-bg);
+  box-shadow: var(--t-recess-shadow);
+}
+
+.laneArchive svg {
+  display: block;
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0 11px;
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-field);
+  background: var(--t-surface);
+  font-size: var(--type-body-lg);
+  color: var(--t-text);
+  outline: none;
+}
+
+.searchInput::placeholder { color: var(--t-mute-2); }
+
+/* THE FIELD'S BOX, so the look can stand its search mark inside the field; the older dress draws no mark. */
+.searchBox {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  display: flex;
+}
+
+.searchMark { display: none; }
+
+.searchInput:focus-visible { border-color: var(--t-focus); outline: none; }
+
+
+
+.timeline {
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.beatRow {
+  display: grid;
+  grid-template-columns: 12px auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 8px;
+  font-size: var(--type-body);
+  line-height: 1.55;
+  color: var(--t-mute);
+}
+
+/* THE RAIL IS DRAWN BY THE POINT ABOVE THE GAP IT SPANS, which is what makes a
+ * timeline of ONE entry read as a single marked line rather than as a rail with
+ * a stub hanging off it. The convention's shortest lawful list is short, so this
+ * case is the common one and not an edge. */
+.rail {
+  grid-column: 1;
+  position: relative;
+  align-self: stretch;
+  display: block;
+  width: 12px;
+}
+
+.beatRow:not(:last-child) .rail::before {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 12px;
+  bottom: -1px;
+  width: 1px;
+  background: var(--t-line-2);
+}
+
+.dot {
+  position: absolute;
+  left: 2px;
+  top: 6px;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-round);
+  border: 1px solid var(--t-ring);
+  background: transparent;
+}
+
+/* DONE is quiet and filled: it happened, and it is not what he is looking for. */
+[data-answer-beat='done'] .dot {
+  background: var(--t-mute-2);
+  border-color: var(--t-mute-2);
+}
+
+/* NOW is the clay, the one accent this app spends on live things. */
+[data-answer-beat='now'] .dot {
+  background: var(--clay);
+  border-color: var(--clay);
+}
+
+/* NEXT is hollow: nothing has happened yet, and a filled dot would say it had. */
+[data-answer-beat='next'] .dot {
+  background: transparent;
+  border-color: var(--t-ring);
+}
+
+/* BLOCKED IS A SQUARE, so the one state that needs him is tellable from the
+ * others without reading a colour. The word beside it says it too. */
+[data-answer-beat='blocked'] .dot {
+  border-radius: var(--radius-hair);
+  background: var(--clay);
+  border-color: var(--clay);
+}
+
+.beat {
+  grid-column: 2;
+  font-family: var(--font-mono);
+  font-size: var(--type-caption-sm);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--t-mute);
+  white-space: nowrap;
+}
+
+[data-answer-beat='blocked'] .beat {
+  color: var(--t-text-2);
+}
+
+.beatBody {
+  grid-column: 3;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* THE TIME IS RELAYED, NEVER PARSED, exactly as the row stamp is: it is drawn as
+ * the plain text the lane wrote rather than reformatted into a shape this app
+ * invented. An entry with no time draws an empty cell and the column collapses. */
+.beatAt {
+  grid-column: 4;
+  font-family: var(--font-mono);
+  font-size: var(--type-caption);
+  letter-spacing: var(--track-notice);
+  color: var(--t-mute);
+  white-space: nowrap;
+}
+
+/* ---------- the footer strip ---------- */
+
+
+
+.footer {
+  flex: none;
+  padding: 8px 14px;
+  border-top: 1px solid var(--t-line);
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+}
+
+.footerLine {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--type-caption);
+  line-height: 1.6;
+  letter-spacing: var(--track-count);
+  color: var(--t-mute);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+
+
+.delivers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.linkRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 5px;
+  min-width: 0;
+}
+
+.urlDelivery {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.urlDelivery .deliveryActions {
+  width: auto;
+  max-width: 100%;
+}
+
+.urlDelivery .deliveryInline {
+  flex-basis: 100%;
+}
+
+.deliver {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-row);
+  background: var(--t-surface);
+}
+
+.deliverLine {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.deliverMatter {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+/* The doors sit a step below the title block, the same step the card uses. */
+.deliverMatter .doorBar {
+  margin-top: 4px;
+}
+
+/* The kind leads, because it is the promise: a file opens, a url has moved, a
+   deploy is a statement with nothing behind it. */
+.deliverKind {
+  flex: none;
+  font-size: var(--type-label-lg);
+  letter-spacing: var(--track-eyebrow-sm);
+  text-transform: uppercase;
+  color: var(--t-accent-2);
+}
+
+.deliverName {
+  color: var(--t-text-2);
+  min-width: 0;
+  line-height: 1.45;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* The machine, or the shipped fact. Quiet, because it is the qualifier and not
+   the thing: he is looking for what landed, and only then for where. */
+.deliverHost {
+  font-size: var(--type-label-lg);
+  color: var(--t-mute-2);
+}
+
+.deliverDetail {
+  font-size: var(--type-label);
+  line-height: 1.45;
+  color: var(--t-mute-2);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.deliveryActions {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.deliveryPath {
+  min-width: 0;
+  max-width: 100%;
+  border: 0;
+  border-bottom: 1px dotted var(--clay);
+  padding: 0;
+  background: transparent;
+  color: var(--t-accent-2);
+  font-size: var(--type-caption-lg);
+  line-height: 1.5;
+  text-align: left;
+  cursor: pointer;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.deliveryPath:hover {
+  color: var(--t-text-2);
+  border-bottom-color: var(--t-text-2);
+}
+
+/* The READ control is a register toggle in miniature. Its open face uses the
+ * same measured fill and ink tokens as PAPER in the top bar. */
+.readerToggle {
+  flex: none;
+  height: 18px;
+  padding: 0 6px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-tag);
+  background-color: transparent;
+  color: var(--t-mute);
+  font-size: var(--type-tag);
+  font-weight: 600;
+  letter-spacing: var(--track-eyebrow-sm);
+  cursor: pointer;
+}
+
+.readerToggle:hover {
+  border-color: var(--clay);
+  color: var(--t-text-2);
+}
+
+.readerToggleOn {
+  border-color: var(--t-btn-bg);
+  background-color: var(--t-btn-bg);
+  color: var(--t-btn-fg);
+}
+
+
+
+.deliveryLabel {
+  min-width: 0;
+  max-width: 100%;
+  color: var(--t-text-2);
+  font-size: var(--type-label-lg);
+  line-height: 1.35;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* A RESTING FILE ROW'S TITLE AND ITS META LINE, stacked, taking the row's
+ * whole width so the doors always start a line of their own beneath. */
+.deliveryTitle {
+  flex-basis: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* THE CARD FACE'S ONE PRESS, and the only filled control on the card: the
+ * reply door's own fill pair, at the filter chip's height, above the reply. */
+.primaryBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  min-width: 0;
+}
+
+.primaryDoor {
+  flex: none;
+  height: 26px;
+  padding: 0 14px;
+  border: 1px solid var(--t-btn-bg);
+  border-radius: var(--radius-control);
+  background: var(--t-btn-bg);
+  color: var(--t-btn-fg);
+  font: inherit;
+  font-size: var(--type-label-lg);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: filter var(--dur-hover) var(--ease);
+}
+
+.primaryDoor:hover {
+  filter: var(--t-btn-hover);
+}
+
+.primaryDoor:disabled {
+  background: transparent;
+  border-color: var(--t-line-2);
+  color: var(--t-mute);
+  cursor: progress;
+}
+
+/* THE OFFER: the note's last line, in the body's own paragraph type (.para),
+ * with the Yes in the pane's own button dress flowing after the question and
+ * under it when the line is full, the way a word would. The button is inline
+ * so the question never gives up width to a column it does not need. */
+.offer {
+  margin: 0;
+}
+
+.offerYes {
+  margin-left: 10px;
+  vertical-align: middle;
+}
+
+
+
+.sideDoors {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  flex: none;
+  gap: 14px;
+  min-width: 0;
+}
+
+.sideDoor {
+  flex: none;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--t-text-2);
+  font: inherit;
+  font-size: var(--type-label-lg);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease);
+}
+
+.sideDoor:hover {
+  color: var(--t-on-word);
+}
+
+.sideDoor:disabled {
+  color: var(--t-mute);
+  cursor: progress;
+}
+
+/* THE DOORS AND WHAT THE LAST PRESS DID, on one line that wraps. */
+.doorBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  min-width: 0;
+}
+
+/* ONE SEGMENTED GROUP, not three loose boxes: one frame, one radius at the
+ * group's ends, a hairline between doors, every door the same height. */
+.deliveryDoors {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  flex: none;
+  min-width: 0;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+}
+
+
+
+.deliveryPicture {
+  width: 100%;
+  min-width: 0;
+}
+
+.deliveryPictureFrame {
+  max-width: 320px;
+  min-width: 0;
+}
+
+.deliveryDoor {
+  flex: none;
+  height: 24px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--t-text-2);
+  font: inherit;
+  font-size: var(--type-label-lg);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color var(--dur-hover) var(--ease),
+    background-color var(--dur-hover) var(--ease);
+}
+
+.deliveryDoor + .deliveryDoor {
+  border-left: 1px solid var(--t-line-2);
+}
+
+.deliveryDoor:hover {
+  background-color: var(--t-recess-bg);
+  color: var(--t-on-word);
+}
+
+.deliveryDoor:disabled {
+  color: var(--t-mute);
+  cursor: progress;
+}
+
+
+
+.doorsAccent {
+  /* The fill pair: on Ink the card's own filled pair, which is clay; on Paper the look fills its one button with ink,
+   * so the doors take the register's deep clay under the same light word (5.31 to 1, tokens.css), and stay orange. */
+  --doors-fill: var(--t-btn-bg);
+  --doors-word: var(--t-btn-fg);
+  flex-wrap: wrap;
+  gap: 6px;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+
+:root[data-register='paper'] .doorsAccent {
+  --doors-fill: var(--clay-deep);
+}
+
+.doorsAccent .deliveryDoor {
+  height: 26px;
+  padding: 0 12px;
+  border: 1px solid var(--doors-fill);
+  border-radius: var(--radius-control);
+  background-color: var(--doors-fill);
+  color: var(--doors-word);
+  font-weight: 600;
+  transition: filter var(--dur-hover) var(--ease);
+}
+
+.doorsAccent .deliveryDoor + .deliveryDoor {
+  border-left: 1px solid var(--doors-fill);
+}
+
+.doorsAccent .deliveryDoor:hover {
+  background-color: var(--doors-fill);
+  color: var(--doors-word);
+  filter: var(--t-btn-hover);
+}
+
+.doorsAccent .deliveryDoor:disabled {
+  background-color: transparent;
+  border-color: var(--t-line-2);
+  color: var(--t-mute);
+  filter: none;
+}
+
+/* The attachments that never fold stand under the note's words without the fold's key above them, so the hairline
+ * that opened under the key is the region's own top edge, as before. */
+.attachmentsShown {
+  margin-top: 2px;
+}
+
+/* WHAT THE LAST PRESS DID, in one sentence under the doors: where a Download
+ * landed, or which kind of thing stopped a door. Never a toast, because the
+ * row he pressed is where he is looking. */
+.deliveryLine {
+  flex: 1 1 12ch;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--type-label);
+  line-height: 1.45;
+  color: var(--t-mute-2);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.deliveryLineFault {
+  color: var(--t-tone-red);
+}
+
+.deliveryInline {
+  min-width: 0;
+}
+
+.deliveryReadState {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--type-caption);
+  line-height: 1.5;
+  color: var(--t-mute);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.deliveryReader {
+  overflow: hidden;
+  border: 1px solid var(--t-frost-edge);
+  border-radius: var(--radius-control);
+  background: var(--t-surface);
+  box-shadow: inset 3px 0 0 var(--clay);
+}
+
+.deliveryReaderTools {
+  min-height: 26px;
+  padding: 4px 7px 4px 10px;
+  border-bottom: 1px solid var(--t-line);
+  background: var(--t-frost-bar);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.deliveryReaderKind {
+  font-size: var(--type-caption-sm);
+  font-weight: 600;
+  letter-spacing: var(--track-eyebrow-lg);
+  color: var(--t-accent-2);
+}
+
+.deliveryCopy {
+  height: 18px;
+  padding: 0 6px;
+  border: 1px solid var(--clay);
+  border-radius: var(--radius-tag);
+  background: transparent;
+  color: var(--t-accent-2);
+  font-size: var(--type-tag);
+  font-weight: 600;
+  letter-spacing: var(--track-eyebrow-sm);
+  cursor: pointer;
+}
+
+.deliveryCopy:hover {
+  color: var(--t-text-2);
+  border-color: var(--t-text-2);
+}
+
+.deliveryText {
+  margin: 0;
+  max-height: 280px;
+  padding: 9px 10px 10px 13px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  line-height: 1.5;
+  color: var(--t-text-2);
+  word-break: break-word;
+}
+
+/* A DEPLOY IS A RECEIPT, and the page draws it as one: a bordered box with the
+ * kind on its bar and the fact under it, because a statement about the world
+ * deserves more standing than a list row and less than a control - there is
+ * still nothing to open. The page's bar carries a verification mark at its far
+ * end; the answers wire has no field for one, so the slot is not drawn - the
+ * sentinel rule, no field ever empty. */
+.deployBox {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-row);
+  background: var(--t-surface);
+}
+
+.deployHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--t-line-2);
+  background: var(--t-frost-bar);
+}
+
+.deployKind {
+  font-size: var(--eyebrow-word-size);
+  font-weight: var(--eyebrow-word-weight);
+  letter-spacing: var(--eyebrow-word-track);
+  text-transform: uppercase;
+  color: var(--t-accent-2);
+}
+
+.deployBody {
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.deployName {
+  font-size: var(--type-body);
+  line-height: 1.5;
+  color: var(--t-text-2);
+}
+
+.deployWhere {
+  font-size: var(--type-label);
+  line-height: 1.5;
+  color: var(--t-mute-2);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* A row a later filing REPLACED (`supersedes:` in the newer note's front
+ * matter). Struck and quieted, never removed: it still opens, and only the
+ * tick clears it. The strike itself rides a real <s> element on the lead so
+ * a screen reader hears the semantics, not just a colour. */
+.superseded .question {
+  color: var(--t-mute-2);
+}
+.superseded .question s {
+  text-decoration-thickness: 1px;
+}
+
+/* ---------- the exit a ticked answer leaves on ----------
+ *
+ * THE MECHANISM IS THE APP'S ONE DEPARTURES BOOKKEEPER (17a8d2a): the mark has
+ * landed, the count has moved, and the ghost is held inert at its slot until
+ * its own animationend. THE MOTION IS THE PAGE'S: a filed answer slides out to
+ * the right as it fades, 30px over the app's one exit token (--dur-exit) on its ease; the page's
+ * own leave ran 240ms and was brought onto the token by the motion round of
+ * 2026-09-25, so every departure in the app now takes the same beat. The
+ * selector doubles the module class over the global departing dress so the
+ * page's motion wins the cascade at the same specificity base.css uses;
+ * reduced motion flattens it through the global rule, and the bookkeeper's
+ * timeout belt still ends any exit whose event never lands. */
+.group:global(.departing) {
+  animation: answersLeave var(--dur-exit) var(--ease) both;
+}
+
+@keyframes answersLeave {
+  to {
+    transform: translateX(30px);
+    opacity: 0;
+  }
+}
+
+
+
+.away {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--t-line);
+}
+
+/* The app's own eyebrow dress, one size down: the rail's // ESTATE and the
+ * dropdown's DMUX INBOX wear the same mono small caps. It says what the
+ * section is and counts nothing at him, which is the archive gate's own law. */
+.awayHead {
+  margin: 0;
+  font-size: var(--eyebrow-subhead-size);
+  font-weight: var(--eyebrow-subhead-weight);
+  letter-spacing: var(--eyebrow-subhead-track);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+}
+
+
+
+
+/* THE ONE QUIET RECEIPT LINE: what the delivery said in its own `detail:`.
+ * One step down from the note's prose and inked with the muted pair, because
+ * it is attached detail rather than a sentence of its own. */
+.subline {
+  margin: -2px 0 0;
+  font-size: var(--type-small-lg);
+  line-height: 1.45;
+  color: var(--t-mute);
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+  word-break: break-word;
+}
+
+
+
+
+/* THE STATEMENT: one line in the reading face and no chrome at all. A yes, a
+ * no, a number, a done - and the catalogue's own reason for the type is that
+ * none of those needs a card around it. */
+.stmt {
+  margin: 0;
+  max-width: 72ch;
+  font-size: var(--type-body-lg);
+  line-height: 1.6;
+  color: var(--note-key-ink);
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+  word-break: break-word;
+}
+
+/* THE QUIET HEAD over a set of points: the lead sentence, one step down and
+ * muted, so the eye reads it as an introduction to the rows rather than as a
+ * paragraph competing with them. */
+.head {
+  margin: 0;
+  font-size: var(--type-body);
+  line-height: 1.5;
+  color: var(--t-mute);
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+  word-break: break-word;
+}
+
+
+
+
+/* THE DECISION: the call, the options, the recommendation. */
+.decision {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* The sentence naming what is being decided. It carries the note's weight, so
+ * it takes the key ink rather than the prose ink. */
+.decides {
+  margin: 0;
+  max-width: 72ch;
+  font-size: var(--type-body-lg);
+  line-height: 1.55;
+  color: var(--note-key-ink);
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+  word-break: break-word;
+}
+
+/* THE PICK LIST, in the ask card's own row grammar and drawn read only: same
+ * radius, same hairline, same mark, same gap. A decision note is a lane
+ * reporting a call, so there is no press here and no control dress. */
+.picks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pick {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 6px 10px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-dialog);
+  background: var(--t-active);
+  font-size: var(--type-body-lg);
+  line-height: 1.45;
+  color: var(--note-ink);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+
+
+.pickRow {
+  display: block;
+}
+
+.pickPress {
+  width: 100%;
+  margin: 0;
+  /* The family alone: `font` whole would also reset the 12.5px the row dress
+   * already declares, because this rule stands later in the sheet. */
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pickPress:hover:not(:disabled) {
+  border-color: var(--t-accent-2);
+}
+
+.pickPress:disabled {
+  cursor: default;
+}
+
+/* THE RECOMMENDED ROW takes the clay edge and the card's own clay tint, painted
+ * as an image over the row's ground rather than as a colour that replaces it,
+ * which is the ask card's ruling and the reason its label stays under the
+ * gate on paper. */
+.pickOn {
+  border-color: var(--clay);
+  background-image: linear-gradient(rgba(200, 117, 85, 0.12), rgba(200, 117, 85, 0.12));
+}
+
+/* The mark, drawn and never typed. Round, because one option is chosen out of a
+ * set, and 14px so it sits on the cap height of the sentence beside it. */
+.pickMark {
+  position: relative;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 2px;
+  border: 1.5px solid var(--t-line-2);
+  border-radius: var(--radius-round);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pickMarkOn {
+  border-color: var(--clay);
+}
+
+.pickFill {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-round);
+  background: var(--t-mark-fill);
+}
+
+.pickText {
+  flex: 1;
+  min-width: 0;
+  color: var(--note-key-ink);
+}
+
+/* The asker's own word beside the option he would take, in words and never as a
+ * colour alone: a mark told by colour is unreadable to half the room. The ask
+ * card's own values, down to the ink it takes on a picked row. */
+.pickWord {
+  flex: none;
+  align-self: center;
+  margin-left: auto;
+  font-size: var(--type-small);
+  line-height: 1.3;
+  color: var(--t-accent-2);
+  white-space: nowrap;
+}
+
+/* On the recommended row the word rises with the row: clay on the row's clay
+ * tint measures 4.19:1 on ink, under the gate, so the word takes the row's own
+ * text ink there. The ask card learned this on the same tint and the same
+ * 11px, and one answer to it is enough for both. */
+.pickOn .pickWord {
+  color: var(--t-text-2);
+}
+
+/* THE CALL, LAST. It closes the type, so it stands clear of the list above it
+ * and takes the key ink. */
+.recommend {
+  margin: 0;
+  max-width: 72ch;
+  font-size: var(--type-body-lg);
+  line-height: 1.55;
+  color: var(--note-key-ink);
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+  word-break: break-word;
+}
+
+
+
+.reading {
+  margin: 0;
+  max-width: 68ch;
+  font-size: var(--type-body-lg);
+  line-height: 1.6;
+  color: var(--note-ink);
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+  word-break: break-word;
+}
+
+/* THE LIST: one item per row, the note's own marker in its own narrow column so
+ * a wrapped item lines up under itself. No sentence rule, no dot, no air. */
+.items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.listItem {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+  font-size: var(--type-body-lg);
+  line-height: 1.5;
+  color: var(--note-ink);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.marker {
+  font-size: var(--type-label);
+  color: var(--t-mute-2);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.listSaid {
+  min-width: 0;
+}
+
+/* A PATH IS A DOOR, drawn in place. It wears the pane's own link ink so it
+ * reads as the control it is, and mono because a path is a path. */
+.door {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: var(--type-small);
+  color: var(--t-accent-2);
+  text-decoration: underline;
+  text-decoration-color: var(--clay);
+  text-underline-offset: 2px;
+  cursor: pointer;
+  overflow-wrap: break-word;
+  text-align: left;
+  word-break: break-word;
+}
+
+.door:hover {
+  color: var(--t-text-2);
+}
+
+/* THE ORPHANED POINTER: the file a dropped lead sentence named. It stands on
+ * its own line under the rows, because nothing on screen names it any more. */
+.doorRow {
+  align-self: flex-start;
+}
+
+/* The answer beneath a question uses the normal body dress. */
+.answer {
+  font-weight: 400;
+  --note-ink: var(--t-text-2);
+  
+
+  text-wrap: wrap;
+}
+
+/* THE SNOOZE MENU, in the flow under the row's head line (components/inbox/SnoozeMenu). */
+.snoozeSlot {
+  min-width: 0;
+  padding: 0 10px 0 30px;
+}
+
+/* THE SNOOZED LIST, at the head of the rows while SNOOZED is open. */
+.snoozedList {
+  margin: 0 0 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--t-line);
+}
+
+
+
+.category[data-category='ask'] { color: var(--t-text-2); }
+
+ 
+.askWords {
+  white-space: pre-wrap;
+}
+
+
+
+.yourReply {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--t-line);
+}
+
+.yourReplyEyebrow {
+  margin: 0;
+  font-family: var(--eyebrow-door-face);
+  font-size: var(--eyebrow-door-size);
+  letter-spacing: var(--eyebrow-door-track);
+  font-weight: var(--eyebrow-door-weight);
+  color: var(--t-mute);
+}
+
+.yourReplyWords {
+  margin: 0;
+  font-size: var(--type-body-lg);
+  line-height: 1.6;
+  color: var(--t-text);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* TAKEN IN: the eyebrow's own calm voice, a tick and two words, never a
+ * count. It is the door role of the eyebrow set (tokens.css). */
+.takenIn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 0;
+  font-family: var(--eyebrow-door-face);
+  font-size: var(--eyebrow-door-size);
+  letter-spacing: var(--eyebrow-door-track);
+  font-weight: var(--eyebrow-door-weight);
+  text-transform: uppercase;
+  color: var(--t-mute);
+}
+
+.takenInTick {
+  font-size: var(--type-caption);
+  line-height: 1;
+}
+
+
+
+
+
+/* The edge at the base rule's own weight, so the field's focus frame still wins. */
+:where(:root[data-look='studio'][data-register]) .searchInput {
+  border-color: var(--studio-field-edge);
+}
+
+:root[data-look='studio'][data-register] .filterOn,
+:root[data-look='studio'][data-register] .archiveOn,
+:root[data-look='studio'][data-register] .laneArchiveOn,
+:root[data-look='studio'][data-register] .laneArchiveOn:hover {
+  background: var(--studio-active-fill);
+  background-image: var(--studio-active-sheen);
+  border-color: var(--studio-active-edge);
+  box-shadow: none;
+}
+
+/* ---- THE FULL LOOK (9 Oct 2026): the lane's inbox as tile 4 of the nine screens draws it (passed 8 Oct at 03:53Z) ----
+ * One quiet head row with a hairline under it: the inbox's count as a quiet segment (the inbox tabs' own file), the
+ * search as the look's field with one hairline, and the archive and the close as hairline keys with the set's marks,
+ * neutral under the pointer. Each note wears its lane's face and a round hairline tick with the set's done mark. */
+:root[data-look='studio'][data-register] .laneHead {
+  min-height: 52px;
+  gap: 8px;
+  padding: 0 10px 0 12px;
+  border-bottom: var(--hair) solid var(--t-line-2);
+  background: transparent;
+}
+
+:root[data-look='studio'][data-register] .searchInput {
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--studio-field-fill);
+  box-shadow: inset 0 0 0 var(--hair) var(--edge-control);
+  font-size: var(--type-body-lg);
+}
+
+:root[data-look='studio'][data-register] .searchInput::placeholder {
+  color: var(--t-mute);
+}
+
+:root[data-look='studio'][data-register] .laneArchive {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: var(--radius-button);
+  color: var(--t-mute);
+  box-shadow: inset 0 0 0 var(--hair) var(--edge-control);
+}
+
+:root[data-look='studio'][data-register] .laneArchive:hover,
+:root[data-look='studio'][data-register] .laneArchiveOn,
+:root[data-look='studio'][data-register] .laneArchiveOn:hover {
+  border: 0;
+  background: var(--t-hover);
+  color: var(--t-text);
+  box-shadow: inset 0 0 0 var(--hair) var(--edge-control);
+}
+
+/* Pressed, the key stays neutral: the look's quiet text outranks the older pressed rule's light text, so that rule's
+ * clay fill would otherwise sit under quiet words (2.1 to 1). */
+:root[data-look='studio'][data-register] .laneArchive:active {
+  background: var(--t-hover);
+  color: var(--t-text);
+}
+
+:root[data-look='studio'][data-register] .close {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-button);
+  color: var(--t-mute);
+  box-shadow: inset 0 0 0 var(--hair) var(--edge-control);
+}
+
+:root[data-look='studio'][data-register] .tick {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: var(--radius-round);
+  background: transparent;
+  color: var(--t-mute);
+  box-shadow: inset 0 0 0 var(--hair) var(--edge-control);
+}
+
+:root[data-look='studio'][data-register] .tick:hover {
+  background: var(--t-hover);
+  color: var(--t-text);
+}
+
+/* THE KEY e ASKS TWICE, in the look: the look's own tick rule above outranks the plain armed rule, so without this an
+ * armed tick would not change at all. An armed row's tick wears the dress the look gives it under the pointer, in the
+ * lane's pane and in the tray alike (the tray's list wears this sheet's keyboard class). */
+:root[data-look='studio'][data-register] .keyboard [data-key-armed] [data-answer-tick] {
+  background: var(--t-hover);
+  color: var(--t-text);
+}
+
+/* ---- THE FULL LOOK, THE JUDGE'S ROUND (10 Oct 2026): the notes of the lane's inbox as tile 4 draws them ----
+ * A folded note is a flat row across the pane with one hairline under it, not a card of its own with a fold chevron;
+ * only the note he has open stands as a card, on the look's field ground with one thin edge. The search field carries
+ * the set's search mark. A note's kind is a small hairline chip, gold where it asks him (the tile's DECISION chip), and
+ * its time is quiet mono, never clay. */
+:root[data-look='studio'][data-register] .rows {
+  gap: 0;
+  padding: 0 0 12px;
+}
+
+:root[data-look='studio'][data-register] .card {
+  border: 0;
+  border-bottom: var(--hair) solid var(--t-line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+:root[data-look='studio'][data-register] .card .summary {
+  padding: 13px 14px;
+}
+
+:root[data-look='studio'][data-register] .card.rowOpen {
+  width: auto;
+  margin: 14px 14px 8px;
+  border-bottom: 0;
+  border-radius: var(--radius-card);
+  background: var(--studio-field-fill);
+  box-shadow: inset 0 0 0 var(--hair) var(--t-line-2);
+}
+
+/* The fold chevron goes: the whole row is the press, and the open note says it is open by being the card. */
+:root[data-look='studio'][data-register] .card .arrow {
+  display: none;
+}
+
+:root[data-look='studio'][data-register] .card .stamp {
+  font-size: var(--type-label-lg);
+  font-weight: 500;
+  letter-spacing: normal;
+  font-variant-numeric: tabular-nums;
+  color: var(--t-mute-2);
+}
+
+:root[data-look='studio'][data-register] .category {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: var(--radius-button);
+  font-size: var(--type-caption);
+  line-height: 1;
+  letter-spacing: var(--track-eyebrow-lg);
+  box-shadow: inset 0 0 0 var(--hair) color-mix(in srgb, currentColor 70%, transparent);
+}
+
+:root[data-look='studio'][data-register] .category[data-category='decision'],
+:root[data-look='studio'][data-register] .category[data-category='ask'],
+:root[data-look='studio'][data-register] .category[data-category='question'] {
+  color: var(--t-tone-yellow);
+}
+
+:root[data-look='studio'][data-register] .searchMark {
+  display: block;
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--t-mute);
+  pointer-events: none;
+}
+
+:root[data-look='studio'][data-register] .searchBox .searchInput {
+  padding-left: 31px;
+}
+
+/* ---- THE FULL LOOK (9 Oct 2026): the inbox keyboard's chosen note, in the tray and the lane's pane alike ----
+ * Tiles 3 and 4 of the nine screens (passed 8 Oct at 03:53Z) draw no frame on the first note, and tile 5 draws a chosen
+ * row as a faint neutral wash with a hairline. The chosen note takes that mark in the look, so nothing glows clay at
+ * rest and the note j and k move to is still plain to see. This is the keyboard's selection, not a focus rule: the
+ * focused control keeps the app's own ring, and nothing here clears an outline (the ring rule above stands outside the
+ * look instead). */
+:root[data-look='studio'][data-register] .keyboard [data-inbox-selected] {
+  background: var(--t-hover);
+  box-shadow: inset 0 0 0 var(--hair) var(--t-line-2);
+}
+
+/* The open note keeps its own card ground under the keyboard's mark (tile 4 draws the open decision on the field's
+ * ground, not on the wash): being the card already says which note he is on. */
+:root[data-look='studio'][data-register] .keyboard .card.rowOpen[data-inbox-selected] {
+  background: var(--studio-field-fill);
+  box-shadow: inset 0 0 0 var(--hair) var(--t-line-2);
+}

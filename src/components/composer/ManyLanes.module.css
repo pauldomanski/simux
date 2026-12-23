@@ -1,0 +1,321 @@
+/* ONE MESSAGE TO MANY LANES (./ManyLanes.tsx; lib/manyLanes). SIMUX's tokens only, in both registers; one arrival on the
+ * motion tokens; no focus rule of its own, so the app's one ring draws every focused part; every line wraps whole.
+ * ALL MACS: no flex gap (Safari 14.0, macOS 11.0's own, has none), so every space between parts is a margin. */
+
+
+
+.doorSend {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 20px;
+  margin: 0 0 0 2px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-tag);
+  background: transparent;
+  color: var(--t-mute);
+  vertical-align: top;
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease), background-color var(--dur-hover) var(--ease);
+}
+.doorSend:hover,
+.doorSend[aria-expanded='true'] {
+  color: var(--t-text-2);
+  background: var(--t-hover);
+}
+.doorSend[data-picked] {
+  color: var(--t-accent-2);
+}
+
+/* ---- THE PICKER, over the box: the command list's own dress (the popup ground, the second line,
+ * the field radius, the app's shadow). A long list scrolls inside it and the whole stands inside the window. */
+.wrap {
+  position: absolute;
+  left: 14px;
+  bottom: calc(100% + 6px);
+  z-index: 40;
+  width: min(340px, calc(100vw - 28px));
+}
+.panel {
+  display: flex;
+  flex-direction: column;
+  max-height: min(480px, calc(100vh - 200px));
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-card);
+  background: var(--t-popup);
+  box-shadow: var(--t-shadow);
+  overflow: hidden;
+  animation: manyPickerIn var(--dur-layout) var(--ease) both;
+}
+@keyframes manyPickerIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+.head {
+  flex: none;
+  padding: 10px 10px 6px;
+}
+.search {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-field);
+  background: transparent;
+  color: var(--t-text);
+  font-family: inherit;
+  font-size: var(--type-title);
+  line-height: 28px;
+}
+.search::placeholder {
+  color: var(--t-mute-2);
+}
+.list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 2px 6px 6px;
+}
+.group + .group {
+  margin-top: 6px;
+}
+.groupHead {
+  padding: 6px 10px 2px;
+  color: var(--t-mute);
+  font-size: var(--type-small);
+  font-weight: 600;
+  line-height: 16px;
+  overflow-wrap: break-word;
+}
+.row {
+  display: flex;
+  align-items: flex-start;
+  padding: 5px 10px;
+  border-radius: var(--radius-row);
+  color: var(--t-text);
+  font-size: var(--type-body-lg);
+  line-height: 20px;
+  cursor: pointer;
+  transition: background-color var(--dur-hover) var(--ease);
+}
+.row:hover {
+  background: var(--t-hover);
+}
+.rowLocked {
+  cursor: default;
+}
+.rowLocked:hover {
+  background: transparent;
+}
+/* THE BOX, DRAWN IN SIMUX's OWN TONES rather than the system's: a native box draws light on Ink, where no colour scheme
+ * says otherwise. A quiet edge; ticked, the clay ground with a light tick (one drawn stroke, the same light in both
+ * registers, on clay that is dark enough under it in both); the lane he is in, ticked and fixed, in the quiet tone. The
+ * app's one ring draws its focus. -webkit-appearance keeps the oldest WebKit drawing this box, not its own. */
+.check {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: none;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  margin: 3px 10px 0 0;
+  border: 1px solid var(--t-mute-2);
+  border-radius: var(--radius-count);
+  background-color: transparent;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 10px 10px;
+  cursor: inherit;
+  transition: background-color var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease);
+}
+.check:checked {
+  border-color: var(--t-accent-2);
+  background-color: var(--t-accent-2);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 5.2l2 2L8 3' fill='none' stroke='%23fff8f0' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.check:disabled:checked {
+  border-color: var(--t-mute-2);
+  background-color: var(--t-mute-2);
+}
+.name {
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+.note {
+  margin-left: auto;
+  padding-left: 8px;
+  color: var(--t-mute);
+  font-size: var(--type-small);
+  text-align: right;
+  overflow-wrap: break-word;
+}
+.none {
+  margin: 0;
+  padding: 10px;
+  color: var(--t-mute);
+  font-size: var(--type-body);
+  line-height: 18px;
+}
+.foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px 8px 16px;
+  border-top: 1px solid var(--t-line);
+}
+.count {
+  margin-right: 10px;
+  color: var(--t-mute);
+  font-size: var(--type-body);
+  line-height: 18px;
+}
+.done {
+  flex: none;
+  height: 26px;
+  padding: 0 12px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-button);
+  background: transparent;
+  color: var(--t-text);
+  font-family: inherit;
+  font-size: var(--type-body);
+  cursor: pointer;
+  transition: background-color var(--dur-hover) var(--ease);
+}
+.done:hover {
+  background: var(--t-hover);
+}
+
+
+
+.toLine {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  padding: 8px 12px 0 34px;
+}
+.toWords,
+.alone {
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-tag);
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: break-word;
+  transition: color var(--dur-hover) var(--ease);
+}
+.toWords {
+  min-width: 0;
+  margin: 0 14px 2px 0;
+  color: var(--t-accent-2);
+  font-size: var(--type-body-lg);
+  font-weight: 500;
+  line-height: 18px;
+}
+.toWords:hover {
+  color: var(--t-text);
+}
+.alone {
+  flex: none;
+  margin: 0 0 2px;
+  color: var(--t-mute);
+  font-size: var(--type-small);
+  line-height: 18px;
+}
+.alone:hover {
+  color: var(--t-text-2);
+}
+
+/* ---- THE LINES UNDER THE BOX: one per lane whose send failed, its lane named, the reason in plain words, its one
+ * press. Above the bar, with the box (the dock orders its entry above the strip). The ground is the alert pair the
+ * tokens already measure (--p-alert-bg under --t-tone-red, opaque in both registers, as the chat's own notice wears it),
+ * so no colour is mixed and every WebKit draws it the same. */
+.fails {
+  order: -1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  margin: 2px 14px 0;
+  padding: 6px 34px 6px 12px;
+  border-radius: var(--radius-field);
+  background: var(--p-alert-bg);
+  animation: manyFailIn var(--dur-layout) var(--ease) both;
+}
+@keyframes manyFailIn {
+  from { opacity: 0; transform: translateY(-2px); }
+  to { opacity: 1; transform: none; }
+}
+.fail {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.fail + .fail {
+  margin-top: 4px;
+}
+.failWords {
+  min-width: 0;
+  margin-right: 12px;
+  color: var(--t-text-2);
+  font-size: var(--type-body-lg);
+  line-height: 18px;
+  overflow-wrap: break-word;
+}
+.failLead {
+  color: var(--t-tone-red);
+  font-weight: 600;
+}
+.retry {
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-tag);
+  background: transparent;
+  color: var(--t-accent-2);
+  font-family: inherit;
+  font-size: var(--type-body-lg);
+  font-weight: 600;
+  line-height: 18px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color var(--dur-hover) var(--ease);
+}
+.retry:hover {
+  color: var(--t-text);
+}
+.dismiss {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-tag);
+  background: transparent;
+  color: var(--t-mute);
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease);
+}
+.dismiss:hover {
+  color: var(--t-text);
+}
+
+/* The picker opens over the box from its right, where the door beside Send stands. */
+.wrapRight {
+  left: auto;
+  right: 14px;
+}

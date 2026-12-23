@@ -1,0 +1,879 @@
+
+
+
+.sheet {
+  --usage-sub: #ad4f2c;
+  --usage-main: #bd8b2c;
+  --usage-sonnet: #4f8fd6;
+  --usage-other: #3ea372;
+  --usage-one: var(--t-mute-2);
+  /* The bar scales: the picture's 168px for a lane and 140px for a kind at 1512 wide, narrower in a narrower
+   * window so the names keep their room. Every bar is a share of its column. */
+  --usage-lane-bar: 168px;
+  --usage-kind-bar: 140px;
+  position: absolute;
+  top: 46px;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  padding: 0 20px;
+  overflow: auto;
+  background-color: var(--t-bg);
+  background-image: var(--t-grid);
+  background-size: 32px 32px;
+  color: var(--t-text);
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+  animation: dmuxFade var(--dur-overlay) var(--ease);
+}
+
+:root[data-register='paper'] .sheet {
+  --usage-main: #8f6a14;
+  --usage-other: #3d7c4c;
+}
+
+@media (max-width: 1499px) {
+  .sheet {
+    --usage-lane-bar: 136px;
+  }
+}
+
+@media (max-width: 1279px) {
+  .sheet {
+    --usage-lane-bar: 104px;
+    --usage-kind-bar: 112px;
+  }
+}
+
+/* ---------------------------------------------------------------- the head: title, window switch, close */
+
+.head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: 62px;
+  min-width: 0;
+}
+
+.titles {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.eyebrow {
+  font-family: var(--eyebrow-kicker-face);
+  font-size: var(--eyebrow-kicker-size);
+  letter-spacing: var(--eyebrow-kicker-track);
+  font-weight: var(--eyebrow-kicker-weight);
+  line-height: 1.2;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--t-mute-2);
+}
+
+.titleRow {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--type-heading-lg);
+  font-weight: 650;
+  letter-spacing: var(--track-title-lg);
+  line-height: 1.25;
+  color: var(--t-text);
+}
+
+.label {
+  min-width: 0;
+  font-size: var(--type-body);
+  color: var(--t-mute);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.seg {
+  display: inline-flex;
+  flex: none;
+  overflow: hidden;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-control);
+  background: var(--t-surface);
+}
+
+.segButton {
+  padding: 6px 12px;
+  font-family: var(--font-mono);
+  font-size: var(--type-caption-lg);
+  font-weight: 600;
+  letter-spacing: var(--track-caps);
+  line-height: 1.2;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--t-mute);
+  transition: color var(--dur-hover) var(--ease), background-color var(--dur-hover) var(--ease);
+}
+
+.segButton + .segButton {
+  border-left: 1px solid var(--t-line);
+}
+
+.segButton:hover {
+  color: var(--t-text);
+}
+
+.segButton[aria-pressed='true'] {
+  background: var(--t-btn-bg);
+  color: var(--t-btn-fg);
+  border-left-color: var(--t-btn-bg);
+}
+
+.segButton[aria-pressed='true'] + .segButton {
+  border-left-color: var(--t-btn-bg);
+}
+
+.close {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 26px;
+  padding: 0 10px 0 8px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-control);
+  background: var(--t-surface);
+  color: var(--t-text-2);
+  font-size: var(--type-label-lg);
+  font-weight: 600;
+  white-space: nowrap;
+  transition: color var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease);
+}
+
+.close:hover {
+  color: var(--t-text);
+  border-color: var(--t-mute-2);
+}
+
+.kbd {
+  padding: 1px 4px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-count);
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--t-mute);
+}
+
+.x {
+  font-size: var(--type-heading-sm);
+  font-weight: 400;
+  line-height: 1;
+  color: var(--t-mute);
+}
+
+/* ---------------------------------------------------------------- the body and the foot */
+
+/* The picture's 916 and 542 at 1512 wide, kept as a ratio so the board fits the window it is in. */
+.body {
+  flex: 1;
+  min-height: 600px;
+  display: grid;
+  grid-template-columns: minmax(0, 916fr) minmax(0, 542fr);
+  gap: 14px;
+  transition: opacity var(--dur-hover) var(--ease);
+}
+
+/* A window switch keeps the last board on screen, quietly, until the new one lands. */
+.dim {
+  opacity: 0.55;
+}
+
+.left {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 34px;
+  font-size: var(--type-label);
+  color: var(--t-mute);
+  white-space: nowrap;
+}
+
+.footLine {
+  min-width: 0;
+}
+
+.notes {
+  flex: none;
+  margin: -8px 0 10px;
+  font-size: var(--type-label);
+  color: var(--t-mute);
+}
+
+/* One calm sentence where the board would stand. */
+.plain {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding-bottom: 60px;
+}
+
+.plainLine {
+  margin: 0;
+  font-size: var(--type-title);
+  color: var(--t-text-2);
+}
+
+.plainDetail {
+  max-width: 640px;
+  margin: 0;
+  font-size: var(--type-label-lg);
+  color: var(--t-mute);
+  text-align: center;
+}
+
+/* ---------------------------------------------------------------- cards */
+
+.card {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  padding: 14px 16px 12px;
+  overflow: hidden;
+  border: 1px solid var(--t-row-line);
+  border-radius: var(--radius-card);
+  background: var(--t-surface);
+  box-shadow: var(--t-card-shadow);
+}
+
+.chead {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  height: 18px;
+  white-space: nowrap;
+}
+
+.ctitle {
+  margin: 0;
+  font-size: var(--type-title);
+  font-weight: 650;
+  letter-spacing: var(--track-title);
+  line-height: 18px;
+  color: var(--t-text);
+}
+
+.csub {
+  font-size: var(--type-label-lg);
+  color: var(--t-mute);
+}
+
+.legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+  font-size: var(--type-label-lg);
+  color: var(--t-text-2);
+  white-space: nowrap;
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+}
+
+.swatch {
+  display: inline-block;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-right: 5px;
+  border-radius: var(--radius-mark);
+}
+
+/* ---------------------------------------------------------------- the five headline tiles */
+
+.kpis {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 232fr) repeat(4, minmax(0, 171fr));
+  height: 110px;
+  overflow: hidden;
+  border: 1px solid var(--t-row-line);
+  border-radius: var(--radius-card);
+  background: var(--t-surface);
+  box-shadow: var(--t-card-shadow);
+}
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 13px 16px 12px;
+  border-left: 1px solid var(--t-line);
+}
+
+.kpi:first-child {
+  border-left: 0;
+}
+
+.kv {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: var(--track-display);
+  line-height: 1.1;
+  white-space: nowrap;
+  color: var(--t-text);
+}
+
+/* A FIGURE IS SET IN MONO, AT THE PICTURE'S LIGHTER WEIGHT (tile 7, `.kv` and `.kv2.num`: 10.1M, 49%, 179, 281M).
+ * A name is not a figure: the busiest lane keeps the sans and its weight, as the tile's `.kv2` does. */
+.kvFigure {
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+
+.kvSmall {
+  font-size: var(--type-body);
+  font-weight: 450;
+  letter-spacing: 0;
+  color: var(--t-mute);
+}
+
+.hero .kv {
+  font-size: 48px;
+  letter-spacing: var(--track-monogram);
+  line-height: 1;
+}
+
+.ks {
+  font-size: var(--type-label-lg);
+  line-height: 1.3;
+  white-space: nowrap;
+  color: var(--t-mute);
+}
+
+.ks b {
+  font-weight: 600;
+  color: var(--t-text-2);
+}
+
+/* ---------------------------------------------------------------- Claude output by model */
+
+.chartCard {
+  flex: 0 1 324px;
+  display: flex;
+  flex-direction: column;
+  min-height: 220px;
+  padding-bottom: 18px;
+}
+
+.chartBox {
+  flex: 1;
+  min-height: 0;
+  margin-top: 14px;
+}
+
+.chart {
+  display: block;
+  overflow: visible;
+}
+
+.tick,
+.tickBold {
+  font-family: var(--font-mono);
+  font-size: var(--type-caption-lg);
+  letter-spacing: var(--track-chip);
+  fill: var(--t-mute);
+}
+
+.tickBold {
+  font-weight: 600;
+  fill: var(--t-text-2);
+}
+
+.grid {
+  stroke: var(--t-row-line);
+}
+
+.axis {
+  stroke: var(--t-line);
+}
+
+.seam {
+  fill: none;
+  stroke: var(--t-surface);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+/* A band's top edge at full strength in its own colour (tile 7 of the nine screens), over the softer fill. */
+.bandTop {
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.peakDot {
+  fill: var(--t-text);
+  stroke: var(--t-surface);
+  stroke-width: 2;
+}
+
+.peak {
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+  font-size: var(--type-label-lg);
+  font-weight: 600;
+  fill: var(--t-text);
+}
+
+/* ---------------------------------------------------------------- By model, the ledger */
+
+.ledgerCard {
+  flex: 1 0 auto;
+}
+
+.led {
+  display: grid;
+  grid-template-columns: 158px minmax(0, 1fr) 62px 214px;
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 9px;
+  margin-top: 14px;
+}
+
+.lm {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  font-size: var(--type-body-lg);
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--t-text);
+}
+
+.lm .swatch {
+  margin-right: 5px;
+}
+
+/* A SLIM LINE ON A FAINT TRACK (tile 7, `.mtrack`: 6px, round ends, on the ground's own hover wash, which in the
+ * look's Ink is the tile's rgba(245, 239, 230, 0.05)). The track runs the column's width on every row, so a bar
+ * reads as a share of it, and a model with nothing this window shows its empty track. */
+.lb {
+  height: 6px;
+  border-radius: var(--radius-count);
+  background: var(--t-hover);
+}
+
+.lbFill {
+  display: block;
+  height: 6px;
+  border-radius: var(--radius-count);
+}
+
+.lv {
+  font-family: var(--font-mono);
+  font-size: var(--type-body);
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+  color: var(--t-text);
+}
+
+.ln {
+  font-size: var(--type-label-lg);
+  white-space: nowrap;
+  color: var(--t-mute);
+}
+
+.lsec {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 2px;
+  padding-top: 10px;
+  border-top: 1px solid var(--t-line);
+  font-size: var(--type-label-lg);
+  white-space: nowrap;
+  color: var(--t-mute);
+}
+
+.ledNone {
+  grid-column: 1 / -1;
+  font-size: var(--type-label-lg);
+  color: var(--t-mute);
+}
+
+/* ---------------------------------------------------------------- the right panel and its two tabs */
+
+.tcard {
+  display: flex;
+  flex-direction: column;
+}
+
+.tabs {
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 40px;
+  margin: -14px -16px 0;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--t-line);
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  margin: 0 0 -1px;
+  padding: 0 8px;
+  border-bottom: 2px solid transparent;
+  font-size: var(--type-title);
+  font-weight: 600;
+  letter-spacing: var(--track-tab);
+  white-space: nowrap;
+  color: var(--t-mute-2);
+  transition: color var(--dur-hover) var(--ease);
+}
+
+.tab:hover {
+  color: var(--t-text);
+}
+
+.tab[aria-selected='true'] {
+  color: var(--t-text);
+  border-bottom-color: var(--clay);
+}
+
+.tabCount {
+  padding: 1px 6px;
+  border-radius: var(--radius-tag);
+  background: var(--t-badge);
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.4;
+  color: var(--t-mute);
+}
+
+.tab[aria-selected='true'] .tabCount {
+  background: var(--t-press-wash);
+  color: var(--t-on-word);
+}
+
+.tabNote {
+  align-self: center;
+  margin-left: auto;
+  padding-right: 6px;
+  font-size: var(--type-label-lg);
+  white-space: nowrap;
+  color: var(--t-mute);
+}
+
+.tabBody {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.taskBody {
+  overflow-y: auto;
+}
+
+.none {
+  margin: 10px 8px 0;
+  font-size: var(--type-label-lg);
+  color: var(--t-mute);
+}
+
+/* By lane: rank, name and project, model mix, tokens, share. */
+.laneGrid {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) var(--usage-lane-bar) 52px 34px;
+  column-gap: 10px;
+  align-items: center;
+}
+
+.thead {
+  flex: none;
+  align-items: end;
+  margin-top: 12px;
+  padding: 0 8px 6px 4px;
+  border-bottom: 1px solid var(--t-line);
+}
+
+.th {
+  font-family: var(--eyebrow-group-face);
+  font-size: var(--eyebrow-group-size);
+  letter-spacing: var(--eyebrow-group-track);
+  font-weight: var(--eyebrow-group-weight);
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--t-mute-2);
+}
+
+.thR {
+  text-align: right;
+}
+
+.rows {
+  flex: 1;
+  min-height: 0;
+  margin: 6px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.lrow {
+  height: 31px;
+  padding: 0 8px 0 4px;
+}
+
+.lrowShort {
+  height: 29px;
+}
+
+.rk {
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  text-align: right;
+  color: var(--t-mute-2);
+}
+
+.rn {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.rn b {
+  font-size: var(--type-body-lg);
+  font-weight: 600;
+  letter-spacing: var(--track-row-name);
+  color: var(--t-text);
+}
+
+.rn span {
+  font-size: var(--type-label-lg);
+  color: var(--t-mute);
+}
+
+.rv {
+  font-family: var(--font-mono);
+  font-size: var(--type-body);
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+  color: var(--t-text);
+}
+
+.rp {
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  text-align: right;
+  white-space: nowrap;
+  color: var(--t-mute);
+}
+
+.mix {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+}
+
+.mix > span {
+  display: block;
+  min-width: 1px;
+  height: 8px;
+}
+
+.mix > span:first-child {
+  border-radius: var(--radius-hair) 0 0 var(--radius-hair);
+}
+
+.mix > span:last-child {
+  border-radius: 0 var(--radius-tag) var(--radius-tag) 0;
+}
+
+.mix > span:only-child {
+  border-radius: var(--radius-hair) var(--radius-tag) var(--radius-tag) var(--radius-hair);
+}
+
+/* By task, all folded: bare section eyebrows, the own pane and jobs split as one thin bar, one line per kind. */
+.vsec {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  margin-top: 16px;
+  padding: 14px 8px 6px;
+  border-top: 1px solid var(--t-line);
+}
+
+.vsecFirst {
+  margin-top: 0;
+  padding-top: 18px;
+  border-top: 0;
+}
+
+.kindList {
+  flex: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kindGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--usage-kind-bar) 52px 34px;
+  column-gap: 12px;
+  align-items: center;
+}
+
+.vrow {
+  height: 30px;
+  padding: 0 8px;
+}
+
+.rn .vc {
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  letter-spacing: 0;
+  color: var(--t-mute);
+}
+
+.vsplit {
+  flex: none;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: 12px;
+  align-items: center;
+  height: 30px;
+  margin-bottom: 8px;
+  padding: 0 8px;
+}
+
+.vl {
+  font-size: var(--type-small-lg);
+  white-space: nowrap;
+  color: var(--t-text-2);
+}
+
+.vl b {
+  margin-left: 5px;
+  font-family: var(--font-mono);
+  font-size: var(--type-label-lg);
+  font-weight: 600;
+  color: var(--t-text);
+}
+
+.vbar {
+  display: flex;
+  gap: 3px;
+  height: 6px;
+}
+
+.vown {
+  display: block;
+  min-width: 1px;
+  height: 6px;
+  border-radius: var(--radius-count) 0 0 var(--radius-count);
+}
+
+.vpart {
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+}
+
+.vpart > span {
+  display: block;
+  min-width: 1px;
+  height: 6px;
+}
+
+.vpart > span:last-child {
+  border-radius: 0 var(--radius-count) var(--radius-count) 0;
+}
+
+.vfoot {
+  flex: none;
+  margin: auto 0 0;
+  padding: 10px 8px 0;
+  font-size: var(--type-label-lg);
+  white-space: nowrap;
+  color: var(--t-mute);
+}
+
+/* The sheet's fade in, owned here as every animating module owns its keyframes (tests/animationScope);
+   the same two stops as base.css's dmuxFade. */
+@keyframes dmuxFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+
+
+
+:root[data-look='studio'][data-register] .sheet {
+  background: var(--studio-stage);
+}
+
+:root[data-look='studio'][data-register] .seg {
+  background: var(--studio-field-fill);
+  border-color: var(--studio-field-edge);
+  box-shadow: var(--studio-field-lift);
+}
+
+:root[data-look='studio'][data-register] .segButton[aria-pressed='true'] {
+  background: var(--studio-btn-fill);
+  color: var(--studio-btn-fg);
+  box-shadow: var(--studio-btn-glow);
+}

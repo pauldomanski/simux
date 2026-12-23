@@ -1,0 +1,358 @@
+/* THE PROJECT CHAT'S AGENTS PANEL (./AgentsPanel): the stage's side card (components/lanestage/LaneStage.module.css
+ * `.card`, `.head`, `.words`, `.name`, `.source`, `.keys`, `.body`) at the page's crew width, and its rows in the HQ
+ * page's values (demos/hq.html `.ag`, `.lrow`, `.crewkey`). Tokens only. ALL MACS: flex and plain selectors, no nesting
+ * and no color-mix, so WebKit on macOS 13 reads every rule. */
+
+.panel[data-agents-panel] {
+  width: clamp(300px, 27%, 352px);
+}
+
+@keyframes agentsIn {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .panel[data-agents-panel] {
+    animation: agentsIn var(--dur-lane-stage-in) var(--ease) both;
+  }
+}
+
+.body {
+  overflow: hidden;
+}
+
+.list {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+/* ONE AGENT: its face, its name over its line, its one mark at the end. */
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  margin: 0;
+  padding: 9px 12px 9px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--t-line);
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-hover) var(--ease);
+}
+
+.row:hover {
+  background: var(--t-row-hover);
+}
+
+.row:focus-visible,
+.landed:focus-visible,
+.key:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-inset);
+}
+
+/* The Lead's own row is this chat: no press. */
+.self {
+  cursor: default;
+}
+
+.self:hover {
+  background: none;
+}
+
+.face {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 19px;
+  color: var(--t-mute);
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--type-prose-lg);
+  font-weight: 600;
+  line-height: 19px;
+  letter-spacing: var(--track-tab);
+  color: var(--t-text);
+  overflow-wrap: break-word;
+}
+
+/* "This chat", beside the Lead's name: a state word, the eyebrow set's word role (tokens.css; tests/eyebrowRoles). */
+.tag {
+  font-family: var(--eyebrow-word-face);
+  font-size: var(--eyebrow-word-size);
+  font-weight: var(--eyebrow-word-weight);
+  letter-spacing: var(--eyebrow-word-track);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+}
+
+.task {
+  margin-top: 1px;
+  font-size: var(--type-title);
+  line-height: 18px;
+  color: var(--t-text-2);
+  overflow-wrap: break-word;
+}
+
+/* A wait reads in clay, words and mark alike; an agent at rest with nothing for him reads quieter. */
+.rowWait .task {
+  color: var(--t-accent-2);
+}
+
+.rowRest .task {
+  color: var(--t-mute);
+}
+
+.mk {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 19px;
+  color: var(--t-accent-2);
+}
+
+/* WHAT LANDED TODAY, under the agents. */
+.sec {
+  padding: 16px 14px 8px;
+  /* A section head inside the panel: the eyebrow set's subhead role. */
+  font-family: var(--eyebrow-subhead-face);
+  font-size: var(--eyebrow-subhead-size);
+  font-weight: var(--eyebrow-subhead-weight);
+  letter-spacing: var(--eyebrow-subhead-track);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+}
+
+.landed {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 7px 12px 8px 14px;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-hover) var(--ease);
+}
+
+.landed:hover {
+  background: var(--t-row-hover);
+}
+
+.landedMeta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--type-small-lg);
+  line-height: 15px;
+  color: var(--t-mute);
+}
+
+.tick {
+  display: inline-grid;
+  place-items: center;
+  width: 12px;
+  height: 12px;
+}
+
+.landedWords {
+  display: block;
+  margin-top: 1px;
+  font-size: var(--type-title);
+  line-height: 18px;
+  color: var(--t-text-2);
+  overflow-wrap: break-word;
+}
+
+/* THE HEAD'S AGENTS KEY (the page's `.crewkey`): the project's one mark, how its agents stand, and the panel glyph. */
+.key {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  margin: 0;
+  padding: 0 8px 0 10px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--t-line-2);
+  font: inherit;
+  font-size: var(--type-body-lg);
+  font-weight: 500;
+  color: var(--t-text-2);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease), box-shadow var(--dur-hover) var(--ease);
+}
+
+.key:hover {
+  color: var(--t-text);
+  box-shadow: inset 0 0 0 1px var(--clay);
+}
+
+.key .mk {
+  width: 15px;
+  height: 18px;
+}
+
+.key .mk:empty {
+  display: none;
+}
+
+.keyWords {
+  white-space: nowrap;
+}
+
+
+
+
+.helper {
+  cursor: default;
+}
+
+.helper:hover {
+  background: none;
+}
+
+.helperFace,
+.lensFace {
+  color: var(--t-text-2);
+}
+
+.helperWords {
+  font-size: var(--type-title);
+  font-weight: 500;
+  line-height: 18px;
+  color: var(--t-text);
+  overflow-wrap: break-word;
+}
+
+.helperMeta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  font-size: var(--type-small-lg);
+  line-height: 15px;
+  color: var(--t-mute);
+  min-width: 0;
+}
+
+.helperClock {
+  font-family: var(--font-mono);
+  font-size: var(--type-small);
+  letter-spacing: var(--track-chip);
+  font-variant-numeric: tabular-nums;
+}
+
+.metaDot {
+  color: var(--t-mute-2);
+}
+
+@keyframes helperIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .helper,
+  .landedHelper {
+    animation: helperIn var(--dur-lane-stage-up) var(--ease) both;
+  }
+}
+
+/* A helper's result: its time and its own sentence quiet on one line, what it found under it. */
+.landedHelper {
+  cursor: default;
+}
+
+.landedHelper:hover {
+  background: none;
+}
+
+/* NOTHING CUT (the app's rule, tests/nothingCut): a long result wraps to its own next line, whole. */
+.landedWhat {
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* ONE LENS. */
+.lensAge {
+  flex: none;
+  margin-left: 8px;
+  font-size: var(--type-small-lg);
+  line-height: 19px;
+  color: var(--t-mute);
+  white-space: nowrap;
+}
+
+/* A LENS OPENED IN THE CARD: its sentence, then its rows, each a line with its day. */
+.lensSays {
+  margin: 0;
+  padding: 14px 14px 10px;
+  font-size: var(--type-title);
+  line-height: 19px;
+  color: var(--t-text);
+  border-bottom: 1px solid var(--t-line);
+}
+
+.lensEmpty {
+  margin: 0;
+  padding: 12px 14px;
+  font-size: var(--type-title);
+  color: var(--t-mute);
+}
+
+.lensRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 12px 9px 14px;
+  border-bottom: 1px solid var(--t-line);
+}
+
+.lensRowText {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--type-title);
+  line-height: 18px;
+  color: var(--t-text-2);
+  overflow-wrap: break-word;
+}

@@ -1,0 +1,433 @@
+
+
+
+/* ---- THE SLIP ---- */
+
+/* One column of parts, in the order he reads them: the lane's words, the options, the hold, the deadline, and his reply
+ * with its send beside it on one row. A grid, so the card's own parts (its box gives them to the slip) can share that
+ * last row. */
+.slip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 8px;
+  
+
+  row-gap: 8px;
+  min-width: 0;
+  padding: 0 16px 16px 24px;
+  animation: decisionIn var(--dur-overlay) var(--ease) both;
+}
+
+@keyframes decisionIn {
+  from { opacity: 0; transform: translateY(-3px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slip,
+  .holdRow {
+    animation: none;
+  }
+}
+
+/* The card's own box gives its parts to the slip, so the slip sets their order. The card's listeners stand on its
+ * element as before: events still pass through it. */
+.slip [data-decision-card] {
+  display: contents;
+}
+
+.slip .words { order: 0; grid-column: 1 / -1; }
+:root[data-register] .slip.slip [data-decision-options] { order: 1; grid-column: 1 / -1; }
+.slip .holdRow { order: 2; grid-column: 1 / -1; }
+:root[data-register] .slip.slip [data-decision-deadline] { order: 3; grid-column: 1 / -1; }
+:root[data-register] .slip.slip [data-ask-note] { order: 5; grid-column: 1; min-width: 0; margin: 2px 0 0; }
+/* With no Send beside it, his reply takes the row's whole width. */
+:root[data-register] .slip.slip:not(:has(> .send)) [data-ask-note] { grid-column: 1 / -1; }
+
+/* THE ROW OPENS WITH IT under its row in the inbox: the question and its first line, clamped to two lines each at rest,
+ * read whole while the slip is open under them, so the question he answers is never cut (ask e1e565, 12 Oct: "look at
+ * this ugly overflow"). */
+/* Its words by their own hook, never by the press's third child, which is the glyph's slot once the kicker stands. */
+[data-answer-row]:has(> [data-kind-dropdown='decision']) [data-answer-arrow] [data-row-words] {
+  display: block;
+  overflow: visible;
+  white-space: normal;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* ---- THE LANE'S WORDS, OPEN ---- */
+
+/* In the head's own voice and colour (the line under its title, components/simple/ChatNote .line), at the title's
+ * column, with the chat's own clay dots (LaneChat .say .item). Under a row in the inbox, where the chat's sizes are not
+ * set, the inbox's reading size. */
+.words {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin: 0 0 6px;
+  padding-left: 42px;
+  font-size: var(--chat-small, var(--type-title));
+  line-height: var(--chat-small-lead, 19px);
+  color: var(--t-text-2);
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+  word-break: break-word;
+}
+
+.para {
+  margin: 0;
+}
+
+/* Under the card's More row (components/kinds/CardMore) the words stand on the card's own edge, under the row. */
+.wordsFolded {
+  padding-left: 0;
+}
+
+.points {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.point {
+  position: relative;
+  padding-left: 18px;
+}
+
+.point::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: calc(var(--chat-small-lead, 19px) / 2 - 2.5px);
+  width: 5px;
+  height: 5px;
+  border-radius: var(--radius-round);
+  background: var(--clay);
+}
+
+/* ---- THE OPTIONS, wherever a decision is drawn ---- */
+
+/* The hold's length, which the drain on a held option is drawn over: the card's own five seconds. */
+.look {
+  --decision-hold: 5000ms;
+}
+
+/* ONE EACH, the slip's rest and the inbox card's: a column of keys, six points apart. */
+:root[data-register] .slip.slip [data-decision-options] {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+}
+
+/* ONE LINE, when every option reads whole on one line in its own column (index.tsx `useOneLine` measures it): side by
+ * side in equal columns, eight points apart, as the pair's two keys stand. */
+:root[data-register] .slip.slip [data-decision-options][data-decision-layout='row'] {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+/* THE KEY: the pair's verdict key (components/eval EvalScreen.module.css .key) holding an option. */
+:root[data-register] .look.look [data-decision-option][data-decision-key] {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px 10px 14px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-field);
+  background: var(--t-active);
+  box-shadow: none;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-hover) var(--ease),
+    background-color var(--dur-hover) var(--ease),
+    opacity var(--dur-hover) var(--ease);
+}
+
+:root[data-register] .look.look [data-decision-option][data-decision-key]:hover:not(:disabled) {
+  border-color: var(--t-mute-2);
+}
+
+:root[data-register] .look.look [data-decision-option][data-decision-key]:active:not(:disabled) {
+  transform: translateY(0.5px);
+}
+
+:root[data-register] .look.look [data-decision-option][data-decision-key]:disabled {
+  cursor: default;
+}
+
+/* The ring at its head, the pair key's own: it fills when the option is his pick. The card's own radio mark is this
+ * ring, redrawn. */
+:root[data-register] .look.look [data-decision-option][data-decision-key] > span[aria-hidden='true'] {
+  flex: none;
+  display: block;
+  box-sizing: border-box;
+  width: 9px;
+  height: 9px;
+  margin: 0;
+  border: 1.5px solid var(--t-mute-2);
+  border-radius: var(--radius-round);
+  background: transparent;
+}
+
+:root[data-register] .look.look [data-decision-option][data-decision-key] > span[aria-hidden='true'] > span {
+  display: none;
+}
+
+/* The option's words, at the pair key's own size, in the reading colour. Kept to their own width so the default's mark
+ * stands right after them. */
+:root[data-register] .look.look [data-decision-option][data-decision-key] > span:not([aria-hidden]):not([data-decision-default]) {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: var(--type-title);
+  font-weight: 500;
+  line-height: 19px;
+  color: var(--t-text);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* On one line the words never wrap: the measure that chose the line keeps them whole, and a face that loads wider
+ * than it was measured shows its last letters as an ellipsis until the next measure, never a second line. */
+:root[data-register] .slip.slip [data-decision-layout='row'] [data-decision-option] > span:not([aria-hidden]):not([data-decision-default]) {
+  overflow-wrap: break-word;
+  white-space: normal;
+  min-width: 0;
+  word-break: break-word;
+}
+
+/* The key that picks it, at the end, the pair key's quiet cap. Drawn, never typed into the words. */
+:root[data-register] .look.look [data-decision-option][data-decision-key]::before {
+  content: attr(data-decision-key);
+  order: 9;
+  flex: none;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: auto;
+  min-width: 18px;
+  height: 18px;
+  margin-left: auto;
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-tag);
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--t-text-2);
+  box-shadow: none;
+  opacity: 0.55;
+  transition: color var(--dur-hover) var(--ease), opacity var(--dur-hover) var(--ease);
+}
+
+/* THE DEFAULT: a small mark right after its option's words, in the colour of the dot that says a note waits on him. */
+:root[data-register] .look.look [data-decision-default] {
+  flex: none;
+  margin: 0;
+  padding: 2px 6px;
+  border-radius: var(--radius-count);
+  font-size: var(--type-label);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ask-dot);
+  box-shadow: inset 0 0 0 var(--hair) var(--ask-dot);
+  white-space: nowrap;
+}
+
+/* THE PICK: the register's accent on the key's edge, its ring filled, its cap in the accent; a faint clay wash on the
+ * ground so the pick reads at a glance in both registers. */
+:root[data-register] .look.look [data-decision-option][data-decision-option-pressed] {
+  border-color: var(--t-accent-2);
+  box-shadow: none;
+  background-image: linear-gradient(color-mix(in srgb, var(--clay) 9%, transparent), color-mix(in srgb, var(--clay) 9%, transparent));
+}
+
+:root[data-register] .look.look [data-decision-option][data-decision-option-pressed] > span[aria-hidden='true'] {
+  border-color: var(--t-accent-2);
+  background: var(--t-accent-2);
+}
+
+:root[data-register] .look.look [data-decision-option][data-decision-option-pressed]::before {
+  color: var(--t-accent-2);
+  box-shadow: none;
+  opacity: 1;
+}
+
+/* WHILE A PICK HOLDS: the held option drains along its foot over the hold, and the others step back. */
+:root[data-register] .slip.slip[data-decision-holding] [data-decision-option]:not([data-decision-option-pressed]),
+:root[data-register] .look.look:has([data-decision-held]) [data-decision-option]:not([data-decision-option-pressed]) {
+  opacity: 0.45;
+}
+
+:root[data-register] .slip.slip[data-decision-holding] [data-decision-option][data-decision-option-pressed]::after,
+:root[data-register] .look.look:has([data-decision-held]) [data-decision-option][data-decision-option-pressed]::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 0;
+  height: 2px;
+  border-radius: var(--radius-hair);
+  background: var(--clay);
+  transform-origin: left center;
+  /* A sweep of elapsed time, linear: its real length is the hold, set on the slip as --decision-hold. */
+  animation: decisionHold var(--dur-layout) linear forwards;
+  animation-duration: var(--decision-hold);
+}
+
+@keyframes decisionHold {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+/* ---- THE TIME, under the options ---- */
+
+:root[data-register] .slip.slip [data-decision-deadline] {
+  position: relative;
+  margin: 0;
+  padding-left: 42px;
+  font-size: var(--type-body);
+  line-height: 17px;
+  color: var(--t-mute);
+  text-wrap: pretty;
+}
+
+:root[data-register] .slip.slip [data-decision-left] {
+  display: block;
+  margin-top: 1px;
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  font-variant-numeric: tabular-nums;
+  color: var(--t-mute-2);
+}
+
+:root[data-register] .slip.slip [data-decision-deadline='soon'],
+:root[data-register] .slip.slip [data-decision-deadline='soon'] [data-decision-left] {
+  color: var(--t-accent-2);
+}
+
+/* A small ring of the time still left before the default is taken, under the options' rings: full when the note was
+ * filed, empty at the deadline. Drawn, never typed. */
+.slip[data-decision-ring] [data-decision-deadline]::before {
+  content: '';
+  position: absolute;
+  left: 13px;
+  top: 2.5px;
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-round);
+  background: conic-gradient(var(--ask-dot) calc(var(--decision-left, 0) * 360deg), var(--t-line-2) 0);
+  -webkit-mask: radial-gradient(circle, transparent 2.6px, black 3.2px);
+  mask: radial-gradient(circle, transparent 2.6px, black 3.2px);
+}
+
+.slip[data-decision-ring] [data-decision-deadline='soon']::before {
+  background: conic-gradient(var(--clay) calc(var(--decision-left, 0) * 360deg), var(--t-line-2) 0);
+}
+
+/* ---- HIS REPLY AND THE SEND ---- */
+
+
+
+:root[data-register] .slip.slip [data-decision-card] > :last-child {
+  display: none;
+}
+
+:root[data-register] .look.look [data-decision-nothing],
+:root[data-register] .look.look [data-decision-send]:disabled {
+  display: none;
+}
+
+/* HIS SEND: the card's own door (AskCard.module.css .door), one word, on his reply's row at its right, at its height. */
+.send {
+  order: 6;
+  grid-column: 2;
+  align-self: start;
+  flex: none;
+  box-sizing: border-box;
+  height: 34px;
+  margin-top: 2px;
+  padding: 0 16px;
+  border: 1px solid var(--t-btn-bg);
+  border-radius: var(--radius-field);
+  background: var(--t-btn-bg);
+  font: inherit;
+  font-size: var(--type-body);
+  font-weight: 600;
+  color: var(--t-btn-fg);
+  cursor: pointer;
+  transition: filter var(--dur-hover) var(--ease);
+}
+
+.send:hover:not(:disabled) {
+  filter: var(--t-btn-hover);
+}
+
+.send:disabled {
+  border-color: var(--t-line);
+  background: var(--t-active);
+  color: var(--t-mute-2);
+  cursor: default;
+}
+
+/* THE HOLD: what is about to happen, and Undo beside it, at the words' own start. */
+.holdRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding-left: 42px;
+  animation: decisionIn var(--dur-overlay) var(--ease) both;
+}
+
+.holdWords {
+  min-width: 0;
+  font-size: var(--type-body);
+  line-height: 17px;
+  color: var(--t-text-2);
+}
+
+.undo {
+  flex: none;
+  box-sizing: border-box;
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-field);
+  background: transparent;
+  font: inherit;
+  font-size: var(--type-body);
+  font-weight: 600;
+  color: var(--t-text);
+  box-shadow: inset 0 0 0 var(--hair) var(--edge-control);
+  cursor: pointer;
+  transition: box-shadow var(--dur-hover) var(--ease);
+}
+
+.undo:hover { box-shadow: inset 0 0 0 1px var(--clay); }
+
+.undo:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-offset);
+}
+
+/* ---- ANYWHERE ELSE: the inbox's own card, with the options in this look ---- */
+
+.today {
+  display: contents;
+}

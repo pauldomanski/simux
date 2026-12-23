@@ -1,0 +1,33 @@
+/* THE DROPDOWN UNDER A ROW IN THE INBOX (components/kinds/KindDropdown). It adds no box of its own until a type's
+ * presenter draws one: the row's own unfolded card stands inside it exactly as it stands without it. */
+
+.dropdown {
+  display: block;
+  min-width: 0;
+}
+
+/* SAID ONCE (./dropdownView): a block at the head of the dropdown that only repeats its row is not drawn. */
+.dropdown [data-kind-repeat] {
+  display: none !important;
+}
+
+/* THE ROW READS WHOLE WHILE ITS DROPDOWN IS OPEN: the two line cut on its title and its quiet line lifts, so what the
+ * dropdown leaves to the row is never cut short. A quiet line the dropdown says whole in its place steps back. */
+:global([data-answer-row]:has(> [data-kind-dropdown]) [data-row-words]) {
+  display: block;
+  overflow: visible;
+  white-space: normal;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+:global([data-answer-row]:has(> [data-kind-dropdown]) [data-row-words][data-kind-said-below]) {
+  display: none;
+}
+
+
+
+.dropdown[data-kind-note-box] :global([data-answer-note]) > :global([data-reply-box]) {
+  display: none;
+}

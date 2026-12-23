@@ -1,0 +1,131 @@
+/* The state panel, in the exit plaque's visual family.
+ *
+ * Ink on sand in BOTH registers, exactly like TerminalPane's notice and exit
+ * plaques, and for the same stated reason: this is a plaque, not chrome, and it
+ * should read as a stated fact wherever you are looking at it from. The drafting
+ * grid is painted under it by the same rule PaneStage uses, so the band does not
+ * change character when the terminal is not allowed to be there - what changes
+ * is only that there is no terminal on it.
+ *
+ * NOTHING HERE IS A CHROME AFFORDANCE. There is no strip, no caret, no send, no
+ * tab furniture; the verbs are the only controls, and they are drawn as verbs -
+ * mono, spaced, bordered - rather than as anything that could be mistaken for a
+ * live surface.
+ */
+
+.stage {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  padding: 10px 12px 12px;
+  /* Longhands only, exactly as PaneStage states: a `background` shorthand here
+   * would wipe the image the moment any register-dependent style re-applies. */
+  background-image: var(--t-stage-grid);
+  background-size: 32px 32px;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: min(420px, calc(100% - 24px));
+  padding: 20px 24px;
+  border: 1px solid var(--clay);
+  border-radius: var(--radius-pane);
+  background-color: var(--sand);
+  color: var(--ink);
+  text-align: center;
+}
+
+/* The state word. The one claim on the panel, so it is the one thing set at
+ * full weight. */
+.state {
+  font-family: var(--font-mono);
+  font-size: var(--type-body);
+  font-weight: 600;
+  letter-spacing: var(--track-eyebrow-lg);
+  color: var(--ink);
+}
+
+.facts {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+
+.fact {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 10px;
+  align-items: baseline;
+  text-align: left;
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  letter-spacing: var(--track-eyebrow-sm);
+  color: var(--ink-2);
+}
+
+.value {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--type-small);
+  color: var(--ink);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* The exit code, carried as a receipt of the last thing this app witnessed. A
+ * microlabel because that is all it is: it belongs to the local attach process
+ * and explains nothing about the session on the far side. */
+.micro {
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  letter-spacing: var(--track-label);
+  color: var(--ink-2);
+}
+
+.verbs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.verb {
+  padding: 6px 12px;
+  border: 1px solid var(--clay);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  letter-spacing: var(--track-label);
+  cursor: pointer;
+}
+
+.verb:hover:not(:disabled) {
+  background-color: rgb(200 117 85 / 14%);
+}
+
+.verb:disabled {
+  /* --ink-2 rather than a lighter grey: a disabled control still has to be
+   * READ, because the reason it is disabled is on it. */
+  color: var(--ink-2);
+  border-color: var(--ink-2);
+  cursor: default;
+}
+
+/* The delete, armed. It names what it is about to remove, which the first press
+ * cannot, and it is the only control on this panel drawn as a warning. */
+.armed {
+  border-color: var(--clay-deepest);
+  color: var(--clay-deepest);
+  font-weight: 600;
+}

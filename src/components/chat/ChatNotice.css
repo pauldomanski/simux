@@ -1,0 +1,157 @@
+
+
+
+/* Section 5.8: an error lives in the thread, at the point of failure, in the
+ * alert pair the tokens already measure. Never a toast. */
+.chatNotice {
+  min-width: 0;
+  border-radius: var(--radius-pane);
+  background: var(--p-alert-bg);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.chatNoticeWords {
+  font-size: var(--type-body);
+  line-height: 1.55;
+  color: var(--t-tone-red);
+  overflow-wrap: break-word;
+}
+
+.chatNoticeRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chatNoticeButton {
+  flex: none;
+  height: 20px;
+  padding: 0 8px;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-button);
+  background: transparent;
+  color: var(--t-tone-red);
+  font-family: var(--eyebrow-door-face);
+  font-size: var(--eyebrow-door-size);
+  font-weight: var(--eyebrow-door-weight);
+  letter-spacing: var(--eyebrow-door-track);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.chatNoticeButton:hover {
+  background: var(--t-hover);
+}
+
+
+
+.chatNoticeLine {
+  align-self: flex-start;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.chatNoticeSummary,
+.chatNoticeWordsOpen {
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: break-word;
+}
+
+.chatNoticeSummary {
+  font-family: var(--font-mono);
+  font-size: var(--type-label-lg);
+  letter-spacing: var(--track-note);
+  color: var(--t-mute-2);
+}
+
+.chatNoticeWordsOpen {
+  font-size: var(--type-body);
+  line-height: 1.55;
+  color: var(--t-tone-red);
+}
+
+.chatNoticeCaret {
+  flex: none;
+  font-size: var(--type-caret);
+  opacity: 0.7;
+}
+
+/* The record the sentence is about. Label over value, because a path is long
+ * and a two column grid would either wrap it or scroll the thread sideways. */
+.chatNoticeFacts {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.chatNoticeFact {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.chatNoticeFactLabel {
+  font-family: var(--eyebrow-door-face);
+  font-size: var(--eyebrow-door-size);
+  font-weight: var(--eyebrow-door-weight);
+  letter-spacing: var(--eyebrow-door-track);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+}
+
+.chatNoticeFactValue {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--type-small);
+  color: var(--t-text-2);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.chatNoticeDoor {
+  flex: none;
+  height: 20px;
+  padding: 0 8px;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-button);
+  background: transparent;
+  color: var(--t-mute-2);
+  font-family: var(--eyebrow-door-face);
+  font-size: var(--eyebrow-door-size);
+  font-weight: var(--eyebrow-door-weight);
+  letter-spacing: var(--eyebrow-door-track);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.chatNoticeDoor:hover {
+  background: var(--t-hover);
+  color: var(--t-text-2);
+}
+
+/* The named absence inside a panel: the roster could not be read, and the
+ * sentence says why, in the app's own absence grammar. */
+.chatNoticeAbsent {
+  padding: 9px;
+  font-family: var(--eyebrow-group-face);
+  font-size: var(--eyebrow-group-size);
+  font-weight: var(--eyebrow-group-weight);
+  letter-spacing: var(--eyebrow-group-track);
+  text-transform: uppercase;
+  color: var(--t-tone-unknown);
+}

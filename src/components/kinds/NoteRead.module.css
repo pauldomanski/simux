@@ -1,0 +1,282 @@
+/* A NOTE UNDER ITS ROW, IN ITS ONE ORDER (./NoteRead): the context, the doors, the act. Inside SIMUX's own tokens, in
+ * Ink and Paper: every colour is a register token, every size a step of the scale, the same type, colours and spacing
+ * the update, link and file cards drew (./update/Update.module.css, ./link/Link.module.css). Order and content, not a
+ * restyle. */
+
+/* THE CARD STANDS ON THE HEAD'S OWN WORDS COLUMN: the row's press insets its title by its padding, its dot, its glyph
+ * and their two gaps (14 + 6 + 12 + 22 + 12, components/terminal/InboxPanelLook.module.css `.press`), so every line
+ * here starts where the lead starts. */
+.read {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  margin-top: -3px;
+  padding: 0 16px 16px 66px;
+  animation: readIn var(--dur-overlay) var(--ease) both;
+}
+
+@keyframes readIn {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .read {
+    animation: none;
+  }
+}
+
+/* ---------- 1. the context ---------- */
+
+.context,
+.nested {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.nested {
+  gap: 6px;
+  margin-top: 6px;
+  padding-left: 14px;
+}
+
+.para {
+  margin: 0;
+  font-size: var(--type-prose);
+  line-height: 20px;
+  color: var(--t-text-2);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* THE LIST STANDS ON THE LEAD'S LEFT EDGE: its box and its words start where the lead's words start, and each mark
+ * hangs in the gutter left of them. */
+.list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+}
+
+.item {
+  position: relative;
+  font-size: var(--type-prose);
+  line-height: 20px;
+  color: var(--t-text-2);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* The register's clay dot, centred on the item's FIRST line (its 20 point line box: 8 + 4 / 2 = 10). */
+.dot {
+  position: absolute;
+  left: -12px;
+  top: 8px;
+  width: 4px;
+  height: 4px;
+  border-radius: var(--radius-round);
+  background: var(--t-accent-2);
+}
+
+/* A numbered step's number, in the same gutter, on its first line. */
+.num {
+  position: absolute;
+  right: calc(100% + 6px);
+  top: 0;
+  font-family: var(--font-mono);
+  font-size: var(--type-label-lg);
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+  color: var(--t-accent-2);
+}
+
+.itemWords {
+  display: inline;
+}
+
+/* ---------- 2. the doors ---------- */
+
+.doors {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.door {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* A FILE THAT DID NOT COME (fix 600): the door, then its one plain line and Try again under it. */
+.doorFaulted {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.doorFault {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 0;
+  font-size: var(--type-prose);
+  line-height: 1.5;
+  color: var(--t-text-2);
+}
+
+.doorAgain {
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-field);
+  background: transparent;
+  font: inherit;
+  font-weight: 500;
+  color: var(--t-text);
+  cursor: pointer;
+}
+
+.doorAgain:hover {
+  background: var(--t-active);
+}
+
+.doorAgain:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-offset);
+}
+
+/* ---------- 3. the act ---------- */
+
+.act {
+  min-width: 0;
+}
+
+/* DONE, AS TODAY: quiet, at the end of its line, the row's own tick with its word. */
+.doneLine {
+  display: flex;
+  justify-content: flex-end;
+}
+
+ 
+.doneLine > [data-note-box] {
+  flex: 1;
+  min-width: 0;
+}
+
+.done,
+.notNow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 11px 0 9px;
+  border: var(--hair) solid var(--t-line-2);
+  border-radius: var(--radius-button);
+  background: transparent;
+  color: var(--t-mute);
+  font: inherit;
+  font-size: var(--type-body);
+  font-weight: 550;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease);
+}
+
+.notNow {
+  padding: 0 12px;
+}
+
+.done:hover,
+.notNow:hover:not(:disabled) {
+  color: var(--t-text);
+  border-color: var(--t-mute-2);
+}
+
+/* THE OFFER: its question in the reading face, then its two keys under it. */
+.offer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.question {
+  margin: 0;
+  font-size: var(--type-prose);
+  line-height: 20px;
+  color: var(--t-text);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* YES, THE CARD'S ONE PRIMARY KEY: the register's own button fill, as the update card's one primary door drew it. */
+.yes {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--radius-button);
+  background: var(--t-btn-bg);
+  color: var(--t-btn-fg);
+  font: inherit;
+  font-size: var(--type-body-lg);
+  font-weight: 600;
+  letter-spacing: var(--track-tab);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: filter var(--dur-hover) var(--ease);
+}
+
+.yes:hover:not(:disabled) {
+  filter: var(--t-btn-hover);
+}
+
+.yes:disabled,
+.notNow:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.said {
+  font-size: var(--type-prose);
+  line-height: 20px;
+  color: var(--t-mute);
+}
+
+.said:empty {
+  display: none;
+}
+
+.done:focus-visible,
+.notNow:focus-visible,
+.yes:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-offset);
+}

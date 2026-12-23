@@ -1,0 +1,248 @@
+
+
+
+.band {
+  position: relative;
+  flex: none;
+  height: 48px;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--radius-dialog);
+  background: var(--timeline-band);
+  box-shadow: inset 0 0 0 1px var(--timeline-band-edge);
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+}
+
+/* THE BAND AS ONE BUTTON (the Drop list, 14 Oct 2026; the design's `.band.btn`): under the pointer, and while the lane's
+ * day is open, its edge is one step firmer. Nothing moves. */
+.press {
+  cursor: pointer;
+}
+
+.press:hover,
+.open {
+  box-shadow: inset 0 0 0 1px var(--timeline-band-hover);
+}
+
+/* THE LINE: the mark, the step now, the separator, what it is doing, and the minutes at the right. */
+.line {
+  position: absolute;
+  top: 10px;
+  right: 18px;
+  left: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  white-space: nowrap;
+}
+
+.lead {
+  flex: none;
+  max-width: 46%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: 500 13px / 18px 'Inter Variable', Inter, system-ui, sans-serif;
+  color: var(--t-text);
+}
+
+.leadQuiet {
+  color: var(--t-text-2);
+}
+
+.sep {
+  flex: none;
+  width: 1px;
+  height: 10px;
+  background: var(--timeline-band-edge);
+}
+
+.action {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: 500 11px / 18px var(--font-mono);
+  color: var(--t-mute);
+}
+
+.side {
+  flex: none;
+  margin-left: auto;
+  padding-left: 10px;
+  font: 500 11px / 18px var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--t-accent-2);
+}
+
+.sideQuiet {
+  color: var(--t-mute-2);
+}
+
+/* THE MARKS BEFORE THE WORDS: the turning ring at work, a tick once done, a still hollow ring at rest and while the run
+ * waits on his answer. The line never turns gold. */
+.ring {
+  flex: none;
+  display: block;
+  width: 10px;
+  height: 10px;
+}
+
+.ringTrack {
+  stroke: var(--timeline-next);
+}
+
+.ringArc {
+  stroke: var(--timeline-live);
+  transform: rotate(-90deg);
+  transform-origin: 5px 5px;
+}
+
+.hollow {
+  flex: none;
+  display: block;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-round);
+  box-shadow: inset 0 0 0 1.25px var(--timeline-next);
+}
+
+.tick {
+  flex: none;
+  display: inline-flex;
+  color: var(--timeline-done);
+}
+
+.tick svg {
+  display: block;
+}
+
+
+
+.end {
+  position: relative;
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-left: 3px;
+}
+
+.goldDot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-round);
+  background: var(--timeline-wait);
+}
+
+.ping {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-round);
+  box-shadow: inset 0 0 0 1px var(--timeline-wait);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* THE TRACK: one segment per step, 3 points apart. A segment is 1 point to come and 2 points done; the step now fills
+ * its 2 points from the left by a transform. Each segment's hover reaches above and below the hairline. */
+.track {
+  position: absolute;
+  top: 35px;
+  right: 18px;
+  left: 18px;
+  height: 3px;
+  display: flex;
+  gap: 3px;
+}
+
+.segment {
+  position: relative;
+  flex: 1 1 0;
+  height: 3px;
+}
+
+.segment::before {
+  content: '';
+  position: absolute;
+  top: 1px;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--timeline-next);
+}
+
+.segment::after {
+  content: '';
+  position: absolute;
+  top: -12px;
+  right: 0;
+  bottom: -9px;
+  left: 0;
+}
+
+.done::before {
+  top: 0.5px;
+  height: 2px;
+  background: var(--timeline-done);
+}
+
+.fill {
+  position: absolute;
+  top: 0.5px;
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: var(--timeline-live);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+@keyframes timelineTurn {
+  from { transform: rotate(-90deg); }
+  to { transform: rotate(270deg); }
+}
+
+@keyframes timelineIn {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
+}
+
+/* The left side's ping curve (rail/RailMarks.module.css `onePing`): out from the dot and gone by six tenths of the turn.
+ * The band draws the ring for one turn only, so it pings once. */
+@keyframes timelinePing {
+  0% {
+    opacity: 0.55;
+    transform: scale(0.34);
+    animation-timing-function: cubic-bezier(0.25, 0.6, 0.4, 1);
+  }
+
+  60%,
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+/* THE ONLY THINGS THAT MOVE, and only with Reduce Motion off: the ring turns once in 1.6 seconds while the window is
+ * in front, the end dot's ring pings out once for a new wait (the band draws it for one turn and takes it away), and a
+ * new line fades in from 0.55. The fill is set by the band itself and stands still under Reduce Motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .band:not([data-timeline-still]) .ringArc {
+    animation: timelineTurn 1.6s linear infinite;
+  }
+
+  .ping {
+    animation: timelinePing 1.6s infinite;
+  }
+
+  .line {
+    animation: timelineIn var(--dur-layout) var(--ease);
+  }
+}

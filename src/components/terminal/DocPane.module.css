@@ -1,0 +1,424 @@
+/* The doc pane wears the terminal pane's frame.
+ *
+ * Same translucent ground, same border, same clay focus ring, same label bar.
+ * A split is a split whatever is standing in it, and a document that arrived in
+ * its own visual language would read as a different application inside the same
+ * window. Only the CONTENT is prose rather than a grid.
+ */
+
+/* The frame, its focused edge, the bar, the title and the close mark are the
+ * side pane primitive, composed from ../pane/SidePane.css. Nothing
+ * here adds to them: a change to the card is made there, once. */
+.pane {
+  composes: sidePane from global;
+}
+
+.focused {
+  composes: sidePaneFocused from global;
+}
+
+.span {
+  composes: sidePaneSpan from global;
+}
+
+.bar {
+  composes: sidePaneBar from global;
+}
+
+.barFocused {
+  composes: sidePaneBarFocused from global;
+}
+
+.title {
+  composes: sidePaneTitle from global;
+}
+
+/* NOT THE DOCUMENT BAR'S DOOR. Every control on this pane's bar, and every
+ * door it rides in an html page's tail, wears `sidePaneDoor` from
+ * ../pane/SidePane.css, the one door every document bar draws. This small
+ * button stays because the chat surfaces borrow it by name (`dp.barButton`
+ * in ChatHeader, Message, ProjectChat and DetachedChat), and their heads are
+ * not document bars. */
+.barButton {
+  flex: none;
+  height: 18px;
+  padding: 0 7px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-button);
+  background: transparent;
+  color: var(--t-mute);
+  font-size: var(--type-caption-sm);
+  letter-spacing: var(--track-eyebrow);
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease);
+}
+
+.barButton:hover {
+  color: var(--t-text-2);
+  border-color: var(--t-ring);
+}
+
+.close {
+  composes: sidePaneClose from global;
+}
+
+/* `auto`, unlike the terminal's `hidden`: this pane owns its scrolling, because
+ * there is no xterm viewport underneath it to fight with. */
+.body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  padding: 18px 22px 26px;
+}
+
+.state {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+}
+
+/* The same plaque a failed attach uses. A document that did not open is the
+ * viewer's version of a lane that did not attach, and it says so the same way. */
+.notice {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-field);
+  background: var(--t-surface);
+}
+
+.noticeHead {
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--t-accent-2);
+}
+
+.noticeBody {
+  font-size: var(--type-body-lg);
+  line-height: 1.5;
+  color: var(--t-mute);
+}
+
+/* The one act a plaque offers, at its own width rather than the plaque's. */
+.noticeDoor {
+  align-self: flex-start;
+}
+
+/* ---- the document ---- */
+
+.doc {
+  max-width: 74ch;
+  color: var(--t-text-2);
+  font-size: var(--type-prose);
+  line-height: 1.62;
+}
+
+.heading {
+  margin: 1.5em 0 0.5em;
+  color: var(--t-text);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.heading:first-child {
+  margin-top: 0;
+}
+
+h1.heading { font-size: var(--type-display); }
+h2.heading { font-size: var(--type-display-sm); }
+h3.heading { font-size: var(--type-heading); }
+h4.heading,
+h5.heading,
+h6.heading {
+  font-size: var(--type-prose);
+  letter-spacing: var(--track-note);
+  text-transform: uppercase;
+  color: var(--t-mute);
+}
+
+/* The heading the pane was asked to land on. Marked rather than scrolled-to and
+ * forgotten: he asked for a SECTION, so the section says which one it is. */
+.heading[data-anchor-hit] {
+  box-shadow: -12px 0 0 -9px var(--clay);
+}
+
+.para {
+  margin: 0 0 0.85em;
+}
+
+.list {
+  margin: 0 0 0.85em;
+  padding-left: 1.3em;
+}
+
+.list li {
+  margin-bottom: 0.3em;
+}
+
+.quote {
+  margin: 0 0 0.85em;
+  padding-left: 14px;
+  border-left: 2px solid var(--t-line-2);
+  color: var(--t-mute);
+}
+
+.rule {
+  margin: 1.4em 0;
+  border: 0;
+  border-top: 1px solid var(--t-line);
+}
+
+.codeInline {
+  font-family: var(--font-mono);
+  font-size: var(--type-inline-code);
+  padding: 1px 5px;
+  border-radius: var(--radius-tag);
+  background: var(--t-badge);
+}
+
+.codeBlock {
+  margin: 0 0 1em;
+  padding: 12px 14px;
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-field);
+  background: var(--t-surface);
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: var(--type-body);
+  line-height: 1.55;
+  color: var(--t-text-2);
+  white-space: pre;
+}
+
+/* A link is a button because pressing one is an APP ACTION, not a navigation:
+ * it goes back through routeOpen, which decides between Chrome and a doc pane.
+ * An <a href> would let the WebView try to navigate the app's own window. */
+.link {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font: inherit;
+  color: var(--t-accent-2);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.tableWrap {
+  margin: 0 0 1em;
+  overflow-x: auto;
+}
+
+.table {
+  border-collapse: collapse;
+  font-size: var(--type-body-lg);
+}
+
+.table th,
+.table td {
+  padding: 6px 12px 6px 0;
+  text-align: left;
+  border-bottom: 1px solid var(--t-line);
+  vertical-align: top;
+}
+
+.table th {
+  color: var(--t-mute);
+  font-weight: 600;
+}
+
+/* The code card: the fence plus the row of things the data already pays for -
+ * the language chip and COPY. The chip is the pane bar's own voice at 9px. */
+.codeCard {
+  position: relative;
+  margin: 0 0 1em;
+}
+
+.codeCard .codeBlock {
+  margin: 0;
+}
+
+.codeTools {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.codeLang {
+  font-family: var(--font-mono);
+  font-size: var(--type-caption);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+}
+
+.codeCopy {
+  height: 16px;
+  padding: 0 6px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-tag);
+  background: var(--t-surface);
+  color: var(--t-mute);
+  font-size: var(--type-caption-sm);
+  letter-spacing: var(--track-eyebrow);
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease);
+}
+
+.codeCopy:hover {
+  color: var(--t-text-2);
+  border-color: var(--t-ring);
+}
+
+/* A task item's box is a GLYPH, not an input: the checkbox is the document's
+ * claim, not the operator's to toggle. */
+.taskBox {
+  margin-right: 0.45em;
+  font-family: var(--font-mono);
+  color: var(--t-mute);
+}
+
+.taskDone {
+  color: var(--t-mute);
+}
+
+/* An image the document asked for. Drawn ones keep the reading measure. */
+.docImage {
+  display: block;
+  max-width: 100%;
+  margin: 0.4em auto 0.85em;
+  border-radius: var(--radius-control);
+}
+
+/* The named absent state for a picture this pane declines to draw - a web
+ * image never fetched, an svg, a data: payload of the wrong type. It wears
+ * the notice plaque's grammar at small size. Blind is not empty. */
+.imageChip {
+  display: inline-block;
+  max-width: 100%;
+  padding: 4px 8px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-button);
+  background: var(--t-surface);
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  line-height: 1.5;
+  color: var(--t-mute);
+  vertical-align: middle;
+  white-space: normal;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.imageChipLive {
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease);
+}
+
+.imageChipLive:hover {
+  color: var(--t-text-2);
+  border-color: var(--t-ring);
+}
+
+/* The honesty footer of a reader view: what was removed, named. */
+.removedFoot {
+  margin: 1.6em 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--t-line);
+  font-size: var(--type-caption);
+  letter-spacing: var(--track-eyebrow);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+}
+
+.figure {
+  margin: 0 0 1em;
+}
+
+.figcaption {
+  margin-top: 4px;
+  font-size: var(--type-body);
+  text-align: center;
+  color: var(--t-mute);
+  caption-side: bottom;
+}
+
+/* The browser default for <mark> is an author colour this app never chose;
+ * the badge tint is the house voice for "this run is pointed at". */
+.marked {
+  background: var(--t-badge);
+  color: inherit;
+  border-radius: var(--radius-count);
+  padding: 0 3px;
+}
+
+.details {
+  margin: 0 0 0.85em;
+}
+
+.details summary {
+  cursor: pointer;
+  color: var(--t-text);
+  font-weight: 600;
+}
+
+/* ---- text and images ---- */
+
+.plain {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--type-body);
+  line-height: 1.55;
+  color: var(--t-text-2);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.imageWrap {
+  display: grid;
+  place-items: center;
+  min-height: 100%;
+}
+
+.image {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+/* A PDF on his Mac fills the body edge to edge. The Mac WebView's own PDF view
+   scrolls itself, so the frame sits over the body's padding rather than inside
+   it, and the body never grows: the pane bottom stays where it is. */
+.pdf {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* THE PANE ON THE LANE'S STAGE: only a box that fills the card's body. The card draws the edge, the corners and the
+ * head, so this draws none of them and no bar. */
+.stageBox {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}

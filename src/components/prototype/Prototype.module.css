@@ -1,0 +1,191 @@
+/* PROTOTYPE THIS (lib/prototypeThis): the key in the sheet's head, and an option standing alone on the design stage.
+ *
+ * Every value is one of SIMUX's own tokens (styles/tokens.css), Inter and JetBrains Mono, so Ink and Paper each draw it
+ * in their own light. Every size, radius and tracking is a step of the scale. The one move is a new version's fade in,
+ * on the overlay's own length, and nothing moves under Reduce Motion (base.css). */
+
+/* ---- THE KEY, in the sheet's head: the head's own door, the set's prototype glyph before its words, and first among
+ * the doors, since it is the act the option is there for. ---- */
+
+.key {
+  order: -1;
+  flex: none;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px 0 8px;
+  border: 0;
+  border-radius: var(--radius-row);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--timeline-band-edge);
+  font-family: inherit;
+  font-size: var(--type-body);
+  font-weight: 500;
+  line-height: 26px;
+  color: var(--t-text-2);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease), box-shadow var(--dur-hover) var(--ease);
+}
+
+.key:hover {
+  color: var(--t-text);
+  box-shadow: inset 0 0 0 1px var(--t-accent-2);
+}
+
+.keyGlyph {
+  flex: none;
+  color: var(--t-accent-2);
+}
+
+/* ---- THE OPTION, ALONE ON THE DESIGN STAGE: the stage's own canvas, the option in the middle of it ---- */
+
+.room {
+  position: relative;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  padding: 32px;
+  overflow: hidden;
+  /* Longhands only, as the stage's own canvas states them: a shorthand would wipe the image when the register moves. */
+  background-image: var(--t-stage-grid);
+  background-size: 32px 32px;
+  background-position: center center;
+}
+
+.room > * {
+  margin: auto;
+  flex: none;
+}
+
+/* A PICTURE, whole and never above true size, as a picture stands on the stage (components/kinds/picture). */
+.picture {
+  display: block;
+  max-width: none;
+  border-radius: var(--radius-control);
+  background: var(--t-surface);
+  box-shadow: 0 0 0 1px var(--t-line-2), var(--t-shadow);
+  user-select: none;
+  -webkit-user-drag: none;
+  opacity: 0;
+  transition: opacity var(--dur-overlay) var(--ease);
+}
+
+.pictureShown {
+  opacity: 1;
+}
+
+/* A PIECE OF WRITING, as one letter of the pair reads (components/kinds/pair): the raised sheet, its hairline, the lane
+ * chat's reading size and a reading measure, as tall as the stage holds it, scrolling by itself. */
+.letter {
+  position: relative;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 72ch);
+  min-height: 0;
+  margin: 0 auto;
+  background: var(--t-active);
+  border-radius: var(--radius-sheet);
+  box-shadow: inset 0 0 0 1px var(--t-line-2);
+  overflow: hidden;
+}
+
+.letter [data-text-frame] {
+  flex: 1 1 auto;
+  min-height: 0;
+  justify-content: flex-start;
+  padding: 26px 30px 30px;
+  background: transparent;
+}
+
+.letter [data-text-piece] {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  max-width: 64ch;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: var(--type-heading);
+  line-height: 1.65;
+  color: var(--t-text);
+}
+
+/* THE QUIET WAIT while the first version is asked: a fine line of the register's accent, no words. */
+.waiting {
+  display: block;
+  width: 180px;
+  height: 2px;
+  border-radius: var(--radius-hair);
+  background: linear-gradient(90deg, transparent, var(--t-accent-2), transparent);
+  background-size: 200% 100%;
+  animation: optionWait 1.4s linear infinite;
+}
+
+@keyframes optionWait {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+.miss {
+  max-width: 420px;
+  margin: auto;
+  font-size: var(--type-title);
+  line-height: 20px;
+  color: var(--t-text-2);
+  text-align: center;
+}
+
+/* ---- ITS STATE, in the sheet's head: when it last changed, and LIVE, which says UPDATED for a moment ---- */
+
+.doors {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.changed {
+  flex: none;
+  margin-right: 2px;
+  font-size: var(--type-body);
+  font-variant-numeric: tabular-nums;
+  line-height: 26px;
+  color: var(--t-mute);
+  white-space: nowrap;
+}
+
+@container proto-head (max-width: 760px) {
+  .changed {
+    display: none;
+  }
+}
+
+.state {
+  flex: none;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 4px;
+  font-size: var(--type-body);
+  font-weight: 500;
+  line-height: 26px;
+  color: var(--t-text-2);
+  white-space: nowrap;
+}
+
+.stateDot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-round);
+  background: var(--timeline-live);
+}
+
+.state[data-option-state='updated'] {
+  color: var(--t-text);
+}

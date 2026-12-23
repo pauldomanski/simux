@@ -1,0 +1,358 @@
+/* THE FIRST PROTOTYPE'S LANE HEAD (passed 16 Oct 2026 at 09:50Z; the goal build's look, BRIEF-LOOK difference 2), at
+ * its own measures: the plate 20 in from the stage column's edge and 14 before the words, the head standing on the
+ * stage's own ground and drafting grid with no rule under it, the name and the project's name on one line and the
+ * harness 5 under them.
+ *
+ * AND THE HEAD MEETS THE CHAT CARD AS THE FIRST PROTOTYPE'S DOES (BRIEF-LOOK difference 6): there the head is 66 high
+ * and the card starts at its foot. The stage under this head keeps its own 10 over the card (PaneStage.module.css, the
+ * grid's place on the window), so the head is 56 here, its first 10 its own padding: the plate stands 13 under the top
+ * bar and the card 66 under it, both where the first prototype draws them. */
+.header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 56px;
+  padding: 10px 20px 0;
+  border-bottom: 0;
+  flex: none;
+  /* THE HEAD IN A NARROW COLUMN (Evals' PROTOHQ picture, 27 Nov 2026): the keys at its end kept their full width, the
+   * name's column shrank to a few pixels, and a long project name wrapped over the harness line. The head is now a size
+   * container, so the keys can give up their words first when it is narrow (the rule at the end of this sheet), and the
+   * name's column below keeps its own floor. Container queries need Safari 16, the oldest SIMUX supports on macOS 13;
+   * without them the name still keeps its floor and only the keys keep their words. */
+  container-type: inline-size;
+}
+
+.identity {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.nameRow {
+  /* A GRID, NOT A ROW (27 Nov 2026): the name and the rule take their own widths, and the project's name takes what is
+   * left down to nothing (minmax(0, max-content)), so the narrowest this row can be is the name and the rule. The name's
+   * column cannot shrink below that, so "Lead" is never cut and the keys never draw over it. */
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-columns: max-content max-content minmax(0, max-content);
+  align-items: center;
+  column-gap: 10px;
+  /* A button now (it opens Edit seat), so the three properties the global button
+   * reset does not touch are declared here: without them the identity row
+   * centres itself, picks up the button's own line-height, and stops being able
+   * to narrow inside `.identity`, which is what truncates the title in a narrow
+   * terminal column. Verified at the 766px rail floor, not only at the audit's
+   * 1440px. */
+  text-align: left;
+  line-height: inherit;
+  min-width: 0;
+  max-width: 100%;
+  border-radius: var(--radius-control);
+}
+
+.nameRow:hover .title {
+  color: var(--t-accent-2);
+}
+
+/* No focus rule here: the name row takes the app's one ring from base.css. */
+
+.name {
+  font-size: var(--type-heading-lg);
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: var(--track-title);
+  color: var(--t-text);
+}
+
+.divider {
+  width: 1px;
+  height: 15px;
+  background: var(--t-line-2);
+  flex: none;
+}
+
+/* The transition belongs to this rule because this is the colour that moves:
+ * `.nameRow:hover .title` above changes `.title`, not `.nameRow`. It was
+ * declared on `.nameRow` instead, where it was inert - transitions are not
+ * inherited, and nothing in base.css or tokens.css sets a global one to pick it
+ * up - so the title snapped on hover while INSPECT, forty lines below in the
+ * same header, eased. Two hover affordances in one strip that do not move at
+ * the same speed read as one of them being broken. */
+/* The project's name, the second word of the first prototype's head: 15, at 450, one step back in the text tone. */
+.title {
+  font-size: var(--type-heading-sm);
+  font-weight: 450;
+  /* Room for its descenders inside its own clip (ask 8015ca): 1.2, with the extra 0.2 em taken back by the margins, so
+   * the row's height is what it was at line height 1. */
+  line-height: 1.2;
+  margin-block: -0.1em;
+  color: var(--t-text-2);
+  transition: color var(--dur-hover) var(--ease);
+  /* One line, ending in an ellipsis when the row is short of room; never a second line over the harness line. */
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The harness under the name ("Claude Code"): the mono at 10, 500, tracked as a label, in the quiet tone. */
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+  /* The harness line takes the column's width and claims none of its own (inline size containment), so it never props
+   * the column open past the name; in a narrow head it is cut at the column's edge. */
+  contain: inline-size;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  font-weight: 500;
+  /* Room for its descenders (ask 8015ca); its box stays the 10 its children draw, so no margin is taken back here. */
+  line-height: 1.2;
+  letter-spacing: var(--track-label);
+  color: var(--t-mute-2);
+}
+
+.sep {
+  color: var(--t-mute-2);
+}
+
+/* Clay via --t-accent-2, not the raw brand clay: at 10px on paper this text
+ * sits on the deepened panel, where plain #C87555 is 2.14:1. The token carries
+ * the register's readable clay. */
+.status {
+  color: var(--t-accent-2);
+}
+
+/* THE SMALL WARM DOT BEFORE WORKING (chat frame 1b, passed 04:15Z on 9 Oct 2026; `.laneMeta .w i`: 5px, round, 7px
+ * before the word). Drawn by the sheet from the state the header already says, so the markup and every word in it
+ * stay as they are. Only WORKING wears it: 1b draws no other state. */
+.status[data-header-state='working'] {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.status[data-header-state='working']::before {
+  content: '';
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border-radius: var(--radius-round);
+  background: currentColor;
+}
+
+.spacer {
+  flex: 1;
+}
+
+/* THE HEADER LINE (the live line, components/simple/LiveLineLook): the name's column takes the head's free room, so the
+ * line under the name has the whole width to the keys. The name keeps its own width and nothing on screen moves. */
+.header:has([data-live-line-look='a']) .identity {
+  flex: 1 1 auto;
+  align-items: flex-start;
+}
+
+.header:has([data-live-line-look='a']) .meta {
+  align-self: stretch;
+}
+
+.header:has([data-live-line-look='a']) .spacer {
+  flex: 0 0 0;
+}
+
+.inspect {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  flex: none;
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-control);
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  color: var(--t-mute);
+  transition: border-color var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease);
+}
+
+.inspect:hover {
+  border-color: var(--clay);
+}
+
+.inspectOpen {
+  border-color: var(--clay);
+  color: var(--t-accent-2);
+}
+
+.inspectLabel {
+  letter-spacing: var(--track-caps);
+}
+
+
+
+.shellKey {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 12px 0 9px;
+  border-radius: var(--radius-control);
+  background-color: transparent;
+  box-shadow: inset 0 0 0 var(--hair, 0.5px) var(--t-line-2);
+  font: 500 12.5px / 1 var(--font-sans);
+  color: var(--t-mute);
+  white-space: nowrap;
+  transition: color var(--dur-hover) var(--ease);
+}
+
+.shellKey:hover {
+  color: var(--t-text-2);
+}
+
+
+
+.bareKey {
+  position: relative;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+
+.shellGlyph {
+  color: var(--t-mute);
+}
+
+.shellKey:hover .shellGlyph {
+  color: var(--t-text-2);
+}
+
+/* THE TERMINAL KEY'S MARK AND ITS PRESSED LOOK (12 Oct 2026). The mark stands in the box the Inbox key's tray stands in
+ * (components/AnswersBadge.module.css `.tray`, 22 by 24), so the two keys are one pair. Pressed, while the terminal or
+ * anything else stands over the chat and with Chat view off, it wears what the Inbox key wears while its inbox is
+ * open: the mark in clay over a clay bar. */
+.termMark {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 24px;
+}
+
+.termKey[aria-pressed='true'] .shellGlyph,
+.termKey[aria-pressed='true']:hover .shellGlyph {
+  color: var(--clay);
+}
+
+.termBar {
+  position: absolute;
+  left: 5px;
+  right: 5px;
+  bottom: 1px;
+  height: 2px;
+  border-radius: var(--radius-hair);
+  background-color: var(--clay);
+}
+
+/* The header's end: the Inbox key, then the terminal key, 8px apart as 1b's `.laneHead .end` sets them. */
+.end {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+
+
+
+/* SINCE THE FIRST PROTOTYPE (passed 16 Oct 2026 at 09:50Z) the head lays no panel and no light of its own in either
+ * look: it stands on the stage's ground and drafting grid, as the first prototype's head does, with no rule under it. */
+:root[data-look='studio'][data-register='paper'] .header,
+:root[data-look='studio'][data-register='ink'] .header {
+  background: transparent;
+  border-bottom-color: transparent;
+}
+
+:root[data-look='studio'][data-register='ink'] .status {
+  color: var(--t-accent-2);
+  text-shadow: var(--studio-glow-text);
+}
+
+/* 1b's dot is the look's live clay (#c87555 on Ink), one step under the lit word. */
+:root[data-look='studio'][data-register='ink'] .status[data-header-state='working']::before {
+  background: var(--clay);
+}
+
+
+
+:root .statusCalm,
+:root[data-look='studio'][data-register] .statusCalm {
+  color: var(--t-mute);
+  text-shadow: none;
+}
+
+:root .statusAsk,
+:root[data-look='studio'][data-register] .statusAsk {
+  color: var(--t-tone-yellow);
+  text-shadow: none;
+}
+
+/* ACCOUNT TROUBLE (lib/accountTrouble, ask 7e7c2e): the usage tray's own alert red, the cell red on Ink and the text red
+ * on Paper, as UsageChips.module.css `.warn` draws "Runs out in". */
+:root .statusAccount,
+:root[data-look='studio'][data-register] .statusAccount {
+  color: var(--c-cell-red);
+  text-shadow: none;
+}
+
+:root[data-register='paper'] .statusAccount,
+:root[data-look='studio'][data-register='paper'] .statusAccount {
+  color: var(--t-tone-red);
+}
+
+
+
+.globeDot {
+  position: absolute;
+  top: 50%;
+  right: -2px;
+  margin-top: -1.5px;
+}
+
+
+
+.protoKey .protoWord {
+  color: var(--t-text-2);
+  transition: color var(--dur-hover) var(--ease);
+}
+
+.protoKey:hover .protoWord {
+  color: var(--t-text);
+}
+
+
+
+:global(#dmux-middle:has(> [data-inbox-shut])) .header {
+  padding-left: 40px;
+}
+
+/* THE KEYS GIVE FIRST (27 Nov 2026): in a head under 560 wide the agents key at the end drops its words ("1 resting")
+ * and keeps its dot and arrow; its spoken name still says them. The name's column gets the room back. */
+@container (max-width: 560px) {
+  .header [data-agents-key] > span:nth-of-type(2) {
+    display: none;
+  }
+}
+
+/* AND UNDER 440 THE PROJECT'S NAME STEPS ASIDE: there its column would hold a letter or two, which says nothing, so the
+ * rule and the project's name go and the lane's name stands alone (the rail beside it names the project). */
+@container (max-width: 440px) {
+  .divider,
+  .title {
+    display: none;
+  }
+}

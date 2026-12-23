@@ -1,0 +1,559 @@
+
+
+
+.side {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  width: var(--roadmap-side-width, 259px);
+  min-height: 0;
+  /* The stage's own gutter is 12 points; the sheet stands the side 8 points off the chat. */
+  margin-left: -4px;
+  /* The chat card and the side start where the top card stood, over the stage bar's empty row (the chat's sheet). */
+  margin-top: calc(var(--lane-stage-bar-row, 0px) * -1);
+  box-sizing: border-box;
+  border-radius: var(--radius-pane);
+  background: var(--chat-card-fill, var(--t-surface));
+  box-shadow: inset 0 0 0 var(--hair, 0.5px) var(--chat-card-edge, var(--t-line-2)), var(--chat-card-lift, none);
+  overflow: hidden;
+}
+
+/* UNDER A PIECE ON THE STAGE the side keeps its box, its open block and its scroll, and is not drawn: the stage covers
+ * the chat and the side (his pick of 13 Oct 2026, 08:11 (SAST)). It leaves the row's flow so the chat and the piece are
+ * laid out exactly as the stage lays them, and it is hidden rather than covered because a card's ground is not opaque. */
+[data-lane-stage]:not([data-lane-stage='chat']) .side {
+  position: absolute;
+  top: calc(var(--lane-stage-bar-row, 0px) * -1);
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  visibility: hidden;
+}
+
+/* While the piece leaves, the side is drawn again under it, so the chat and the side come back together. */
+[data-lane-stage][data-lane-stage-move='out'] .side,
+[data-lane-stage][data-lane-stage-move='down'] .side {
+  visibility: visible;
+}
+
+/* A PANE TOO NARROW FOR BOTH (the chat's sheet holds the line, 768 points): the side stands over the chat, the row's
+ * whole width and 168 points high, and its list scrolls. */
+@container (max-width: 767px) {
+  .side {
+    order: -1;
+    flex: 1 0 100%;
+    width: auto;
+    height: 168px;
+    margin-left: 0;
+  }
+
+  [data-lane-stage]:not([data-lane-stage='chat']) .side {
+    left: 0;
+    bottom: auto;
+  }
+}
+
+@keyframes roadmapBack {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes roadmapTurn {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-lane-stage][data-lane-stage-move='out'] .side,
+  [data-lane-stage][data-lane-stage-move='down'] .side {
+    animation: roadmapBack var(--dur-lane-stage-out) linear both;
+  }
+
+  /* THE ONLY THING ON THE SIDE THAT MOVES: the running task's quarter ring, once round every 1.6 seconds at an even
+   * speed. Still under Reduce Motion (this block) and while the window is not in front (the attribute). */
+  .side:not([data-roadmap-still]) .spinArc {
+    animation: roadmapTurn 1.6s linear infinite;
+  }
+}
+
+/* ---- THE HEAD ---- */
+
+.head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  box-sizing: border-box;
+  border-bottom: var(--hair, 0.5px) solid var(--t-line-2);
+}
+
+/* The sheet's 500 10px at 0.16em; the app's subhead role (9px, 600, 0.16em) is the nearest voice. */
+.headWord {
+  font-family: var(--eyebrow-subhead-face);
+  font-size: var(--eyebrow-subhead-size);
+  font-weight: var(--eyebrow-subhead-weight);
+  letter-spacing: var(--eyebrow-subhead-track);
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--t-mute);
+}
+
+.headZone {
+  font-family: var(--eyebrow-door-face);
+  font-size: var(--eyebrow-door-size);
+  font-weight: var(--eyebrow-door-weight);
+  letter-spacing: var(--eyebrow-door-track);
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--t-mute-2);
+}
+
+/* ---- THE LIST ---- */
+
+.list {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.scroll {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding-top: 6px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.group {
+  position: relative;
+  flex: none;
+}
+
+/* The line, where nothing hangs from it: through a day's label, beside a plain line of words, and down to the foot. */
+.day::before,
+.note::before,
+.tail::before {
+  content: '';
+  position: absolute;
+  left: 66.5px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--t-line-2);
+}
+
+.tail {
+  position: relative;
+  flex: 1 0 12px;
+}
+
+/* THE DAY, written on the line where it changes, with a short tick across the line. The sheet's 500 9px at 0.16em is
+ * the subhead role at weight 600. */
+.day {
+  position: relative;
+  padding: 12px 14px 3px 82px;
+  font-family: var(--eyebrow-subhead-face);
+  font-size: var(--eyebrow-subhead-size);
+  font-weight: var(--eyebrow-subhead-weight);
+  letter-spacing: var(--eyebrow-subhead-track);
+  line-height: 12px;
+  text-transform: uppercase;
+  color: var(--t-mute);
+}
+
+.day::after {
+  content: '';
+  position: absolute;
+  left: 61px;
+  top: 17.5px;
+  width: 12px;
+  height: 1px;
+  background: var(--t-ring);
+}
+
+/* ---- A BLOCK ---- */
+
+.block {
+  position: relative;
+  padding: 9px 14px 11px 12px;
+}
+
+/* The line above the mark and below it, with the mark's own room (15 points, the sheet's 3 point knock round a 9 point
+ * mark) left clear. */
+.block::before,
+.block::after {
+  content: '';
+  position: absolute;
+  left: 66.5px;
+  width: 1px;
+  background: var(--t-line-2);
+}
+
+.block::before {
+  top: 0;
+  height: 10px;
+}
+
+.block::after {
+  top: 25px;
+  bottom: 0;
+}
+
+.blockHead {
+  position: relative;
+  display: grid;
+  grid-template-columns: 46px 18px minmax(0, 1fr);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.blockHead:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-inset);
+}
+
+/* The promised time, left of the line: the sheet's 500 12px mono at -0.01em, tabular. */
+.when {
+  min-height: 17px;
+  padding-right: 8px;
+  font-family: var(--font-mono);
+  font-size: var(--type-body);
+  font-weight: 500;
+  letter-spacing: var(--track-title);
+  line-height: 17px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+  color: var(--t-text-2);
+}
+
+/* "By", over the time: the sheet's 500 8.5px at 0.14em is the door role (8.5px, 600, 0.13em). */
+.whenBy {
+  display: block;
+  font-family: var(--eyebrow-door-face);
+  font-size: var(--eyebrow-door-size);
+  font-weight: var(--eyebrow-door-weight);
+  letter-spacing: var(--eyebrow-door-track);
+  line-height: 12px;
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+}
+
+.markBox {
+  position: relative;
+}
+
+.mark {
+  position: absolute;
+  left: 9px;
+  top: 8.5px;
+  display: block;
+  transform: translate(-50%, -50%);
+}
+
+.mark svg {
+  display: block;
+}
+
+/* What is working: a clay disc. The sheet's `--live` is the register's accent here. */
+.mark_work {
+  width: 9px;
+  height: 9px;
+  border-radius: var(--radius-round);
+  background: var(--t-accent-2);
+}
+
+/* What is next: a hollow ring. */
+.mark_next {
+  width: 9px;
+  height: 9px;
+  border-radius: var(--radius-round);
+  box-shadow: inset 0 0 0 1.25px var(--t-ring);
+}
+
+/* What waits on him: his one gold dot. */
+.mark_wait {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-round);
+  background: var(--ask-dot);
+}
+
+.mark_done {
+  color: var(--t-mute-2);
+}
+
+/* No date written: a dashed ring. */
+.mark_nodate {
+  color: var(--t-ring);
+}
+
+.words {
+  display: block;
+  min-width: 0;
+  padding-left: 4px;
+}
+
+/* THE STATE WORD: the sheet's 500 9px at 0.14em is the app's word role (9px, 600, 0.14em), "a state word". */
+.state {
+  display: block;
+  font-family: var(--eyebrow-word-face);
+  font-size: var(--eyebrow-word-size);
+  font-weight: var(--eyebrow-word-weight);
+  letter-spacing: var(--eyebrow-word-track);
+  line-height: 13px;
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+}
+
+.state_work {
+  color: var(--t-accent-2);
+}
+
+.state_wait {
+  color: var(--t-text-2);
+}
+
+/* The title: the sheet's 600 13.5px at -0.006em; the nearest tracking step is -0.005em. */
+.title {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--type-prose);
+  font-weight: 600;
+  letter-spacing: var(--track-tab);
+  line-height: 18px;
+  overflow-wrap: break-word;
+  color: var(--t-text);
+  word-break: break-word;
+}
+
+.line {
+  display: block;
+  margin-top: 3px;
+  font-size: var(--type-body-lg);
+  font-weight: 400;
+  line-height: 17px;
+  overflow-wrap: break-word;
+  color: var(--t-mute);
+  word-break: break-word;
+}
+
+.block_done .title {
+  font-weight: 500;
+  color: var(--t-mute-2);
+}
+
+.block_done .line {
+  color: var(--t-mute-2);
+}
+
+.block_done .words > * {
+  opacity: 0.62;
+}
+
+/* THE OPEN BLOCK'S OWN FILL, round its words and its tasks (the sheet's `.rs-b.open .rs-c`: 2 points left of the words'
+ * column, 8 right, 6 above and 4 below, a 9 point corner, the hover ground and a hairline). */
+.fill {
+  position: absolute;
+  left: 74px;
+  right: 6px;
+  top: 3px;
+  bottom: 7px;
+  border-radius: var(--radius-pane);
+  background: var(--t-hover);
+  box-shadow: inset 0 0 0 var(--hair, 0.5px) var(--t-line-2);
+  pointer-events: none;
+}
+
+/* What an open block holds, under its words: in the words' own column. */
+.inside {
+  position: relative;
+  margin-left: 68px;
+}
+
+.tasks {
+  margin-top: 10px;
+  padding-top: 6px;
+  border-top: var(--hair, 0.5px) solid var(--t-line-2);
+}
+
+.taskList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.task {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  column-gap: 8px;
+  align-items: start;
+  padding: 5px 0;
+  font-size: var(--type-body-lg);
+  font-weight: 400;
+  line-height: 17px;
+  color: var(--t-text-2);
+}
+
+.taskMark {
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 17px;
+}
+
+.taskMark svg {
+  display: block;
+}
+
+.taskWords {
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* Finished: ticked and greyed. */
+.task_done {
+  color: var(--t-mute-2);
+}
+
+.task_done > * {
+  opacity: 0.62;
+}
+
+/* Running: the circle, its words at full strength, and how long it has run. */
+.task_running {
+  font-weight: 600;
+  color: var(--t-text);
+}
+
+.task_todo {
+  color: var(--t-mute);
+}
+
+/* To come, and a wait on another lane: a small hollow ring. The sheet's `--line-todo` is the app's ring tone. */
+.taskRing {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-round);
+  box-shadow: inset 0 0 0 1.25px var(--t-ring);
+}
+
+/* How long the running task has run: the sheet's 500 10px mono at 0.02em, in the accent's tone. */
+.ran {
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  font-weight: 500;
+  letter-spacing: var(--track-chip);
+  line-height: 17px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--t-accent-2);
+}
+
+.spin {
+  display: block;
+  width: 10px;
+  height: 10px;
+}
+
+.spinTrack {
+  stroke: var(--t-ring);
+}
+
+.spinArc {
+  stroke: var(--t-accent-2);
+  transform-origin: 5px 5px;
+}
+
+/* "12 earlier": the line that opens the rest of the finished tasks in place. */
+.earlier {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 3px 0 5px;
+  border: 0;
+  background: none;
+  font-family: var(--eyebrow-word-face);
+  font-size: var(--eyebrow-word-size);
+  font-weight: var(--eyebrow-word-weight);
+  letter-spacing: var(--eyebrow-word-track);
+  line-height: 13px;
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+  cursor: pointer;
+}
+
+.earlier:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-inset);
+}
+
+.earlier svg {
+  display: block;
+  flex: none;
+}
+
+/* A request's open block says when it is promised, in whole words with the zone. */
+.promise {
+  margin: 10px 0 0;
+  padding-top: 8px;
+  border-top: var(--hair, 0.5px) solid var(--t-line-2);
+  font-size: var(--type-body-lg);
+  font-weight: 400;
+  line-height: 17px;
+  color: var(--t-text-2);
+}
+
+/* A plain line of words on the rail: no tasks yet, nothing waiting, a record that could not be read. */
+.note {
+  position: relative;
+  margin: 0;
+  padding: 9px 14px 9px 82px;
+  font-size: var(--type-body-lg);
+  font-weight: 400;
+  line-height: 17px;
+  color: var(--t-mute);
+}
+
+/* THE FOOT: more waits below. */
+.more {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 16px;
+  box-sizing: border-box;
+  border-top: var(--hair, 0.5px) solid var(--t-line-2);
+  font-family: var(--eyebrow-word-face);
+  font-size: var(--eyebrow-word-size);
+  font-weight: var(--eyebrow-word-weight);
+  letter-spacing: var(--eyebrow-word-track);
+  line-height: 13px;
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+}
+
+.more svg {
+  display: block;
+  flex: none;
+}

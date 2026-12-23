@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en" data-register="ink">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SIMUX</title>
+    <!-- The terminal is measured in cells, so a late font is not a cosmetic
+         flash: the cell width changes and with it the PTY's cols. This is the
+         face base.css declares `font-display: block` for, fetched before the
+         stylesheet is even parsed so the first paint is already correct. -->
+    <link
+      rel="preload"
+      href="/fonts/jetbrains-mono-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

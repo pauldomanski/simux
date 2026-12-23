@@ -1,0 +1,323 @@
+/* ⌘K palette. Overlay and panel mechanics come from
+ * ../dialogs/overlay.module.css; this file is the palette's own furniture. */
+
+.panel {
+  width: 660px;
+  max-width: 92vw;
+}
+
+.inputRow {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 15px 16px;
+  border-bottom: 1px solid var(--t-line);
+}
+
+
+.input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: var(--t-text);
+  font-size: var(--type-heading-sm);
+  font-weight: 500;
+}
+
+/* The palette opens with this field focused and it is the only field on the
+ * sheet, so the app's ring is suppressed on purpose (tests/focusRing.test.ts
+ * lists it). */
+.input:focus {
+  outline: none;
+}
+
+.input::placeholder {
+  color: var(--t-mute-2);
+}
+
+
+.results {
+  max-height: 352px;
+  overflow-y: auto;
+  padding: 6px;
+  /* The selected row's border is clay-tinted on ink and full clay on paper,
+   * where a 34% tint disappears into sand. Neither has a token. */
+  --sel-border: rgba(200, 117, 85, 0.34);
+}
+
+:root[data-register='paper'] .results {
+  --sel-border: var(--clay);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 11px;
+  border-radius: var(--radius-field);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--t-text);
+  cursor: pointer;
+}
+
+/* ON PAPER THE RING IS THE WHOLE MARKER, and that is the reason the override
+ * above gives it the FULL clay rather than the tint. Since the palette's card
+ * moved to --t-popup on 2026-08-24 the parchment fill --t-active is the same
+ * value as the card under it, so the selected row is named by its clay edge
+ * alone. Stated rather than left to be rediscovered: on ink the fill still
+ * lifts the row and the tinted edge finishes it. */
+.selected {
+  background: var(--t-active);
+  border-color: var(--sel-border);
+}
+
+/* Control mode is off, so the row that needs it is inert and says why. It is
+ * never hidden and never a silent no-op. */
+.disabled {
+  color: var(--t-mute-2);
+  cursor: not-allowed;
+}
+
+
+
+
+.label {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--type-prose);
+  font-weight: 500;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.hint {
+  flex: none;
+  font-size: var(--type-label);
+  letter-spacing: var(--track-eyebrow-sm);
+  color: var(--t-mute-2);
+  white-space: nowrap;
+}
+
+.empty {
+  padding: 22px 12px;
+  font-size: var(--type-small);
+  color: var(--t-mute-2);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--t-line);
+  font-size: var(--type-caption-lg);
+  letter-spacing: var(--track-eyebrow-lg);
+  color: var(--t-mute-2);
+}
+
+.spacer {
+  flex: 1;
+}
+
+
+/* ---- THE FULL LOOK (9 Oct 2026): the palette as tile 5 of the nine screens draws it (passed 8 Oct at 03:53Z) ----
+ * Calm glass: the sheet with one hairline and the window blurred behind it. The field carries the set's search glyph
+ * and an esc key cap. The lanes come first under their head, what needs him at the top, each lane's face and each
+ * command's icon on one quiet ground; the selected row is a faint neutral wash with a hairline, never clay. The foot's
+ * key caps are drawn in the set's thin line. */
+.searchMark {
+  flex: none;
+  color: var(--t-mute);
+}
+
+.kcap {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-button);
+  font-size: var(--type-label);
+  font-weight: 500;
+  font-style: normal;
+  letter-spacing: var(--track-chip);
+  color: var(--t-mute);
+  box-shadow: inset 0 0 0 var(--hair) var(--edge-control);
+  vertical-align: middle;
+}
+
+.group {
+  display: flex;
+  gap: 8px;
+  padding: 14px 14px 6px;
+  font-family: var(--eyebrow-subhead-face);
+  font-size: var(--eyebrow-subhead-size);
+  font-weight: var(--eyebrow-subhead-weight);
+  letter-spacing: var(--eyebrow-subhead-track);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+}
+
+.groupCount {
+  font-variant-numeric: tabular-nums;
+}
+
+.icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-control);
+  background: var(--face-fill, transparent);
+  box-shadow: inset 0 0 0 var(--hair) var(--face-edge, var(--t-line-2));
+  color: var(--face-fg, var(--t-mute));
+}
+
+/* A lane's face already draws its own quiet ground; the slot lays none under it. */
+.icon:has(> [data-face]) {
+  background: transparent;
+  box-shadow: none;
+}
+
+.project {
+  color: var(--t-mute);
+}
+
+.name {
+  color: var(--t-text);
+}
+
+.about {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: var(--type-body-lg);
+  color: var(--t-mute-2);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.faces {
+  flex: none;
+  display: inline-flex;
+  gap: 4px;
+}
+
+.state {
+  flex: none;
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--type-body);
+  font-weight: 500;
+  color: var(--t-mute);
+}
+
+.stateDot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-round);
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+.state[data-tone='ask'] { color: var(--t-tone-yellow); }
+.state[data-tone='ask'] .stateDot { background: var(--ask-dot, var(--t-tone-yellow)); box-shadow: none; }
+.state[data-tone='live'] { color: var(--t-text-2); }
+.state[data-tone='live'] .stateDot { background: var(--clay); box-shadow: var(--halo-work, none); }
+.state[data-tone='wait'] { color: var(--t-accent-2); }
+.state[data-tone='fault'] { color: var(--t-tone-red); }
+.state[data-tone='fault'] .stateDot { background: var(--t-tone-red); box-shadow: none; }
+
+.keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-family: var(--font-sans);
+  font-size: var(--type-body);
+  letter-spacing: 0;
+  color: var(--t-mute);
+}
+
+.count {
+  font-size: var(--type-caption-lg);
+  letter-spacing: var(--track-caps);
+  color: var(--t-mute-2);
+}
+
+:root[data-look='studio'][data-register] .panel {
+  width: 680px;
+  border: 0;
+  border-radius: var(--radius-sheet);
+  box-shadow: inset 0 0 0 var(--hair) var(--studio-sheet-edge), var(--studio-sheet-lift);
+  -webkit-backdrop-filter: blur(26px) saturate(0.6);
+  backdrop-filter: blur(26px) saturate(0.6);
+}
+
+:root[data-look='studio'][data-register] .inputRow {
+  height: 56px;
+  gap: 12px;
+  padding: 0 16px 0 20px;
+  border-bottom: var(--hair) solid var(--t-line-2);
+}
+
+:root[data-look='studio'][data-register] .input {
+  font-size: var(--type-display-sm);
+  font-weight: 400;
+}
+
+:root[data-look='studio'][data-register] .input::placeholder {
+  color: var(--t-mute);
+}
+
+:root[data-look='studio'][data-register] .results {
+  max-height: min(640px, calc(100vh - 260px));
+  padding: 0 8px 8px;
+}
+
+:root[data-look='studio'][data-register] .row {
+  gap: 12px;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-control);
+  font-size: var(--type-prose);
+  color: var(--t-text-2);
+}
+
+:root[data-look='studio'][data-register] .label {
+  flex: 0 1 auto;
+  font-weight: 400;
+}
+
+:root[data-look='studio'][data-register] .selected {
+  background: var(--t-hover);
+  background-image: none;
+  border-color: transparent;
+  box-shadow: inset 0 0 0 var(--hair) var(--t-line-2);
+}
+
+:root[data-look='studio'][data-register] .hint {
+  font-size: var(--type-small);
+  letter-spacing: var(--track-count);
+  color: var(--t-mute);
+}
+
+:root[data-look='studio'][data-register] .footer {
+  padding: 11px 16px 11px 20px;
+  border-top: var(--hair) solid var(--t-line-2);
+}
+
+/* THE FOLD ROW KEEPS ITS COUNT WHOLE (tile 5 draws "4 quiet lanes" in full): its label never shrinks, and the names
+ * sentence beside the faces is what gives way, with its own ellipsis. */
+:root[data-look='studio'][data-register] .row[data-palette-quiet] .label {
+  flex: none;
+}

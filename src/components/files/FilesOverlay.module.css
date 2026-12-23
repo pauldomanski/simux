@@ -1,0 +1,163 @@
+/* Search. The panel, field and chips are the palette's and the dialog's; this
+ * file draws a message's header, its contact sheet and the preview. */
+
+.results { max-height: min(60vh, 560px); padding: 4px 6px 8px; }
+.result { padding: 10px 4px 14px; border-bottom: 1px solid var(--t-line); }
+.result:last-child { border-bottom: 0; }
+
+/* THE MESSAGE'S HEADER, and its one press opens the message. */
+.message {
+  display: flex; flex-direction: column; gap: 4px; width: 100%; text-align: left;
+  padding: 6px 8px; border-radius: var(--radius-row); color: var(--t-text);
+  transition: background var(--dur-hover) var(--ease);
+}
+.message:hover { background: var(--t-active); }
+.title { font-size: var(--type-prose); font-weight: 500; line-height: 1.35; overflow-wrap: break-word; word-break: break-word; }
+.meta { font-size: var(--type-label); color: var(--t-mute-2); font-variant-numeric: tabular-nums; }
+
+/* THE CONTACT SHEET: equal tiles, whatever the file names say. */
+.sheet {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 12px 10px; margin-top: 8px; padding: 0 8px;
+}
+.cell { min-width: 0; }
+.tile {
+  display: flex; flex-direction: column; gap: 6px; width: 100%; min-width: 0; padding: 0;
+  text-align: left; color: var(--t-text); border-radius: var(--radius-card); cursor: zoom-in;
+}
+.frame {
+  position: relative; display: block; width: 100%; aspect-ratio: 1 / 1; overflow: hidden;
+  border-radius: var(--radius-card); background: var(--t-surface); border: 1px solid var(--t-line);
+  transition: border-color var(--dur-hover) var(--ease);
+}
+.tile:hover .frame { border-color: var(--t-line-2); }
+.caption {
+  display: block; padding: 0 2px; font-size: var(--type-small); color: var(--t-text-2);
+  white-space: normal;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+.tile:hover .caption { color: var(--t-text); }
+
+.image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.fileFace { position: absolute; inset: 0; display: grid; place-items: center; }
+.extension { font-size: var(--type-body); font-weight: 500; letter-spacing: var(--track-caps); color: var(--t-mute-2); }
+.badge {
+  position: absolute; left: 6px; bottom: 6px; padding: 2px 5px; border-radius: var(--radius-tag);
+  font-size: var(--type-tag); letter-spacing: var(--track-caps); color: var(--t-text-2);
+  background: var(--t-popup); border: 1px solid var(--t-line);
+}
+
+/* THE PREVIEW, inside the dialog, as tall as the results were allowed to be. */
+.preview { display: flex; flex-direction: column; height: min(60vh, 560px); outline: none; }
+.previewBar {
+  display: flex; align-items: center; gap: 6px; padding: 8px 10px 8px 8px;
+  border-bottom: 1px solid var(--t-line);
+}
+.quiet {
+  flex: none; padding: 4px 8px; border-radius: var(--radius-button);
+  font-size: var(--type-small); color: var(--t-accent-2); transition: background var(--dur-hover) var(--ease);
+}
+.quiet:hover { background: var(--t-active); }
+.previewTitle {
+  flex: 1; min-width: 0; padding: 0 6px; font-size: var(--type-title); font-weight: 500;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+.counter { flex: none; padding-right: 6px; font-size: var(--type-label); color: var(--t-mute-2); font-variant-numeric: tabular-nums; }
+.stage {
+  flex: 1; min-height: 0; display: grid; grid-template-columns: 36px minmax(0, 1fr) 36px;
+  align-items: center; gap: 8px; padding: 12px 8px 8px;
+}
+.stageFrame {
+  position: relative; display: block; height: 100%; min-height: 0; overflow: hidden;
+  border-radius: var(--radius-card); background: var(--t-surface);
+}
+.step {
+  width: 36px; height: 36px; border-radius: var(--radius-round);
+  font-size: var(--type-heading-lg); line-height: 1; color: var(--t-text-2);
+  transition: background var(--dur-hover) var(--ease);
+}
+.step:hover:not(:disabled) { background: var(--t-active); color: var(--t-text); }
+.step:disabled { color: var(--t-mute-2); opacity: 0.4; cursor: default; }
+.step[hidden] { display: block; visibility: hidden; }
+.fullName {
+  padding: 0 14px 12px; text-align: center; font-size: var(--type-label);
+  color: var(--t-mute-2); overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.mark { color: var(--t-mute-2); font-size: var(--type-caption-sm); }
+.previewMark {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-size: var(--type-body); font-weight: 500; letter-spacing: var(--track-caps);
+}
+
+.thumbnail {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.thumbnailCompact {
+  position: relative;
+  display: inline-block;
+  width: 52px;
+  height: 40px;
+  flex: 0 0 52px;
+}
+
+.thumbnailImage {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.thumbnailFailure {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: var(--type-body);
+  color: var(--t-text-2);
+}
+
+.thumbnailFailure button {
+  color: var(--t-text);
+  background: var(--t-panel);
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-control);
+  padding: 3px 6px;
+}
+
+/* THE FILTERS (ask e0f8c8): kind chips on the left, the lane filter on the
+ * right, and under them, while it is open, the lanes to pick from. */
+.filters {
+  display: flex; align-items: flex-start; gap: 10px; padding: 10px 16px;
+  border-bottom: 1px solid var(--t-line);
+}
+.kinds { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.laneButton { flex: none; max-width: 200px; white-space: normal; overflow-wrap: break-word; word-break: break-word; }
+.lanePicker {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+  padding: 8px 12px 10px; border-bottom: 1px solid var(--t-line);
+}
+.lanePicker .quiet:disabled { color: var(--t-mute-2); cursor: default; }
+.lanePicker .quiet:disabled:hover { background: none; }
+.laneList {
+  width: 100%; max-height: 168px; overflow-y: auto;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 0 10px;
+}
+.laneOption {
+  display: flex; align-items: center; gap: 8px; min-width: 0; padding: 5px 6px;
+  border-radius: var(--radius-row); font-size: var(--type-small); color: var(--t-text-2); cursor: pointer;
+}
+.laneOption:hover { background: var(--t-active); color: var(--t-text); }
+.laneOption input { flex: none; margin: 0; accent-color: var(--clay); }
+.laneName { min-width: 0; white-space: normal; overflow-wrap: break-word; word-break: break-word; }

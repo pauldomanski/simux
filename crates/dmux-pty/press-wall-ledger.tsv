@@ -1,0 +1,227 @@
+# One row per registered Tauri command and core transport call.
+# Each row contains its kind, name, test copy verdict and reason, separated by tabs.
+command	native_primary_button_down	ALLOWED IN A COPY	the app own window, menu, sound or sign in window
+command	launch_t0	ALLOWED IN A COPY	the app own data folder only
+command	fetch_progress	ALLOWED IN A COPY	only reads the length of a file on this Mac that a save is writing: no connection, changes nothing
+command	wire_front_lane	ALLOWED IN A COPY	only tells the core which lane is in front: no connection, changes nothing on any server
+command	menu_chat_view	ALLOWED IN A COPY	the app own window, menu, sound or sign in window
+command	pty_spawn	ALLOWED IN A COPY	a lane launch is a read only attach unless the send check passes; refused in a copy for the estate target (MacSide::EstateShell, in the core launch) and for the mac and desk targets (press_wall::pty_target_refusal, MacSide::MacShell and MacSide::Desk)
+command	pty_write	ALLOWED IN A COPY	keys reach a lane pane only through the send check (press_may_send_to)
+command	pty_write_bytes	ALLOWED IN A COPY	keys reach a lane pane only through the send check (press_may_send_to)
+command	pty_write_answer	ALLOWED IN A COPY	keys reach a lane pane only through the send check (press_may_send_to)
+command	pty_resize	ALLOWED IN A COPY	a size change of the copy own pane; the read only attach casts no size vote
+command	pty_kill	ALLOWED IN A COPY	the copy own pane processes only
+command	pty_status	ALLOWED IN A COPY	the copy own pane processes only
+command	pty_statuses	ALLOWED IN A COPY	the copy own pane processes only
+command	pty_process_identity	ALLOWED IN A COPY	the copy own pane processes only
+command	capture_window_shot	ALLOWED IN A COPY	the app own data folder only
+command	pty_visibility	ALLOWED IN A COPY	the copy own pane processes only
+command	cmux_version	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+command	cmux_sessions_on	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+command	asset_allow	ALLOWED IN A COPY	Extends the local asset scope only after the path and its resolved target pass the asset guard.
+command	lane_status	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+command	resolve_lane	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+command	seat_usage	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+command	design_binding_get	REFUSED IN A COPY	Always returns a refusal. The shared design registry is unavailable in SIMUX.
+command	design_binding_set	REFUSED IN A COPY	Always returns a refusal. The shared design registry is unavailable in SIMUX.
+command	headroom_pick	REFUSED IN A COPY	Always returns a refusal. Automatic account selection is unavailable in SIMUX.
+command	lane_intel	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+command	lane_geometry	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+command	lane_folder	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+command	lane_reclaim_size	REFUSED IN A COPY	no size claim from a copy (size_claim_closed)
+command	lane_release_window	REFUSED IN A COPY	no size claim from a copy (size_claim_closed)
+command	lane_pane_processes	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+command	rename_lane_front	REFUSED IN A COPY	Always returns a refusal. Shared lane renaming is unavailable in SIMUX.
+command	open_media_door_forward	ALLOWED IN A COPY	opens or closes a local port forward and writes nothing
+command	cancel_media_door_forward	ALLOWED IN A COPY	opens or closes a local port forward and writes nothing
+command	upload_file	REFUSED IN A COPY	the core refuses in a copy (MacSide::Upload): no file is uploaded to a lane
+command	upload_workspace_file	REFUSED IN A COPY	the core refuses in a copy (MacSide::Upload): no file is uploaded to a lane
+command	set_lane_model	REFUSED IN A COPY	Always returns a refusal. Shared model switching is unavailable in SIMUX.
+command	switch_lane_lab	REFUSED IN A COPY	Always returns a refusal. Shared provider switching is unavailable in SIMUX.
+command	codex_models	REFUSED IN A COPY	Always returns a refusal. The shared model registry is unavailable in SIMUX.
+command	codex_on_this_mac	ALLOWED IN A COPY	a Mac local read
+command	probe_lane_config_dir	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+command	preserve_lane_composer	REFUSED IN A COPY	the core refuses in a copy: the composer save runs through the wall runner and has no allow entry
+command	recent_files	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+command	usage_dashboard	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+command	questions_ledger	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+command	read_doc	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+command	file_thumbnail	ALLOWED IN A COPY	a Mac local read
+command	transcript_tail	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+command	transcript_his_turns	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+command	transcript_open	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+command	codex_rollout_read	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+command	agy_record_read	REFUSED IN A COPY	Always returns a refusal. The shared agent transcript bridge is unavailable in SIMUX.
+command	chat_proofs	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+command	queen_thread_read	REFUSED IN A COPY	Always returns a refusal. The personal assistant thread is unavailable in SIMUX.
+command	queen_thread_send	REFUSED IN A COPY	Always returns a refusal. The personal assistant thread is unavailable in SIMUX.
+command	queen_media_fetch	REFUSED IN A COPY	Always returns a refusal. The personal assistant thread is unavailable in SIMUX.
+command	lane_effort_set	REFUSED IN A COPY	Always returns a refusal. The shared effort setting is unavailable in SIMUX.
+command	doc_stamp	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+command	warm_docs	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+command	answers_index	ALLOWED IN A COPY	a listing; its read receipt is not written under a press root
+command	answers_lane_index	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+command	answers_search	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+command	answers_search_index	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+command	answers_reply_write	ALLOWED IN A COPY	files the reply behind the press tree guard on the server (must 2): the wall passes only the guarded line (answers.reply_write), so it lands only under the press tree
+command	send_record_write	REFUSED IN A COPY	a press files no send record (refused before any ssh) and send_record.write has no allow entry
+command	send_record_mark_typed	REFUSED IN A COPY	a press marks no send record (refused before any ssh) and send_record.mark_typed has no allow entry
+command	app_presence_write	REFUSED IN A COPY	Always returns a refusal. The shared presence log is unavailable in SIMUX.
+command	operator_ask_action	REFUSED IN A COPY	Always returns a refusal. Updating shared requests is unavailable in SIMUX.
+command	inbox_mark_write	REFUSED IN A COPY	skipped under a press root (inbox_mark_write_as)
+command	failure_report_write	REFUSED IN A COPY	Always returns a refusal. Publishing shared failure reports is unavailable in SIMUX.
+command	anvil_belt_mark	REFUSED IN A COPY	Always returns a refusal. The shared review script is unavailable in SIMUX.
+command	anvil_belt_check	REFUSED IN A COPY	Always returns a refusal. The shared review script is unavailable in SIMUX.
+command	anvil_belt_file	REFUSED IN A COPY	Always returns a refusal. The shared review script is unavailable in SIMUX.
+command	lane_map	REFUSED IN A COPY	Always returns a refusal. The shared lane map is unavailable in SIMUX.
+command	operator_asks	REFUSED IN A COPY	Always returns a refusal. The shared request list is unavailable in SIMUX.
+command	dmux_agent_instance	ALLOWED IN A COPY	reads the process or edition settings
+command	dmux_press_copy	ALLOWED IN A COPY	reads the process or edition settings
+command	dmux_press_lane_names	ALLOWED IN A COPY	reads the process or edition settings
+command	phone_delivery_gate	REFUSED IN A COPY	Always returns a refusal. Phone delivery is unavailable in SIMUX.
+command	phone_delivery_list	REFUSED IN A COPY	Always returns a refusal. Phone delivery is unavailable in SIMUX.
+command	phone_delivery_claim	REFUSED IN A COPY	Always returns a refusal. Phone delivery is unavailable in SIMUX.
+command	phone_delivery_release	REFUSED IN A COPY	Always returns a refusal. Phone delivery is unavailable in SIMUX.
+command	phone_delivery_note_digest	REFUSED IN A COPY	Always returns a refusal. Phone delivery is unavailable in SIMUX.
+command	phone_delivery_finish	REFUSED IN A COPY	Always returns a refusal. Phone delivery is unavailable in SIMUX.
+command	lane_archive_mark	REFUSED IN A COPY	the core refuses an archive marker and its removal (lane_writes_closed)
+command	lane_start	REFUSED IN A COPY	Always returns a refusal. The shared lane launcher is unavailable in SIMUX.
+command	lane_map_write	REFUSED IN A COPY	Always returns a refusal. Publishing the shared lane map is unavailable in SIMUX.
+command	lane_faces_write	REFUSED IN A COPY	Always returns a refusal. Publishing shared lane faces is unavailable in SIMUX.
+command	project_requests_list	REFUSED IN A COPY	Always returns a refusal. Project requests are unavailable in SIMUX.
+command	project_request_read	REFUSED IN A COPY	Always returns a refusal. Project requests are unavailable in SIMUX.
+command	project_request_picture	REFUSED IN A COPY	Always returns a refusal. Project request pictures are unavailable in SIMUX.
+command	project_applied_write	REFUSED IN A COPY	Always returns a refusal. Project request updates are unavailable in SIMUX.
+command	attach_set_write	REFUSED IN A COPY	Always returns a refusal. Publishing shared session lists is unavailable in SIMUX.
+command	subagents_index	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+command	attention_index	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+command	create_lane	REFUSED IN A COPY	the core refuses a lane create or revoke before any ssh (lane_end_closed)
+command	create_lane_now	REFUSED IN A COPY	Always returns a refusal. Creating a shared worker is unavailable in SIMUX.
+command	lane_folder_check	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+command	lane_make_folder	REFUSED IN A COPY	the core refuses in a copy: make folder runs through the wall runner and has no allow entry
+command	read_lifecycle_receipt	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+command	revoke_lane	REFUSED IN A COPY	the core refuses a lane create or revoke before any ssh (lane_end_closed)
+command	destroy_lane	REFUSED IN A COPY	the core refuses a lane end before any ssh (lane_end_closed)
+command	prepare_project_repo	REFUSED IN A COPY	refused in a copy (MacSide::ProjectRepo): git is not run on a project folder
+command	reveal_probe	ALLOWED IN A COPY	a Mac local read
+command	reveal_definition	ALLOWED IN A COPY	a Mac local read
+command	open_document_outside	ALLOWED IN A COPY	opens a file or a settings pane for viewing and writes nothing
+command	outside_browser	ALLOWED IN A COPY	a Mac local read
+command	open_in_chrome	ALLOWED IN A COPY	opens a web address in Chrome for viewing and writes nothing
+command	media_file_present	ALLOWED IN A COPY	a Mac local read
+command	media_file_copy	REFUSED IN A COPY	Always returns a refusal. SIMUX has no project media folder on this Mac.
+command	write_media_file	REFUSED IN A COPY	refused in a copy (MacSide::OutsideHome): nothing is saved under the absolute project media root, outside the copy HOME
+command	fetch_remote_file	ALLOWED IN A COPY	writes only inside the copy HOME own Downloads: the core checks the final name canonical to canonical and refuses a symlink (press_wall::copy_downloads_refusal)
+command	reveal_file	ALLOWED IN A COPY	opens a file or a settings pane for viewing and writes nothing
+command	delivery_probe	ALLOWED IN A COPY	a Mac local read
+command	copy_to_downloads	ALLOWED IN A COPY	writes only inside the copy HOME own Downloads: claim_download checks the final name canonical to canonical and refuses a symlink (press_wall::copy_downloads_refusal)
+command	pdf_probe	ALLOWED IN A COPY	a Mac local read
+command	clipboard_write	REFUSED IN A COPY	refused in a copy (MacSide::Clipboard): the pasteboard is left as it is
+command	clipboard_native_copy	REFUSED IN A COPY	refused in a copy (MacSide::Clipboard): the pasteboard is left as it is
+command	credential_get	ALLOWED IN A COPY	a Mac local read
+command	credential_set	REFUSED IN A COPY	refused in a copy (MacSide::Keychain): no keychain item is written or removed
+command	credential_present	ALLOWED IN A COPY	a Mac local read
+command	credential_remove	REFUSED IN A COPY	refused in a copy (MacSide::Keychain): no keychain item is written or removed
+command	seat_turn_start	REFUSED IN A COPY	the core refuses in a copy (MacSide::SeatTurn): no Claude turn runs or is killed on a seat
+command	seat_turn_cancel	REFUSED IN A COPY	the core refuses in a copy (MacSide::SeatTurn): no Claude turn runs or is killed on a seat
+command	seat_turn_say	ALLOWED IN A COPY	acts only on a turn this copy started, and a copy starts none (seat_turn_start is refused)
+command	seat_turn_finish	ALLOWED IN A COPY	acts only on a turn this copy started, and a copy starts none (seat_turn_start is refused)
+command	seat_turn_extend	ALLOWED IN A COPY	acts only on a turn this copy started, and a copy starts none (seat_turn_start is refused)
+command	seat_turn_forget	ALLOWED IN A COPY	acts only on a turn this copy started, and a copy starts none (seat_turn_start is refused)
+command	chat_index_lease_acquire	ALLOWED IN A COPY	the app own data folder only
+command	chat_index_lease_release	ALLOWED IN A COPY	the app own data folder only
+command	chat_index_publish	ALLOWED IN A COPY	the app own data folder only
+command	real_walk_reply	ALLOWED IN A COPY	the walk harness reply, compiled for walks only
+command	clipboard_save_image	ALLOWED IN A COPY	only to a lane press_may_send_to allows (the scratch lane by default); every other lane is refused in the old words (MacSide::PastedPicture); image types only, under the app's own cap, mode 600 in the lane's own upload folder
+command	clipboard_save_lane_image	ALLOWED IN A COPY	only to a lane press_may_send_to allows (the scratch lane by default); every other lane is refused in the old words (MacSide::PastedPicture); image types only, under the app's own cap, mode 600 in the lane's own upload folder
+command	onboard_edition	ALLOWED IN A COPY	reads the process or edition settings
+command	app_update_switch	ALLOWED IN A COPY	reads the process or edition settings
+command	app_update_check	ALLOWED IN A COPY	reads the process or edition settings
+command	app_update_download	ALLOWED IN A COPY	acts on the app's own bundle through the signed updater
+command	app_update_restart	ALLOWED IN A COPY	acts on the app's own bundle through the signed updater
+command	onboard_runtime_exec	REFUSED IN A COPY	the core refuses in a copy (MacSide::OnboardRuntime): no setup program runs on a host
+command	onboard_runtime_pty	REFUSED IN A COPY	the core refuses in a copy (MacSide::OnboardRuntime): no setup program runs on a host
+command	onboard_journal_read	ALLOWED IN A COPY	the app own data folder only
+command	onboard_journal_write	ALLOWED IN A COPY	the app own data folder only
+command	onboard_app_location	ALLOWED IN A COPY	a Mac local read
+command	onboard_move_to_applications	REFUSED IN A COPY	refused in a copy (MacSide::MoveToApplications): the bundle is not copied into Applications
+command	onboard_mac_facts	ALLOWED IN A COPY	a Mac local read
+command	onboard_open_system_settings	ALLOWED IN A COPY	opens a file or a settings pane for viewing and writes nothing
+command	onboard_ssh_config_hosts	ALLOWED IN A COPY	a Mac local read
+command	onboard_server_reach	ALLOWED IN A COPY	a Mac local read
+command	onboard_host_key_scan	ALLOWED IN A COPY	a Mac local read
+command	onboard_known_hosts_add	REFUSED IN A COPY	refused in a copy (MacSide::SshFolder): nothing is written under the ssh folder
+command	onboard_ssh_key_list	ALLOWED IN A COPY	a Mac local read
+command	onboard_ssh_key_create	REFUSED IN A COPY	refused in a copy (MacSide::SshFolder): nothing is written under the ssh folder
+command	onboard_ssh_key_probe	ALLOWED IN A COPY	a Mac local read
+command	onboard_seat_native_read	ALLOWED IN A COPY	a Mac local read
+command	press_sign_in_wait_ms	ALLOWED IN A COPY	reads the process or edition settings
+command	webtab_show	ALLOWED IN A COPY	acts inside the app own webviews
+command	save_data_url	ALLOWED IN A COPY	writes only inside the copy HOME own Downloads: the final name is checked canonical to canonical and a symlink refused (press_wall::copy_downloads_refusal)
+command	webtab_hide	ALLOWED IN A COPY	acts inside the app own webviews
+command	webtab_close	ALLOWED IN A COPY	acts inside the app own webviews
+command	webtab_navigate	ALLOWED IN A COPY	acts inside the app own webviews
+command	webtab_act	ALLOWED IN A COPY	acts inside the app own webviews
+command	webtab_state	ALLOWED IN A COPY	acts inside the app own webviews
+command	webtab_reach	ALLOWED IN A COPY	acts inside the app own webviews
+command	webtab_still	ALLOWED IN A COPY	acts inside the app own webviews
+command	webtab_move_out	ALLOWED IN A COPY	acts inside the app own webviews
+command	webtab_move_back	ALLOWED IN A COPY	acts inside the app own webviews
+command	webtab_find	ALLOWED IN A COPY	acts inside the app own webviews
+command	webtab_focus	ALLOWED IN A COPY	acts inside the app own webviews
+command	chrome_mirror_read	ALLOWED IN A COPY	a Mac local read
+command	inbox_sound_play	ALLOWED IN A COPY	the app own window, menu, sound or sign in window
+remote	answers_reply_write_in@lib.rs	ALLOWED IN A COPY	the unguarded reply line, gated: it matches no allow entry, so a copy files only through answers_reply_write_press
+remote	answers_reply_write_press@lib.rs	ALLOWED IN A COPY	the reply in a press copy, behind the press tree guard on the server (must 2): the wall passes only the guarded line (answers.reply_write)
+remote	answers_search_in@answers_search.rs	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+remote	answers_search_index_in@answers_search.rs	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+remote	argv_with_fallback_in@lib.rs	ALLOWED IN A COPY	Lane views attach read only unless the send check passes. The launch refuses interactive shell targets in a test copy.
+remote	attention_index_read@lib.rs	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+remote	cancel_media_forward_with@mediadoor.rs	ALLOWED IN A COPY	a local port forward that writes nothing
+remote	chat_proofs_with@doccache/chat_proofs.rs	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+remote	cmux_version_with@lib.rs	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+remote	codex_rollout_read_with@doccache/codex_rollout.rs	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+remote	doc_command@doccache.rs	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+remote	doc_stamp_with@doccache.rs	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+remote	file_thumbnail@thumbnail.rs	ALLOWED IN A COPY	a Mac local read for a thumbnail
+remote	find_landed@pasted_upload.rs	ALLOWED IN A COPY	a read of where a pasted picture landed
+remote	helper_command@thumbnail.rs	ALLOWED IN A COPY	a Mac local read for a thumbnail
+remote	his_turns_walk@doccache.rs	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+remote	host_command_argv@transport.rs	ALLOWED IN A COPY	a transport; each caller own row decides
+remote	host_runtime_exec@transport.rs	REFUSED IN A COPY	refused at entry in a copy (MacSide::OnboardRuntime) and behind the wall (runtime.exec has no allow entry)
+remote	inbox_mark_write_as@lib.rs	REFUSED IN A COPY	skipped under a press root; also routed through the wall runner with no allow entry
+remote	lane_archive_mark_gated@lib.rs	REFUSED IN A COPY	the press root check refuses before the transport (lane_writes_closed); also routed through the wall runner with no allow entry
+remote	lane_argv_via@lib.rs	ALLOWED IN A COPY	Lane views attach read only unless the send check passes. The launch refuses interactive shell targets in a test copy.
+remote	lane_folder_verb_with@lib.rs	ALLOWED IN A COPY	routed through the wall runner: the folder check passes on its exact allow templates, make folder has none and is refused (audit item 2)
+remote	lane_folder_with@lib.rs	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+remote	lane_geometry_with@lib.rs	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+remote	lane_intel_detail_with_clock@lib.rs	ALLOWED IN A COPY	a read over ssh, the clocked form of lane_intel_detail_with (72fcd5289); no write
+remote	lane_pane_processes_within@lib.rs	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+remote	lane_reclaim_size_as@lib.rs	REFUSED IN A COPY	no size claim from a copy (size_claim_closed); also routed through the wall runner with no allow entry
+remote	lane_release_window_as@lib.rs	REFUSED IN A COPY	no size claim from a copy (size_claim_closed); also routed through the wall runner with no allow entry
+remote	lifecycle_with_log@lib.rs	ALLOWED IN A COPY	the lifecycle runner: create, revoke and end refuse before it in a copy; status, resolve and folder reads pass
+remote	one_read@doccache.rs	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+remote	open_media_forward_with@mediadoor.rs	ALLOWED IN A COPY	a local port forward that writes nothing
+remote	preserve_lane_composer_with@lib.rs	REFUSED IN A COPY	routed through the wall runner with no allow entry, so a copy refuses the composer save (audit item 6)
+remote	probe_lane_config_dir_with@lib.rs	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+remote	questions_ledger_with@lib.rs	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+remote	read_doc_with@lib.rs	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+remote	recent_files_with@lib.rs	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+remote	remote_shell_argv_via@lib.rs	ALLOWED IN A COPY	a pty launch argv; in a copy the server shell is refused before it (MacSide::EstateShell), This Mac shell is item 14b
+remote	run_upload_plan@lib.rs	REFUSED IN A COPY	reached only through the upload entries, which refuse in a copy (MacSide::Upload); also routed through the wall runner with no allow entry
+remote	save_remote@pasted_upload.rs	ALLOWED IN A COPY	reached only through save_host_pasted_image, which asks the sends' own gate (press_may_send_to) first; the wall step (pasted_picture_wall) holds the ssh head to the lawful shape and the remote line to exactly the one built
+remote	seat_homes@lib.rs	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+remote	seat_turn_command@lib.rs	REFUSED IN A COPY	carries only seat_turn_remote and seat_turn_kill_remote scripts, both refused in a copy (MacSide::SeatTurn); also routed through the wall runner with no allow entry
+remote	seat_usage_script_with@lib.rs	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+remote	send_record_mark_typed_pressed@lib.rs	REFUSED IN A COPY	refused under a press root before any ssh, and gated with no allow entry (send_record.mark_typed)
+remote	send_record_write_pressed@lib.rs	REFUSED IN A COPY	refused under a press root before any ssh, and gated with no allow entry (send_record.write)
+remote	server_host_exec@transport.rs	REFUSED IN A COPY	reached only from host_runtime_exec, refused at its entry; behind the wall too (runtime.server_host and runtime.server_bundle have no allow entry)
+remote	subagents_index_read@lib.rs	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+remote	transcript_open_with@doccache/transcript_open.rs	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+remote	transcript_tail_padded_with@doccache.rs	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+remote	usage_dashboard_script_with@lib.rs	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+remote	answers_run_now@lib.rs	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+remote	fetch_file_reusing_now@lib.rs	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+remote	list_workspaces_on_now@lib.rs	ALLOWED IN A COPY	a read over ssh; the wall audit found no write
+remote	run_capture_once@lib.rs	ALLOWED IN A COPY	a transport; each caller own row decides
+remote	run_upload_stream_now@lib.rs	ALLOWED IN A COPY	a transport; each caller own row decides

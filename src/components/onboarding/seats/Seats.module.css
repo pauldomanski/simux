@@ -1,0 +1,112 @@
+/* The seats screens' own pieces (DESIGN.md S10 to S12). The frame, the marks,
+ * the option cards, the check rows and the terminal are the setup sheet's;
+ * this sheet adds only what those do not draw. Every colour and size is a
+ * token. */
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+/* S10: the one sentence panel in the row fill. */
+.panel {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-card);
+  background: var(--t-row-bg);
+  border: 1px solid var(--t-row-line);
+  font-size: var(--type-title);
+  line-height: 1.5;
+  color: var(--t-text-2);
+}
+
+.muted {
+  margin: 0;
+  font-size: var(--type-title);
+  line-height: 1.5;
+  color: var(--t-mute);
+}
+
+.question {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.questionText {
+  margin: 0;
+  font-size: var(--type-title);
+  color: var(--t-text);
+}
+
+/* The waiting line: a turning mark and one sentence. */
+.status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--type-title);
+  color: var(--t-text-2);
+}
+
+/* A failure: its one sentence and its one action, in place. */
+.problem {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-card);
+  background: var(--t-recess-bg);
+  border: 1px solid var(--t-row-line);
+}
+
+.problemSentence {
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: var(--type-title);
+  line-height: 1.5;
+  color: var(--t-text);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* S11b: Codex's device code, large, in the mono face. */
+.code {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--type-display);
+  font-weight: 600;
+  color: var(--t-text);
+}
+
+.line {
+  margin: 0;
+  font-size: var(--type-title);
+  color: var(--t-text);
+}
+
+/* S12: one usage window, its battery and its figure. */
+.usage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.window {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: var(--type-small);
+  color: var(--t-text-2);
+}

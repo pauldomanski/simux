@@ -1,0 +1,369 @@
+
+
+
+/* ---- IN THE CHAT: THE PAGE CARD -------------------------------------------------------------------------------------- */
+
+/* It stands under the note's head in the head's glyph column (components/simple/ChatNote), as a decision's options and a
+ * file's card do, so the head's words read as its caption. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-left: 32px;
+  padding: 16px 20px 14px;
+  background: var(--t-active);
+  border-radius: var(--radius-sheet);
+  box-shadow: inset 0 0 0 1px var(--t-line-2);
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* The page's mark in a disc, as the pair draws its letter. */
+.cardMark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-round);
+  color: var(--t-text-2);
+}
+
+.cardTitle {
+  min-width: 0;
+  margin: 0;
+  font-size: var(--chat-type, var(--type-heading));
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--t-text);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* ITS FIRST LINES, three at most, ended by the clamp. */
+.cardLines {
+  display: block;
+  margin: 0;
+  font-size: var(--chat-small, var(--type-prose));
+  line-height: var(--chat-small-lead, 1.5);
+  color: var(--t-text-2);
+  overflow-wrap: break-word;
+  white-space: normal;
+  min-width: 0;
+  word-break: break-word;
+}
+
+/* While the page is read: its three lines' shape, still, where they will stand. */
+.cardWait {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 5px 0 4px;
+}
+
+.cardDoors {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 22px;
+  min-width: 0;
+}
+
+/* What Download did, said once beside the doors. */
+.said {
+  min-width: 0;
+  max-width: 100%;
+  font-size: var(--type-small-lg);
+  line-height: 26px;
+  color: var(--t-mute);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.saidFault {
+  color: var(--t-tone-red);
+}
+
+
+
+[data-page-download='head'][data-page-said='done'] {
+  color: var(--t-text);
+}
+
+[data-page-download='head'][data-page-said='fault'] {
+  color: var(--t-tone-red);
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- ON THE STAGE: THE READING VIEW ---------------------------------------------------------------------------------- */
+
+/* THE SHEET'S OWN GROUND, scrolling as one page; the page's column stands at a reading measure in its middle. */
+.reading {
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  container-type: inline-size;
+  background: var(--timeline-sheet);
+  outline: none;
+  animation: readingIn var(--dur-overlay) var(--ease) both;
+}
+
+@keyframes readingIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* The column's own voice is the body's, so words the page leaves loose (a quote, a caption, a fold) read at the same
+ * size and colour as its paragraphs. */
+.page {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 56px 40px 96px;
+  font-size: var(--type-heading-sm);
+  line-height: 1.7;
+  color: var(--t-text-2);
+}
+
+.title {
+  margin: 0 0 12px;
+  font-size: var(--type-display-lg);
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: var(--track-display);
+  color: var(--t-text);
+  text-wrap: balance;
+}
+
+.lede {
+  margin: 0 0 28px;
+  padding-bottom: 24px;
+  border-bottom: var(--hair) solid var(--t-line-2);
+  font-size: var(--type-heading-lg);
+  line-height: 1.55;
+  color: var(--t-text-2);
+}
+
+.flow > :first-child {
+  margin-top: 0;
+}
+
+.h2,
+.h3 {
+  color: var(--t-text);
+  font-weight: 650;
+  text-wrap: balance;
+}
+
+.h2 {
+  margin: 34px 0 8px;
+  font-size: var(--type-display-sm);
+  line-height: 1.3;
+  letter-spacing: var(--track-title);
+}
+
+.h3 {
+  margin: 26px 0 6px;
+  font-size: var(--type-heading);
+  line-height: 1.35;
+}
+
+.p,
+.li {
+  font-size: var(--type-heading-sm);
+  line-height: 1.7;
+  color: var(--t-text-2);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.p {
+  margin: 10px 0;
+}
+
+.ul,
+.ol {
+  margin: 10px 0 14px;
+  padding-left: 20px;
+}
+
+.li {
+  margin: 6px 0;
+  padding-left: 4px;
+}
+
+.ul > .li::marker {
+  color: var(--t-accent-2);
+}
+
+.ol > .li::marker {
+  font-family: var(--font-mono);
+  font-size: var(--type-body);
+  color: var(--t-mute-2);
+}
+
+.quote {
+  margin: 14px 0;
+  padding: 10px 16px;
+  border-left: 2px solid var(--t-accent-2);
+  border-radius: 0 var(--radius-control) var(--radius-control) 0;
+  background: var(--t-recess-bg);
+}
+
+.pre {
+  margin: 14px 0;
+  padding: 14px 16px;
+  overflow-x: auto;
+  border: var(--hair) solid var(--t-line);
+  border-radius: var(--radius-control);
+  background: var(--t-recess-bg);
+  font-family: var(--font-mono);
+  font-size: var(--type-body-lg);
+  line-height: 1.55;
+  color: var(--t-text);
+}
+
+.code {
+  padding: 1px 5px;
+  border-radius: var(--radius-hair);
+  background: var(--t-recess-bg);
+  font-family: var(--font-mono);
+  font-size: var(--type-inline-code);
+  color: var(--t-text);
+}
+
+.strong {
+  font-weight: 650;
+  color: var(--t-text);
+}
+
+.em {
+  color: var(--t-accent-2);
+}
+
+.link {
+  color: var(--t-accent-2);
+  text-decoration: underline;
+  text-decoration-color: var(--t-line-2);
+  text-underline-offset: 3px;
+}
+
+.picture {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 14px 0;
+  border-radius: var(--radius-control);
+}
+
+.table {
+  margin: 14px 0;
+  overflow-x: auto;
+}
+
+.table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--type-prose-lg);
+  color: var(--t-text-2);
+}
+
+.table th,
+.table td {
+  padding: 8px 10px;
+  border-bottom: var(--hair) solid var(--t-line-2);
+  text-align: left;
+  vertical-align: top;
+}
+
+.table th {
+  font-weight: 600;
+  color: var(--t-text);
+}
+
+.details {
+  margin: 12px 0;
+}
+
+.details > summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--t-text);
+}
+
+.figure {
+  margin: 16px 0;
+}
+
+.rule {
+  margin: 28px 0;
+  border: 0;
+  border-top: var(--hair) solid var(--t-line-2);
+}
+
+/* A quiet line: a picture's name the page would fetch, a caption, or what could not be read. */
+.quiet {
+  display: block;
+  margin: 18px 0 8px;
+  font-size: var(--type-body-lg);
+  line-height: 1.5;
+  color: var(--t-mute);
+}
+
+/* WHILE THE PAGE IS READ: its shape, still, in the place it will stand, so nothing moves when it lands. */
+.wait {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.bar {
+  display: block;
+  height: 10px;
+  border-radius: var(--radius-hair);
+  background: var(--t-recess-bg);
+}
+
+.barTitle {
+  width: 62%;
+  height: 26px;
+  margin-bottom: 12px;
+}
+
+.barShort {
+  width: 52%;
+}
+
+/* A NARROW STAGE: the column keeps its measure and gives up some of its margins. */
+@container (max-width: 760px) {
+  .page {
+    padding: 40px 24px 72px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reading {
+    animation: none;
+  }
+}

@@ -1,0 +1,60 @@
+/* AN AGENT'S OWN CHAT BESIDE THE PROJECT CHAT (./CrewSide): the stage's passed side card (components/lanestage/
+ * LaneStage.module.css `.card`, `.head`, `.tile`, `.words`, `.name`, `.source`, `.close`, `.body`), a little wider than a
+ * page's third, since it holds a conversation. Tokens only. */
+.side[data-crew-side] {
+  width: clamp(380px, 42%, 560px);
+}
+
+/* The line under the name holds the lane header's live line (LiveLineLook `.head`), so it takes that line's one row. */
+.line {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  min-height: 16px;
+}
+
+/* A wait: the paused clay ring (./WaitMark) and the lane's own words, in the clay the left side gives a wait's words. */
+.wait {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 12px;
+  height: 14px;
+  color: var(--t-accent-2);
+}
+
+.waitWords {
+  min-width: 0;
+  font-size: var(--type-body-lg);
+  line-height: 16px;
+  color: var(--t-accent-2);
+  overflow-wrap: break-word;
+}
+
+/* THE SLIDE IN: M1's own time and curve (LaneStage.module.css, the stage's tokens), by transform and opacity alone. */
+@keyframes crewSideIn {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .side[data-crew-side] {
+    animation: crewSideIn var(--dur-lane-stage-in) var(--ease) both;
+  }
+}
+
+/* The agent's thread takes the card's height above its message box (./CrewSideBox). */
+.thread {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}

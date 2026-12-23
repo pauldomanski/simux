@@ -1,0 +1,718 @@
+
+
+
+.row {
+  --tr-strip-line: transparent;
+  --tr-sep-deep: transparent;
+  --tr-pop-drop: 0 18px 44px -14px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(245, 239, 230, 0.05);
+  position: relative;
+  flex: none;
+  background-color: var(--t-panel);
+  background-image: linear-gradient(var(--tr-strip-line), var(--tr-strip-line));
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: auto;
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: default;
+}
+
+/* The light themes: the line over the panel for the ground and over the separators, and the lighter lift under a raised
+ * surface the demo drew for Paper. */
+:global([data-register='paper']) .row {
+  --tr-strip-line: var(--t-line);
+  --tr-sep-deep: var(--t-line);
+  --tr-pop-drop: 0 16px 38px -14px rgba(58, 47, 37, 0.38);
+}
+
+/* While a card or the list stands over the page bar and the page's place, the row is lifted over the rows after it. */
+.lifted {
+  z-index: 3;
+}
+
+.strip {
+  position: relative;
+  height: 40px;
+  -webkit-touch-callout: none;
+}
+
+.search,
+.plus {
+  position: absolute;
+  top: 6px;
+  left: 0;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  cursor: default;
+}
+
+.search {
+  left: 8px;
+  background-color: var(--t-active);
+  color: var(--t-text);
+}
+
+.search:hover,
+.search[aria-expanded='true'] {
+  background-image: linear-gradient(var(--t-line), var(--t-line));
+}
+
+/* The tabs paint over the plus, so its hover fill never covers the shown tab's foot; only the tabs' own press areas take
+ * the pointer, so the plus keeps the 6 points it tucks under the last tab. */
+.plus {
+  z-index: 1;
+  background: transparent;
+  color: var(--t-text-2);
+  transition: transform var(--dur-tab-slide) var(--ease);
+}
+
+.plus::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 10px;
+  background: var(--t-active);
+  opacity: 0;
+  transition: opacity var(--dur-glide) var(--ease);
+}
+
+.plus:hover::before {
+  opacity: 0.6;
+}
+
+.plus:active::before {
+  opacity: 1;
+}
+
+.search svg,
+.plus svg {
+  position: relative;
+  display: block;
+}
+
+.viewport {
+  position: absolute;
+  top: 0;
+  height: 40px;
+  overflow: hidden;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.run {
+  position: absolute;
+  top: 0;
+  height: 40px;
+  transition: transform var(--dur-tab-slide) var(--ease);
+}
+
+.edge {
+  position: absolute;
+  top: 0;
+  width: 22px;
+  height: 40px;
+  z-index: 8;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-glide) var(--ease);
+}
+
+.edgeShown {
+  opacity: 1;
+}
+
+.edgeLeft {
+  background-image: linear-gradient(to right, var(--tr-strip-line), transparent), linear-gradient(to right, var(--t-panel), transparent);
+}
+
+.edgeRight {
+  background-image: linear-gradient(to left, var(--tr-strip-line), transparent), linear-gradient(to left, var(--t-panel), transparent);
+}
+
+/* ONE TAB: placed by its width and a transform alone, so a slide moves nothing around it. */
+.tab {
+  position: absolute;
+  left: 0;
+  top: 6px;
+  height: 34px;
+  z-index: 1;
+  pointer-events: none;
+  transition: transform var(--dur-tab-slide) var(--ease), width var(--dur-tab-slide) var(--ease);
+}
+
+.hovered {
+  z-index: 2;
+}
+
+.shown {
+  z-index: 3;
+}
+
+.dragging {
+  z-index: 6;
+  transition: none;
+}
+
+.noanim .tab,
+.noanim .plus,
+.noanim .run,
+.noanim .edge,
+.noanim .sep,
+.noanim .pill,
+.noanim .card {
+  transition: none !important;
+}
+
+.instant .sep,
+.instant .pill {
+  transition: none !important;
+}
+
+/* The shown tab: a 10 point topped body standing on two 12 point feet that run into the page bar. */
+.shape {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: none;
+}
+
+.shown .shape {
+  display: block;
+}
+
+.body {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 0;
+  bottom: 0;
+  border-radius: 10px 10px 0 0;
+  background: var(--t-active);
+}
+
+.foot {
+  position: absolute;
+  bottom: 0;
+  width: 12px;
+  height: 12px;
+  overflow: hidden;
+}
+
+.footLeft {
+  left: 0;
+}
+
+.footRight {
+  right: 0;
+}
+
+.foot::after {
+  content: '';
+  position: absolute;
+  top: -12px;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-round);
+  box-shadow: 0 0 0 12px var(--t-active);
+}
+
+.footLeft::after {
+  left: -12px;
+}
+
+.footRight::after {
+  right: -12px;
+}
+
+/* A hovered tab: Chrome's detached rounded fill, clear of the page bar. */
+.pill {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 0;
+  height: 28px;
+  border-radius: 10px;
+  background: var(--t-active);
+  opacity: 0;
+  transition: opacity var(--dur-glide) var(--ease);
+}
+
+.hovered .pill {
+  opacity: 0.6;
+}
+
+.shown .pill {
+  opacity: 0;
+}
+
+/* The press area: the tab's body and the half of each foot beside it, so neighbours' areas meet with no gap. */
+.hit {
+  position: absolute;
+  left: 9px;
+  right: 9px;
+  top: 0;
+  bottom: 0;
+  border-radius: 10px 10px 0 0;
+  pointer-events: auto;
+}
+
+.label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 10px 10px 0 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: default;
+}
+
+.label:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-inset);
+}
+
+/* The favicon and the title, clipped to the body and its padding, 28 points tall, clear of the feet. */
+.clip {
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  top: 0;
+  height: 28px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.fav {
+  position: absolute;
+  left: 10px;
+  top: 6px;
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.favCenter {
+  left: 50%;
+  margin-left: -8px;
+}
+
+.favGone {
+  display: none;
+}
+
+.title {
+  position: absolute;
+  top: 7px;
+  height: 16px;
+  font-weight: 400;
+  font-size: var(--type-title);
+  line-height: 16px;
+  color: var(--t-text-2);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* THE TAB'S NUMBER (21 Nov 2026): 1 to 8 on the first eight tabs, before the favicon, in the demo's dress: 10 points mono,
+ * the muted colour, 6 points to its right (the favicon and the title stand 12 points further in on such a tab:
+ * TAB_NUM_SHIFT in TabRow.tsx). Drawn only while the title is, so a narrow tab is not crowded. */
+.num {
+  position: absolute;
+  left: 10px;
+  top: 7px;
+  height: 16px;
+  margin-right: 6px;
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  line-height: 16px;
+  color: var(--t-mute);
+  white-space: nowrap;
+}
+
+.favNum {
+  left: 22px;
+}
+
+.sleeping .title {
+  color: var(--t-mute);
+}
+
+.shown .title {
+  color: var(--t-text);
+}
+
+.titleGone {
+  display: none;
+}
+
+/* Every tab's close key stays in the Mac's Accessibility tree with its name ("Close <name>", which the hub's briefs read),
+ * as the row's keys always did; only the shown tab's and the hovered tab's are seen and take the pointer. */
+.close {
+  position: absolute;
+  top: 4px;
+  right: 8px;
+  width: 20px;
+  height: 20px;
+  display: block;
+  opacity: 0;
+  pointer-events: none;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-round);
+  background: transparent;
+  color: var(--t-text-2);
+  cursor: default;
+}
+
+.close::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-round);
+}
+
+.close:hover::before {
+  background: var(--t-line-2);
+}
+
+.close:active::before {
+  background: var(--t-line-2);
+  box-shadow: inset 0 0 0 20px var(--t-line);
+}
+
+.close svg {
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  display: block;
+}
+
+.close:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-inset);
+}
+
+.shown .close {
+  color: var(--t-text);
+}
+
+.closeShown {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.closeOnly {
+  right: auto;
+  left: 50%;
+  margin-left: -10px;
+}
+
+.sep {
+  position: absolute;
+  top: 6px;
+  left: calc(100% - 10px);
+  width: 2px;
+  height: 16px;
+  border-radius: var(--radius-hair);
+  background-color: var(--t-line-2);
+  background-image: linear-gradient(var(--tr-sep-deep), var(--tr-sep-deep));
+  transition: opacity var(--dur-glide) var(--ease);
+}
+
+.sepGone {
+  opacity: 0;
+}
+
+/* A tab closing: no press reaches it while its width slides to nothing. */
+.closing .hit {
+  pointer-events: none;
+}
+
+/* THE HOVER CARD: the tab's whole title and its site, under the tab, as Chrome's; placed by a transform. */
+.card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 240px;
+  z-index: 20;
+  box-sizing: border-box;
+  padding: 10px 12px 11px;
+  border-radius: 12px;
+  background: var(--t-popup);
+  box-shadow: 0 0 0 1px var(--studio-sheet-edge), var(--tr-pop-drop);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-glide) var(--ease), transform var(--dur-tab-slide) var(--ease);
+}
+
+.cardShown {
+  opacity: 1;
+}
+
+/* Beside a live page (the lead's held picture rule): above its tab, over the sheet's head, at the window's own layer. */
+.cardAbove {
+  position: fixed;
+  z-index: 60;
+}
+
+.cardTitle {
+  font-weight: 600;
+  font-size: var(--type-title);
+  line-height: 1.35;
+  color: var(--t-text);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.cardSite {
+  margin-top: 3px;
+  font-size: var(--type-body);
+  line-height: 1.3;
+  color: var(--t-mute);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.cardSleep {
+  margin-top: 3px;
+  font-size: var(--type-body);
+  line-height: 1.3;
+  color: var(--t-mute);
+}
+
+/* THE TAB LIST: Chrome's tab search, a field on top and every tab under it. */
+.list {
+  position: absolute;
+  left: 8px;
+  top: 38px;
+  width: 340px;
+  max-width: calc(100% - 16px);
+  z-index: 30;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--t-popup);
+  box-shadow: 0 0 0 1px var(--studio-sheet-edge), var(--tr-pop-drop);
+  animation: tabListIn var(--dur-glide) var(--ease);
+}
+
+/* Beside a live page over the chat card or in its own window: a band of the row, pushing the page bar and the page down. */
+.listBand {
+  position: relative;
+  left: auto;
+  top: auto;
+  margin: 0 0 8px 8px;
+}
+
+/* Beside a live page beside the chat: toward the chat, at the rail menu's layer, as the saved places list opens there. */
+.listChat {
+  position: fixed;
+  max-width: none;
+  z-index: 51;
+}
+
+@keyframes tabListIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.field {
+  position: relative;
+  flex: none;
+  margin: 8px;
+  height: 36px;
+}
+
+.fieldGlyph {
+  position: absolute;
+  left: 12px;
+  top: 10px;
+  display: block;
+  color: var(--t-mute);
+  pointer-events: none;
+}
+
+.input {
+  display: block;
+  width: 100%;
+  height: 36px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 12px 0 36px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--studio-field-fill);
+  box-shadow: inset 0 0 0 1px var(--studio-field-edge);
+  font: inherit;
+  font-size: var(--type-title);
+  color: var(--t-text);
+  caret-color: var(--clay);
+}
+
+.input:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-inset);
+}
+
+.input::placeholder {
+  color: var(--t-mute);
+  opacity: 1;
+}
+
+.rows {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 0 6px;
+}
+
+.section {
+  padding: 6px 16px 4px;
+  font-weight: 600;
+  font-size: var(--type-small);
+  line-height: 1.3;
+  color: var(--t-mute);
+}
+
+/* A TAB CLOSED LATELY IS A NATIVE BUTTON (ask 0add57) in the option's own look: the button's own dress is taken off here,
+ * before .option, .option:hover and .optionLit, so their ground still wins. ALL MACS: plain properties every WebKit since
+ * Safari 16 reads alike; the width is the row's less the option's two 6 point margins. */
+.optionButton {
+  appearance: none;
+  -webkit-appearance: none;
+  box-sizing: border-box;
+  width: calc(100% - 12px);
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+}
+
+/* A button holds phrasing only, so its two lines are spans, stood as the option's two block lines. */
+.optionButton .optionTitle,
+.optionButton .optionSite {
+  display: block;
+}
+
+.option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+  margin: 0 6px;
+  padding: 0 6px 0 10px;
+  border-radius: 8px;
+  cursor: default;
+}
+
+.option:hover {
+  background: var(--t-hover);
+}
+
+.optionLit {
+  background: var(--t-line);
+}
+
+.optionFav {
+  flex: none;
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.optionWords {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.optionTitle,
+.optionSite {
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.optionTitle {
+  font-size: var(--type-title);
+  line-height: 1.3;
+  color: var(--t-text);
+}
+
+.optionSite {
+  font-size: var(--type-body);
+  line-height: 1.3;
+  color: var(--t-mute);
+}
+
+.optionClose {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-round);
+  background: transparent;
+  color: var(--t-text-2);
+  cursor: default;
+}
+
+.option:hover .optionClose,
+.optionLit .optionClose {
+  display: flex;
+}
+
+.optionClose:hover {
+  background: var(--t-line-2);
+}
+
+.empty {
+  margin: 0;
+  padding: 12px 16px 14px;
+  font-size: var(--type-title);
+  color: var(--t-mute);
+}
+
+/* A title's natural width, measured once in the row's own face (TabRow). */
+.meter {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  visibility: hidden;
+  white-space: nowrap;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-weight: 400;
+  font-size: var(--type-title);
+  line-height: 16px;
+}

@@ -1,0 +1,91 @@
+/* The agent step's own pieces (DESIGN.md S14). The frame, the fields, the
+ * chips and the problem box are the setup sheet's, the overlay's and the seats
+ * step's; this sheet adds only what those do not draw. Every colour and size is
+ * a token. */
+
+/* "Terminal name {terminal name}" under NAME, in mono. */
+.terminalName {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--type-small);
+  color: var(--t-mute);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* A seat chip: its name, then its battery or "not read yet". */
+.seatChip {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.notRead {
+  font-size: var(--type-small);
+  color: var(--t-mute);
+}
+
+/* HOW MUCH IT DOES ON ITS OWN: three rows, one chosen. */
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.choice {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+  border-radius: var(--radius-card);
+  background: var(--t-row-bg);
+  border: 1px solid var(--t-row-line);
+  color: var(--t-text);
+  font-size: var(--type-title);
+  text-align: left;
+  cursor: pointer;
+}
+
+.choiceOn {
+  background: var(--t-recess-bg);
+  border-color: var(--clay);
+}
+
+.choiceHint {
+  font-size: var(--type-small);
+  color: var(--t-mute);
+}
+
+/* The link that adds a seat for the runtime with none. */
+.addSeat {
+  align-self: flex-start;
+}
+
+/* The launch line and the instructions preview, read only, in mono. */
+.mono {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--radius-card);
+  background: var(--t-recess-bg);
+  font-family: var(--font-mono);
+  font-size: var(--type-small);
+  line-height: 1.5;
+  color: var(--t-text-2);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.adopt {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: var(--type-title);
+  line-height: 1.5;
+  color: var(--t-text-2);
+  cursor: pointer;
+}
+
+.adopt > input {
+  margin-top: 3px;
+}

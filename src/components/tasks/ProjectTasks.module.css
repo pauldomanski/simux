@@ -1,0 +1,264 @@
+/* The tasks surface's own geometry, and nothing else.
+ *
+ * The dress is borrowed the way every chat surface borrows: the card is the
+ * thread's own TaskCard, the frames are the same wash, and every colour is a
+ * token. What lives here is the column, the filter strip, the row list and
+ * the history timeline.
+ *
+ * DECISION D4 IS DRAWN HERE: one tasks door, and ACTIVITY is a filter inside
+ * this surface rather than a second surface with its own door. The two chips
+ * on the strip are that decision.
+ */
+
+/* THE SURFACE PAINTS ITS OWN GROUND, and that is a contrast fact rather
+ * than a decoration. The card's head strip is a WASH, so its contrast is
+ * decided by whatever is behind it: laid over the host's own ground this
+ * surface measured the strip label at 4.43:1 in ink, under the 4.5:1 floor a
+ * 9px word takes, while the identical card in a chat thread measured 4.94:1.
+ * A card that is meant to look the same wherever it is seen must therefore
+ * sit on the same ground wherever it is seen, and this is that ground. */
+.tasks {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--t-surface);
+}
+
+/* IN A WORKSPACE PANE THE BOARD PAINTS NO SECOND GROUND (SPEC section 4:
+ * every pane's page is translucent over the drafting grid, "the task board
+ * alike"). The pane shell under it already wears --t-pane, so an opaque
+ * fill here would close the depth off at exactly this surface. The ground
+ * above stays for the standalone dashboard surface, where there is no shell
+ * beneath and the contrast pair was measured on it. Both workspace mounts
+ * wrap the board in this attribute, so the pane form needs no prop. */
+[data-workspace-surface='tasks'] .tasks {
+  background: transparent;
+}
+
+.head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 38px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--t-line);
+}
+
+.eyebrow {
+  font-family: var(--eyebrow-head-face);
+  font-size: var(--eyebrow-head-size);
+  font-weight: var(--eyebrow-head-weight);
+  letter-spacing: var(--eyebrow-head-track);
+  text-transform: uppercase;
+  color: var(--t-mute);
+}
+
+.headName {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--type-body-lg);
+  font-weight: 600;
+  color: var(--t-text);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.filter {
+  flex: none;
+  height: 21px;
+  padding: 0 9px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-button);
+  background: transparent;
+  color: var(--t-text-2);
+  font-family: var(--eyebrow-door-face);
+  font-size: var(--eyebrow-door-size);
+  font-weight: var(--eyebrow-door-weight);
+  letter-spacing: var(--eyebrow-door-track);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.filter:hover {
+  background: var(--t-hover);
+  color: var(--t-text);
+}
+
+.filterOn {
+  border-color: var(--t-accent-2);
+  color: var(--t-text);
+  background: var(--t-active);
+}
+
+.body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* One sentence where a list would be, when the list is honestly empty or
+ * honestly unreadable. Never a placeholder that implies work exists. */
+.absent {
+  font-size: var(--type-title);
+  line-height: 1.6;
+  color: var(--t-mute);
+  max-width: 62ch;
+}
+
+.rowList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* ---------- one task's history ---------- */
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.sectionHead {
+  font-family: var(--eyebrow-subhead-face);
+  font-size: var(--eyebrow-subhead-size);
+  font-weight: var(--eyebrow-subhead-weight);
+  letter-spacing: var(--eyebrow-subhead-track);
+  text-transform: uppercase;
+  color: var(--t-mute);
+}
+
+.criterion {
+  display: flex;
+  gap: 9px;
+  align-items: baseline;
+  font-size: var(--type-body-lg);
+  line-height: 1.55;
+  color: var(--t-text-2);
+}
+
+.criterionMark {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  color: var(--t-mute);
+}
+
+.event {
+  display: grid;
+  grid-template-columns: 88px 116px minmax(0, 1fr);
+  gap: 0 12px;
+  align-items: baseline;
+  padding: 5px 0;
+  border-top: 1px solid var(--t-line);
+  min-width: 0;
+}
+
+.eventAt,
+.eventType {
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  letter-spacing: var(--track-notice);
+  color: var(--t-mute);
+}
+
+.eventType {
+  text-transform: uppercase;
+  letter-spacing: var(--eyebrow-kicker-track);
+}
+
+.eventWords {
+  font-size: var(--type-body-lg);
+  line-height: 1.5;
+  color: var(--t-text-2);
+  overflow-wrap: break-word;
+}
+
+/* The packet controls. FILE TO BATON writes a file and says only that, so
+ * its receipt sits under it in the quiet grade rather than as a claim. */
+.packetRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.packetButton {
+  flex: none;
+  height: 22px;
+  padding: 0 10px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-button);
+  background: transparent;
+  color: var(--t-text-2);
+  font-family: var(--eyebrow-door-face);
+  font-size: var(--eyebrow-door-size);
+  font-weight: var(--eyebrow-door-weight);
+  letter-spacing: var(--eyebrow-door-track);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.packetButton:hover {
+  background: var(--t-hover);
+  color: var(--t-text);
+}
+
+.packetNote {
+  font-size: var(--type-body);
+  line-height: 1.55;
+  color: var(--t-mute);
+  overflow-wrap: break-word;
+  max-width: 72ch;
+}
+
+.packetBody {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-pane);
+  background: var(--t-row-bg);
+  font-family: var(--font-mono);
+  font-size: var(--type-small-lg);
+  line-height: 1.6;
+  color: var(--t-text-2);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+/* ---------- the activity filter ---------- */
+
+.act {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 0 12px;
+  align-items: baseline;
+  padding: 6px 0;
+  border-top: 1px solid var(--t-line);
+  min-width: 0;
+}
+
+.actAt {
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  letter-spacing: var(--track-notice);
+  color: var(--t-mute);
+}
+
+.actWords {
+  font-size: var(--type-body-lg);
+  line-height: 1.5;
+  color: var(--t-text-2);
+  overflow-wrap: break-word;
+}

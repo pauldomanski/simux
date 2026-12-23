@@ -1,0 +1,208 @@
+/* The rail's right click menu.
+ *
+ * The house's one raised surface, the same grammar the lifted module and the
+ * sub-agent card already wear: a floating ground, a 1px `--t-line-2` edge and
+ * `var(--t-shadow)`. Nothing new is invented for a menu.
+ */
+
+/* THE BACKDROP IS INVISIBLE AND IT IS NOT A SCRIM.
+ *
+ * A dialog dims the app because the app is not usable behind it. A context menu
+ * is not modal in that sense: the rail behind it is still the thing the
+ * operator is reading, and dimming it would be this surface claiming a weight
+ * it does not have. What the element is FOR is the press and release outside
+ * (the dialogs' `useBackdropDismiss` law) and swallowing that press so the row
+ * underneath is not selected by the same click that dismissed the menu.
+ *
+ * `fixed` rather than the dialogs' `absolute`: this mounts inside the rail
+ * rather than beside the app root, and the menu positions in client
+ * coordinates, which is what the pointer event reports. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: transparent;
+  z-index: 50;
+}
+
+/* 50 on the backdrop and 51 here: under the dialogs (40 to 48) because a dialog
+ * and this menu can never be up at once and the stack should say which one
+ * would win, and over everything in the rail itself. */
+.menu {
+  position: fixed;
+  z-index: 51;
+  min-width: 168px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  border-radius: var(--radius-card);
+  /* --t-popup: the app's one ground for a card that floats over everything.
+   * Paper puts it on the surface, ink keeps the panel. See tokens.css. */
+  background-color: var(--t-popup);
+  border: 1px solid var(--t-line-2);
+  box-shadow: var(--t-shadow);
+  animation: dmuxFade var(--dur-overlay) var(--ease);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: var(--radius-row);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  color: var(--t-text-2);
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+  font-size: var(--type-body-lg);
+  letter-spacing: var(--track-title);
+  white-space: nowrap;
+  transition: background-color var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease);
+}
+
+.item:hover:not(:disabled) {
+  background-color: var(--t-head-open);
+  color: var(--t-text);
+}
+
+.item:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-inset);
+}
+
+/* LOCAL COPY OF THE ESTATE'S dmuxFade (base.css carries the originals).
+ * CSS modules hash animation names per file, so a reference to keyframes
+ * declared in another file points at nothing in the built sheet: this exact
+ * animation was DEAD in every shipped build until 2026-08-22, when the dist
+ * grep showed twelve of fourteen module animation references hashed away
+ * from their keyframes. tests/animationScope.test.ts now holds the law:
+ * a module owns the keyframes it animates. */
+
+@keyframes dmuxFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.choice {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+}
+
+/* THE ROW'S PARTS (tile 9 of the nine screens, passed 8 Oct 2026 at 03:53Z): a thin icon from the set in the quiet tone,
+ * the words, then at the right either the keys that do the same act, in quiet mono, or the chevron of a row that opens a
+ * second list. The keys are drawn from the row's own attribute, so the row's words stay its label alone. */
+.icon {
+  flex: none;
+  color: var(--t-mute);
+}
+
+.label {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The icon's place on a row that has none, 14px as the icon is. */
+.iconGap {
+  flex: none;
+  width: 14px;
+}
+
+.more {
+  flex: none;
+  color: var(--t-mute-2);
+}
+
+.item[data-menu-shortcut]::after {
+  content: attr(data-menu-shortcut);
+  flex: none;
+  margin-left: 18px;
+  font-family: var(--font-mono);
+  font-size: var(--type-label-lg);
+  font-weight: 500;
+  letter-spacing: var(--track-note);
+  color: var(--t-mute-2);
+}
+
+.item:hover:not(:disabled) .icon {
+  color: var(--t-text-2);
+}
+
+/* THE SMALL HEAD naming what the rows act on, and the hairline that sets the archive row apart. */
+.head {
+  padding: 7px 9px 5px;
+  /* The subhead role of the eyebrow set (tokens.css): 9px mono capitals, widely tracked. */
+  font-family: var(--eyebrow-subhead-face);
+  font-size: var(--eyebrow-subhead-size);
+  font-weight: var(--eyebrow-subhead-weight);
+  line-height: 1;
+  letter-spacing: var(--eyebrow-subhead-track);
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--t-mute-2);
+}
+
+.rule {
+  height: 1px;
+  margin: 4px 8px;
+  background: var(--t-line-2);
+}
+
+.item:disabled {
+  cursor: default;
+}
+
+
+/* ---- THE FULL LOOK (9 Oct 2026): the row menu as tile 9 of the nine screens draws it (passed 8 Oct at 03:53Z) ----
+ * A wider sheet on the look's sheet ground with its edge drawn inside it; each row 32px with its icon, and the row under the
+ * pointer on a faint neutral wash with one hairline, never clay. The archive row is neutral at rest like the rest. */
+:root[data-look='studio'][data-register] .menu {
+  min-width: 224px;
+  padding: 5px;
+  border: 0;
+  border-radius: var(--radius-field);
+  background: var(--studio-sheet-fill);
+  box-shadow: inset 0 0 0 var(--hair) var(--studio-sheet-edge), var(--studio-sheet-lift);
+}
+
+:root[data-look='studio'][data-register] .item {
+  gap: 10px;
+  height: 32px;
+  padding: 0 10px 0 9px;
+  border-radius: var(--radius-button);
+  font-size: var(--type-title);
+  letter-spacing: normal;
+}
+
+:root[data-look='studio'][data-register] .item:hover:not(:disabled) {
+  background-color: var(--t-hover);
+  box-shadow: inset 0 0 0 var(--hair) var(--t-line-2);
+}
+
+:root[data-look='studio'][data-register] .head {
+  padding: 8px 10px 6px;
+}
+
+:root[data-look='studio'][data-register] .rule {
+  height: var(--hair);
+  margin: 5px 8px;
+}
+
+
+
+.note {
+  padding: 6px 10px 7px;
+  font-size: var(--type-body);
+  line-height: 16px;
+  white-space: normal;
+  color: var(--t-mute-2);
+}

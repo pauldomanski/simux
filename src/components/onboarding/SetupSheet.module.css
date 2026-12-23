@@ -1,0 +1,544 @@
+/* Public onboarding: the setup sheet and its shared parts (DESIGN.md section 4).
+ *
+ * Everything here reads the design system's own tokens, so the sheet sits inside
+ * the app's register (ink by default, paper when chosen) and the contrast tests
+ * that pin the tokens pin this too. Fields, chips, the advanced fold, warnings
+ * and notices are NOT restyled here: steps use `dialogs/overlay.module.css` as
+ * it stands.
+ *
+ * One file for the frame, the check row, the option card, the visible terminal
+ * and the coach card, because they are one family and must not drift apart.
+ */
+
+/* ---------- the window behind the sheet ---------- */
+
+.window {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--t-bg);
+  overflow: auto;
+  z-index: 60;
+}
+
+/* The dialog form (Add machine, Add seat after setup): the same sheet over the
+ * app, on the overlay's own scrim. */
+.scrim {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--t-overlay);
+  overflow: auto;
+  z-index: 49;
+  animation: dmuxFade var(--dur-overlay) var(--ease);
+}
+
+/* The DMUX mark, faint, under the traffic lights. */
+.mark {
+  position: absolute;
+  top: 38px;
+  left: 22px;
+  font-family: var(--font-mono);
+  font-size: var(--type-caption);
+  font-weight: 600;
+  letter-spacing: var(--track-eyebrow-lg);
+  color: var(--t-mute-2);
+  opacity: 0.6;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ---------- the sheet ---------- */
+
+.sheet {
+  position: relative;
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  width: 760px;
+  max-width: calc(100vw - 32px);
+  height: 560px;
+  max-height: calc(100vh - 32px);
+  background: var(--t-panel);
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-dialog);
+  box-shadow: var(--t-shadow);
+  overflow: hidden;
+  animation: dmuxIn var(--dur-overlay) var(--ease);
+}
+
+.sheetSolo {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Check setup (machines/SetupCheck): seven rows, so the sheet takes the height its rows need, up to the window's,
+ * and the rows scroll inside it past that. */
+.sheetCheck {
+  height: auto;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+/* ---------- the step list, left ---------- */
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 56px 16px 20px 20px;
+  list-style: none;
+  border-right: 1px solid var(--t-line);
+}
+
+.stepRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 30px;
+  font-size: var(--type-title);
+  color: var(--t-mute);
+}
+
+.stepCurrent {
+  color: var(--t-text);
+  font-weight: 600;
+}
+
+.stepDone {
+  color: var(--t-text-2);
+}
+
+/* ---------- the content, right ---------- */
+
+.main {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.finishLater {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  padding: 2px 0;
+  background: none;
+  border: 0;
+  font-size: var(--type-caption-lg);
+  color: var(--t-mute);
+  cursor: pointer;
+  z-index: 1;
+}
+
+.finishLater:hover,
+.finishLater:focus-visible {
+  color: var(--t-text-2);
+  text-decoration: underline;
+}
+
+.content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 44px 32px 20px;
+  overflow-y: auto;
+  animation: setupStepIn var(--dur-layout) var(--ease);
+}
+
+/* The overlay's fade and rise, owned here because CSS modules hash keyframe
+ * names per file (tests/animationScope.test.ts: a module owns the keyframes it
+ * animates). The same two frames as dialogs/overlay.module.css. */
+@keyframes dmuxFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dmuxIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes setupStepIn {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.eyebrow {
+  font-family: var(--eyebrow-head-face);
+  font-size: var(--eyebrow-head-size);
+  font-weight: var(--eyebrow-head-weight);
+  letter-spacing: var(--eyebrow-head-track);
+  color: var(--t-accent-2);
+  text-transform: uppercase;
+}
+
+.subline {
+  margin-top: -8px;
+  font-size: var(--type-caption-lg);
+  color: var(--t-mute);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--type-display);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--t-text);
+}
+
+.body {
+  margin: 0;
+  font-size: var(--type-prose);
+  line-height: 1.55;
+  color: var(--t-text-2);
+}
+
+.foot {
+  font-size: var(--type-caption-lg);
+  line-height: 1.6;
+  color: var(--t-mute);
+}
+
+/* Welcome: what stays on this Mac, then the price and privacy policy links, under the foot line. */
+.welcomePrivacy {
+  margin: 8px 0 0;
+}
+
+.welcomeLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 6px;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 24px;
+  border-top: 1px solid var(--t-line);
+}
+
+.footerSpace {
+  flex: 1;
+}
+
+.link {
+  padding: 0;
+  background: none;
+  border: 0;
+  font-size: var(--type-caption-lg);
+  color: var(--t-accent-2);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- status marks (CheckRow and the step list) ---------- */
+
+.markIcon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  transition: opacity var(--dur-hover) var(--ease);
+}
+
+.markWaiting { color: var(--t-mute-2); }
+.markRunning { color: var(--clay); animation: setupTurn 1.1s linear infinite; }
+.markReady { color: var(--t-tone-green); }
+.markWarning { color: var(--t-tone-yellow); }
+.markFailed { color: var(--t-tone-red); }
+.markSkipped { color: var(--t-mute); }
+.markCurrent { color: var(--clay); }
+
+@keyframes setupTurn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- the check row ---------- */
+
+.checks {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--t-line);
+}
+
+.check {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  column-gap: 12px;
+  row-gap: 6px;
+  align-items: start;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--t-line);
+}
+
+.checkText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.checkName {
+  font-size: var(--type-title);
+  color: var(--t-text);
+}
+
+.checkPurpose {
+  font-size: var(--type-body);
+  color: var(--t-mute);
+}
+
+.checkFound {
+  font-family: var(--font-mono);
+  font-size: var(--type-small);
+  color: var(--t-text-2);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.checkWord {
+  font-family: var(--eyebrow-word-face);
+  font-size: var(--eyebrow-word-size);
+  font-weight: var(--eyebrow-word-weight);
+  letter-spacing: var(--eyebrow-word-track);
+  color: var(--t-mute);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.checkMore {
+  grid-column: 2 / 4;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.checkSentence {
+  margin: 0;
+  font-size: var(--type-body);
+  line-height: 1.5;
+  color: var(--t-text-2);
+}
+
+.checkActions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.details {
+  margin: 0;
+  padding: 8px 10px;
+  max-height: 140px;
+  overflow: auto;
+  background: var(--t-recess-bg);
+  border-radius: var(--radius-control);
+  font-family: var(--font-mono);
+  font-size: var(--type-small);
+  line-height: 1.5;
+  color: var(--t-text-2);
+  white-space: pre-wrap;
+}
+
+/* ---------- option cards ---------- */
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 14px 16px;
+  text-align: left;
+  background: var(--t-row-bg);
+  border: 1px solid var(--t-row-line);
+  border-radius: var(--radius-card);
+  color: var(--t-text);
+  cursor: pointer;
+  transition: border-color var(--dur-hover) var(--ease), background-color var(--dur-hover) var(--ease);
+}
+
+.option:hover {
+  border-color: var(--t-line-2);
+}
+
+.optionOn {
+  background: var(--t-recess-bg);
+  border-color: var(--clay);
+}
+
+.option:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.optionGlyph {
+  width: 20px;
+  height: 20px;
+  color: var(--t-text-2);
+}
+
+.optionName {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--type-heading-sm);
+  font-weight: 600;
+}
+
+.optionTag {
+  padding: 2px 6px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-tag);
+  font-family: var(--eyebrow-door-face);
+  font-size: var(--eyebrow-door-size);
+  font-weight: var(--eyebrow-door-weight);
+  letter-spacing: var(--eyebrow-door-track);
+  color: var(--t-accent-2);
+  text-transform: uppercase;
+}
+
+.optionLine {
+  font-size: var(--type-body);
+  line-height: 1.45;
+  color: var(--t-mute);
+}
+
+/* ---------- the visible terminal ---------- */
+
+.terminal {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.terminalSentence {
+  margin: 0;
+  font-size: var(--type-body);
+  color: var(--t-text-2);
+}
+
+.terminalFrame {
+  padding: 6px;
+  min-height: 176px;
+  background: var(--t-pane-solid);
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-pane);
+  overflow: hidden;
+}
+
+.terminalWaiting {
+  font-family: var(--font-mono);
+  font-size: var(--type-small);
+  color: var(--t-mute);
+}
+
+/* ---------- coach cards, in the app ---------- */
+
+.coach {
+  position: fixed;
+  z-index: 44;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 300px;
+  max-width: calc(100vw - 24px);
+  padding: 12px 14px;
+  background: var(--t-frost);
+  -webkit-backdrop-filter: var(--t-frost-blur);
+  backdrop-filter: var(--t-frost-blur);
+  border: 1px solid var(--t-frost-edge);
+  border-radius: var(--radius-card);
+  box-shadow: var(--t-card-shadow);
+  animation: dmuxIn var(--dur-overlay) var(--ease);
+}
+
+.coachEyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--type-caption);
+  letter-spacing: var(--track-eyebrow);
+  color: var(--t-accent-2);
+}
+
+.coachText {
+  margin: 0;
+  font-size: var(--type-body);
+  line-height: 1.5;
+  color: var(--t-text);
+}
+
+.coachActions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .content {
+    animation: none;
+  }
+  .markRunning {
+    animation: none;
+  }
+}
+
+/* ---------- the assistant screen (S1a) ---------- */
+
+
+
+.assistantAssistant {
+  flex: none;
+  align-self: flex-start;
+}
+
+.assistantFields {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.assistantAsk {
+  font-size: var(--type-body);
+  font-weight: 500;
+  color: var(--t-text);
+}

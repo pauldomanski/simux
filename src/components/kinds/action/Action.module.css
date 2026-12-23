@@ -1,0 +1,1111 @@
+/* THE ACTION TYPE'S OWN SHEET (components/kinds/action): a step he takes, or an email he sends, with one press.
+ *
+ * ONE DRAWING FOR EVERY WIDTH. The card is a size container and reads its own column, so the same sheet sits in the
+ * inbox's dropdown (about 300 points of words beside the row's inset) and in a lane's chat (640 to 900): narrow, the two
+ * keys share the row in halves and a file is a small sheet beside its name; wide, the keys keep their own width at the
+ * left and a file's sheet is large enough to read its layout.
+ *
+ * Inside SIMUX's own tokens, Inter and JetBrains Mono, in Ink and Paper; every size, radius, track, duration and curve
+ * is a token (tests/geometryScale, motionTokens), and the focus edge is the app's one ring (tests/focusRing): nothing
+ * here draws one of its own. No label is set in capitals. */
+
+/* ---------- where it stands ---------- */
+
+.card {
+  container-type: inline-size;
+  container-name: actionCard;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  outline: none;
+  animation: actionIn var(--dur-hover) var(--ease) both;
+}
+
+/* Calm and short: the content settles in place, its box never grows (no height is animated). */
+@keyframes actionIn {
+  from { opacity: 0; transform: translateY(-2px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Under its row in the inbox the card stands in the row's words column (the row's 14 point inset, its 6 point dot, its
+ * 22 point square and two 12 point gaps: 66 points), so it reads as the rest of the note he pressed. In the lane's chat
+ * the note's head stands in those same columns (components/simple/ChatNote), so the card stands under it the same way. */
+.underRow {
+  /* 1 on top, so the row's own 13 under its head and this make the card's 14, never more (19 Oct 2026). */
+  padding: 1px 16px 18px 66px;
+}
+
+/* Anywhere else in a column, it takes the column as it is given. */
+.inFlow {
+  padding: 0;
+}
+
+.stage {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 64px 24px 48px;
+  overflow-y: auto;
+}
+
+.onStage {
+  width: min(560px, 100%);
+  gap: 16px;
+  padding: 24px 26px 22px;
+  border: 1px solid var(--lane-stage-edge);
+  border-radius: var(--radius-sheet);
+  background: var(--lane-stage-card);
+  box-shadow: var(--lane-stage-lift);
+}
+
+/* The email on the stage is the sheet itself, standing on the stage's ground with its two keys under it: never a card
+ * inside a card. */
+.onStageMail {
+  width: min(680px, 100%);
+  gap: 16px;
+}
+
+.onStageMail .mail {
+  border-color: var(--lane-stage-edge);
+  border-radius: var(--radius-sheet);
+  background: var(--lane-stage-card);
+  box-shadow: var(--lane-stage-lift);
+}
+
+.lead {
+  margin: 0;
+  font-size: var(--type-heading-sm);
+  line-height: 22px;
+  color: var(--t-text-2);
+  text-wrap: pretty;
+}
+
+/* ---------- the step ---------- */
+
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* The lane's sentence and its how, one breath: the how is the same paragraph, quieter. */
+.say {
+  margin: 0;
+  font-size: var(--type-prose);
+  line-height: 21px;
+  color: var(--t-text);
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+  word-break: break-word;
+}
+
+.how {
+  color: var(--t-mute);
+}
+
+/* The lines a card could not read (inbox/UnreadPart) in this card's own how: its size, its leading, its colour. */
+.unreadHere {
+  --unread-size: var(--type-prose);
+  --unread-leading: 21px;
+}
+
+/* A how on several lines stands under the sentence, each line kept. */
+.howLines {
+  display: block;
+  margin-top: 4px;
+  white-space: pre-line;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stepItem {
+  display: flex;
+  gap: 10px;
+  min-width: 0;
+}
+
+.stepItem > .step {
+  flex: 1;
+}
+
+.number {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-round);
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  font-variant-numeric: tabular-nums;
+  color: var(--t-mute);
+}
+
+/* ---------- a note's own steps (law 7: numbered steps, one action each, then Done or Could not) ----------
+ * One row per step, its number in the step list's own ring at the left and the step in the card's prose, full ink, never
+ * the muted how: each row is something he does. The rows stand closer than the step list's blocks above (no keys between
+ * them), and the question and its one pair of keys follow under the last row at the card's own gap. */
+.stepList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stepRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.stepRow > .number {
+  margin-top: 1.5px;
+}
+
+.stepWords {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--type-prose);
+  line-height: 21px;
+  color: var(--t-text);
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+  word-break: break-word;
+}
+
+
+
+.plainSteps,
+.stepList.plainSteps {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--hair) solid var(--t-line);
+}
+
+.stepRow.plainStep {
+  display: block;
+}
+
+.plainStep {
+  min-width: 0;
+  border-bottom: var(--hair) solid var(--t-line);
+}
+
+.plainHead {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  width: 100%;
+  min-width: 0;
+  padding: 12px 4px 12px 2px;
+  text-align: left;
+}
+
+.plainPress {
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border-radius: var(--radius-row);
+}
+
+.plainPress:hover {
+  background: var(--t-row-hover);
+}
+
+.plainNumber {
+  flex: none;
+  min-width: 14px;
+  font-family: var(--font-mono);
+  font-size: var(--type-body);
+  font-variant-numeric: tabular-nums;
+  line-height: 21px;
+  color: var(--t-accent-2);
+}
+
+.plainChevron {
+  flex: none;
+  align-self: center;
+  color: var(--t-mute);
+  transition: transform var(--dur-glide) var(--ease);
+}
+
+.plainChevronOpen {
+  transform: rotate(90deg);
+}
+
+.plainMore {
+  margin: 0;
+  padding: 0 28px 14px 30px;
+  font-size: var(--type-prose);
+  line-height: 21px;
+  color: var(--t-text-2);
+  white-space: pre-line;
+  overflow-wrap: break-word;
+}
+
+/* Over the inbox's own ask card (NoteStepsOverForm: a step card that also asks for words): the same rows, the card's own
+ * gap between them and its details, and the card's gap again before the form's first question. Plain flex, so it reads
+ * the same on every WebKit SIMUX supports. */
+.overForm {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  margin: 0 0 14px;
+}
+
+/* On the stage a long list has the room: a little more air between the rows, so seven read as seven. */
+.onStage .stepList {
+  gap: 12px;
+}
+
+
+
+.details {
+  position: relative;
+  min-width: 0;
+}
+
+.detailList {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border-radius: var(--radius-card);
+  box-shadow: inset 0 0 0 1px var(--t-line-2);
+}
+
+.detailRow {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'label key'
+    'value key';
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 1px;
+  min-width: 0;
+  padding: 6px 7px 7px 11px;
+}
+
+/* The hairline between two rows, held in from the field's sides as the details block holds its own. */
+.detailRow + .detailRow::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 11px;
+  right: 7px;
+  height: 1px;
+  background: var(--t-line);
+}
+
+.detailLabel {
+  grid-area: label;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--type-body);
+  line-height: 16px;
+  color: var(--t-mute);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* The value he types or pastes, in the card's reading size and ink, figures in even widths; selectable like any words. */
+.detailValue {
+  grid-area: value;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--type-prose);
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+  color: var(--t-text);
+  overflow-wrap: break-word;
+  word-break: break-word;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* A secret's row: "In 1Password:" in the quiet tone, so the item's name is never read as the secret itself. */
+.vaultWord {
+  color: var(--t-mute);
+}
+
+.detailKey {
+  grid-area: key;
+  display: flex;
+  margin: 0;
+}
+
+/* THE COPY KEY: small and calm, an outline like every quiet key on the card, its word beside the copy mark. One cell:
+ * a hidden Copied with its tick sizes it, and the face stands centred over it, so Copy and Copied keep one width and
+ * the face keeps equal room either side. */
+.copy {
+  display: inline-grid;
+  align-items: center;
+  justify-items: center;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--t-text-2);
+  font: inherit;
+  font-size: var(--type-body);
+  font-weight: 550;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-hover) var(--ease),
+    border-color var(--dur-hover) var(--ease),
+    color var(--dur-hover) var(--ease);
+}
+
+.copy:hover {
+  border-color: var(--t-accent-2);
+  background: var(--t-row-hover);
+  color: var(--t-text);
+}
+
+.copy:active {
+  transform: translateY(0.5px);
+}
+
+.copyMark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 12px;
+  height: 12px;
+}
+
+/* Copied: the tick in the card's own done tone, the word in full ink. */
+.copy[data-action-copy='copied'] {
+  color: var(--t-text);
+}
+
+.copy[data-action-copy='copied'] .copyMark {
+  color: var(--t-tone-green);
+}
+
+/* No route took the words: the key says so in the alert tone, until the next press. */
+.copy[data-action-copy='failed'] {
+  color: var(--t-tone-red);
+}
+
+.copySizer,
+.copyFace {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.copySizer {
+  visibility: hidden;
+}
+
+/* What a screen reader hears after a copy, and nothing on the screen. */
+.spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- the two keys: equal, and neither pressed until he presses one ---------- */
+
+
+
+.keyRow {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+
+.keyRow > .note {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.keyRow > .keys {
+  flex: none;
+}
+
+.keys {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 8px;
+}
+
+.key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-row);
+  background: transparent;
+  color: var(--t-text);
+  font: inherit;
+  font-size: var(--type-title);
+  font-weight: 550;
+  letter-spacing: var(--track-tab);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-hover) var(--ease),
+    border-color var(--dur-hover) var(--ease),
+    color var(--dur-hover) var(--ease),
+    opacity var(--dur-hover) var(--ease);
+}
+
+.key:hover:not(:disabled) {
+  border-color: var(--t-mute-2);
+  background: var(--t-row-hover);
+}
+
+.key:active:not(:disabled) {
+  transform: translateY(0.5px);
+}
+
+/* His answer, once he has given it: the key he pressed holds it, filled, with its tick. */
+.key[data-on] {
+  border-color: transparent;
+  background: var(--t-btn-bg);
+  color: var(--t-btn-fg);
+}
+
+/* The other key steps back. */
+.key[data-off] {
+  opacity: 0.4;
+}
+
+.key:disabled {
+  cursor: default;
+}
+
+.keyTick {
+  flex: none;
+  font-size: var(--type-small);
+  line-height: 1;
+}
+
+.keyWord {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- his note, always open on the keys' line ---------- */
+
+.note {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  animation: actionIn var(--dur-hover) var(--ease) both;
+}
+
+.field {
+  min-height: 32px;
+  padding-top: 7px !important;
+  padding-bottom: 7px !important;
+}
+
+/* ---------- a step list's foot ---------- */
+
+.sendRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.sendMany {
+  flex: none;
+  height: 34px;
+  min-width: 112px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-row);
+  background: var(--t-btn-bg);
+  color: var(--t-btn-fg);
+  font: inherit;
+  font-size: var(--type-title);
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter var(--dur-hover) var(--ease), opacity var(--dur-hover) var(--ease);
+}
+
+.sendMany:hover:not(:disabled) {
+  filter: var(--t-btn-hover);
+}
+
+.sendMany:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.left {
+  flex: 1;
+  font-size: var(--type-small-lg);
+  line-height: 16px;
+  color: var(--t-mute);
+}
+
+/* ---------- what is true after the press ---------- */
+
+.said {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin: 0;
+  font-size: var(--type-body-lg);
+  line-height: 18px;
+  color: var(--t-text-2);
+  animation: actionIn var(--dur-hover) var(--ease) both;
+}
+
+.tick {
+  color: var(--t-tone-green);
+}
+
+/* ---------- the email, exactly as it will go ---------- */
+
+.mail {
+  min-width: 0;
+  /* An email's own measure: in a wide chat column it reads as a letter, never as a banner. */
+  max-width: 720px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-card);
+  background: var(--t-surface);
+  box-shadow: var(--t-card-shadow);
+  overflow: hidden;
+}
+
+.mailHead {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 5px 12px;
+  margin: 0;
+  padding: 12px 14px 11px;
+  border-bottom: 1px solid var(--t-line);
+}
+
+.mailName {
+  margin: 0;
+  font-size: var(--type-body);
+  line-height: 18px;
+  color: var(--t-mute);
+}
+
+.mailValue {
+  margin: 0;
+  min-width: 0;
+  font-size: var(--type-body-lg);
+  line-height: 18px;
+  color: var(--t-text-2);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.mailSubject {
+  font-weight: 600;
+  color: var(--t-text);
+}
+
+/* The body exactly as it will read: his line breaks and his blank lines, nothing reflowed but the wrap. */
+.mailBody {
+  padding: 14px 14px 16px;
+  font-size: var(--type-prose);
+  line-height: 21px;
+  color: var(--t-text);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  user-select: text;
+  word-break: break-word;
+}
+
+.mailFiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 14px 14px;
+}
+
+.mailKeys {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+}
+
+/* SEND IT: the one filled button, because sending is the act. */
+.sendIt {
+  flex: 1;
+  height: 34px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-row);
+  background: var(--t-btn-bg);
+  color: var(--t-btn-fg);
+  font: inherit;
+  font-size: var(--type-title);
+  font-weight: 600;
+  letter-spacing: var(--track-tab);
+  cursor: pointer;
+  transition: filter var(--dur-hover) var(--ease), opacity var(--dur-hover) var(--ease);
+}
+
+.sendIt:hover:not(:disabled) {
+  filter: var(--t-btn-hover);
+}
+
+.sendIt:active:not(:disabled) {
+  transform: translateY(0.5px);
+}
+
+/* NOT NOW: a quiet word beside it, so the pair never reads as a switch already set. */
+.notNow {
+  flex: none;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-row);
+  background: transparent;
+  color: var(--t-mute);
+  font: inherit;
+  font-size: var(--type-title);
+  font-weight: 550;
+  cursor: pointer;
+  transition: background-color var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease), opacity var(--dur-hover) var(--ease);
+}
+
+.notNow:hover:not(:disabled) {
+  background: var(--t-row-hover);
+  color: var(--t-text);
+}
+
+.sendIt:disabled,
+.notNow:disabled {
+  cursor: default;
+}
+
+/* ONE PRESS SENDS, FROM THE KEYBOARD TOO (the stage's sheet, 17 Oct 2026). Send it opens holding the keyboard, and the
+ * key that holds it wears the app's one ring whether the press that opened the sheet was the pointer's or a key's (a
+ * key put there by the sheet is not :focus-visible after a pointer press, and the ring is the point). While Send it
+ * holds the keyboard it says, quietly, that Return sends: a small cap in the head's own Esc recipe
+ * (components/lanestage/LaneSheet `.key`), in the button's own ink, at the button's right end, so the word stays at
+ * its middle and nothing moves when the cap comes and goes with the keyboard. */
+.mailKeys[data-email-keys='keyed'] .sendIt:focus,
+.mailKeys[data-email-keys='keyed'] .notNow:focus {
+  outline: var(--ring);
+  outline-offset: var(--ring-offset);
+}
+
+.mailKeys[data-email-keys='keyed'] .sendIt {
+  position: relative;
+  min-width: 176px;
+}
+
+.sendKey {
+  position: absolute;
+  top: 50%;
+  right: 9px;
+  padding: 0 5px;
+  border-radius: var(--radius-tag);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, currentColor 38%, transparent);
+  font: 500 var(--type-label) / 16px var(--font-mono);
+  color: inherit;
+  opacity: 0;
+  transform: translateY(-50%);
+  transition: opacity var(--dur-hover) var(--ease);
+}
+
+.sendIt:focus .sendKey {
+  opacity: 0.78;
+}
+
+.sendIt:disabled:not([data-on]),
+.notNow:disabled:not([data-on]) {
+  opacity: 0.4;
+}
+
+/* ---------- a file the email carries ---------- */
+
+.file {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 8px 14px 8px 8px;
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-field);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.fileDoor {
+  cursor: pointer;
+  transition: border-color var(--dur-hover) var(--ease), background-color var(--dur-hover) var(--ease);
+}
+
+.fileDoor:hover {
+  border-color: var(--t-accent-2);
+  background: var(--t-row-hover);
+}
+
+.fileWords {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.fileName {
+  font-size: var(--type-body-lg);
+  font-weight: 550;
+  line-height: 17px;
+  color: var(--t-text);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.fileFacts {
+  font-size: var(--type-small-lg);
+  line-height: 16px;
+  color: var(--t-mute);
+}
+
+/* THE SHEET OF PAPER: always at its final size, A4 upright, so nothing moves when the page draws on it. Paper is
+ * paper in both looks, as a page is in a mail program. */
+.thumb {
+  --thumb-w: 56px;
+  --thumb-scale: 0.0933;
+  position: relative;
+  flex: none;
+  width: var(--thumb-w);
+  aspect-ratio: 595 / 842;
+  overflow: hidden;
+  border-radius: var(--radius-count);
+  background: #fbfaf7;
+  box-shadow: 0 0 0 1px var(--t-line-2), 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+.thumbPaper {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5%;
+  padding: 16% 14%;
+  transition: opacity var(--dur-hover) var(--ease);
+}
+
+.thumbLine,
+.thumbLineShort {
+  display: block;
+  height: 3%;
+  min-height: 2px;
+  border-radius: var(--radius-hair);
+  background: rgba(21, 18, 15, 0.12);
+}
+
+.thumbLineShort {
+  width: 60%;
+}
+
+.thumbMark {
+  position: absolute;
+  left: 14%;
+  bottom: 9%;
+  font-family: var(--font-mono);
+  font-size: var(--type-caption-sm);
+  font-weight: 600;
+  color: rgba(21, 18, 15, 0.55);
+}
+
+.thumb[data-attachment-drawn] .thumbPaper {
+  opacity: 0;
+}
+
+.thumbPicture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  opacity: 0;
+  transition: opacity var(--dur-hover) var(--ease);
+}
+
+/* The WebView's own view of the first page, laid out at a reading width and set down small, so its page fills the
+ * sheet; still, and never a door of its own (the button around it is). */
+.thumbFrame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 600px;
+  height: 849px;
+  border: 0;
+  transform: scale(var(--thumb-scale));
+  transform-origin: 0 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-hover) var(--ease);
+}
+
+.thumb[data-attachment-drawn] .thumbPicture,
+.thumb[data-attachment-drawn] .thumbFrame {
+  opacity: 1;
+}
+
+/* ---------- full size, over everything ---------- */
+
+.full {
+  position: fixed;
+  inset: 0;
+  z-index: 240;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  background: var(--t-overlay);
+  animation: actionFade var(--dur-overlay) var(--ease) both;
+}
+
+@keyframes actionFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes actionRise {
+  from { opacity: 0; transform: translateY(6px) scale(0.99); }
+  to { opacity: 1; transform: none; }
+}
+
+.fullSheet {
+  display: flex;
+  flex-direction: column;
+  width: min(940px, 100%);
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-sheet);
+  background: var(--t-popup);
+  box-shadow: var(--t-pane-shadow);
+  animation: actionRise var(--dur-overlay) var(--ease) both;
+}
+
+.fullHead {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 48px;
+  padding: 0 10px 0 18px;
+  border-bottom: 1px solid var(--t-line);
+}
+
+.fullWords {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+.fullName {
+  min-width: 0;
+  font-size: var(--type-title);
+  font-weight: 600;
+  color: var(--t-text);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.fullFacts {
+  flex: none;
+  font-size: var(--type-body);
+  color: var(--t-mute);
+}
+
+.fullClose {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 8px 0 12px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-row);
+  background: transparent;
+  color: var(--t-text);
+  font: inherit;
+  font-size: var(--type-body-lg);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease);
+}
+
+.fullClose:hover {
+  border-color: var(--t-mute-2);
+  background: var(--t-row-hover);
+}
+
+.fullKey {
+  padding: 1px 4px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-tag);
+  font-family: var(--font-mono);
+  font-size: var(--type-caption-lg);
+  line-height: 12px;
+  color: var(--t-mute);
+}
+
+.fullBody {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: var(--t-recess-bg);
+}
+
+.fullFrame,
+.fullPicture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.fullPicture {
+  object-fit: contain;
+}
+
+.fullWait,
+.fullMiss {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  font-size: var(--type-body-lg);
+  color: var(--t-mute);
+}
+
+/* ---------- wide: a lane's chat, the stage ---------- */
+
+@container actionCard (min-width: 520px) {
+  .keys {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .key {
+    min-width: 132px;
+  }
+
+  .keyRow > .keys {
+    flex: none;
+  }
+
+  .sendIt {
+    flex: none;
+    min-width: 132px;
+  }
+
+  .mailHead {
+    padding: 14px 18px 13px;
+  }
+
+  .mailBody {
+    padding: 16px 18px 18px;
+    font-size: var(--type-prose-lg);
+    line-height: 22px;
+  }
+
+  .mailFiles {
+    padding: 0 18px 18px;
+  }
+
+  .thumb {
+    --thumb-w: 92px;
+    --thumb-scale: 0.1533;
+  }
+
+  .file {
+    padding: 10px 18px 10px 10px;
+  }
+
+  /* A note's details, one line a row: the labels in one column as wide as the longest (at most two fifths of the field),
+   * every value starting at the same edge, every key at the row's right end, all on the first line's baseline. */
+  .detailList {
+    display: grid;
+    grid-template-columns: fit-content(40%) minmax(0, 1fr) auto;
+    column-gap: 16px;
+  }
+
+  .detailRow {
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    grid-template-areas: none;
+    align-items: baseline;
+    column-gap: 16px;
+    padding: 6px 7px 6px 12px;
+  }
+
+  .detailRow + .detailRow::before {
+    left: 12px;
+  }
+
+  .detailLabel {
+    grid-area: 1 / 1;
+    line-height: 20px;
+  }
+
+  .detailValue {
+    grid-area: 1 / 2;
+  }
+
+  .detailKey {
+    grid-area: 1 / 3;
+  }
+}

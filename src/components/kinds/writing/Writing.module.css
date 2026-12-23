@@ -1,0 +1,520 @@
+/* THE WRITING TYPE'S OWN SHEET (components/kinds/writing): a reading desk. Every value reads SIMUX's own tokens, Inter
+ * by inheritance and JetBrains Mono through --font-mono, in Ink and Paper; green and red only for a verdict, clay the
+ * one accent. No focus rule of its own: every press and the note field take the shared ring (base.css). Motion is the shared --dur tokens on --ease, on colour, opacity and transform only. */
+
+.desk {
+  /* THE READING SIZE FOLLOWS HIS TYPE SIZE SETTING, as the chat's does (LaneChat.module.css, 6 Oct 2026): one step above
+   * the chat's prose, so a piece reads as a document: 17px at his own setting of 12, 18px at the app's default. */
+  --w-step: calc(var(--terminal-text-size, 13px) - 12px);
+  --w-read: calc(var(--type-heading-lg) + var(--w-step));
+  --w-lead: calc(26px + var(--w-step) * 1.5);
+  --w-chat: calc(var(--type-heading) + var(--w-step));
+  --w-column: 720px;
+  /* A PAGE ON A DESK: the sheets are the brightest ground on the stage in Paper, and lifted off the stage's dark in Ink. */
+  --w-desk: transparent;
+  --w-page: var(--t-popup);
+  --w-lift: 0 0 #0000;
+
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Each sheet takes the stage card's own lift (tokens.css, the lane stage block), so it reads as a page laid on the stage. */
+:root[data-register='ink'] .desk {
+  --w-lift: var(--lane-stage-lift);
+}
+
+:root[data-register='paper'] .desk {
+  --w-desk: var(--t-bg);
+  --w-page: var(--lane-stage-card);
+  --w-lift: var(--lane-stage-lift);
+}
+
+.scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--w-desk);
+}
+
+.column {
+  max-width: var(--w-column);
+  margin: 0 auto;
+  padding: 26px 24px 56px;
+}
+
+/* ---------------- THE BRIEF: what changed, and what he is asked ---------------- */
+
+.brief {
+  margin: 0 4px 22px;
+}
+
+.lede {
+  margin: 0;
+  font-size: var(--w-chat);
+  line-height: 1.5;
+  color: var(--t-text);
+  max-width: 60ch;
+  text-wrap: pretty;
+}
+
+.ask {
+  margin: 10px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  font-size: var(--type-prose);
+  line-height: 1.5;
+  max-width: 68ch;
+}
+
+.askText {
+  font-weight: 600;
+  color: var(--t-text-2);
+}
+
+.help {
+  color: var(--t-mute);
+}
+
+/* ---------------- A SHEET: one piece, whole ---------------- */
+
+.sheet {
+  position: relative;
+  margin: 0 0 20px;
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-sheet);
+  background: var(--w-page);
+  box-shadow: var(--w-lift);
+  scroll-margin-top: 18px;
+  transition: border-color var(--dur-hover) var(--ease), box-shadow var(--dur-hover) var(--ease);
+}
+
+.sheet[data-current] {
+  border-color: var(--t-line-2);
+}
+
+/* A JUDGED SHEET WEARS ITS VERDICT ON ITS LEFT EDGE, in the verdict cells' own green and red. */
+.sheet[data-verdict='pass'] {
+  box-shadow: inset 3px 0 0 var(--c-cell-green), var(--w-lift);
+}
+
+.sheet[data-verdict='fail'] {
+  box-shadow: inset 3px 0 0 var(--c-cell-red), var(--w-lift);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 16px 16px 0 28px;
+}
+
+.number {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-round);
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  font-weight: 500;
+  color: var(--t-mute);
+}
+
+.caption {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--type-heading-sm);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: var(--track-title);
+  color: var(--t-text);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.facts {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  color: var(--t-mute-2);
+  white-space: nowrap;
+}
+
+.copy {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-button);
+  background: transparent;
+  font-size: var(--type-small);
+  font-weight: 600;
+  color: var(--t-mute);
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease);
+}
+
+.copy:hover:not(:disabled) {
+  color: var(--t-text);
+  border-color: var(--t-line-2);
+}
+
+.copy:disabled {
+  cursor: default;
+  color: var(--t-mute-2);
+}
+
+.copy[data-writing-copy='copied'] {
+  color: var(--t-tone-green);
+  border-color: var(--t-tone-green);
+}
+
+.copy[data-writing-copy='refused'] {
+  color: var(--t-tone-red);
+  border-color: var(--t-tone-red);
+}
+
+/* THE WORDS, as written: their own line breaks and blank lines, at the reading size, at a measure a line reads at. */
+.words {
+  margin: 0;
+  padding: 14px 28px 24px;
+  max-width: 64ch;
+  font-size: var(--w-read);
+  line-height: var(--w-lead);
+  color: var(--t-text-2);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+  animation: wordsIn var(--dur-overlay) var(--ease);
+  word-break: break-word;
+}
+
+@keyframes wordsIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* WHILE THE DOOR ANSWERS: a steady sheet of quiet lines where the words will stand, never a spinner. */
+.waiting {
+  display: grid;
+  gap: 16px;
+  padding: 22px 28px 30px;
+}
+
+.waiting > span {
+  display: block;
+  height: 10px;
+  border-radius: var(--radius-count);
+  background: var(--t-line);
+}
+
+.waiting > span:nth-child(1) { width: 88%; }
+.waiting > span:nth-child(2) { width: 72%; }
+.waiting > span:nth-child(3) { width: 80%; }
+.waiting > span:nth-child(4) { width: 46%; }
+
+.missed {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 28px 24px;
+}
+
+.missed p {
+  margin: 0;
+  flex: 1 1 auto;
+  font-size: var(--type-prose);
+  line-height: 1.45;
+  color: var(--t-mute);
+}
+
+/* ---------------- HIS VERDICT, UNDER THE LAST LINE ----------------
+ * It stays in view at the foot of the sheet while he reads a piece taller than the stage, and settles under the last
+ * line when he reaches it: the verdict is always under his eyes, and always this sheet's. */
+
+.judge {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 16px 14px 28px;
+  border-top: 1px solid var(--t-line);
+  border-radius: 0 0 var(--radius-sheet) var(--radius-sheet);
+  background: var(--w-page);
+}
+
+.keys {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 236px;
+}
+
+.key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-field);
+  background: var(--t-active);
+  font-size: var(--type-title);
+  font-weight: 600;
+  color: var(--t-text-2);
+  cursor: pointer;
+  transition:
+    border-color var(--dur-hover) var(--ease),
+    color var(--dur-hover) var(--ease),
+    background-color var(--dur-hover) var(--ease),
+    transform var(--dur-press) var(--ease);
+}
+
+.key:active:not(:disabled) { transform: translateY(1px); }
+.keyPass:hover:not(:disabled) { border-color: var(--t-tone-green); color: var(--t-tone-green); }
+.keyFail:hover:not(:disabled) { border-color: var(--t-tone-red); color: var(--t-tone-red); }
+
+.keyOn.keyPass {
+  border-color: var(--c-cell-green);
+  background: var(--c-cell-green);
+  color: #fbf6eb;
+}
+
+.keyOn.keyFail {
+  border-color: var(--c-cell-red);
+  background: var(--c-cell-red);
+  color: #fbf6eb;
+}
+
+/* On Ink the cream reads 3.5 to 1 on the bright cells, so the word is the register's verdict word there, as the eval
+ * screen's keys draw it (EvalScreen.module.css). */
+:root[data-register='ink'] .keyOn.keyPass,
+:root[data-register='ink'] .keyOn.keyFail {
+  color: var(--t-verdict-fg);
+}
+
+.keyOn.keyPass:hover:not(:disabled),
+.keyOn.keyFail:hover:not(:disabled) {
+  color: #fbf6eb;
+}
+
+:root[data-register='ink'] .keyOn.keyPass:hover:not(:disabled),
+:root[data-register='ink'] .keyOn.keyFail:hover:not(:disabled) {
+  color: var(--t-verdict-fg);
+}
+
+.key:disabled { cursor: default; }
+.key:disabled:not(.keyOn) { color: var(--t-mute-2); border-color: var(--t-line); }
+
+.ring {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid currentColor;
+  border-radius: var(--radius-round);
+}
+
+.mark {
+  flex: none;
+}
+
+/* THE KEY CAP: the key that does this, drawn on the sheet the keys act on and nowhere else. */
+.cap {
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-tag);
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  font-weight: 500;
+  opacity: 0.55;
+}
+
+.note {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 38px;
+  margin: 0;
+  padding: 9px 12px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-field);
+  background: transparent;
+  font: inherit;
+  font-size: var(--type-prose);
+  line-height: 1.45;
+  color: var(--t-text);
+  resize: none;
+  overflow: hidden;
+  transition: border-color var(--dur-hover) var(--ease);
+}
+
+.note::placeholder {
+  color: var(--t-mute-2);
+}
+
+.noteRead {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding-top: 9px;
+  font-size: var(--type-prose);
+  line-height: 1.45;
+  color: var(--t-text-2);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.unshown {
+  margin: 4px 4px 0;
+  font-size: var(--type-small-lg);
+  color: var(--t-mute);
+}
+
+/* ---------------- THE FOOT: one Send, always on screen ---------------- */
+
+.foot {
+  flex: none;
+  padding: 12px 24px 14px;
+  border-top: 1px solid var(--t-line);
+  background: var(--t-bg);
+}
+
+.footRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(var(--w-column) - 48px);
+  margin: 0 auto;
+  min-width: 0;
+}
+
+.summary {
+  flex: 0 1 auto;
+  max-width: 34%;
+  margin: 0;
+  font-size: var(--type-prose);
+  line-height: 1.4;
+  color: var(--t-text-2);
+}
+
+.extra {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.send {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 38px;
+  padding: 0 14px 0 16px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-field);
+  background: var(--t-active);
+  font-size: var(--type-title);
+  font-weight: 600;
+  color: var(--t-mute-2);
+  cursor: default;
+  transition:
+    background-color var(--dur-hover) var(--ease),
+    border-color var(--dur-hover) var(--ease),
+    color var(--dur-hover) var(--ease),
+    transform var(--dur-press) var(--ease);
+}
+
+.send[data-ready] {
+  border-color: var(--t-chat-door-edge);
+  background: var(--t-btn-bg);
+  color: var(--t-btn-fg);
+  cursor: pointer;
+}
+
+.send[data-ready]:active { transform: translateY(1px); }
+
+.chord {
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  font-weight: 500;
+  opacity: 0.7;
+}
+
+.consequence {
+  max-width: calc(var(--w-column) - 48px);
+  margin: 8px auto 0;
+  font-size: var(--type-small-lg);
+  line-height: 1.45;
+  color: var(--t-mute);
+}
+
+.fault {
+  max-width: calc(var(--w-column) - 48px);
+  margin: 8px auto 0;
+  font-size: var(--type-small-lg);
+  color: var(--t-tone-red);
+}
+
+.done {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--type-prose);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--t-text);
+}
+
+.doneSummary {
+  margin-left: 8px;
+  font-weight: 400;
+  color: var(--t-mute);
+}
+
+.quiet {
+  flex: none;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-button);
+  background: transparent;
+  font-size: var(--type-small);
+  font-weight: 600;
+  color: var(--t-text-2);
+  cursor: pointer;
+  transition: border-color var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease);
+}
+
+.quiet:hover {
+  border-color: var(--t-mute);
+  color: var(--t-text);
+}
+
+/* A NARROW WINDOW keeps every part, stacked: the keys over the note, the summary over the field and Send. */
+@media (max-width: 760px) {
+  .judge { flex-wrap: wrap; }
+  .keys { width: 100%; }
+  .footRow { flex-wrap: wrap; }
+  .summary { max-width: none; flex-basis: 100%; }
+}

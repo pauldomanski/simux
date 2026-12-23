@@ -1,0 +1,548 @@
+/* THE SWITCHER CARD (LabPick.tsx): the app's own tokens only, no new colours. The card wears the popup grammar (the
+ * popup ground, the second line, the card radius, the app's one shadow) and arrives as the many lanes picker does, on
+ * the motion tokens. The lit tile takes the recess clay ground and the clay line; every other tile is the quiet row
+ * ground until the pointer is on it. ALL MACS: grid and flex with gap (Safari 14.1 and later; macOS 13 is the floor). */
+
+/* ---- ON THE BAR, beside the chip ---- */
+
+/* The held line and the no Codex line: one line, its act beside it. */
+.line {
+  flex: 0 1 auto;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: 6px;
+  padding: 0 3px 0 9px;
+  height: 22px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-pill);
+  background: var(--t-recess-bg);
+  color: var(--t-text-2);
+  font-size: var(--type-label-lg);
+  animation: labLineIn var(--dur-layout) var(--ease) both;
+}
+@keyframes labLineIn {
+  from { opacity: 0; transform: translateX(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+
+/* The words give way before the acts beside them, so Cancel and Install steps always stand. */
+.words {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* THE HELD PICK'S CANCEL (polish fix 2): the chip itself says the wait, so only Cancel stands beside it. */
+.cancelWrap {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  margin-left: 4px;
+  animation: labLineIn var(--dur-layout) var(--ease) both;
+}
+
+/* Cancel, Install steps, Close, Done: a small capsule in the bar's word dress. */
+.act {
+  flex: none;
+  height: 17px;
+  padding: 0 8px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-pill);
+  background: var(--t-popup);
+  font: inherit;
+  font-size: var(--type-label-lg);
+  color: var(--t-text);
+  cursor: pointer;
+  transition: background-color var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease);
+}
+.act:hover {
+  background: var(--t-hover);
+  border-color: var(--t-mute-2);
+}
+
+/* ---- THE CARD ---- */
+
+.card {
+  position: fixed;
+  z-index: 60;
+  box-sizing: border-box;
+  padding: 14px 14px 12px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-card);
+  background: var(--t-popup);
+  box-shadow: var(--t-shadow);
+  /* IT RISES OUT OF THE CHIP (polish fix 5): from the chip's middle (the origin is set from the chip's own box), a
+   * short rise and fade on the app's layout timing. */
+  animation: labCardIn var(--dur-layout) var(--ease) both;
+  transform-origin: 30px 100%;
+}
+@keyframes labCardIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+.cardHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 2px 11px;
+}
+.cardTitle {
+  min-width: 0;
+  font-size: var(--type-title);
+  color: var(--t-text-2);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+.cardTitle b {
+  font-weight: 600;
+  color: var(--t-text);
+}
+.titleDot { color: var(--t-mute-2); }
+.titleModel { color: var(--t-text); }
+
+.tiles {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+/* ONE TILE: the quiet row ground and line; lit, the recess clay and the clay line. */
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 12px 12px 11px;
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-sheet);
+  background: var(--t-group-bg);
+  color: var(--t-text-2);
+  cursor: pointer;
+  transition: background-color var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease),
+    transform var(--dur-hover) var(--ease);
+}
+.tile:hover {
+  background: var(--t-hover);
+  border-color: var(--t-line-2);
+  transform: translateY(-1px);
+}
+.tile:active {
+  transform: none;
+}
+.tileOn,
+.tileOn:hover {
+  background: var(--t-recess-bg);
+  transform: none;
+  cursor: default;
+}
+
+/* THE LIT OUTLINE (polish fix 7): one clay line over the way on now, its own element so a pick SLIDES it to the picked
+ * tile rather than fading one border out and another in. Placed by LabPick from the tile's own box. */
+.lit {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  border: 1px solid var(--t-accent-2);
+  border-radius: var(--radius-sheet);
+  box-shadow: 0 0 0 3px var(--p-accent-soft);
+  pointer-events: none;
+}
+.litSlide {
+  /* Transform only: the tiles share one size, so width and height are set outright and never animate. */
+  transition: transform var(--dur-lane-stage-up) var(--ease);
+}
+.tileNext {
+  border-style: dashed;
+  border-color: var(--t-accent-2);
+}
+.tileMissing .maker,
+.tileMissing .way {
+  color: var(--t-mute);
+}
+
+.tileHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+/* The maker's mark in a round plate; lit in clay on the way that is on now. */
+.plate {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-round);
+  background: var(--t-popup);
+  color: var(--t-mute);
+  transition: color var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease);
+}
+.tile:hover .plate { color: var(--t-text-2); }
+.tileOn .plate,
+.tileOn:hover .plate {
+  color: var(--t-accent-2);
+  border-color: var(--t-accent-2);
+}
+/* API credits: a small coin on the spark's plate. */
+.coin {
+  position: absolute;
+  right: -5px;
+  bottom: -4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-round);
+  background: var(--t-popup);
+  color: var(--t-text-2);
+  font-size: var(--type-caption);
+  font-weight: 700;
+  line-height: 1;
+}
+.tileOn .coin { border-color: var(--t-accent-2); color: var(--t-accent-2); }
+
+/* The tile's state word, top right. */
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--type-label-lg);
+  letter-spacing: var(--track-chip);
+}
+.stateOn { color: var(--t-text-2); }
+.stateNext { color: var(--t-accent-2); }
+.stateGo {
+  color: var(--t-mute);
+  opacity: 0;
+  transition: opacity var(--dur-hover) var(--ease);
+}
+.tile:hover .stateGo { opacity: 1; }
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-round);
+  background: var(--t-tone-green);
+}
+
+.maker {
+  font-size: var(--type-heading-sm);
+  font-weight: 600;
+  color: var(--t-text);
+  line-height: 1.25;
+}
+.way {
+  margin-top: 1px;
+  font-size: var(--type-small-lg);
+  color: var(--t-mute);
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--t-line);
+  min-height: 44px;
+}
+.account {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--t-mute);
+  font-size: var(--type-small);
+}
+.accountWord {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  color: var(--t-text-2);
+}
+.room {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.roomWords {
+  font-size: var(--type-small);
+  color: var(--t-mute);
+  font-variant-numeric: tabular-nums;
+}
+.roomFigure {
+  font-weight: 600;
+  color: var(--t-text-2);
+}
+.missing {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--type-small);
+  color: var(--t-mute);
+}
+
+/* The models, as small chips: the lit one is the model this way runs. */
+.models {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: auto;
+}
+.model {
+  height: 22px;
+  padding: 0 9px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  font: inherit;
+  font-size: var(--type-label-lg);
+  color: var(--t-mute);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease), background-color var(--dur-hover) var(--ease),
+    border-color var(--dur-hover) var(--ease);
+}
+.model:hover:not(:disabled) {
+  color: var(--t-text);
+  border-color: var(--t-mute-2);
+  background: var(--t-hover);
+}
+.modelOn {
+  color: var(--t-text);
+  border-color: var(--t-mute-2);
+  background: var(--t-row-bg);
+}
+/* ON THE WAY ON NOW the model it runs is FILLED in clay (polish fix 8), so which model runs reads at a glance. */
+.tileOn .modelOn,
+.tileOn .modelOn:hover:not(:disabled) {
+  border-color: var(--t-accent-2);
+  background: var(--t-accent-2);
+  color: var(--t-popup);
+  font-weight: 600;
+}
+.model:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.cardFoot {
+  margin-top: 11px;
+  padding: 9px 2px 0;
+  border-top: 1px solid var(--t-line);
+  font-size: var(--type-label-lg);
+  color: var(--t-mute);
+}
+
+/* The Other accounts link, at the account row's end: quiet until pointed at. */
+.others {
+  flex: none;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--type-label-lg);
+  color: var(--t-mute);
+  text-decoration: underline;
+  text-decoration-color: var(--t-line-2);
+  text-underline-offset: 2px;
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease);
+}
+.others:hover { color: var(--t-text); text-decoration-color: var(--t-mute-2); }
+
+/* ---- THE ACCOUNTS LIST, GROUPED BY WAY (polish fix 6) ---- */
+
+.accounts {
+  animation: labLineIn var(--dur-layout) var(--ease) both;
+}
+.accountsHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 2px 10px;
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 9px 0 7px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  font: inherit;
+  font-size: var(--type-label-lg);
+  color: var(--t-text-2);
+  cursor: pointer;
+  transition: background-color var(--dur-hover) var(--ease);
+}
+.back:hover { background: var(--t-hover); }
+.accountsTitle {
+  font-size: var(--type-title);
+  color: var(--t-text-2);
+}
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: min(380px, 52vh);
+  overflow-y: auto;
+}
+.group {
+  padding: 6px 4px 4px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sheet);
+}
+.groupFocus {
+  border-color: var(--t-line);
+  background: var(--t-group-bg);
+}
+.groupHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px 4px;
+}
+.groupHead .plate { width: 22px; height: 22px; }
+.groupHead .coin { width: 12px; height: 12px; right: -4px; bottom: -3px; font-size: var(--type-tag); }
+.groupName {
+  font-size: var(--type-small-lg);
+  font-weight: 600;
+  color: var(--t-text);
+}
+.groupCount {
+  font-size: var(--type-small);
+  color: var(--t-mute);
+}
+.row {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) 96px 150px 118px;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 32px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-button);
+  background: transparent;
+  font: inherit;
+  font-size: var(--type-small-lg);
+  color: var(--t-text-2);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease);
+}
+.row:hover:not(:disabled) { background: var(--t-hover); }
+.row:disabled { cursor: default; opacity: 0.55; }
+.rowHere,
+.rowHere:hover:not(:disabled) {
+  border-color: var(--t-accent-2);
+  background: var(--t-recess-bg);
+  cursor: default;
+}
+.radio {
+  width: 12px;
+  height: 12px;
+  box-sizing: border-box;
+  border: 1px solid var(--t-mute-2);
+  border-radius: var(--radius-round);
+}
+.radioOn {
+  border-color: var(--t-accent-2);
+  box-shadow: inset 0 0 0 3px var(--t-popup), inset 0 0 0 6px var(--t-accent-2);
+}
+.rowName {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  color: var(--t-text);
+}
+.rowWord { min-width: 0; overflow-wrap: break-word; word-break: break-word; }
+.rowPlan {
+  flex: none;
+  padding: 0 6px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-tag);
+  font-size: var(--type-label-lg);
+  color: var(--t-mute);
+  white-space: nowrap;
+}
+.rowMeter { display: flex; align-items: center; }
+.rowLeft {
+  font-size: var(--type-small);
+  color: var(--t-mute);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.rowLeft b { font-weight: 600; color: var(--t-text-2); }
+.rowWhere {
+  font-size: var(--type-label-lg);
+  color: var(--t-accent-2);
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* ---- THE INSTALL SHEET ---- */
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sheet {
+  width: 420px;
+  max-width: calc(100vw - 32px);
+  padding: 14px 16px 12px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-sheet);
+  background: var(--t-popup);
+  box-shadow: var(--t-shadow);
+  box-sizing: border-box;
+}
+
+.title {
+  margin: 0 0 8px;
+  font-size: var(--type-small-lg);
+  font-weight: 600;
+  color: var(--t-text);
+}
+
+.steps {
+  margin: 0;
+  padding-left: 20px;
+  font-size: var(--type-small-lg);
+  line-height: 1.5;
+  color: var(--t-text-2);
+}
+
+.sheetFoot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}

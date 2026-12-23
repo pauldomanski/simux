@@ -1,0 +1,135 @@
+/* POINT AT THE PAGE (components/media/PagePoints, lib/pagePoint). The layer and its pins stand on the lane's page, which
+ * looks the same in Ink and in Paper, so they wear the app's brand constants (tokens.css: clay deep, paper, ink), never a
+ * register's ground. The chip in the box is the pasted picture's own (components/chat/RefChip.module.css) with the
+ * pin's shape for its picture, and the tag in his bubble is that chip, smaller and quiet. Motion: a pin fades in on the
+ * hover beat; nothing else moves, and Reduce Motion is honoured once, in base.css. */
+
+/* ---- THE LAYER, over the page inside its scaled sheet --------------------------------------------------------------- */
+
+/* Off: it takes nothing, and the page under it is his to use, its pins drawn over it. */
+.layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* On: it takes every press on the page under a crosshair, and a fine clay edge says the page is being pointed at. */
+.layerOn {
+  pointer-events: auto;
+  cursor: crosshair;
+  box-shadow: inset 0 0 0 2px var(--clay);
+}
+
+/* ---- A PIN: its one square corner on the spot he pressed, so it never covers what he pointed at ----------------------- */
+
+.marker {
+  position: absolute;
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-round) var(--radius-round) var(--radius-round) 0;
+  background: var(--clay-deep);
+  box-shadow: 0 0 0 2px var(--paper), 0 2px 6px rgba(21, 18, 16, 0.32);
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+  font-size: var(--type-small);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--paper);
+  transform: translate(0, -100%);
+  pointer-events: none;
+  animation: pointIn var(--dur-hover) var(--ease) both;
+}
+
+/* Near the right edge the pin leans left; near the top it hangs below the spot. */
+.marker[data-point-corner='br'] {
+  border-radius: var(--radius-round) var(--radius-round) 0 var(--radius-round);
+  transform: translate(-100%, -100%);
+}
+
+.marker[data-point-corner='tl'] {
+  border-radius: 0 var(--radius-round) var(--radius-round) var(--radius-round);
+  transform: translate(0, 0);
+}
+
+.marker[data-point-corner='tr'] {
+  border-radius: var(--radius-round) 0 var(--radius-round) var(--radius-round);
+  transform: translate(-100%, 0);
+}
+
+/* SENT: quiet, until the lane's next version of the page takes it away: a pale pin with a hairline edge and a dark
+ * number, solid, so it reads as plainly over dark type as over a light ground. */
+.markerSent {
+  background: color-mix(in srgb, var(--ink-2) 16%, var(--paper));
+  box-shadow: 0 0 0 1px rgba(21, 18, 16, 0.22), 0 1px 3px rgba(21, 18, 16, 0.2);
+  color: var(--ink-2);
+}
+
+@keyframes pointIn {
+  from { opacity: 0; }
+}
+
+/* ---- THE PIN'S SHAPE, small, for a chip and a tag ------------------------------------------------------------------- */
+
+.mark {
+  flex: none;
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-round) var(--radius-round) var(--radius-round) 0;
+  background: var(--clay-deep);
+}
+
+/* ---- THE CHIP IN THE BOX: the pasted picture's chip, the pin where its picture would be ------------------------------ */
+
+.chip {
+  cursor: default;
+}
+
+.chipMark {
+  margin-left: 1px;
+}
+
+ 
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+ 
+.tagsOver {
+  margin-bottom: 7px;
+}
+
+ 
+.tagsUnder {
+  margin-top: 10px;
+  padding: 0 12px;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 18px;
+  padding: 0 7px 0 6px;
+  border-radius: var(--radius-control);
+  box-shadow: inset 0 0 0 1px var(--t-line-2);
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  letter-spacing: var(--track-chip);
+  line-height: 1;
+  color: var(--t-text-2);
+  white-space: nowrap;
+}
+
+.tagMark {
+  width: 8px;
+  height: 8px;
+}

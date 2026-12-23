@@ -1,0 +1,465 @@
+#!/usr/bin/env python3
+"""dmux-account: seats, one Claude or Codex sign in per folder.
+
+    dmux-account list [--provider claude|codex] [--probe]
+    dmux-account tools
+    dmux-account create --provider claude|codex [--label TEXT]
+    dmux-account login SEAT [--console] [--device]
+    dmux-account status SEAT
+    dmux-account bind SEAT
+    dmux-account isolation SEAT SEAT
+
+Every seat is its own folder, ~/ai-accounts/homes/<provider>-<n>. A sign in
+always goes into a new folder; nothing is copied from the person's own
+~/.claude or ~/.codex. The proof of a sign in is the provider's own status
+command run in that folder, never a file check, because Claude Code keeps its
+credential in the macOS Keychain.
+
+What it prints:
+- list, tools, create, status, bind and isolation are run by the app. Each
+  prints exactly one JSON value on stdout, whatever its exit code. A refusal
+  is {"ok": false, "code": ..., "message": ...}, the message one plain
+  sentence.
+- login runs in a terminal the person can see. It prints the provider's own
+  sign in for the person and always ends with one line: DMUX-SEAT-RESULT and
+  the JSON bind prints, or the refusal.
+- Nothing it prints depends on whether stdout is a terminal.
+"""
+
+import argparse
+import base64
+import hashlib
+import json
+import os
+import signal
+import subprocess
+import sys
+
+sys.dont_write_bytecode = True
+
+
+def _agents_folder():
+    """This runtime's real folder, where dmuxrt.py, templates/ and models.json are.
+
+    The program may be started through a link or a copy in a bin folder, so the
+    folder is found from the resolved path: this program's own folder, or the
+    agents folder beside a bin folder.
+    """
+    here = os.path.dirname(os.path.realpath(__file__))
+    for folder in (here, os.path.join(here, os.pardir, "agents")):
+        if os.path.isfile(os.path.join(folder, "dmuxrt.py")):
+            return os.path.normpath(folder)
+    return here
+
+
+sys.path.insert(0, _agents_folder())
+import dmuxrt  # noqa: E402
+from dmuxrt import Refusal  # noqa: E402
+
+dmuxrt.entry(__file__)
+
+STATUS_TIMEOUT = 30
+RECORD_SCHEMA = "dmux_seat@1"
+
+PLAN_WORDS = {
+    "max": "Claude Max",
+    "pro": "Claude Pro",
+    "team": "Claude Team",
+    "enterprise": "Claude Enterprise",
+    "plus": "ChatGPT Plus",
+    "business": "ChatGPT Business",
+    "edu": "ChatGPT Edu",
+}
+
+
+def seat_or_refuse(name):
+    dmuxrt.check_seat_name(name)
+    if not os.path.isdir(dmuxrt.seat_home(name)):
+        raise Refusal("no_seat", "There's no seat called %s on this machine." % name, seat=name)
+    return name
+
+
+def tool_or_refuse(provider):
+    binary = dmuxrt.find_tool(provider)
+    if not binary:
+        word = "Claude Code" if provider == "claude" else "Codex"
+        raise Refusal("tool_missing", "%s isn't installed on this machine." % word, provider=provider)
+    return binary
+
+
+def fingerprint(value):
+    if not value:
+        return None
+    return hashlib.sha256(str(value).encode("utf-8")).hexdigest()[:16]
+
+
+def jwt_claims(token):
+    try:
+        payload = token.split(".")[1]
+        payload += "=" * ((4 - len(payload) % 4) % 4)
+        value = json.loads(base64.urlsafe_b64decode(payload.encode("ascii")))
+        return value if isinstance(value, dict) else {}
+    except (AttributeError, IndexError, TypeError, ValueError):
+        return {}
+
+
+def claude_status(name):
+    """Claude Code's own status in the seat folder."""
+    folder = dmuxrt.seat_home(name)
+    binary = tool_or_refuse("claude")
+    env = dmuxrt.provider_env("claude", folder)
+    try:
+        process = subprocess.run([binary, "auth", "status", "--json"], capture_output=True, text=True,
+                                 timeout=STATUS_TIMEOUT, env=env, stdin=subprocess.DEVNULL, cwd=folder)
+    except subprocess.TimeoutExpired:
+        raise Refusal("status_timeout", "Claude Code didn't answer when SIMUX asked who is signed in.")
+    except OSError:
+        raise Refusal("status_failed", "Claude Code couldn't be started to check the sign in.")
+    try:
+        body = json.loads(process.stdout)
+    except ValueError:
+        body = None
+    if not isinstance(body, dict) or "loggedIn" not in body:
+        raise Refusal("status_unreadable", "Claude Code answered in a way SIMUX can't read.",
+                      detail=(process.stderr or process.stdout or "").strip()[:300])
+    signed_in = body.get("loggedIn") is True
+    method = body.get("authMethod") if isinstance(body.get("authMethod"), str) else None
+    plan = body.get("subscriptionType") if isinstance(body.get("subscriptionType"), str) else None
+    if method == "console" and not plan:
+        plan_word = "Anthropic Console"
+    else:
+        plan_word = PLAN_WORDS.get((plan or "").lower(), plan or None)
+    email = body.get("email") if isinstance(body.get("email"), str) and body.get("email") else None
+    return {
+        "signedIn": signed_in,
+        "email": email.lower() if (signed_in and email) else None,
+        "plan": plan_word if signed_in else None,
+        "method": method if signed_in else None,
+        "org": fingerprint(body.get("orgId")) if signed_in else None,
+        "configDirectory": body.get("configDirectory"),
+    }
+
+
+def codex_status(name):
+    """Codex's own status in the seat folder, and who its sign in belongs to."""
+    folder = dmuxrt.seat_home(name)
+    binary = tool_or_refuse("codex")
+    env = dmuxrt.provider_env("codex", folder)
+    try:
+        process = subprocess.run([binary, "login", "status"], capture_output=True, text=True,
+                                 timeout=STATUS_TIMEOUT, env=env, stdin=subprocess.DEVNULL, cwd=folder)
+    except subprocess.TimeoutExpired:
+        raise Refusal("status_timeout", "Codex didn't answer when SIMUX asked who is signed in.")
+    except OSError:
+        raise Refusal("status_failed", "Codex couldn't be started to check the sign in.")
+    said = "%s\n%s" % (process.stdout or "", process.stderr or "")
+    signed_in = process.returncode == 0 and "Logged in" in said
+    email = plan = account = None
+    if signed_in:
+        auth = dmuxrt.read_json(os.path.join(folder, "auth.json"), {}) or {}
+        tokens = auth.get("tokens") if isinstance(auth, dict) else None
+        claims = jwt_claims((tokens or {}).get("id_token")) if isinstance(tokens, dict) else {}
+        details = claims.get("https://api.openai.com/auth") if isinstance(claims, dict) else None
+        details = details if isinstance(details, dict) else {}
+        email = claims.get("email") if isinstance(claims.get("email"), str) else None
+        plan = details.get("chatgpt_plan_type") if isinstance(details.get("chatgpt_plan_type"), str) else None
+        account = details.get("chatgpt_account_id") or claims.get("sub")
+    method = None
+    if signed_in:
+        method = "chatgpt" if "ChatGPT" in said else "api_key" if "API key" in said else "other"
+    return {
+        "signedIn": signed_in,
+        "email": email.lower() if email else None,
+        "plan": PLAN_WORDS.get((plan or "").lower(), plan) if plan else None,
+        "method": method,
+        "org": fingerprint(account),
+    }
+
+
+def status_of(name):
+    provider = dmuxrt.seat_provider(name)
+    status = claude_status(name) if provider == "claude" else codex_status(name)
+    record = dmuxrt.seat_record(name) or {}
+    owner = record.get("owner") if isinstance(record.get("owner"), dict) else None
+    owner_email = owner.get("email") if owner else None
+    matches = None
+    if owner_email and status["signedIn"] and status["email"]:
+        matches = owner_email.lower() == status["email"]
+    status.update({
+        "ok": True,
+        "seat": name,
+        "provider": provider,
+        "home": dmuxrt.seat_home(name),
+        "label": record.get("label"),
+        "owner": owner_email,
+        "matchesOwner": matches,
+    })
+    return status
+
+
+def next_seat_name(provider):
+    taken = set(dmuxrt.list_seats(provider))
+    number = 1
+    while "%s-%d" % (provider, number) in taken or os.path.exists(dmuxrt.seat_home("%s-%d" % (provider, number))):
+        number += 1
+    return "%s-%d" % (provider, number)
+
+
+def seed_codex_config(folder):
+    """Codex keeps this seat's sign in in a file inside the seat folder."""
+    path = os.path.join(folder, "config.toml")
+    if os.path.exists(path):
+        return
+    dmuxrt.write_atomic(path, 'cli_auth_credentials_store = "file"\n', 0o600)
+
+
+def cmd_create(args):
+    provider = args.provider
+    if provider not in dmuxrt.PROVIDERS:
+        raise Refusal("bad_provider", "Choose Claude or Codex.")
+    dmuxrt.ensure_dir(dmuxrt.seats_root())
+    for _ in range(50):
+        name = next_seat_name(provider)
+        try:
+            os.mkdir(dmuxrt.seat_home(name), 0o700)
+            break
+        except FileExistsError:
+            continue
+    else:
+        raise Refusal("create_failed", "SIMUX couldn't make a folder for the new seat.")
+    folder = dmuxrt.seat_home(name)
+    if provider == "claude":
+        dmuxrt.seed_claude_settings(folder)
+    else:
+        seed_codex_config(folder)
+    record = {
+        "schema": RECORD_SCHEMA,
+        "seat": name,
+        "provider": provider,
+        "label": args.label or None,
+        "createdAt": dmuxrt.utc_stamp(),
+        "owner": None,
+    }
+    dmuxrt.write_json_atomic(dmuxrt.seat_record_path(name), record)
+    binary = dmuxrt.find_tool(provider)
+    result = {"ok": True, "seat": name, "provider": provider, "home": folder,
+              "tool": {"found": bool(binary), "version": dmuxrt.tool_version(binary) if binary else None},
+              "isolated": None}
+    if binary:
+        # A folder made a moment ago has never been signed in. If the tool
+        # already reports a sign in here, it is reading one shared sign in for
+        # every folder, and seats can't be kept apart on this machine.
+        fresh = status_of(name)
+        result["isolated"] = not fresh["signedIn"]
+        if fresh["signedIn"]:
+            result["code"] = "shared_sign_in"
+            result["message"] = ("This version of Claude Code can't keep separate sign ins on this Mac."
+                                 if provider == "claude" else
+                                 "This version of Codex can't keep separate sign ins on this machine.")
+    dmuxrt.emit(result)
+    return 0
+
+
+def bind(name):
+    status = status_of(name)
+    if not status["signedIn"]:
+        raise Refusal("not_signed_in", "Sign in didn't finish.", seat=name)
+    email = status["email"]
+    if not email:
+        raise Refusal("no_identity", "The sign in didn't say which account it belongs to.", seat=name)
+    record = dmuxrt.seat_record(name) or {"schema": RECORD_SCHEMA, "seat": name,
+                                          "provider": dmuxrt.seat_provider(name), "owner": None}
+    owner = record.get("owner") if isinstance(record.get("owner"), dict) else None
+    if owner and owner.get("email") and owner["email"].lower() != email:
+        raise Refusal("wrong_identity", "This account belongs to %s, but you signed in as %s." % (owner["email"], email),
+                      seat=name, owner=owner["email"], signedInAs=email)
+    if not owner:
+        record["owner"] = {"email": email, "org": status.get("org"), "plan": status.get("plan"),
+                           "boundAt": dmuxrt.utc_stamp()}
+        dmuxrt.write_json_atomic(dmuxrt.seat_record_path(name), record)
+    status["owner"] = email
+    status["matchesOwner"] = True
+    status["bound"] = True
+    return status
+
+
+def cmd_bind(args):
+    dmuxrt.emit(bind(seat_or_refuse(args.seat)))
+    return 0
+
+
+def cmd_status(args):
+    dmuxrt.emit(status_of(seat_or_refuse(args.seat)))
+    return 0
+
+
+def seat_result(result):
+    """The last line login prints, whatever happened."""
+    sys.stdout.write("DMUX-SEAT-RESULT " + json.dumps(result, sort_keys=True) + "\n")
+    sys.stdout.flush()
+    return 0 if result.get("ok") else 1
+
+
+def cmd_login(args):
+    try:
+        return login(args)
+    except Refusal as refusal:
+        return seat_result(dmuxrt.refusal_body(refusal))
+    except Exception as error:  # noqa: BLE001 - the marker line is always the last line
+        return seat_result({"ok": False, "code": "internal",
+                            "message": "The sign in stopped on an error SIMUX didn't expect: %s." % (
+                                str(error) or type(error).__name__).rstrip(".")})
+
+
+def login(args):
+    name = seat_or_refuse(args.seat)
+    provider = dmuxrt.seat_provider(name)
+    binary = tool_or_refuse(provider)
+    folder = dmuxrt.seat_home(name)
+    env = dmuxrt.provider_env(provider, folder)
+    if provider == "claude":
+        if args.device:
+            raise Refusal("bad_flag", "Claude Code signs in with a browser and a code, not a device code.")
+        argv = [binary, "auth", "login", "--console" if args.console else "--claudeai"]
+        dmuxrt.seed_claude_settings(folder)
+    else:
+        if args.console:
+            raise Refusal("bad_flag", "Codex signs in with a ChatGPT account.")
+        argv = [binary, "login"] + (["--device-auth"] if args.device else [])
+    # Ctrl-C belongs to the provider's sign in: it stops the sign in, and this
+    # program still checks the seat and prints its last line.
+    previous = signal.signal(signal.SIGINT, signal.SIG_IGN)
+    try:
+        child = subprocess.Popen(argv, env=env, cwd=folder,
+                                 preexec_fn=lambda: signal.signal(signal.SIGINT, signal.SIG_DFL))
+        code = child.wait()
+    except OSError:
+        raise Refusal("login_failed", "The sign in couldn't be started.")
+    finally:
+        signal.signal(signal.SIGINT, previous)
+    try:
+        result = bind(name)
+        result["loginExit"] = code
+    except Refusal as refusal:
+        result = dmuxrt.refusal_body(refusal)
+        result["loginExit"] = code
+    return seat_result(result)
+
+
+def own_claude_sign_in(binary):
+    """Whether Claude Code reports a sign in of its own, outside every seat.
+
+    Asked with every credential and config folder variable cleared, so it reads
+    the person's own Claude Code exactly as they use it. Nothing is read or
+    copied from that sign in; the answer is only whether one exists.
+    """
+    try:
+        process = subprocess.run([binary, "auth", "status", "--json"], capture_output=True, text=True,
+                                 timeout=STATUS_TIMEOUT, env=dmuxrt.scrubbed_env(), stdin=subprocess.DEVNULL,
+                                 cwd=dmuxrt.home())
+    except (OSError, subprocess.SubprocessError):
+        return None
+    try:
+        body = json.loads(process.stdout)
+    except ValueError:
+        return None
+    if not isinstance(body, dict) or "loggedIn" not in body:
+        return None
+    return body.get("loggedIn") is True
+
+
+def cmd_tools(_args):
+    """Which provider tools this machine has, for the Add seat screen."""
+    tools = {}
+    for provider in dmuxrt.PROVIDERS:
+        binary = dmuxrt.find_tool(provider)
+        tools[provider] = {"found": bool(binary), "version": dmuxrt.tool_version(binary) if binary else None}
+    binary = dmuxrt.find_tool("claude")
+    tools["claude"]["signedIn"] = own_claude_sign_in(binary) if binary else None
+    dmuxrt.emit({"ok": True, "tools": tools})
+    return 0
+
+
+def cmd_list(args):
+    rows = []
+    for name in dmuxrt.list_seats(args.provider):
+        record = dmuxrt.seat_record(name) or {}
+        owner = record.get("owner") if isinstance(record.get("owner"), dict) else None
+        row = {"seat": name, "provider": dmuxrt.seat_provider(name), "home": dmuxrt.seat_home(name),
+               "label": record.get("label"), "owner": owner.get("email") if owner else None,
+               "createdAt": record.get("createdAt"), "madeByDmux": bool(record)}
+        if args.probe:
+            try:
+                status = status_of(name)
+                row.update(signedIn=status["signedIn"], email=status["email"], plan=status["plan"],
+                           matchesOwner=status["matchesOwner"])
+            except Refusal as refusal:
+                row.update(signedIn=None, fault=refusal.code)
+        rows.append(row)
+    dmuxrt.emit({"ok": True, "seats": rows})
+    return 0
+
+
+def cmd_isolation(args):
+    first, second = seat_or_refuse(args.first), seat_or_refuse(args.second)
+    if first == second:
+        raise Refusal("same_seat", "Choose two different seats.")
+    if dmuxrt.seat_provider(first) != dmuxrt.seat_provider(second):
+        raise Refusal("mixed_providers", "Compare two Claude seats or two Codex seats.")
+    a, b = status_of(first), status_of(second)
+    result = {"ok": True, "seats": [first, second],
+              "status": {first: {k: a[k] for k in ("signedIn", "email", "owner")},
+                         second: {k: b[k] for k in ("signedIn", "email", "owner")}}}
+    if not a["signedIn"] and not b["signedIn"]:
+        result.update(isolated=None, reason="Neither seat is signed in, so there's nothing to compare.")
+    elif a["signedIn"] != b["signedIn"]:
+        result.update(isolated=True, reason="One seat is signed in and the other isn't.")
+    elif (a["email"], a["org"]) != (b["email"], b["org"]):
+        result.update(isolated=True, reason="Each seat is signed in to its own account.")
+    elif a["owner"] and b["owner"] and a["owner"] == b["owner"]:
+        result.update(isolated=None, reason="Both seats were signed in to the same account on purpose.")
+    else:
+        result.update(isolated=False, code="shared_sign_in",
+                      reason="Both seats report the same sign in, but only one was signed in to it.")
+    dmuxrt.emit(result)
+    return 0
+
+
+def main(argv):
+    parser = dmuxrt.Parser(prog="dmux-account", description=__doc__,
+                           formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = parser.add_subparsers(dest="command")
+    listing = sub.add_parser("list")
+    listing.add_argument("--provider", choices=dmuxrt.PROVIDERS)
+    listing.add_argument("--probe", action="store_true")
+    sub.add_parser("tools")
+    create = sub.add_parser("create")
+    create.add_argument("--provider", required=True)
+    create.add_argument("--label")
+    login = sub.add_parser("login")
+    login.add_argument("seat")
+    login.add_argument("--console", action="store_true")
+    login.add_argument("--device", action="store_true")
+    for name in ("status", "bind"):
+        sub.add_parser(name).add_argument("seat")
+    iso = sub.add_parser("isolation")
+    iso.add_argument("first")
+    iso.add_argument("second")
+    try:
+        args = parser.parse_args(argv)
+    except Refusal as refusal:
+        # login keeps its promise of a last marker line even for a command
+        # line it couldn't read.
+        if argv[:1] == ["login"]:
+            seat_result(dmuxrt.refusal_body(refusal))
+            return 2
+        raise
+    handlers = {"list": cmd_list, "tools": cmd_tools, "create": cmd_create, "login": cmd_login, "status": cmd_status,
+                "bind": cmd_bind, "isolation": cmd_isolation}
+    if args.command not in handlers:
+        raise dmuxrt.usage_refusal(parser)
+    return handlers[args.command](args)
+
+
+if __name__ == "__main__":
+    dmuxrt.run_main(main)

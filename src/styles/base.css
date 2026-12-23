@@ -1,0 +1,259 @@
+/* Base layer: reset, bundled type, the four keyframes, reduced motion. */
+
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/jetbrains-mono';
+
+/* The mono face, re-declared over Fontsource's own latin rule.
+ *
+ * Fontsource ships `font-display: swap`, which is right for prose and wrong
+ * here: xterm measures a cell the moment it opens, so a face that arrives late
+ * does not merely restyle text: it changes the cell width and therefore the
+ * cols/rows DMUX reports to the remote tmux. A cold launch and a warm one would
+ * open at different geometry and the first paint would visibly reflow.
+ *
+ * `block` holds the text invisible rather than painting a fallback metric, and
+ * index.html preloads exactly this file so the block period is a frame, not a
+ * flash. The range is Fontsource's latin subset verbatim: all of DMUX's chrome
+ * and effectively all terminal output. The remaining subsets keep coming from
+ * the import above, whose rules this one overrides for the range it names.
+ *
+ * The cost, stated plainly: this file and Fontsource's identical latin file are
+ * both in the bundle, and TerminalPane's `document.fonts.load()` pulls both,
+ * because that call matches every face of the family that covers the text. It
+ * is a second 40kB read off local disk at launch. Deleting the import instead
+ * would mean declaring all six subsets here, and a lane printing Cyrillic would
+ * pay for the mistake. */
+@font-face {
+  font-family: 'JetBrains Mono Variable';
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: block;
+  src: url('/fonts/jetbrains-mono-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--t-bg);
+  color: var(--t-text);
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+  font-size: var(--type-title);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+/* THE ONE FOCUSED EDGE (tokens.css names it). Drawn here for every element
+ * that takes keyboard focus, so a control with no rule of its own still has
+ * an edge. `:root` is in the selector for weight, not for scope: at (0,2,0)
+ * this rule beats the `outline: none` a module's button or field reset
+ * carries at (0,1,0), and a module's own `.x:focus-visible` at the same
+ * weight still wins by order, which is how a row moves the ring inside its
+ * clipped list and how a composer keeps its quiet frame instead. */
+:root :focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-offset);
+}
+
+/* No italics, ever. An <em> renders upright, weight 600, clay. */
+em,
+i {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--t-accent-2);
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  background: none;
+  border: none;
+  color: inherit;
+  padding: 0;
+}
+
+input {
+  font-family: inherit;
+  color: inherit;
+}
+
+::selection {
+  background: rgba(200, 117, 85, 0.28);
+}
+
+/* Scrollbars read as part of the chrome rather than the OS. */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--t-line-2);
+  /* 6px, matching the prototype's thumb; a 9px track reads as a rounded bar. */
+  border-radius: var(--radius-control);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--t-accent-2);
+}
+
+/* The one class that puts a run of text on the mono face, worn through
+ * `cn('mono', ...)` wherever a component says so in its markup rather than in
+ * its sheet. It reads the token like every other mono declaration since design
+ * round 8; it used to spell the stack out, and the `@font-face` above is the
+ * only place left that names the family. */
+.mono {
+  font-family: var(--font-mono);
+}
+
+/* Icon-only controls: a 24 × 24 target around a glyph that keeps its drawn size.
+ *
+ * R10-P2-1 measured the app's own ✕ controls at 7 × 14 to 9 × 16 points: the
+ * glyph's own bounds, and a demand for precision the rest of this app does not
+ * make. The drawn size is the design and is not up for negotiation, so the
+ * target is added underneath it instead: a centred, invisible pseudo-element
+ * that paints nothing, takes no layout space, and moves nothing in the strip,
+ * the label bar, the inspector or either dialog head.
+ *
+ * Global rather than four module-local copies, for the same reason
+ * `lib/modalFocus.ts` is one module: four of these drift, and the one that gets
+ * missed is the one the operator keeps missing. 24px is the WCAG 2.2 target
+ * minimum; every one of these sits in dead space (a gap, a padding run) wide
+ * enough to hold it without reaching another control's glyph. */
+.hit-target {
+  position: relative;
+}
+
+.hit-target::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 24px;
+  height: 24px;
+  transform: translate(-50%, -50%);
+}
+
+@keyframes dmuxExpand {
+  from {
+    opacity: 0;
+    transform: translateY(-7px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes dmuxPulse {
+  from {
+    box-shadow: 0 0 0 0 rgba(200, 117, 85, 0.5);
+  }
+  to {
+    box-shadow: 0 0 0 5px rgba(200, 117, 85, 0);
+  }
+}
+
+@keyframes dmuxFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dmuxIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+
+
+@keyframes dmuxOut {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-5px) scale(0.99);
+  }
+}
+
+/* The dress a departing element wears, from lib/departures. On the element
+ * itself rather than a wrapper, so identity survives and the mount fade does
+ * not re-run. Doubled on purpose: a module rule of one class (a chip's own
+ * mount fade) must never outrank the exit on the same element, and two
+ * classes beat one wherever the bundle orders the sheets. `both` holds
+ * opacity 0 after animationend so a ghost waiting on the timeout belt can
+ * never flash back. Pointer events are off because a departed thing is not a
+ * control; lib/departures adds `inert` and `aria-hidden` for the same law. */
+.departing.departing {
+  animation: dmuxOut var(--dur-exit) var(--ease) both;
+  pointer-events: none;
+}
+
+/* A REGISTER FLIP STILLS EVERY TRANSITION WHILE IT RUNS (lib/register). A
+ * transition starts from the outgoing register's value and moves only while
+ * the window's clock runs; a window under another app keeps the start, which
+ * is how the rail rows stayed on PAPER's pale fill after INK (ship V's press,
+ * 4 Oct). lib/register puts the attribute on for the flip and its render and
+ * takes it off once both are styled, so hover eases as before. */
+:root[data-register-flip] *,
+:root[data-register-flip] *::before,
+:root[data-register-flip] *::after {
+  transition: none !important;
+}
+
+/* Honour reduced motion: drop the expand transform and the dot pulse, keep
+ * opacity so state changes are still legible. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  @keyframes dmuxExpand {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  /* The departure under reduced motion: the settle goes, the fade stays, and
+   * the global duration clamp above ends it inside a millisecond, so the
+   * state change is effectively instant while animationend still fires and
+   * unmounts the ghost. */
+  @keyframes dmuxOut {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+}

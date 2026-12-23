@@ -1,0 +1,234 @@
+
+
+
+/* The veil: the donor's own dim, 62 percent of near-black warm. */
+.veil {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: var(--t-app);
+  animation: chatVeilIn var(--dur-overlay) var(--ease) both;
+}
+
+@keyframes chatVeilIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* The window itself. It wears the global registerScope class beside this
+ * one, so every token inside resolves from ITS register, not the app's. */
+/* THE WINDOW'S GROUND IS `--t-bg`, the design's own `.dcRoot` value, and it is
+ * not decoration: it is the ground every translucent thing in this window
+ * composites over. The stage's gutters and the 8px between panes are this
+ * colour showing through, and `--t-panel` put the DOCK'S TAN in those gaps on
+ * paper, under a `--t-pane` sheet that was measured against `--t-bg`. So the
+ * page read a tone darker than every figure in the contrast gate said it did,
+ * and the split tab's gaps read as a second surface rather than as the paper
+ * the panes stand on. The head keeps `--t-panel`: the design paints the
+ * identity bar and nothing else with it. */
+.detachedRoot {
+  /* The positioning box for the drop veil: the veil covers the window the
+   * drop may land anywhere over, exactly as .chat carries it attached. */
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: var(--t-bg);
+  color: var(--t-text);
+  box-shadow: none;
+  animation: none;
+}
+
+/* THE PREVIEW LAYER WHILE THE CARD IS UP. In the app the card and the composer
+ * it handed back are in two different OS windows and neither covers the other;
+ * in browser preview both are in one page, so the veil has to stop being a
+ * cover: it carries no ground and no pointer, and the card inside it takes the
+ * pointer back. `pointer-events` inherits, which is what makes those two rules
+ * the whole of it. */
+.veilThrough {
+  background: transparent;
+  pointer-events: none;
+}
+
+.veilThrough > * {
+  pointer-events: auto;
+}
+
+/* A native child is already its own window. The preview veil's spacing,
+ * rounded frame and shadow would make it look like a dialog inside that
+ * window, so the child takes the whole webview and lets macOS frame it. */
+.veil[data-chat-native-window] {
+  padding: 0;
+  background: var(--t-app);
+  animation: none;
+}
+
+.detachedNativeRoot {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  animation: none;
+}
+
+@keyframes chatWinIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.982);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* SPEC section 1: no macOS traffic lights in this head, so the emblem rests
+ * on the window's own 12px edge. The reference draws no dot gutter at all. */
+.dHead {
+  flex: none;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--t-line);
+  background: var(--t-panel);
+}
+
+/* The register's own emblem, the reference's values verbatim: 22 x 22,
+ * radius 6, the mark full bleed. INK wears the sand mark and PAPER wears the
+ * ink one, the same inversion --t-tile makes. The paper rule is keyed to the
+ * window root's OWN data-register, never to a bare attribute an app-register
+ * html element above it could also satisfy. */
+.dEmblem {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-control);
+  background-image: url('/assets/dai-emblem-sand.svg');
+  background-size: cover;
+}
+
+[data-chat-detached][data-register='paper'] .dEmblem {
+  background-image: url('/assets/dai-emblem-ink.svg');
+}
+
+.dName {
+  flex: none;
+  font-size: var(--type-title);
+  font-weight: 600;
+  letter-spacing: var(--track-title);
+  color: var(--t-text);
+}
+
+.dDivider {
+  flex: none;
+  width: 1px;
+  height: 13px;
+  background: var(--t-line-2);
+}
+
+/* Only the divider before RE-ATTACH carries the design's 2px of extra air
+ * (reference element 7). The first divider sits flush on the head's 10px gap,
+ * exactly as element 3 measures: margin 0. */
+.dDividerSpaced {
+  margin: 0 2px;
+}
+
+/* This separate window keeps its own register. Its controls used to borrow
+ * the main bar's styles; those keys now live in Settings. */
+.dRegister {
+  display: flex;
+  flex: none;
+  margin-left: 12px;
+  height: 28px;
+  padding: 2px;
+  gap: 2px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--reg-fill);
+  box-shadow: inset 0 0 0 var(--hair) var(--edge-control);
+  overflow: hidden;
+}
+.dRegisterBtn {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  isolation: isolate;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: var(--type-caption-lg);
+  font-weight: 600;
+  letter-spacing: var(--track-caps);
+  background: transparent;
+  color: var(--t-mute);
+  transition: background-color var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease);
+}
+.dRegisterOn { color: var(--reg-on-fg); }
+.dRegisterOn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--reg-on-fill);
+  box-shadow: inset 0 0 0 var(--hair) var(--reg-on-edge);
+  pointer-events: none;
+}
+
+/* RE-ATTACH, the one control in the head the design gives the ring edge and the
+ * fuller ink. `dp-barButton` rests on the hairline and the quiet ink, which is
+ * right for a pane's bar and wrong for the act that ends this window. */
+.dReattach {
+  border-color: var(--t-ring);
+  color: var(--t-text-2);
+}
+
+.dKind {
+  flex: none;
+  font-size: var(--eyebrow-kicker-size);
+  font-weight: var(--eyebrow-kicker-weight);
+  letter-spacing: var(--eyebrow-kicker-track);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+}
+
+.dSpace {
+  flex: 1;
+}
+
+/* THE COMPOSER IS THE SAME FROSTED CARD IN BOTH WINDOWS (SPEC section 6).
+ * The card, its frame and its air all live on `.composer` and `.card` above,
+ * so this foot is nothing but the flex slot the detached column gives the one
+ * composer: any dress here would be a second spelling of the card. */
+.dFoot {
+  flex: none;
+}
+
+
+
+
+:global(.registerScope[data-look='studio']) .dHead {
+  background: var(--studio-bar);
+  border-bottom-color: var(--studio-bar-edge);
+  box-shadow: var(--studio-bar-lift);
+}
+
+:global(.registerScope[data-look='studio']).detachedRoot {
+  background: var(--studio-stage);
+}

@@ -1,0 +1,232 @@
+
+
+
+/* THE BACKDROP IS INVISIBLE AND IT IS NOT A SCRIM. See FaultList.tsx: the pane
+ * behind this is still the thing he is reading. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: transparent;
+  z-index: 50;
+}
+
+/* 51, over the backdrop and under the dialogs, exactly as the mail dropdown and
+ * the rail's menu stack: a dialog and this can never be up at once, and the
+ * stack should say which one would win.
+ *
+ * --t-popup: the app's one ground for a card that floats over everything. Paper
+ * puts it on the surface white, ink keeps the panel. Naming the token rather
+ * than a colour is what makes a dark gold popup impossible to bring back here by
+ * accident; every ink in this file is measured on it in
+ * tests/tokens.contrast.test.ts. */
+.panel {
+  position: fixed;
+  z-index: 51;
+  width: 360px;
+  max-width: calc(100vw - 28px);
+  max-height: calc(100vh - 28px);
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-card);
+  background-color: var(--t-popup);
+  border: 1px solid var(--t-line-2);
+  box-shadow: var(--t-shadow);
+  overflow: hidden;
+}
+
+/* THE NAME AND THE BAND'S DOOR. The app's own eyebrow band, the donor's
+ * padding and rule, with CLEAR ALL pushed to the far end of the same line.
+ * `gap` rather than a second padding, so the two never collide on a narrow
+ * window. */
+.head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 13px 7px;
+  border-bottom: 1px solid var(--t-line);
+}
+
+/* The eyebrow itself: the rail's // ESTATE dress, value for value. */
+.eyebrow {
+  font-size: var(--type-caption-lg);
+  font-weight: 600;
+  letter-spacing: var(--track-caps-xl);
+  color: var(--t-accent-2);
+}
+
+
+
+.clearAll {
+  flex: none;
+  margin-left: auto;
+  padding: 2px 3px;
+  border: 0;
+  border-radius: var(--radius-tag);
+  background: transparent;
+  
+
+  font-family: var(--eyebrow-door-face);
+  font-size: var(--eyebrow-door-size);
+  font-weight: var(--eyebrow-door-weight);
+  letter-spacing: var(--eyebrow-door-track);
+  color: var(--t-accent-2);
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease), background-color var(--dur-hover) var(--ease);
+}
+
+.clearAll:hover {
+  color: var(--t-text);
+  background-color: var(--t-hover);
+}
+
+.clearAll:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-inset);
+}
+
+/* THE LIST, the one scrolling band, and a plain `ul` reset into it: six rows and
+ * a half, then it scrolls. 6.5 x 43px measured rows + 6 x 1px gaps + 10px
+ * padding = 296px. The half row is the affordance: a list cut mid row says
+ * "there is more" without a second mark saying it again. The cap is reachable
+ * rather than hypothetical, because the core relays up to fifty refusals. */
+.list {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 296px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 5px;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+/* ONE LINE OF THE LIST: the row, and the clear beside it. The row keeps the
+ * whole width it had minus this one control, and the clear never moves as a row
+ * wraps to two lines, because it is centred on the line rather than hung off a
+ * corner. */
+.rowLine {
+  /* `flex: none` because the list scrolls: a row allowed to shrink would be
+     squashed by the sixth and a half rather than pushing the cut past itself,
+     and the cut row IS the affordance that says there is more. */
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+
+
+.clear {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--radius-tag);
+  background: transparent;
+  font-size: var(--type-label);
+  line-height: 1;
+  color: var(--t-mute-2);
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease), background-color var(--dur-hover) var(--ease);
+}
+
+.clear:hover {
+  color: var(--t-text);
+  background-color: var(--t-hover);
+}
+
+.clear:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-inset);
+}
+
+
+
+.row {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: var(--radius-row);
+  background: transparent;
+  text-align: left;
+  transition: background-color var(--dur-hover) var(--ease);
+}
+
+button.row {
+  cursor: pointer;
+}
+
+/* Hover lifts the row and THE PRESS HOLDS THAT SAME DRESS, which is what every
+ * row in this app does under the hand: the pressed state is the lit state, and
+ * the act it presses is the open. No third tone is invented. */
+button.row:hover {
+  background-color: var(--t-hover);
+}
+
+button.row:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-inset);
+}
+
+/* THE HEAD LINE: the lane, then the file name at the line's end, on the card
+ * summary's own baseline row. The file name stands where the dropdown's age
+ * stamp stands, because it answers the same question about the row: WHICH one. */
+.top {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.lane {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--eyebrow-word-size);
+  font-weight: var(--eyebrow-word-weight);
+  letter-spacing: var(--eyebrow-word-track);
+  text-transform: uppercase;
+  color: var(--t-mute);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* THE FILE NAME, the card's stamp value for value: 9px mono at 0.08em in the
+ * accent ink, which is the dress an UNREAD object's stamp wears and every row
+ * here is a message he has not been able to read. A name too long for the line
+ * is ellipsised rather than allowed to push the lane out of its own cell; the
+ * whole name is in the row's accessible name and in its sentence. */
+.file {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: var(--type-caption);
+  letter-spacing: var(--track-notice);
+  color: var(--t-accent-2);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* THE REASON, the dropdown's message line dress at 12px on --t-text-2.
+ *
+ * ONE DELIBERATE DIFFERENCE FROM THE DONOR: it WRAPS. The dropdown ellipsises
+ * its line because the whole note is one press away in the pane; here the reason
+ * IS the thing the panel was opened to read, so clipping it would defeat the
+ * surface. A wrapped row simply makes the scroll cap above arrive sooner, which
+ * the cut row already announces. */
+.line {
+  font-size: var(--type-body);
+  line-height: 1.25;
+  color: var(--t-text-2);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}

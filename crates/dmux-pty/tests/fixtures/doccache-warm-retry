@@ -1,0 +1,9 @@
+#!/bin/sh
+marker="${TMPDIR:-/tmp}/dmux-doccache-warm-retry-${PPID}"
+if [ ! -e "$marker" ]; then
+  : > "$marker"
+  echo 'Text file busy' >&2
+  exit 126
+fi
+echo 'DMUX-STAMP 5 2'
+echo 'aGk='

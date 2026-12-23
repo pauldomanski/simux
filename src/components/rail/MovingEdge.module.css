@@ -1,0 +1,217 @@
+
+
+
+:root[data-register='ink'] .edge,
+:root:not([data-register]) .edge {
+  --edge-o0: rgba(234, 202, 182, 0.379);
+  --edge-o1: rgba(232, 196, 175, 0.339);
+  --edge-o2: rgba(229, 190, 167, 0.300);
+  --edge-o3: rgba(227, 184, 161, 0.263);
+  --edge-o4: rgba(224, 178, 154, 0.229);
+  --edge-o5: rgba(222, 172, 147, 0.196);
+  --edge-o6: rgba(220, 166, 141, 0.165);
+  --edge-o7: rgba(218, 161, 135, 0.136);
+  --edge-o8: rgba(215, 156, 129, 0.111);
+  --edge-o9: rgba(213, 150, 123, 0.087);
+  --edge-o10: rgba(211, 145, 117, 0.065);
+  --edge-o11: rgba(209, 140, 111, 0.046);
+  --edge-o12: rgba(207, 134, 105, 0.030);
+  --edge-o13: rgba(205, 129, 99, 0.017);
+  --edge-o14: rgba(203, 124, 93, 0.007);
+  --edge-o15: rgba(200, 117, 85, 0.001);
+  --edge-i0: rgba(255, 244, 230, 0.264);
+  --edge-i1: rgba(255, 244, 230, 0.196);
+  --edge-i2: rgba(255, 244, 230, 0.134);
+  --edge-i3: rgba(255, 244, 230, 0.081);
+  --edge-i4: rgba(255, 244, 230, 0.038);
+  --edge-i5: rgba(255, 244, 230, 0.007);
+  --edge-f1: rgba(255, 244, 230, 0.060);
+  --edge-f2: rgba(255, 244, 230, 0.090);
+}
+
+:root[data-register='paper'] .edge {
+  --edge-o0: rgba(167, 90, 65, 0.473);
+  --edge-o1: rgba(169, 92, 67, 0.422);
+  --edge-o2: rgba(172, 95, 68, 0.374);
+  --edge-o3: rgba(174, 96, 70, 0.328);
+  --edge-o4: rgba(177, 98, 71, 0.285);
+  --edge-o5: rgba(179, 100, 72, 0.244);
+  --edge-o6: rgba(181, 102, 74, 0.206);
+  --edge-o7: rgba(183, 104, 75, 0.170);
+  --edge-o8: rgba(185, 105, 76, 0.137);
+  --edge-o9: rgba(187, 107, 77, 0.108);
+  --edge-o10: rgba(189, 109, 79, 0.081);
+  --edge-o11: rgba(191, 110, 80, 0.058);
+  --edge-o12: rgba(193, 112, 81, 0.038);
+  --edge-o13: rgba(195, 113, 82, 0.021);
+  --edge-o14: rgba(197, 115, 83, 0.009);
+  --edge-o15: rgba(200, 117, 85, 0.001);
+  --edge-i0: rgba(155, 81, 58, 0.227);
+  --edge-i1: rgba(155, 81, 58, 0.168);
+  --edge-i2: rgba(155, 81, 58, 0.115);
+  --edge-i3: rgba(155, 81, 58, 0.070);
+  --edge-i4: rgba(155, 81, 58, 0.032);
+  --edge-i5: rgba(155, 81, 58, 0.006);
+  --edge-f1: rgba(155, 81, 58, 0.070);
+  --edge-f2: rgba(155, 81, 58, 0.120);
+}
+
+.edge {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: var(--radius-control);
+}
+
+.ring,
+.inner {
+  position: absolute;
+  overflow: hidden;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+.ring {
+  inset: 0;
+  padding: 1px;
+  border-radius: var(--radius-control);
+}
+
+.inner {
+  inset: 1.25px;
+  padding: 0.5px;
+  border-radius: 4.75px;
+}
+
+.seg {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+  animation: edgeTravel 4s linear infinite;
+  animation-delay: calc(var(--lag, 0s) - 4s);
+  will-change: transform;
+}
+
+.inner .seg {
+  animation-name: edgeTravelInner;
+}
+
+/* Each segment draws its step of the tail behind its own point on the path, along the edge it is on. */
+.seg::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -12px;
+  width: 12px;
+  height: 1px;
+}
+
+.inner .seg::before {
+  left: -14px;
+  width: 14px;
+  height: 0.5px;
+}
+
+/* The head's two soft highlights, a little before and behind it. */
+.f1::before {
+  left: -18px;
+  width: 25px;
+  background-color: var(--edge-f1);
+}
+
+.f2::before {
+  left: -12px;
+  width: 15.5px;
+  background-color: var(--edge-f2);
+}
+
+.o0 { --lag: 0.00s; }
+.o0::before { background-color: var(--edge-o0); }
+.o1 { --lag: 0.08s; }
+.o1::before { background-color: var(--edge-o1); }
+.o2 { --lag: 0.16s; }
+.o2::before { background-color: var(--edge-o2); }
+.o3 { --lag: 0.24s; }
+.o3::before { background-color: var(--edge-o3); }
+.o4 { --lag: 0.32s; }
+.o4::before { background-color: var(--edge-o4); }
+.o5 { --lag: 0.40s; }
+.o5::before { background-color: var(--edge-o5); }
+.o6 { --lag: 0.48s; }
+.o6::before { background-color: var(--edge-o6); }
+.o7 { --lag: 0.56s; }
+.o7::before { background-color: var(--edge-o7); }
+.o8 { --lag: 0.64s; }
+.o8::before { background-color: var(--edge-o8); }
+.o9 { --lag: 0.72s; }
+.o9::before { background-color: var(--edge-o9); }
+.o10 { --lag: 0.80s; }
+.o10::before { background-color: var(--edge-o10); }
+.o11 { --lag: 0.88s; }
+.o11::before { background-color: var(--edge-o11); }
+.o12 { --lag: 0.96s; }
+.o12::before { background-color: var(--edge-o12); }
+.o13 { --lag: 1.04s; }
+.o13::before { background-color: var(--edge-o13); }
+.o14 { --lag: 1.12s; }
+.o14::before { background-color: var(--edge-o14); }
+.o15 { --lag: 1.20s; }
+.o15::before { background-color: var(--edge-o15); }
+
+.i0 { --lag: 0.0000s; }
+.i0::before { background-color: var(--edge-i0); }
+.i1 { --lag: 0.0933s; }
+.i1::before { background-color: var(--edge-i1); }
+.i2 { --lag: 0.1867s; }
+.i2::before { background-color: var(--edge-i2); }
+.i3 { --lag: 0.2800s; }
+.i3::before { background-color: var(--edge-i3); }
+.i4 { --lag: 0.3733s; }
+.i4::before { background-color: var(--edge-i4); }
+.i5 { --lag: 0.4667s; }
+.i5::before { background-color: var(--edge-i5); }
+
+@keyframes edgeTravel {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  46.39% { transform: translate(100%, 0) rotate(0deg); }
+  46.40% { transform: translate(100%, 0) rotate(90deg); }
+  50.00% { transform: translate(100%, 100%) rotate(90deg); }
+  50.01% { transform: translate(100%, 100%) rotate(180deg); }
+  96.39% { transform: translate(0, 100%) rotate(180deg); }
+  96.40% { transform: translate(0, 100%) rotate(270deg); }
+  99.99% { transform: translate(0, 0) rotate(270deg); }
+  100% { transform: translate(0, 0) rotate(360deg); }
+}
+
+@keyframes edgeTravelInner {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  46.39% { transform: translate(100%, 0) rotate(0deg); }
+  46.40% { transform: translate(100%, 0) rotate(90deg); }
+  50.00% { transform: translate(100%, 100%) rotate(90deg); }
+  50.01% { transform: translate(100%, 100%) rotate(180deg); }
+  96.39% { transform: translate(0, 100%) rotate(180deg); }
+  96.40% { transform: translate(0, 100%) rotate(270deg); }
+  99.99% { transform: translate(0, 0) rotate(270deg); }
+  100% { transform: translate(0, 0) rotate(360deg); }
+}
+
+.edge[data-edge-still] .seg {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seg {
+    animation-play-state: paused;
+  }
+}
+
+
+
+[data-rail-still] .edge {
+  display: none;
+}
+
+[data-rail-still] .seg {
+  animation: none;
+}

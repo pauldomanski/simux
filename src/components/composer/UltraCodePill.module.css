@@ -1,0 +1,33 @@
+/* THE ULTRACODE PILL (the Hairline bar, 13 Oct 2026). UltraCodePill.tsx says why it looks as it does.
+ *
+ * ITS BOX IS THE BAND PILL'S: the button wears .permission from ComposerDock.module.css, 20 points high with its
+ * one line edge, and this sheet sets no height, padding, edge width or line height, so the band cannot grow for it.
+ * Every rule here weighs at least two classes, so it wins over .permission's one whichever order the two sheets load
+ * in. */
+
+/* ITS WORD IN THE BAND'S SMALL CAPS: the word role, the uppercase voice at 0.14em the sheet gives the band's labels
+ * and Bypass. The sheet draws them at 9.5 points and weight 500, between the scale's steps, so this takes the role
+ * the tree already has for that voice: 9 points (--type-caption), 0.14em, weight 600, mono. .permission lowercases
+ * its words because the permission modes are lowercase words; this one is a name, in capitals. */
+.pill[data-ultracode-pill] {
+  text-transform: uppercase;
+  font-family: var(--eyebrow-word-face);
+  font-size: var(--eyebrow-word-size);
+  font-weight: var(--eyebrow-word-weight);
+  letter-spacing: var(--eyebrow-word-track);
+}
+
+/* LIT, while the mode is on or a run is going: the segments' Ultracode button's lit colours (.modeOn in
+ * EffortLook.module.css), the outline and the word in the accent. An outline pill, so no fill: the menu button's
+ * recess ground is the one part of its dress left in the menu. */
+.pill.lit {
+  border-color: var(--t-accent-2);
+  color: var(--t-accent-2);
+}
+
+/* When the model door cannot be pressed, neither can this, and it says so as the door does (.door:disabled): no hand
+ * and no ground under the pointer. */
+.pill[data-ultracode-pill]:disabled {
+  cursor: default;
+  background: transparent;
+}

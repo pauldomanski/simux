@@ -1,0 +1,909 @@
+
+
+
+.hq {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  background: var(--studio-stage, var(--t-bg));
+  color: var(--t-text);
+}
+
+.ic {
+  display: block;
+  flex: none;
+}
+
+/* ---- THE HEAD IS THE STREAM'S OWN LINE: HQ, then the newest change anywhere, then the two doors ---------------------- */
+
+.head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 64px;
+  padding: 8px 14px 8px 18px;
+  border-bottom: 1px solid var(--t-line);
+}
+
+/* ROOM FOR THE WAY BACK, as the lane's head makes it: while the inbox column stands shut beside the left side, its one key
+ * stands at the left side's edge, level with this head (Plain :has(), which WebKit on macOS 13 reads). */
+:global(#dmux-middle:has(> [data-inbox-shut])) .head {
+  padding-left: 40px;
+}
+
+.hqName {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hName {
+  font-size: 20px;
+  font-weight: 650;
+  line-height: 24px;
+  letter-spacing: var(--track-row-name);
+  white-space: nowrap;
+}
+
+.hSep {
+  flex: none;
+  width: 1px;
+  height: 18px;
+  background: var(--t-line-2);
+}
+
+/* The newest change: a pulse, its small word, and the project's name with its first sentence. One press opens Today. */
+.latest {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-hover) var(--ease);
+}
+
+.latest:hover {
+  background: var(--t-hover);
+}
+
+.latestPlain {
+  cursor: default;
+}
+
+.latestPlain:hover {
+  background: none;
+}
+
+.pulse {
+  flex: none;
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-round);
+  background: var(--work-arc, var(--clay));
+}
+
+.pulse::after {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  width: 15px;
+  height: 15px;
+  border-radius: var(--radius-round);
+  border: 1px solid var(--work-arc, var(--clay));
+  opacity: 0;
+  animation: hqPulse 3.2s infinite;
+}
+
+@keyframes hqPulse {
+  0% {
+    opacity: 0.55;
+    transform: scale(0.45);
+  }
+  60% {
+    opacity: 0;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+/* Late: the pulse turns gold and stands still. No feed, or not read yet: a quiet hollow ring. Safe view: still clay. */
+.latest[data-hq-latest='late'] .pulse {
+  background: var(--ask-dot);
+}
+
+.latest[data-hq-latest='late'] .pulse::after,
+.latest[data-hq-latest='missing'] .pulse::after,
+.latest[data-hq-latest='reading'] .pulse::after,
+.latest[data-hq-latest='safe'] .pulse::after {
+  display: none;
+}
+
+.latest[data-hq-latest='missing'] .pulse,
+.latest[data-hq-latest='reading'] .pulse {
+  background: none;
+  box-shadow: inset 0 0 0 1.2px var(--t-mute);
+}
+
+.ltIn {
+  flex: 1;
+  min-width: 0;
+  display: block;
+  transition: opacity var(--dur-layout) var(--ease), transform var(--dur-layout) var(--ease);
+}
+
+.ltEye {
+  display: block;
+  font-family: var(--eyebrow-subhead-face);
+  font-size: var(--eyebrow-subhead-size);
+  font-weight: var(--eyebrow-subhead-weight);
+  line-height: 13px;
+  letter-spacing: var(--eyebrow-subhead-track);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+}
+
+.ltWords {
+  display: block;
+  font-size: var(--type-prose-lg);
+  line-height: 19px;
+  color: var(--t-text-2);
+  overflow-wrap: break-word;
+}
+
+.ltWords b {
+  margin-right: 7px;
+  font-weight: 650;
+  color: var(--t-text);
+}
+
+.hDoors {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hDoor {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--t-line-2);
+  font: inherit;
+  font-size: var(--type-body-lg);
+  font-weight: 600;
+  color: var(--t-text);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: box-shadow var(--dur-hover) var(--ease), background-color var(--dur-hover) var(--ease);
+}
+
+.hDoor:hover {
+  box-shadow: inset 0 0 0 1px var(--clay);
+}
+
+.hDoor .ic {
+  color: var(--t-mute);
+}
+
+.hDoor[aria-pressed='true'] {
+  background: var(--t-hover);
+}
+
+.hDoorNone {
+  font-weight: 500;
+  color: var(--t-mute);
+}
+
+.hDoor .mk {
+  width: 12px;
+  height: 14px;
+}
+
+/* A MARK'S BOX: the one dot's slot (rail/RailMarks `OneDot` draws its ring and its ping round the box's centre). */
+.mk {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 18px;
+  color: var(--t-accent-2);
+}
+
+/* ---- THE WALL: one card a project, in the left side's order, on one grid whose columns follow its own width --------- */
+
+.below {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  overflow: hidden;
+}
+
+.wallWrap {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 12px 16px 10px;
+  scrollbar-width: thin;
+}
+
+.wall {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.cols1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.cols2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.cols3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.cols4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.empty {
+  margin: 24px 4px;
+  font-size: var(--type-prose);
+  line-height: 20px;
+  color: var(--t-mute);
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 7px 8px 8px;
+  border-radius: var(--radius-card);
+  background: var(--lane-stage-strip, transparent);
+  box-shadow: inset 0 0 0 1px var(--t-line);
+  transition: box-shadow var(--dur-layout) var(--ease);
+}
+
+/* The words that came in last, while the wall was up: a clay hairline, and a clay age. */
+.fresh {
+  box-shadow: inset 0 0 0 1px var(--work-arc, var(--clay));
+}
+
+/* A NEW GIST'S WASH: a soft clay ground that fades over a few seconds, drawn once for each arrival. */
+.wash {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: inherit;
+  background: var(--work-arc, var(--clay));
+  opacity: 0;
+  pointer-events: none;
+  animation: hqWash var(--dur-hq-wash) var(--ease) both;
+}
+
+@keyframes hqWash {
+  0% {
+    opacity: 0.16;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.cHead {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+}
+
+/* The project's picture and name: one press to its chat, as its name on the left. */
+.cName {
+  flex: 0 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  margin: 0;
+  padding: 3px 7px 3px 4px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-hover) var(--ease);
+}
+
+.cName:hover {
+  background: var(--t-hover);
+}
+
+.cNamePlain {
+  cursor: default;
+}
+
+.cNamePlain:hover {
+  background: none;
+}
+
+.nm {
+  min-width: 0;
+  font-size: 14.5px;
+  font-weight: 650;
+  line-height: 19px;
+  letter-spacing: var(--track-row-name);
+  color: var(--t-text);
+  overflow-wrap: break-word;
+}
+
+.go {
+  flex: none;
+  display: flex;
+  color: var(--t-mute);
+  opacity: 0;
+  transition: opacity var(--dur-hover) var(--ease), transform var(--dur-hover) var(--ease);
+}
+
+.cName:hover .go,
+.cName:focus-visible .go {
+  opacity: 1;
+  transform: translateX(2px);
+}
+
+.age {
+  flex: none;
+  margin-left: auto;
+  font-size: var(--type-small-lg);
+  line-height: 15px;
+  color: var(--t-mute);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  transition: color var(--dur-layout) var(--ease);
+}
+
+.fresh .age {
+  font-weight: 600;
+  color: var(--t-accent-2);
+}
+
+.marks {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1px;
+  min-width: 16px;
+  margin-left: auto;
+}
+
+.age + .marks {
+  margin-left: 0;
+}
+
+/* A gold mark is a door to his inbox. */
+.mkKey {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 22px;
+  margin: 0 -2px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-button);
+  background: none;
+  cursor: pointer;
+  transition: background-color var(--dur-hover) var(--ease);
+}
+
+.mkKey:hover {
+  background: var(--t-hover);
+}
+
+/* THE SMALL STILL GOLD DOT: something open he may go back to. The left side's gold, a step smaller than the dot that
+ * pings, and never moving. */
+.small {
+  display: block;
+  width: 5px;
+  height: 5px;
+  border-radius: var(--radius-round);
+  background-color: var(--mark-gold-fill, var(--ask-dot));
+  box-shadow: inset 0 0 0 var(--mark-gold-width, 0px) var(--mark-gold-edge, transparent);
+}
+
+/* The words: one press to the project's earlier gists. */
+.cBody {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+  flex: 1;
+  width: 100%;
+  min-height: 64px;
+  margin: 2px 0 0;
+  padding: 3px 5px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-hover) var(--ease);
+}
+
+.cBody:hover {
+  background: var(--t-hover);
+}
+
+.cBodyPlain {
+  cursor: default;
+}
+
+.cBodyPlain:hover {
+  background: none;
+}
+
+.cName:focus-visible,
+.cBody:focus-visible,
+.mkKey:focus-visible,
+.r:focus-visible,
+.latest:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-inset);
+}
+
+.words {
+  display: block;
+  font-size: var(--type-prose-lg);
+  line-height: 20px;
+  overflow-wrap: break-word;
+  transition: opacity var(--dur-layout) var(--ease), transform var(--dur-layout) var(--ease);
+}
+
+/* The old words fade and lift; the new ones come in from there. */
+.out {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+/* The first sentence is drawn strong; a glance reads only these. The second is quiet. */
+.s1 {
+  font-weight: 550;
+  color: var(--t-text);
+}
+
+.s2 {
+  color: var(--t-mute);
+}
+
+/* Without the feed: the small word that says whose task line it is. */
+.eye {
+  display: block;
+  margin-bottom: 2px;
+  font-family: var(--eyebrow-subhead-face);
+  font-size: var(--eyebrow-subhead-size);
+  font-weight: var(--eyebrow-subhead-weight);
+  line-height: 13px;
+  letter-spacing: var(--eyebrow-subhead-track);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+}
+
+/* ---- AT REST: last words, with their day ----------------------------------------------------------------------------- */
+
+.restSec {
+  margin-top: 14px;
+}
+
+.restHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 6px 6px;
+  font-family: var(--eyebrow-subhead-face);
+  font-size: var(--eyebrow-subhead-size);
+  font-weight: var(--eyebrow-subhead-weight);
+  letter-spacing: var(--eyebrow-subhead-track);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+}
+
+.restHead::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--t-line);
+}
+
+.rest {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px 10px;
+}
+
+/* THE REST ROWS TAKE THE CARDS' OWN COLUMN COUNT (polish F16): the same colsN class that sets the wall sets this grid, and
+ * the pair selector outranks the plain .rest rule above, so the rows line up under the cards at every width. */
+.rest.cols1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.rest.cols2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.rest.cols3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.rest.cols4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.r {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  min-width: 0;
+  margin: 0;
+  padding: 6px 8px 6px 6px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-hover) var(--ease);
+}
+
+.r:hover {
+  background: var(--t-hover);
+}
+
+.rPlain {
+  cursor: default;
+}
+
+.rPlain:hover {
+  background: none;
+}
+
+.rPic {
+  flex: none;
+  display: flex;
+  margin-top: 1px;
+  opacity: 0.8;
+}
+
+.rw {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--type-body-lg);
+  line-height: 17px;
+  color: var(--t-mute);
+  overflow-wrap: break-word;
+}
+
+.rw b {
+  margin-right: 6px;
+  font-weight: 600;
+  color: var(--t-text-2);
+}
+
+.rd {
+  flex: none;
+  font-size: var(--type-small-lg);
+  line-height: 17px;
+  color: var(--t-mute);
+  white-space: nowrap;
+}
+
+/* ---- THE DRAWER: the day's stream, or one project's earlier gists, over the wall so the wall never moves ------------- */
+
+.side {
+  position: absolute;
+  z-index: 6;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  width: 380px;
+  max-width: calc(100% - 40px);
+  background: var(--t-side);
+  border-left: 1px solid var(--t-line-2);
+  box-shadow: -28px 0 56px -36px rgba(0, 0, 0, 0.75);
+  animation: hqSideIn var(--dur-layout) var(--ease) both;
+}
+
+.sideLeaving {
+  pointer-events: none;
+  animation: hqSideOut var(--dur-exit) var(--ease) both;
+}
+
+@keyframes hqSideIn {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes hqSideOut {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.pHead {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 8px 11px 8px 18px;
+  border-bottom: 1px solid var(--t-line);
+}
+
+.pWho {
+  flex: 1;
+  min-width: 0;
+}
+
+.pTitle {
+  font-size: var(--type-heading-sm);
+  font-weight: 650;
+  line-height: 18px;
+  letter-spacing: var(--track-title);
+}
+
+.pSub {
+  margin-top: 2px;
+  font-size: var(--type-small-lg);
+  line-height: 15px;
+  color: var(--t-mute);
+}
+
+.xKey {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-button);
+  background: none;
+  color: var(--t-mute);
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease), background-color var(--dur-hover) var(--ease);
+}
+
+.xKey:hover {
+  color: var(--t-text);
+  background: var(--t-hover);
+}
+
+.pList {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 6px 0 10px;
+  scrollbar-width: thin;
+}
+
+.srow {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 10px;
+  padding: 9px 18px;
+}
+
+.srow + .srow {
+  border-top: 1px solid var(--t-line);
+}
+
+.sAt {
+  padding-top: 1px;
+  font-family: var(--font-mono);
+  font-size: var(--type-label-lg);
+  line-height: 17px;
+  letter-spacing: var(--track-note);
+  color: var(--t-mute);
+  white-space: nowrap;
+}
+
+.srowNow .sAt {
+  color: var(--t-accent-2);
+}
+
+.sMain {
+  min-width: 0;
+}
+
+.sWho {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 3px;
+  font-size: var(--type-body-lg);
+  font-weight: 650;
+  line-height: 17px;
+  color: var(--t-text);
+}
+
+.sWords {
+  font-size: var(--type-prose);
+  line-height: 19px;
+  overflow-wrap: break-word;
+}
+
+/* Only the newest row's first sentence stands strong; the rest read a step quieter. */
+.srow:not(.srowNow) .s1 {
+  font-weight: 500;
+  color: var(--t-text-2);
+}
+
+.pFoot {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px 14px;
+  border-top: 1px solid var(--t-line);
+}
+
+.door {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--t-line-2);
+  font: inherit;
+  font-size: var(--type-body-lg);
+  font-weight: 600;
+  color: var(--t-text);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: box-shadow var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease);
+}
+
+.door:hover {
+  box-shadow: inset 0 0 0 1px var(--clay);
+}
+
+.door .ic {
+  color: var(--t-accent-2);
+}
+
+.doorPlain {
+  box-shadow: none;
+  font-weight: 500;
+  color: var(--t-mute);
+}
+
+.doorPlain:hover {
+  color: var(--t-text);
+  box-shadow: none;
+}
+
+.nSay {
+  margin: 0;
+  padding: 14px 18px;
+  font-size: var(--type-title);
+  line-height: 19px;
+  color: var(--t-mute);
+}
+
+/* ---- THE PAGE'S CLOSER MEASURES, read off the wall's own width (./hqWall `hqWallCompact`) ---------------------------- */
+
+.compact .head {
+  min-height: 56px;
+  padding-top: 5px;
+  padding-bottom: 5px;
+}
+
+.compact .wallWrap {
+  padding-top: 10px;
+}
+
+.compact .card {
+  padding: 5px 7px 6px;
+}
+
+.compact .cHead {
+  min-height: 27px;
+}
+
+.compact .nm {
+  font-size: var(--type-prose-lg);
+}
+
+.compact .words {
+  font-size: var(--type-prose);
+  line-height: 19px;
+}
+
+.compact .cBody {
+  min-height: 60px;
+}
+
+.compact .restSec {
+  margin-top: 10px;
+}
+
+.compact .r {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+/* One column: the hairline and the small word over the head's line give their room to the words, and the line takes a
+ * row of its own under HQ and its two doors, so it reads in one or two lines and never in a narrow strip between them. */
+.hq[data-hq-cols='1'] .hSep,
+.hq[data-hq-cols='1'] .ltEye {
+  display: none;
+}
+
+.hq[data-hq-cols='1'] .head {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+
+.hq[data-hq-cols='1'] .latest {
+  order: 3;
+  flex: 1 1 100%;
+  margin-left: -8px;
+}
+
+.hq[data-hq-cols='1'] .hDoors {
+  margin-left: auto;
+}

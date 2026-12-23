@@ -1,0 +1,99 @@
+/* The surface host: the console's grid track, shared by every surface.
+ *
+ * `.host` repeats the three rules the console track has always lived by
+ * (App.module.css, then Console.module.css): one stretching row, `min-width`
+ * and `min-height` at zero so content scrolls inside the track instead of
+ * growing it, and overflow hidden. The host is the grid child the middle band
+ * used to give `Console` directly, so every child of it must fill the same
+ * box the console filled, which is what keeps a surface switch from moving
+ * the window's furniture by a pixel.
+ */
+
+
+
+.host {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* EVERY SURFACE IS PINNED TO THE SECOND ROW, AND THE PIN IS THE WHOLE FIX for
+ * ship seventy seven's broken terminal. The banner renders NOTHING while no
+ * lane is asking, so it leaves no grid item behind, and an unpinned surface
+ * auto-placed into the first `auto` row: the console collapsed to its content
+ * height at the top of the stage, the dock band floated mid air over it, and
+ * the `1fr` row sat empty underneath. Every lane at once, because this host is
+ * the one box every surface is drawn inside. No gate could see it: jsdom has
+ * no layout, and the contrast audit measures ink, never geometry. With the pin
+ * a quiet stage puts nothing in row one, `auto` resolves to zero, and the
+ * surface holds the full track exactly as it did before the banner existed. */
+/* THREE ROWS SINCE 23 OCT 2026 (ask 559c3b): the one slim red line about the accounts first, the banner of lanes
+ * waiting on him second, every surface third. Each pinned, for the reason above: a quiet row resolves to zero. */
+.host > * {
+  grid-row: 3;
+}
+
+.host > [data-accounts-warning] {
+  grid-row: 1;
+}
+
+.host > [data-attention-banner] {
+  grid-row: 2;
+}
+
+/* The console's wrapper. Visible it is a transparent box with the console
+ * filling it; hidden it is `display: none`, which removes it from layout and
+ * paint while React keeps the whole console subtree mounted, PTY hooks and
+ * all. That pair is the section 39.2 guarantee in one rule. */
+.pane {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.paneHidden {
+  display: none;
+}
+
+/* A placeholder surface: a calm centered column on the app's own ground.
+ * Every colour is a token; the tones are the same pairs the rail's captions
+ * already measure against this ground. */
+.panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 24px;
+  text-align: center;
+  overflow: auto;
+  min-height: 0;
+  min-width: 0;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--type-caption-lg);
+  font-weight: 600;
+  letter-spacing: var(--track-caps);
+  color: var(--t-mute);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--type-prose);
+  font-weight: 700;
+  letter-spacing: var(--track-title-lg);
+  color: var(--t-text);
+}
+
+.sentence {
+  margin: 0;
+  font-size: var(--type-body);
+  color: var(--t-text-2);
+}

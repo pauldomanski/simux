@@ -1,0 +1,127 @@
+/* The presence marks.
+ *
+ * SQUARES, AND THAT IS THE WHOLE DESIGN DECISION. Presence is a different AXIS
+ * from activity, so it may not be spelled in activity's alphabet. StatusDot's
+ * own header says why: it has five states and `waiting` and `idle` already
+ * differ only by ring colour. Adding a third and a fourth 1.5px ring in a fourth
+ * and fifth tone would put five near-identical circles in one 7px slot and make
+ * "this lane is gone" and "this lane is quiet" the same picture at arm's length.
+ * A square is separable at a glance, in greyscale, on a screenshot, and for a
+ * colour-blind reader, and it needs no tone of its own to do it.
+ *
+ * ABSENT AND BLIND MAY NOT CONVERGE. They are opposite claims - proven gone
+ * versus not answering - and a reader who cannot tell them apart would read a
+ * network fault as a dead lane and go hunting for a lane that is fine. The
+ * outline is the same; the slash is the whole difference, and it is a real
+ * stripe rather than a colour shift so it survives greyscale too.
+ *
+ * THE TONE IS MEASURED, not chosen by eye, because `npm run audit:contrast`
+ * cannot reach these marks: it walks the app's real surfaces and a gone or blind
+ * seat needs a host answer no audit state produces. --t-mute-2 on the rail's
+ * grounds is 4.61:1 on a lit row, 5.14:1 on the unlit ground a gone row sits on,
+ * 5.14:1 hovered, 4.97:1 selected, and 6.35:1 to 9.28:1 in paper - every one of
+ * them above the 4.5:1 gate DMUX holds its small text to, which is stricter than
+ * the 3:1 a graphic owes. Two tones were tried and rejected on the numbers:
+ * --t-off, the offline DOT's own fill, is 1.23:1 as an outline on an ink row,
+ * and --t-ring, `idle`'s ring, is 2.58:1. Both are correct as fills and
+ * invisible as outlines. `tests/tokens.contrast.test.ts` holds all of it.
+ *
+ * Border-box sizing (base.css resets it globally), so a 7px mark is 7px on
+ * screen in every state and never sits proud of the activity dot it shares a
+ * slot with.
+ */
+
+.dot {
+  flex: none;
+  /* Rounded, not sharp: a hard 7px square reads as a rendering artefact at this
+   * size. Enough radius to look intentional, nowhere near enough to read round. */
+  border-radius: var(--radius-mark);
+  background-color: transparent;
+  border: 1.5px solid transparent;
+}
+
+/* No answer yet, which every launch passes through in one ssh round trip.
+ * DASHED, so a state that is merely early is never mistaken for one that is
+ * settled - and dashed is ALL that distinguishes it, deliberately.
+ *
+ * The first version wore --t-ring, the quiet ring tone the rail already uses for
+ * `idle`, and it measured 2.58:1 as an OUTLINE on an ink row: below the 3:1 a
+ * graphic has to clear, and a mark nobody can see is a mark that says nothing. A
+ * tone that is correct for a 7px filled disc is not therefore correct for a 7px
+ * outline of the same disc, because an outline is mostly the ground showing
+ * through. So every presence mark shares one measured tone and the SHAPE carries
+ * the difference. */
+.UNPROVEN {
+  border-style: dashed;
+  border-color: var(--t-mute-2);
+}
+
+/* Never drawn by the rail - a present seat shows its ACTIVITY instead - and
+ * defined so this component has no hole in it wherever else it is used. */
+.PRESENT {
+  border-color: var(--t-mute-2);
+}
+
+/* Proven gone. The seat is still the operator's, its identity has not changed,
+ * and only its lane is missing: a hollow outline, not a struck-out one. */
+.ABSENT {
+  border-color: var(--t-mute-2);
+}
+
+/* The host did not answer. Outline plus slash, and the slash is what says
+ * UNKNOWN rather than DEAD. */
+.BLIND {
+  border-color: var(--t-mute-2);
+  background-image: linear-gradient(
+    45deg,
+    transparent 40%,
+    var(--t-mute-2) 40%,
+    var(--t-mute-2) 60%,
+    transparent 60%
+  );
+}
+
+/* THE ATTENTION OVERRIDE ON THIS AXIS TOO (2026-08-24). The row draws the
+ * activity dot or this mark and NEVER both, so until this rule a seat reading
+ * ABSENT, BLIND or UNPROVEN could not flash whatever its lane proved: the one
+ * seat whose lane the app is least sure about was also the one seat it could
+ * not shout about.
+ *
+ * ASKING OUTRANKS THE PRESENCE SHAPE, deliberately, and that is why this fills
+ * rather than tinting the outline. The four marks above are told apart by
+ * SHAPE because they are four readings of one axis; this is not a fifth
+ * reading of that axis, it is a different fact that has come to sit in the
+ * same 7px slot. A question going invisible costs more than the difference
+ * between "gone" and "host did not answer", which the row's own dimming and
+ * the mark's spoken name both still carry.
+ *
+ * THE SAME TOKEN AND THE SAME 0.9s CADENCE AS StatusDot's `.asking`, so
+ * whichever register the row is in the flash is one thing. The keyframes are
+ * declared HERE and not borrowed: CSS modules hash animation names per file,
+ * so a reference to keyframes in another module points at nothing in the built
+ * sheet, which is the law tests/animationScope.test.ts holds and the defect
+ * that left twelve of fourteen module animations dead in shipped builds.
+ *
+ * Reduced motion holds it steady and solid rather than dropping it, for the
+ * reason StatusDot states: under that setting this is the only carrier left. */
+.asking {
+  border-color: transparent;
+  background-color: var(--t-tone-yellow);
+  background-image: none;
+  animation: askingMarkFlash 0.9s ease-in-out infinite;
+}
+
+@keyframes askingMarkFlash {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 transparent; }
+  50% { opacity: 0.35; box-shadow: 0 0 0 3px rgba(197, 155, 36, 0.25); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .asking { animation: none; }
+}
+
+
+
+[data-rail-still] .asking {
+  animation: none;
+}

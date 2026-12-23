@@ -1,0 +1,1726 @@
+
+
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 2px 0 4px;
+  padding: 18px 16px 16px;
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-card);
+  background: var(--t-surface);
+  /* The card's own width decides where a round's verdict stands (the stage, below). */
+  container: askcard / inline-size;
+}
+
+/* The title, in the reference's own register: larger, regular weight, the
+ * surface's plain ink. It repeats the row's own question line on purpose, the
+ * way the reference card does: the card is the form, and a form with no name at
+ * its head reads as a list of controls. */
+.title {
+  margin: 0;
+  font-size: var(--type-heading-sm);
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: var(--track-tab);
+  color: var(--t-text);
+}
+
+/* The line that tells him he may skip. Muted, one step down in size, and the
+ * only sentence on the card that is about the card rather than about a
+ * question. */
+.intro {
+  margin: 7px 0 0;
+  font-size: var(--type-body);
+  line-height: 1.55;
+  color: var(--t-mute);
+  text-wrap: pretty;
+}
+
+/* The hairline across the card, under the intro and above the first question.
+ * The rule token the note's own prose already uses, so the card cannot invent a
+ * second hairline colour on the same surface. */
+.rule {
+  display: block;
+  height: 1px;
+  margin: 16px 0 0;
+  background: var(--t-line-2);
+}
+
+/* UNDER ITS ROW IN THE INBOX (lib/cardFold; components/kinds/CardMore) the form's title and intro stand under the card's
+ * More row, so the card opens on its first question, with no room left above it for lines that are not there. */
+.cardFolded > :first-child > :first-child {
+  margin-top: 0;
+}
+
+/* About 40px between questions in the reference, which lands here as the top
+ * margin below the rule and between siblings. */
+.question {
+  margin-top: 20px;
+}
+
+.ask {
+  margin: 0;
+  font-size: var(--type-body-lg);
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--t-text);
+}
+
+.help {
+  margin: 4px 0 0;
+  font-size: var(--type-small-lg);
+  line-height: 1.45;
+  color: var(--t-mute);
+  /* A help the lane wrote on several lines (numbered steps, 23 Oct 2026) keeps its lines. */
+  white-space: pre-line;
+}
+
+/* A help line under the card's More row names its question when the form asks several, in the question's own ink. */
+.helpFor {
+  color: var(--t-text-2);
+}
+
+/* One natural-aspect picture. Its height cannot exceed the card's reading
+ * width, and the container query keeps that cap tied to this card. */
+.imageBlock {
+  container-type: inline-size;
+  margin: 0 0 14px;
+}
+
+.imageDoor {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.imageDoor:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-inset);
+}
+
+.image {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 100cqi;
+  margin: 0 auto;
+  object-fit: contain;
+}
+
+/* THE PICTURE'S DOWNLOAD, always drawn under it (2026-10-08). Its focus
+ * draws no edge of its own; the shared ring does. */
+.imageSave {
+  margin: 6px 0 0;
+  padding: 3px 10px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--t-text-2);
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  cursor: pointer;
+}
+
+.imageSave:hover:not(:disabled) { border-color: var(--clay); }
+
+.imageSave:disabled { cursor: progress; }
+
+.imageAlt,
+.imageFallback {
+  margin: 6px 0 0;
+  font-size: var(--type-small);
+  line-height: 1.45;
+  color: var(--t-mute);
+}
+
+.imageFallback {
+  margin-bottom: 14px;
+}
+
+/* The payload being judged: complete, its own bordered box, paragraphs
+   spaced, scrolling inside itself when very long. */
+.copyBox {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-control);
+  background: var(--t-surface);
+  max-height: 340px;
+  overflow-y: auto;
+}
+
+.copyPara {
+  margin: 0;
+  font-size: var(--type-body-lg);
+  line-height: 1.55;
+  color: var(--t-text);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.copyPara + .copyPara {
+  margin-top: 10px;
+}
+
+/* About 14px between rows in the reference; 8px here, for the same reason the
+ * side air is 16px rather than 68px: the rows are shorter, so the same rhythm
+ * is a smaller number. */
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/* THE FULL WIDTH ROW: one hairline border, a radius the reference draws at
+ * about 12px, and a ground a shade lighter than the card it sits on. */
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-dialog);
+  background: var(--t-active);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--dur-hover) var(--ease), background var(--dur-hover) var(--ease);
+}
+
+.option:hover {
+  border-color: var(--clay);
+}
+
+/* THE PICKED ROW takes the clay edge and a clay tint, painted as an IMAGE over
+ * the row's own ground rather than as a background-color that replaces it,
+ * which is the overlay chip's own ruling: dropped onto the card instead, a
+ * picked row lightens away from its siblings and its label goes under the gate
+ * on paper. */
+.optionOn {
+  border-color: var(--clay);
+  background-image: linear-gradient(rgba(200, 117, 85, 0.12), rgba(200, 117, 85, 0.12));
+}
+
+/* The mark, drawn and never typed. 14px so it sits on the cap height of the
+ * label beside it. */
+.mark {
+  position: relative;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 2px;
+  border: 1.5px solid var(--t-line-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.square { border-radius: var(--radius-tag); }
+.round { border-radius: var(--radius-round); }
+
+.markOn { border-color: var(--clay); }
+
+/* The fill inside a picked mark. A square fills square and a circle fills
+ * round, which is what keeps the two shapes tellable apart once both are on. */
+.markFill {
+  width: 8px;
+  height: 8px;
+  background: var(--t-mark-fill);
+}
+
+.square .markFill { border-radius: var(--radius-mark); }
+.round .markFill { border-radius: var(--radius-round); }
+
+.optionText {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--type-body-lg);
+  line-height: 1.45;
+  color: var(--t-text-2);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* The gloss after the label, in the reference's own comma form: quieter, same
+ * line, and it never travels in the reply. */
+.gloss {
+  color: var(--t-mute);
+}
+
+.gloss::before {
+  content: ', ';
+}
+
+/* THE SEGMENT: one rounded pill row, equal cells, no marks. The track is the
+ * panel so the picked cell can rise to the surface colour above it, which is
+ * how the reference draws the state without a border or a mark. */
+.segment {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 2px;
+  margin-top: 10px;
+  padding: 3px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-dialog);
+  background: var(--t-panel);
+}
+
+.cell {
+  padding: 8px 6px;
+  border: 0;
+  border-radius: var(--radius-pane);
+  background: transparent;
+  font-size: var(--type-small-lg);
+  line-height: 1.3;
+  color: var(--t-mute);
+  text-align: center;
+  cursor: pointer;
+  transition: background var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease);
+}
+
+.cell:hover { color: var(--t-text-2); }
+
+.cellOn {
+  background: var(--t-surface);
+  color: var(--t-text);
+}
+
+.cell:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-inset);
+}
+
+/* What the note asked that this card could not draw. A state line, in the
+ * inbox's own state register. */
+.dropped {
+  margin: 16px 0 0;
+  font-size: var(--type-small);
+  line-height: 1.5;
+  color: var(--t-mute);
+}
+
+
+
+.foot {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--t-line-2);
+}
+
+/* EVERY CONTROL ON THE SEND ROW IS ONE HEIGHT: the reply field's frame at rest
+ * and the send door. */
+.door {
+  flex: none;
+  box-sizing: border-box;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  border: 1px solid var(--t-btn-bg);
+  border-radius: var(--radius-field);
+  background: var(--t-btn-bg);
+  font-size: var(--type-body);
+  font-weight: 600;
+  color: var(--t-btn-fg);
+  cursor: pointer;
+  transition: filter var(--dur-hover) var(--ease);
+}
+
+.door:hover:not(:disabled) { filter: var(--t-btn-hover); }
+
+/* Shut, and saying so: the dialog footer's own disabled dress, so a control
+ * that cannot act looks the same everywhere in the app. */
+.door:disabled {
+  background: var(--t-active);
+  border-color: var(--t-line);
+  color: var(--t-mute-2);
+  cursor: not-allowed;
+}
+
+
+
+.nothing {
+  order: -1;
+  font-size: var(--type-small);
+  line-height: 1.4;
+  color: var(--t-mute);
+}
+
+/* UNDO beside Send while a pick made by its number key waits: the quiet
+ * outline of a secondary door, so Send stays the one filled button. */
+.undo {
+  flex: none;
+  box-sizing: border-box;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-field);
+  background: transparent;
+  font-size: var(--type-body);
+  font-weight: 600;
+  color: var(--t-text-2);
+  cursor: pointer;
+}
+
+.undo:hover { border-color: var(--t-line); color: var(--t-text); }
+
+/* ---- THE PLAIN REPLY BOX, on every message ---- */
+
+.box {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 5px;
+  margin-top: 4px;
+}
+
+.boxControls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.box[data-reply-drop-over] { outline: 1px solid var(--t-focus); }
+
+.field {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 11px;
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-field);
+  background: var(--t-surface);
+  font-size: var(--type-body-lg);
+  color: var(--t-text);
+  outline: none;
+}
+
+.field::placeholder { color: var(--t-mute-2); }
+
+/* THE ROUND BOX WHEN IT IS A TEXTAREA (2026-09-06). `font-family` rather than
+ * the `font` shorthand on purpose: base.css resets `input` and not `textarea`,
+ * so without this the box would draw in the browser's monospace default, and
+ * the shorthand would take .field's own font-size down with it.
+ *
+ * THE CAP IS WHY THE CARD'S FOOT STAYS FINDABLE. About eight lines, then it
+ * scrolls inside itself. Rule seven says the bottom line never moves; a
+ * composer that grows has to move it, so the honest version of the rule here is
+ * that it moves a bounded distance and then stops. */
+.fieldGrow {
+  font-family: inherit;
+  line-height: 1.5;
+  resize: none;
+  overflow-y: auto;
+  max-height: 220px;
+}
+
+.field:focus-visible { border-color: var(--t-focus); outline: none; }
+
+/* THE REPLY FIELD'S FRAME, and the one Upload door inside it (ReplyField in
+ * AskCard.tsx). The frame takes the field's border, ground and focus ring, so
+ * the field inside it draws neither, and Upload sits at the frame's right end
+ * on every card kind, pinned to the last line when a long reply grows. */
+.fieldFrame {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-end;
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-field);
+  background: var(--t-surface);
+}
+
+.fieldFrame:focus-within { border-color: var(--t-focus); }
+
+/* The field inside the frame is frameless, like the rail search's input: the
+ * frame is the edge, and it takes the ring on :focus-within. */
+.frameField {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 11px;
+  border: 0;
+  background: transparent;
+  font-size: var(--type-body-lg);
+  color: var(--t-text);
+}
+
+.frameField::placeholder { color: var(--t-mute-2); }
+
+.frameField:focus {
+  outline: none;
+}
+
+.uploadDoor {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin: 3px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-button);
+  background: transparent;
+  color: var(--t-text-2);
+  cursor: pointer;
+  transition: border-color var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease);
+}
+
+.uploadDoor:hover:not(:disabled) { border-color: var(--t-line-2); color: var(--clay); }
+
+.uploadDoor:disabled {
+  color: var(--t-mute-2);
+  cursor: not-allowed;
+}
+
+.boxDoor {
+  flex: none;
+  padding: 8px 12px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-field);
+  background: transparent;
+  font-size: var(--type-caption);
+  letter-spacing: var(--track-eyebrow-sm);
+  color: var(--t-text-2);
+  cursor: pointer;
+  transition: border-color var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease);
+}
+
+.boxDoor:hover:not(:disabled) { border-color: var(--clay); }
+
+.boxDoor:disabled {
+  color: var(--t-mute-2);
+  cursor: not-allowed;
+}
+
+.replyState {
+  margin: 0;
+  font-size: var(--type-label-lg);
+  line-height: 1.35;
+  color: var(--t-mute);
+}
+
+/* ---- THE FULL GRAMMAR (the answer formats round, 2026-08-26) ----
+ *
+ * Everything below dresses what lib/ask grew that morning: the question head
+ * with its skip, the recommended words, the "Something else" box, the text
+ * box that grows, the scale's end words, the section heading, and the second
+ * door. The same rule as above: the screenshots' shape, DMUX's tokens, and
+ * every piece of text on a ground this file names.
+ */
+
+/* The question line and its skip, on one row. The skip is the quietest thing
+ * on the card on purpose: it is a way out, not an invitation. */
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.skip {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: var(--type-small);
+  line-height: 1.45;
+  color: var(--t-mute);
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease);
+}
+
+/* The accent token and not bare clay: on paper bare clay is a 3.2:1 word on
+ * the surface, and the token is the deep clay that clears the gate there. */
+.skip:hover,
+.skip[aria-pressed="true"] {
+  color: var(--t-accent-2);
+}
+
+/* A skipped question steps its controls back BY TOKEN, never by opacity: an
+ * opacity group takes the words down with the borders, and a 0.55 group put
+ * a cell's label at 2.9:1 on paper under the gate. The edges go to the
+ * quieter hairline and the labels to the muted ink, both of which clear the
+ * gate on their own grounds, so a skipped question reads as skipped and still
+ * reads. */
+.skippedQuestion .option,
+.skippedQuestion .segment {
+  border-color: var(--t-line);
+}
+
+.skippedQuestion .optionText,
+.skippedQuestion .cell,
+.skippedQuestion .recommend,
+.skippedQuestion .recommendLine {
+  color: var(--t-mute);
+}
+
+
+
+.recommend {
+  flex: none;
+  align-self: center;
+  margin-left: auto;
+  font-size: var(--type-small);
+  line-height: 1.3;
+  color: var(--t-accent-2);
+  white-space: nowrap;
+}
+
+/* On a PICKED row the word rises with the row: clay on the row's clay tint
+ * measured 4.2:1 on ink, so the word takes the row's own text ink there. */
+.optionOn .recommend {
+  color: var(--t-text-2);
+}
+
+/* The same word under a pill, where a cell has no room for it. */
+.recommendLine {
+  margin: 6px 2px 0;
+  font-size: var(--type-small);
+  line-height: 1.45;
+  color: var(--t-accent-2);
+}
+
+
+
+.deadline {
+  margin: 6px 2px 0;
+  font-size: var(--type-small);
+  line-height: 1.45;
+  color: var(--t-mute);
+}
+
+.deadlineSoon {
+  color: var(--t-accent-2);
+}
+
+.deadlineLeft {
+  white-space: nowrap;
+}
+
+/* THE SCALE'S ENDS: a word under the first rung and under the last. */
+.ends {
+  display: flex;
+  justify-content: space-between;
+  margin: 5px 4px 0;
+  font-size: var(--type-small);
+  line-height: 1.4;
+  color: var(--t-mute);
+}
+
+
+
+.ownWords {
+  padding-left: 36px;
+}
+
+/* The box a text question is. The one line box shares the reply box's dress,
+ * so a line he types anywhere in the inbox looks the same; the growing box is
+ * the same dress three lines tall, resizable only downward. */
+.area {
+  width: 100%;
+  min-height: 72px;
+  padding: 8px 11px;
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-field);
+  background: var(--t-surface);
+  font: inherit;
+  font-size: var(--type-body-lg);
+  line-height: 1.45;
+  color: var(--t-text);
+  resize: vertical;
+  outline: none;
+}
+
+.area::placeholder { color: var(--t-mute-2); }
+
+.area:focus-visible { border-color: var(--t-focus); outline: none; }
+
+.evalNotes {
+  margin-top: 10px;
+}
+
+/* A SECTION HEADING for a long card: THE SUBHEAD ROLE of the eyebrow set
+ * (tokens.css, "a section head inside a pane or a card"), so the eye finds
+ * the subject change in the voice every other section head in the app
+ * speaks. Design round 6 moved it here off caption-lg at eyebrow-lg with no
+ * weight, which round 2 had allow listed for this round by name; the comp
+ * at design-sync/comps/ask-card.dc.html draws it. The `mono` class the TSX
+ * adds is the same face the role names. */
+.section {
+  margin: 24px 0 -8px;
+  font-family: var(--eyebrow-subhead-face);
+  font-size: var(--eyebrow-subhead-size);
+  font-weight: var(--eyebrow-subhead-weight);
+  letter-spacing: var(--eyebrow-subhead-track);
+  text-transform: uppercase;
+  color: var(--t-mute);
+}
+
+/* THE SEND ROW: the reply field, then the doors. */
+
+
+.doors {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+}
+
+/* THE ASK CARD'S SEND ROW CARRIES ITS REPLY FIELD (2026-09-25). The field takes
+ * the row's slack on the left and the doors keep the right edge; on a card too
+ * narrow for both the field wraps to a line of its own and the doors stand under
+ * it at the right, exactly as before. The field's own Upload stays inside its
+ * frame, so the order is still field, Upload, then the send. */
+.doorsWithNote {
+  align-items: flex-end;
+}
+
+/* The field takes the row's slack. It wraps to a line of its own only when the
+ * card leaves it less than 220 beside the send door. */
+.footNote {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+/* AT REST THE FIELD'S FRAME IS THE SEND DOOR'S HEIGHT, so the two share one
+ * centre line. A long reply grows the field upward and Send stays on its last
+ * line, beside Upload. */
+.footNote .fieldFrame {
+  box-sizing: border-box;
+  min-height: 34px;
+}
+
+.footNote .frameField {
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+.footNote .box {
+  margin-top: 0;
+}
+
+/* THE FREE TEXT AREAS START ONE LINE TALL and grow with what he types, to the
+ * same cap as the reply field (AskCard's grow). */
+.areaGrow {
+  min-height: 0;
+  resize: none;
+  overflow-y: auto;
+  max-height: 220px;
+}
+
+
+
+.caption {
+  margin: 8px 0 0;
+  font-size: var(--type-small-lg);
+  line-height: 1.45;
+  color: var(--t-mute);
+  text-wrap: pretty;
+}
+
+/* ANSWERED, under the shut door: the tick and the sentence, no box. */
+.answered {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 0;
+  font-size: var(--type-small-lg);
+  line-height: 1.45;
+  color: var(--t-text-2);
+}
+
+/* ---- THE GALLERY: A ROUND OF MEDIA, ONE TILE EACH (the media room, W85) ----
+ *
+ * The studio brief's rules one and seven are the load bearing pair here, and
+ * both are about the same thing: THE BOTTOM LINE NEVER MOVES. The grid's tracks
+ * are fixed by the column rule and every tile's box is held by MediaTile from
+ * the note's own w and h, so a round of six lands at its final height before a
+ * byte of media arrives and nothing under the card jumps when it does.
+ *
+ * Every piece of text below sits on a ground this file names: the tile block
+ * paints nothing, so its words are on the card's own --t-surface, and the
+ * verdict pill brings its own --t-panel track exactly as the segment above it.
+ */
+
+.gallery {
+  margin-top: 10px;
+}
+
+/* A round is a grid that fills the pane it is in. The minimum is a tile a
+ * thumbnail is legible in; the pane decides how many fit, so the same card
+ * reads in a third of the window and in the whole of it. */
+
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(45%, 180px), 1fr));
+  gap: 12px;
+}
+
+/* A ROUND OF WRITING (2026-10-12): two pieces stand side by side, first item on
+ * the left, only where the card is wide enough for two reading measures, and
+ * stack, first item on top, where it is not. The measure is the block's own
+ * (TextPiece.module.css .block: 62 characters of --type-prose, 28px of padding),
+ * plus the tile's 11px padding and 1px edge on each side. `ch` is read in this
+ * grid's font, so the size is set to the block's own. */
+.gridWriting {
+  font-size: var(--type-prose);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(62ch + 28px + 24px)), 1fr));
+}
+
+/* TWO PIECES IN A ROW END LEVEL (2026-10-12, the lane's own look at the first paint): a short piece beside a long one
+ * left its caption and its Pass and Fail a step above its neighbour's, so a pair read as two ragged cards. The grid
+ * already stretches both tiles to the row; the frame that holds the words takes the spare height, so the captions and
+ * the two verdict rows stand on one line. Stacked, each tile is its own row and nothing changes. */
+.gridWriting .tileBlock .tileFrame {
+  flex: 1 1 auto;
+}
+
+/* THE SHOT CARD, AND IT WEARS THE ANSWER THE MOMENT IT IS GIVEN.
+ *
+ * The board page's own note on itself: "the card wears the answer the moment it
+ * is given so the operator can see at a glance what is left to do". Unanswered,
+ * it carries a soft clay ring around its two keys; answered, the border takes
+ * the verdict's tone and a two pixel bar lights on the top edge. */
+.tileBlock {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+  padding: 11px;
+  border: 1px solid var(--t-row-line);
+  border-radius: var(--radius-card);
+  background: var(--t-surface);
+  transition: border-color var(--dur-hover) var(--ease);
+}
+
+.tileBlock::before {
+  content: '';
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: -1px;
+  height: 2px;
+  border-radius: 0 0 var(--radius-mark) var(--radius-mark);
+  background: var(--shot-tone, transparent);
+}
+
+.shotPass {
+  --shot-tone: var(--c-cell-green);
+  border-color: rgba(74, 146, 91, 0.42);
+}
+
+.shotFail {
+  --shot-tone: var(--c-cell-red);
+  border-color: rgba(202, 101, 95, 0.42);
+}
+
+/* An unanswered shot is the one still asking. The ring is on the verdict keys
+ * rather than on the card, because the keys are what it is asking for. */
+.shotUnset .verdictKeys {
+  border-radius: var(--radius-control);
+  box-shadow: 0 0 0 1px rgba(200, 117, 85, 0.22);
+}
+
+/* The box the chips sit over. It holds nothing of its own: the tile inside it
+ * carries the aspect, so this cannot be the thing that reflows. The radius and
+ * the sunk shadow are the board page's; the aspect is NOT, because the round's
+ * own numbers hold every box before a byte loads and a fixed four by five would
+ * crop a shot the lane filed in another shape. */
+.tileFrame {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-row);
+  background: var(--t-panel);
+  box-shadow: var(--x-thumb-shadow);
+}
+
+/* The picture goes quiet while the door is being asked again, so the spin in
+ * the rail and the frames under it are saying the same thing. */
+.tileFrameLoad img {
+  opacity: 0.35;
+  transition: opacity var(--dur-layout) var(--ease);
+}
+
+/* THE VERDICT, ON THE MEDIA ITSELF (rule five: state lives on the media). It is
+ * drawn over the picture's own corner, on the card surface rather than on the
+ * picture, so the word is measured against a ground rather than against
+ * whatever the frame happens to be showing there. */
+.chip {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-tag);
+  background: var(--t-surface);
+  font-size: var(--eyebrow-subhead-size);
+  font-weight: var(--eyebrow-subhead-weight);
+  letter-spacing: var(--eyebrow-subhead-track);
+  text-transform: uppercase;
+  color: var(--t-text);
+}
+
+.chipPass {
+  border-color: var(--c-cell-green);
+  background: var(--c-cell-green);
+  color: var(--t-verdict-fg);
+}
+
+.chipFail {
+  border-color: var(--c-cell-red);
+  background: var(--c-cell-red);
+  color: var(--t-verdict-fg);
+}
+
+/* THE FRAME'S OWN SIZE, ON THE FRAME. It stands at the other corner from the
+ * verdict, so the two chips never argue over the same eight pixels. */
+/* The verdict word beside the caption, where the chip would cover the words
+ * if it stood over them (a piece of writing). */
+.chipBeside {
+  position: static;
+  flex: none;
+}
+
+.chipKind {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 2px 8px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-tag);
+  background: var(--t-surface);
+  font-size: var(--type-caption);
+  letter-spacing: var(--track-caps);
+  color: var(--t-mute);
+}
+
+/* The small ring inside a chip and a verdict key. Filled once the key is on,
+ * which is what makes a pressed key read as pressed at a glance. */
+.dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border: 1.4px solid currentColor;
+  border-radius: var(--radius-round);
+}
+
+.tileHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 7px;
+}
+
+/* THE CAPTION IN WORDS (rule six), which is the lane's own sentence about the
+ * frame. Two lines at most: a third would push the tiles below it out of line
+ * with each other for the sake of a sentence he can read in full in the
+ * lightbox. */
+.tileCaption {
+  display: block;
+  margin: 0;
+  min-width: 0;
+  font-size: var(--type-small-lg);
+  line-height: 1.4;
+  color: var(--t-text-2);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* WHAT THIS FILE IS CALLED, AND WHERE IT IS. The board page's second line under
+ * the caption, a dot between the two. It is the quietest thing on the card. */
+.tileMeta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 0;
+  font-size: var(--type-caption);
+  letter-spacing: var(--track-note);
+  color: var(--t-mute-2);
+}
+
+.metaSep {
+  flex: none;
+  width: 2px;
+  height: 2px;
+  border-radius: var(--radius-round);
+  background: currentColor;
+  opacity: 0.6;
+}
+
+/* THE SHA, SHORTENED AND QUIET, beside the frame's own size. It is the one
+ * machine reading on the tile and it is drawn as the quietest thing on it. It
+ * is the STAGE's line now; the grid's shot card draws `.tileMeta` above. */
+.tileQuiet {
+  margin: 3px 0 0;
+  font-size: var(--type-label);
+  letter-spacing: var(--track-label);
+  color: var(--t-mute-2);
+}
+
+
+
+.tileBlock .segment {
+  margin-top: 8px;
+}
+
+
+
+.tileNoteBox {
+  margin-top: 6px;
+  width: 100%;
+  min-width: 0;
+  padding: 3px 0;
+  border: 0;
+  border-bottom: 1px solid var(--t-line);
+  border-radius: 0;
+  background: transparent;
+  font: inherit;
+  font-size: var(--type-small-lg);
+  line-height: 1.4;
+  color: var(--t-text);
+  resize: none;
+  overflow-y: auto;
+}
+
+.tileNoteBox::placeholder { color: var(--t-mute-2); }
+
+
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+}
+
+/* The frame is centred and capped by the component, which reads the sidecar's
+ * own w and h. A portrait film gets the narrower cap so the two keys under it
+ * stay above the fold, which is rule seven applied to a card. */
+.stageFrame {
+  /* The size and verdict chips sit on the frame, as they do on a still's `tileFrame`. */
+  position: relative;
+  align-self: center;
+  width: 100%;
+  min-width: 0;
+}
+
+/* THE ROW THE FRAME STANDS IN (2026-09-25). On the card it holds the frame
+ * alone, centred; in a tab it holds the frame and, beside it, the verdict. */
+.stageRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 20px;
+  min-width: 0;
+}
+
+/* THE MEDIA CELL: all the width the row gives the media, which is what the
+ * stage's measure reads (lib/stageFit). The frame is centred inside it. */
+.stageMedia {
+  flex: 1 1 auto;
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
+/* THE ARROWS, INSIDE THE FRAME'S EDGES (2026-09-25). They used to stand either
+ * side of the frame and cost it forty four pixels of width on each side. Now
+ * they sit on the frame's own edges, halfway down, clear of the film's native
+ * controls at the top and bottom, and stay quiet until the pointer is over
+ * the frame or the caret is on them. The left and right keys do the same. */
+.stageArrow {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  width: 32px;
+  height: 48px;
+  margin-top: -24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-tag);
+  background: var(--t-scrim, rgb(0 0 0 / 62%));
+  color: var(--t-on-scrim, #fff);
+  font: inherit;
+  font-size: var(--type-display);
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--dur-hover) var(--ease);
+}
+
+.stageArrowPrev { left: 6px; }
+.stageArrowNext { right: 6px; }
+
+.stageFrame:hover .stageArrow:not(:disabled),
+.stageArrow:focus-visible {
+  opacity: 1;
+}
+
+/* AT AN END THE ARROW GOES: a press that does nothing is not offered. */
+.stageArrow:disabled {
+  visibility: hidden;
+}
+
+/* THE VERDICT ON THE FRAME, top centre: the film's own controls hold the top
+ * corners (picture in picture on the left, sound on the right). */
+.stageChip {
+  left: 50%;
+  z-index: 2;
+  transform: translateX(-50%);
+}
+
+/* WHAT STANDS WITH THE FRAME: caption, meta, doors, keys, note. */
+.stageSide {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* A LIVE PAGE'S WORDS ON THE STAGE (15 Oct 2026): his box under the page's
+ * quiet line, at the doors' own distance from what stands above it. */
+.stageWords {
+  margin-top: 8px;
+}
+
+.stageDoors {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* FULL SIZE, the stage's door to the viewer. It wears the rail's quiet door. */
+.stageDoor {
+  height: 24px;
+  padding: 0 10px;
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-button);
+  background: none;
+  color: var(--t-mute);
+  font-family: var(--eyebrow-door-face);
+  font-size: var(--eyebrow-door-size);
+  font-weight: var(--eyebrow-door-weight);
+  letter-spacing: var(--eyebrow-door-track);
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: zoom-in;
+}
+
+.stageDoor:hover { border-color: var(--clay); color: var(--t-text-2); }
+
+
+
+.cardTab {
+  margin: 0 auto;
+  max-width: 1480px;
+  border: 0;
+  background: none;
+  padding: 20px 24px 20px;
+}
+
+.stageTab .stageSide {
+  flex: 0 0 300px;
+  width: 300px;
+}
+
+.stageTab .stageCaption {
+  margin-top: 0;
+  font-size: var(--type-heading-sm);
+  line-height: 1.4;
+  color: var(--t-text);
+}
+
+.stageTab .stageKeys {
+  margin-top: 18px;
+}
+
+.stageTab .stageKey {
+  height: 56px;
+}
+
+@container evalpane (max-width: 760px) {
+  .stageTab .stageRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .stageTab .stageSide {
+    flex: 0 0 auto;
+    width: auto;
+  }
+}
+
+/* A WIDE CARD STANDS THE VERDICT BESIDE THE FILM (2026-09-25).
+ *
+ * The hub press of the Initech card measured it 1367 tall in a 778 pane: the
+ * frame was sized against the gallery alone, and the caption, keys and strip
+ * under it cost the height the film needed once the whole card had to fit. On a
+ * card as wide as a lane inbox gives it, the caption, the keys and the strip
+ * stand in a column at the frame's side, the arrangement the review tab already
+ * uses, so the card's height is the frame's plus its header and its send door.
+ * The column narrows with the card, and only a card too narrow for a film
+ * beside a column keeps the column under the frame. */
+@container askcard (min-width: 560px) {
+  .stage:not(.stageTab) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(220px, 30cqi, 300px);
+    grid-template-rows: auto 1fr;
+    column-gap: 20px;
+  }
+
+  .stage:not(.stageTab) > .stageRow {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+
+  .stage:not(.stageTab) > .stageSide {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .stage:not(.stageTab) > .stageSide .stageCaption {
+    margin-top: 0;
+  }
+
+  /* ONE ROW, SCROLLING SIDEWAYS (2026-09-25 16:4xZ press): wrapped, the Initech
+   * strip took two rows under the keys and set the card's height. */
+  .stage:not(.stageTab) > .strip {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: start;
+    min-width: 0;
+  }
+}
+
+/* The tab's own scroll box: the pane the stage measures against. */
+.evalPaneBody {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  container: evalpane / inline-size;
+}
+
+.evalPaneWords {
+  margin: 24px;
+  font-size: var(--type-body);
+  color: var(--t-mute);
+}
+
+.stageCaption {
+  margin: 10px 0 0;
+  overflow-wrap: break-word;
+  font-size: var(--type-small-lg);
+  line-height: 1.4;
+  color: var(--t-text-2);
+  word-break: break-word;
+}
+
+/* THE TWO BIG KEYS. Big is his word and it is the instruction: this is the
+ * control the whole round is judged with, so it is the largest thing under the
+ * film. Two equal halves, because Pass and Fail are equally likely and a
+ * layout that made one bigger would be the card leaning on the answer. */
+.stageKeys {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+
+
+.stageKey {
+  height: 48px;
+}
+
+/* THE KEYS' OWN ROW. Unfolded it draws nothing of its own, so the keys stand in
+ * the column exactly as they always have. FOLDED (2026-09-25), when the column
+ * beside the film would run past his pane, the stage's doors wait behind one
+ * More key at the end of the Pass and Fail row, and open over the column
+ * rather than in it, so opening them never moves the send door. */
+.stageKeyPlain {
+  display: contents;
+}
+
+.stageKeyRow {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.stageKeyRow > .stageKeys {
+  flex: 1 1 auto;
+  margin-top: 0;
+}
+
+.stageMoreKey {
+  height: auto;
+  cursor: pointer;
+}
+
+.stageMoreDoors {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 8px;
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-card);
+  background: var(--t-surface);
+  box-shadow: var(--t-shadow);
+}
+
+/* THE LINE A FAIL INVITES, ON THE STAGE, and it GROWS, which is the opposite
+ * of .tileNoteBox and deliberately so. On a tile a growing box pushes the row
+ * of tiles beneath it down while he types. The stage has only the strip below
+ * it, so here the box can be the size of the thing he actually writes. He put
+ * 263 words through the one line version on 6 September and could not read his
+ * own sentence back. */
+.stageNoteBox {
+  margin-top: 12px;
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-tag);
+  background: transparent;
+  font: inherit;
+  font-size: var(--type-small-lg);
+  line-height: 1.5;
+  color: var(--t-text);
+  resize: vertical;
+}
+
+.stageNoteBox::placeholder { color: var(--t-mute-2); }
+
+/* THE STRIP: the whole round, small, the current one lit. It scrolls sideways
+ * rather than wrapping, so a round of twelve does not push the stage up the
+ * card as he works through it. */
+.strip {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+  padding-bottom: 4px;
+  overflow-x: auto;
+}
+
+/* ONE SLOT PER FILM IN THE STRIP: the cell alone since 2026-09-25, when the
+ * Finder and Save under every cell went to the stage's one set of doors. The
+ * slot carries the width so the row of 56px cells stays even. */
+.stripSlot {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  width: 56px;
+}
+
+.stripCell {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-tag);
+  background: var(--t-surface);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+/* LIT, and by a real border rather than an opacity change: the cell is a
+ * picture, and dimming the others would read as those films being unavailable
+ * rather than as this one being current. */
+.stripOn {
+  border-color: var(--clay);
+  box-shadow: 0 0 0 1px var(--clay);
+}
+
+
+
+.stripImg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* What a sound shows, having no thumbnail and never going to have one. */
+.stripWords {
+  display: block;
+  padding: 4px;
+  font-size: var(--type-label);
+  line-height: 1.2;
+  color: var(--t-mute-2);
+  white-space: normal;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* The verdict on the strip, so the round's state is readable without moving
+ * the stage. One letter would be quicker to draw and slower to read. */
+.stripChip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 1px 0;
+  background: var(--t-surface);
+  border-top: 1px solid var(--t-line);
+  font-size: var(--type-label);
+  letter-spacing: var(--track-label);
+  text-align: center;
+  color: var(--t-text);
+}
+
+/* THE STRIP CHIP IS THE VERDICT CHIP since 2026-09-17: the green and red and the dot of the chip on an
+ * image tile, in a band at the foot of the cell. It was the bare word on the panel's own colour, so a strip
+ * of nine read as nine identical labels. Compound selectors, so they win wherever the plain rules sit. */
+.stripChip.chipPass,
+.stripChip.chipFail {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: var(--eyebrow-subhead-size);
+  font-weight: var(--eyebrow-subhead-weight);
+  letter-spacing: var(--eyebrow-subhead-track);
+  text-transform: uppercase;
+  color: var(--t-verdict-fg);
+}
+.stripChip.chipPass { background: var(--c-cell-green); border-top-color: var(--c-cell-green); }
+.stripChip.chipFail { background: var(--c-cell-red); border-top-color: var(--c-cell-red); }
+
+/* The cell's outline takes the verdict's tint, as a judged tile's does. The lit cell keeps its clay ring,
+ * which says which film is on the stage rather than what was said about it. */
+.stripCell[data-gallery-strip-mark='Pass']:not(.stripOn) { border-color: rgba(74, 146, 91, 0.42); }
+.stripCell[data-gallery-strip-mark='Fail']:not(.stripOn) { border-color: rgba(202, 101, 95, 0.42); }
+
+/* THE TALLY, the end of the loop. Quiet: it reports rather than congratulates,
+ * and it is the last line of the round. */
+.tally {
+  margin: 12px 0 0;
+  font-size: var(--type-small-lg);
+  color: var(--t-text-2);
+}
+
+
+
+
+.rail {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  row-gap: 6px;
+  /* One line is 40 tall as it always was; a card narrower than the rail (a card under its row in the inbox, ask 8bbbe5)
+   * puts its tools on a second line rather than past the card's edge. */
+  min-height: 40px;
+  margin-bottom: 12px;
+  padding: 5px 12px;
+  border: 1px solid var(--t-row-line);
+  border-radius: var(--radius-row);
+  background: var(--t-recess-bg);
+  box-shadow: var(--t-recess-shadow);
+}
+
+.railEyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--type-caption);
+  font-weight: 600;
+  letter-spacing: var(--track-caps-lg);
+  color: var(--t-accent-2);
+}
+
+/* ONE CELL PER SHOT, IN ONE BORDERED TRAY. The tray is what makes three answered
+ * cells and five unanswered ones read as one gauge rather than eight marks. */
+.cells {
+  display: flex;
+  gap: 3px;
+  padding: 2px;
+  border: 1.2px solid var(--t-mute-2);
+  border-radius: var(--radius-count);
+}
+
+.cellMark {
+  width: 14px;
+  height: 9px;
+  border-radius: var(--radius-hair);
+  background: var(--p-cell);
+  transition: background-color var(--dur-hover) var(--ease);
+}
+
+.cellPass { background: var(--c-cell-green); }
+.cellFail { background: var(--c-cell-red); }
+
+.progress {
+  font-family: var(--eyebrow-door-face);
+  font-size: var(--eyebrow-door-size);
+  letter-spacing: var(--eyebrow-door-track);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+  white-space: nowrap;
+}
+
+/* THE TWO CONTROLS THAT ARE NOT VERDICTS, together at the far end. */
+.railTools {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ghost {
+  height: 24px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 10px;
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-button);
+  background: none;
+  color: var(--t-mute);
+  font-family: var(--eyebrow-door-face);
+  font-size: var(--eyebrow-door-size);
+  font-weight: var(--eyebrow-door-weight);
+  letter-spacing: var(--eyebrow-door-track);
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease);
+}
+
+.ghost:hover { border-color: var(--clay); color: var(--t-text-2); }
+
+.ghostMark {
+  font-family: var(--font-mono);
+  font-size: var(--type-body);
+  line-height: 1;
+  color: var(--t-accent-2);
+}
+
+/* THE SPIN IS THE DOOR BEING ASKED AGAIN, and it stops when the door answers.
+ * The board page turns it for a fixed nine hundred milliseconds, which is a
+ * drawing of work rather than the work; this turns for exactly as long as the
+ * probe takes. */
+.ghostSpin { cursor: default; }
+.ghostSpin .ghostMark { animation: roundSpin 0.7s linear infinite; }
+
+@keyframes roundSpin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ghostSpin .ghostMark { animation: none; }
+}
+
+.railSkip {
+  height: 28px;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-button);
+  background: none;
+  color: var(--t-mute-2);
+  font-family: var(--eyebrow-door-face);
+  font-size: var(--eyebrow-door-size);
+  font-weight: var(--eyebrow-door-weight);
+  letter-spacing: var(--eyebrow-door-track);
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease), background-color var(--dur-hover) var(--ease);
+}
+
+.railSkip:hover { background: var(--t-row-hover); color: var(--t-text-2); }
+
+/* THE VERDICT IS THE LOUDEST CONTROL ON THE CARD. Two equal keys, thirty eight
+ * pixels tall, filled in their own tone once pressed. The WORDS are Pass and
+ * Fail; the capitals are drawn here, because the reply grammar files the word
+ * itself and a label retyped in capitals would reach the asking lane changed. */
+.verdictKeys {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.verdictKey {
+  position: relative;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--t-mute);
+  font-family: var(--eyebrow-subhead-face);
+  font-size: var(--eyebrow-subhead-size);
+  font-weight: var(--eyebrow-subhead-weight);
+  letter-spacing: var(--eyebrow-subhead-track);
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-hover) var(--ease),
+    color var(--dur-hover) var(--ease),
+    background-color var(--dur-hover) var(--ease);
+}
+
+.verdictPass:hover { border-color: var(--t-tone-green); color: var(--t-tone-green); }
+.verdictFail:hover { border-color: var(--t-tone-red); color: var(--t-tone-red); }
+
+.verdictOn.verdictPass {
+  border-color: var(--c-cell-green);
+  background: var(--c-cell-green);
+  color: var(--t-verdict-fg);
+}
+
+.verdictOn.verdictFail {
+  border-color: var(--c-cell-red);
+  background: var(--c-cell-red);
+  color: var(--t-verdict-fg);
+}
+
+.verdictOn .dot { background: currentColor; border-color: currentColor; }
+
+/* WHAT THE ROUND DID, once the answers have landed. */
+.sent {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 11px 13px;
+  border: 1px solid rgba(74, 146, 91, 0.42);
+  border-radius: var(--radius-row);
+  background: var(--t-recess-bg);
+  font-size: var(--type-body-lg);
+  color: var(--t-text-2);
+}
+
+.sentTick {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-round);
+  background: var(--c-cell-green);
+  color: var(--t-verdict-fg);
+  font-size: var(--type-label);
+  line-height: 1;
+}
+
+/* THE ROUND'S TWO DOORS, in the board page's own dress. Scoped to a card that
+ * carries a round: every other ask card keeps the doors it always had. */
+.doorRound {
+  height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 14px;
+  border-radius: var(--radius-control);
+  font-family: var(--eyebrow-subhead-face);
+  font-size: var(--eyebrow-subhead-size);
+  font-weight: var(--eyebrow-subhead-weight);
+  letter-spacing: var(--eyebrow-subhead-track);
+  text-transform: uppercase;
+  transition: opacity var(--dur-hover) var(--ease), transform var(--dur-hover) var(--ease);
+}
+
+.doorRound:hover:not(:disabled) { transform: translateY(-1px); opacity: 1; }
+.doorRound:active:not(:disabled) { transform: translateY(1px); }
+
+/* SHUT UNTIL ONE SHOT IS PICKED, and saying so by going quiet rather than by
+ * disappearing: the door he is working toward stays where it is. */
+.doorRound:disabled {
+  
+
+  border-color: var(--t-line-2);
+  background: var(--t-active);
+  color: var(--t-mute-2);
+  opacity: 1;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.doorArrow {
+  font-size: var(--type-title);
+  line-height: 1;
+}
+
+/* A round drawn in its own tab: the gallery takes the tab's width. */
+.galleryTab {
+  min-width: 0;
+}
+
+/* ---- THE FULL LOOK, THE JUDGE'S ROUND (10 Oct 2026): a decision's options as tile 4 of the nine screens draws them ----
+ * (passed 8 Oct 2026 at 03:53Z). Each option is one row on the field's ground with one thin edge, led by the number of
+ * the key that picks it in a small hairline box, where a radio ring stood: the number is the row's own
+ * data-decision-key, so it is only ever drawn on an option a key really picks. The picked option keeps the faint clay
+ * wash it had and takes a clay edge, on the row and on its key. */
+:root[data-look='studio'][data-register] .option[data-decision-key] {
+  align-items: center;
+  gap: 12px;
+  min-height: 38px;
+  padding: 7px 12px 7px 9px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--studio-field-fill);
+  box-shadow: inset 0 0 0 var(--hair) var(--edge-control);
+}
+
+:root[data-look='studio'][data-register] .option[data-decision-key] .mark {
+  display: none;
+}
+
+:root[data-look='studio'][data-register] .option[data-decision-key]::before {
+  content: attr(data-decision-key);
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-button);
+  font-family: var(--font-mono);
+  font-size: var(--type-small);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--t-accent-2);
+  box-shadow: inset 0 0 0 var(--hair) var(--edge-control);
+}
+
+:root[data-look='studio'][data-register] .optionOn[data-decision-key],
+:root[data-look='studio'][data-register] .optionOn[data-decision-key]::before {
+  box-shadow: inset 0 0 0 var(--hair) var(--clay);
+}
+

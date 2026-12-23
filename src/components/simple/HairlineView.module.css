@@ -1,0 +1,314 @@
+
+
+.view {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 2;
+  max-height: calc(100% - 16px);
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-dialog);
+  background: var(--timeline-band);
+  box-shadow: inset 0 0 0 1px var(--timeline-band-edge), var(--timeline-view-lift);
+}
+
+/* One line per item, a 1 point hairline down through the marks (8 of padding, the 60 point time column, half of the 22
+ * point mark column). Its height follows the rows up to the view's own cap, then it scrolls inside. */
+.list {
+  position: relative;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 0 10px;
+}
+
+.list::before {
+  content: '';
+  position: absolute;
+  top: 22px;
+  bottom: 22px;
+  left: 79px;
+  width: 1px;
+  background: var(--timeline-band-edge);
+}
+
+.group + .group {
+  margin-top: 7px;
+}
+
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 60px 22px minmax(0, 1fr);
+  align-items: center;
+  width: 100%;
+  height: 28px;
+  padding: 0 18px 0 8px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.press {
+  cursor: pointer;
+}
+
+.press:hover,
+.rowOpen {
+  background: var(--timeline-view-hover);
+}
+
+.when {
+  min-width: 0;
+  padding-right: 10px;
+  overflow: hidden;
+  font: 500 10.5px / 28px var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--t-mute-2);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.now .when {
+  color: var(--timeline-live);
+}
+
+.mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 28px;
+}
+
+/* The mark stands on the band's ground, so the hairline through the column breaks round it. */
+.mark::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  right: 5px;
+  bottom: 8px;
+  left: 5px;
+  background: var(--timeline-band);
+}
+
+.mark > * {
+  position: relative;
+}
+
+.title {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-left: 8px;
+  white-space: nowrap;
+  font: 400 13px / 18px 'Inter Variable', Inter, system-ui, sans-serif;
+  color: var(--t-text-2);
+}
+
+.words {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.wait .words,
+.now .words {
+  font-weight: 500;
+  color: var(--t-text);
+}
+
+.done .words {
+  color: var(--t-mute-2);
+}
+
+.minutes {
+  flex: none;
+  font: 500 11px / 18px var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--t-accent-2);
+}
+
+/* THE MARKS: his gold dot, a quiet tick, the run's ring, a hollow ring. */
+.gold {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-round);
+  background: var(--timeline-wait);
+}
+
+.hollow {
+  display: block;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-round);
+  box-shadow: inset 0 0 0 1.25px var(--timeline-next);
+}
+
+.tick {
+  display: inline-flex;
+  color: var(--timeline-done);
+}
+
+.tick svg {
+  display: block;
+}
+
+.ring {
+  display: block;
+  width: 10px;
+  height: 10px;
+}
+
+.ringTrack {
+  stroke: var(--timeline-next);
+}
+
+.ringArc {
+  stroke: var(--timeline-live);
+  transform: rotate(-90deg);
+  transform-origin: 5px 5px;
+}
+
+/* THE NOW ROW'S STEPS, 24 points each: a tick and its time when done, a 5 point clay dot and what it is doing for the
+ * step now, a dash for the rest. */
+.steps {
+  position: relative;
+  padding: 0 0 3px;
+}
+
+.step {
+  display: grid;
+  grid-template-columns: 60px 22px 18px minmax(0, 1fr);
+  align-items: center;
+  height: 24px;
+  padding: 0 18px 0 8px;
+}
+
+.stepMark {
+  grid-column: 3;
+  display: grid;
+  place-items: center;
+  color: var(--timeline-done);
+}
+
+.stepMark svg {
+  display: block;
+}
+
+.stepWords {
+  grid-column: 4;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 4px;
+  overflow: hidden;
+  white-space: nowrap;
+  font: 400 12px / 24px 'Inter Variable', Inter, system-ui, sans-serif;
+  color: var(--t-mute-2);
+}
+
+.stepName {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.stepNow .stepName {
+  font-weight: 500;
+  color: var(--t-text);
+}
+
+.stepAt {
+  flex: none;
+  font: 500 10.5px / 24px var(--font-mono);
+  color: var(--t-mute-2);
+}
+
+.stepAction {
+  min-width: 0;
+  font: 500 11px / 24px var(--font-mono);
+  color: var(--t-mute);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.nowDot {
+  display: block;
+  width: 5px;
+  height: 5px;
+  border-radius: var(--radius-round);
+  background: var(--timeline-live);
+}
+
+.dash {
+  display: block;
+  width: 6px;
+  height: 1px;
+  background: var(--timeline-next);
+}
+
+/* A NOTE IN PLACE, under its row, in Inter 12.5, with the key to the question when it is the lane's own. */
+.note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 2px 18px 8px 98px;
+  font: 400 12.5px / 18px 'Inter Variable', Inter, system-ui, sans-serif;
+  color: var(--t-text-2);
+}
+
+.noteKey {
+  height: 24px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--timeline-band-edge);
+  font: 500 12px / 24px 'Inter Variable', Inter, system-ui, sans-serif;
+  color: var(--t-text);
+  cursor: pointer;
+}
+
+.noteKey:hover {
+  background: var(--timeline-view-hover);
+}
+
+@keyframes dayRise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes dayTurn {
+  from { transform: rotate(-90deg); }
+  to { transform: rotate(270deg); }
+}
+
+/* THE ONLY THINGS THAT MOVE, and only with Reduce Motion off: the list rises 6 points and fades in as it opens (the one
+ * sheet's own timing and the one curve), and the run's ring turns once in 1.6 seconds, as the band's does. */
+@media (prefers-reduced-motion: no-preference) {
+  .view {
+    animation: dayRise var(--dur-lane-stage-in) var(--ease);
+  }
+
+  .ringArc {
+    animation: dayTurn 1.6s linear infinite;
+  }
+}

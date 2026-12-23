@@ -1,0 +1,111 @@
+
+
+
+/* ---------- one line per file ---------- */
+
+/* The file's line: its door and the round key, then, only after a press, the line that says what it came to. */
+.line {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.lineKeys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* THE ROUND KEY: the door's own height and edge, a circle, its three dots (or its one mark) in the quiet word tone; under
+ * the pointer, and while its menu is open, the door's own hover, so the pair reads as one family. */
+.round {
+  flex: none;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-round);
+  background: transparent;
+  color: var(--t-text-2);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-hover) var(--ease),
+    border-color var(--dur-hover) var(--ease),
+    color var(--dur-hover) var(--ease);
+}
+
+.round:hover:not(:disabled),
+.round[aria-expanded='true'] {
+  border-color: var(--t-accent-2);
+  background-color: var(--t-row-hover);
+  color: var(--t-text);
+}
+
+.round:disabled {
+  cursor: default;
+}
+
+.round:disabled:not([aria-busy='true']) {
+  opacity: 0.45;
+}
+
+.round[aria-busy='true'] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.roundGlyph {
+  flex: none;
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+/* A round key that is Save to folder itself, once the thing is in: its mark takes the accent, as on the door pair. */
+.round[aria-pressed='true'] {
+  color: var(--t-text);
+}
+
+.round[aria-pressed='true'] .roundGlyph,
+.round[aria-pressed='true']:hover:not(:disabled) .roundGlyph {
+  color: var(--t-accent-2);
+}
+
+/* THE MENU: the house's one raised surface (rail/RowMenu.module.css .backdrop, .menu and .item), with its rows' marks
+ * drawn in the door's own line, in the rows' quiet icon tone; Save to folder's mark takes the accent once the thing is
+ * in, as the door row's does. */
+.menu {
+  min-width: 176px;
+}
+
+.menuGlyph {
+  flex: none;
+  display: block;
+  width: 14px;
+  height: 14px;
+  color: var(--t-mute);
+  transition: color var(--dur-hover) var(--ease);
+}
+
+.menu button:hover:not(:disabled) .menuGlyph {
+  color: var(--t-text-2);
+}
+
+.menu .keepRow[aria-checked='true'],
+.menu .keepRow[aria-checked='true']:hover {
+  color: var(--t-text);
+}
+
+.menu .keepRow[aria-checked='true'] .menuGlyph,
+.menu .keepRow[aria-checked='true']:hover .menuGlyph {
+  color: var(--t-accent-2);
+}

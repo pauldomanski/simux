@@ -1,0 +1,402 @@
+/* HIS REPLY BOX, HIS PICTURES AND THE ACTION CARD'S FOOT, calm rows (round 2 of ask-20261021-pane-b6d0d7; ./ReplyChips,
+ * ./ActionAnswer). SIMUX's own tokens only, in both registers; motion only on the system's own hover duration and ease.
+ * Every rule here keys on `data-cardfoot`, which every card foot writes, or on a class only this look draws. */
+
+/* ---------- HIS REPLY BOX, on every card that has one ----------
+ * Never a narrow tower of words: the box stands whole across its card, and as he writes it grows a line at
+ * a time to seven lines, then scrolls inside itself with a quiet bar. One measure for every card's box: 20 point lines,
+ * 9 points above and below. */
+[data-reply-field][data-cardfoot] textarea[data-reply-input][data-reply-input],
+[data-cardfoot][data-question-sheet] [data-question-answer] textarea[data-reply-input][data-reply-input] {
+  min-height: 38px;
+  max-height: 158px;
+  padding-top: 9px;
+  padding-bottom: 9px;
+  line-height: 20px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--t-line-2) transparent;
+}
+
+[data-reply-field][data-cardfoot] {
+  position: relative;
+  align-items: flex-end;
+  border-radius: var(--radius-field);
+}
+
+[data-reply-field][data-cardfoot] [data-reply-upload] {
+  margin: 0 5px 6px 0;
+}
+
+
+
+[data-reply-field][data-cardfoot]::before,
+[data-cardfoot][data-question-sheet] [data-question-answer] > div:has(> textarea[data-reply-input])::after {
+  content: '';
+  height: var(--thread-fade);
+  border-radius: var(--radius-field) var(--radius-field) 0 0;
+  background: linear-gradient(to bottom, var(--t-surface), color-mix(in srgb, var(--t-surface) 90%, transparent) 30%,
+    color-mix(in srgb, var(--t-surface) 45%, transparent) 60%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-hover) var(--ease);
+}
+
+[data-reply-field][data-cardfoot]::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+}
+
+[data-cardfoot][data-question-sheet] [data-question-answer] > div:has(> textarea[data-reply-input])::after {
+  grid-area: field;
+  align-self: start;
+  z-index: 1;
+  margin: 1px 1px 0;
+}
+
+/* Each scrolled rule outweighs its own resting rule: the question's carries the same :has() as its resting rule. */
+[data-reply-field][data-cardfoot][data-cardfoot-scrolled]::before,
+[data-cardfoot][data-question-sheet] [data-question-answer] > div[data-cardfoot-scrolled]:has(> textarea[data-reply-input])::after {
+  opacity: 1;
+}
+
+/* The note box whose keys stood on its line (a note's offer, ../../kinds/NoteBox `NoteFoot`): the box takes the whole
+ * line and the keys stand on their own line under it, at the right. */
+[data-cardfoot] [data-note-box='open'] > div:has(> [data-reply-field]) {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  row-gap: 10px;
+}
+
+[data-cardfoot] [data-note-box='open'] > div:has(> [data-reply-field]) > [data-reply-field] {
+  flex: 1 0 100%;
+}
+
+/* ---------- THE ACTION CARD'S FOOT: the box whole across, the keys their own calm row ---------- */
+
+[data-action-card] [data-cardfoot-row][data-cardfoot-row] {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+
+[data-action-card] [data-cardfoot-row][data-cardfoot-row] > [data-action-note] {
+  flex: none;
+  width: 100%;
+}
+
+[data-action-card] [data-cardfoot-row][data-cardfoot-row] > [role='group'] {
+  align-self: flex-end;
+}
+
+/* A step list's foot: the box first, whole across; then what is left to mark and Send on one line under it. */
+[data-action-card] [data-cardfoot-send][data-cardfoot-send] {
+  justify-content: flex-end;
+  row-gap: 10px;
+}
+
+[data-action-card] [data-cardfoot-send][data-cardfoot-send] > [data-action-note] {
+  flex: 1 0 100%;
+}
+
+[data-action-card] [data-cardfoot-send][data-cardfoot-send] > [data-action-left] {
+  order: -1;
+  flex: 1 1 auto;
+}
+
+/* Two equal quiet pills at the right, neither drawn pressed until he presses one (the action type's own law). */
+[data-action-card][data-cardfoot] [data-cardfoot-row] [data-action-key][data-action-key] {
+  min-width: 104px;
+  height: 32px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+}
+
+/* THE DECISION'S BOX AND ITS SEND (../../kinds/decision): the box whole across, Send under it at the right, never a
+ * narrow box beside the key. */
+:root[data-register] [data-cardfoot][data-decision-slip] [data-ask-note][data-ask-note] {
+  grid-column: 1 / -1;
+}
+
+:root[data-register] [data-cardfoot][data-decision-slip] > [data-decision-reply-send][data-decision-reply-send] {
+  grid-column: 1 / -1;
+  justify-self: end;
+  margin-top: 0;
+}
+
+[data-action-card][data-cardfoot] [data-action-said='plain'] {
+  justify-content: flex-end;
+  color: var(--t-mute);
+  font-size: var(--type-body);
+}
+
+/* ---------- HIS PICTURES IN THE BOX ---------- */
+
+.chipsA {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* A calm row, the picture at its left. */
+.chipA {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  width: min(100%, 300px);
+  min-width: 0;
+  padding: 6px 6px 6px 6px;
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-sheet);
+  background: var(--t-surface);
+}
+
+.thumbA,
+.answerThumb {
+  flex: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--t-active);
+  color: var(--t-mute);
+  box-shadow: inset 0 0 0 1px var(--t-line);
+}
+
+.thumbA img,
+.answerThumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The picture's hairline edge stands over its pixels, so a dark screenshot still reads as a picture on the card. */
+.thumbA,
+.answerThumb {
+  position: relative;
+}
+
+.thumbA::after,
+.answerThumb::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--t-line-2);
+  pointer-events: none;
+}
+
+.thumbA {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-row);
+}
+
+.chipText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.chipName {
+  font-size: var(--type-title);
+  line-height: 17px;
+  font-weight: 500;
+  color: var(--t-text);
+  white-space: normal;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.chipSent,
+.chipRefused {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--type-body);
+  line-height: 15px;
+  color: var(--t-mute);
+}
+
+.chipSent svg {
+  color: var(--t-tone-green);
+}
+
+.chipRefused {
+  color: var(--t-tone-red);
+}
+
+.chipRetry {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-weight: 550;
+  color: var(--t-text);
+  text-decoration: underline;
+  text-decoration-color: var(--t-line-2);
+  text-underline-offset: 2px;
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease), text-decoration-color var(--dur-hover) var(--ease);
+}
+
+.chipRetry:hover:not(:disabled) {
+  color: var(--clay);
+  text-decoration-color: currentColor;
+}
+
+/* The upload crossing: the chip's thin clay bar, no word. */
+.chipBar {
+  position: relative;
+  display: block;
+  width: 96px;
+  height: 3px;
+  margin: 6px 0 5px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--t-line);
+}
+
+.chipBarFill,
+.chipBarWait {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--clay);
+}
+
+.chipBarWait {
+  width: 40%;
+  animation: chipWait 1.2s var(--ease) infinite;
+}
+
+@keyframes chipWait {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+
+.chipRemove {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-round);
+  background: transparent;
+  color: var(--t-mute);
+  cursor: pointer;
+  transition: background-color var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease),
+    border-color var(--dur-hover) var(--ease);
+}
+
+.chipRemove:hover:not(:disabled) {
+  border-color: var(--t-line-2);
+  background: var(--t-row-hover);
+  color: var(--t-text);
+}
+
+.chipRemove:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+/* ---------- THE ACTION CARD'S ANSWER, SENDING AND SENT ---------- */
+
+.answerA {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 14px 12px 10px;
+  border-radius: var(--radius-sheet);
+  background: color-mix(in srgb, var(--clay) 7%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--clay) 62%, transparent);
+  animation: answerSettle var(--dur-hover) var(--ease) both;
+}
+
+.answerA[data-action-answer-pending] {
+  background: color-mix(in srgb, var(--clay) 4%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--clay) 36%, transparent);
+}
+
+.answerHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.answerMark {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-round);
+  background: var(--t-btn-bg);
+  color: var(--t-btn-fg);
+}
+
+[data-action-answer-pending] .answerMark {
+  background: transparent;
+  color: var(--clay);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--clay) 55%, transparent);
+}
+
+.answerLabel {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--type-prose);
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--t-text);
+}
+
+.answerTime {
+  flex: none;
+  font-size: var(--type-body);
+  line-height: 20px;
+  color: var(--t-mute);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.answerWords {
+  margin: 0 0 0 28px;
+  font-size: var(--type-prose);
+  line-height: 20px;
+  color: var(--t-text-2);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.answerPicturesA {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: 28px;
+}
+
+.answerThumb {
+  width: 88px;
+  height: 66px;
+  border-radius: var(--radius-row);
+}
+
+@keyframes answerSettle {
+  from {
+    opacity: 0;
+  }
+}

@@ -1,0 +1,57 @@
+/* THE SINGLE CHAT'S LINES (ChatLines.tsx): an agent's line in the project chat, its name in the chat's eyebrow tone and
+ * a small press after it, then its words at the chat's own size. Plain CSS every WebKit SIMUX supports reads. */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: calc(18px - var(--chat-gap, 40px));
+  width: min(620px, 100%);
+}
+
+.line {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.who {
+  font-size: var(--type-label-lg);
+  font-weight: 600;
+  color: var(--studio-eyebrow, var(--clay));
+}
+
+.also {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--t-mute);
+  font: inherit;
+  font-size: var(--type-label-lg);
+  cursor: pointer;
+}
+
+.also:hover {
+  color: var(--t-text);
+}
+
+.also:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-offset);
+}
+
+.text {
+  margin: 0;
+  font-size: var(--type-prose-lg);
+  line-height: 1.5;
+  color: var(--t-text);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}

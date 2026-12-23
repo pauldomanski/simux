@@ -1,0 +1,116 @@
+
+
+
+/* ---- the marks: one stone, four cuts ---- */
+
+.drawn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--t-mute-2);
+}
+
+.drawn[data-mark-lit] {
+  color: var(--t-accent-2);
+}
+
+.drawn svg {
+  display: block;
+  overflow: visible;
+}
+
+/* The lower facet: the same ink at a little over half, so the girdle reads at 12 points without a line. */
+.facetLower {
+  fill-opacity: 0.52;
+}
+
+/* The version beside the name on a row, after a real space so it reads "Opus 5.5" aloud, in the name's face at a
+ * lighter weight and the note ink, its figures even. */
+.version {
+  margin-left: 1px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--t-mute-2);
+}
+
+.versionHere {
+  color: var(--t-text-2);
+}
+
+/* ---- the gauge: the ladder, lit ---- */
+
+.gauge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 8px;
+  vertical-align: -1px;
+}
+
+.gaugeBars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 10px;
+}
+
+.gaugeBar {
+  width: 2.5px;
+  border-radius: var(--radius-hair);
+  background: var(--t-line-2);
+}
+
+.gaugeBar:nth-child(1) { height: 4px; }
+.gaugeBar:nth-child(2) { height: 5.5px; }
+.gaugeBar:nth-child(3) { height: 7px; }
+.gaugeBar:nth-child(4) { height: 8.5px; }
+.gaugeBar:nth-child(5) { height: 10px; }
+
+.gaugeBar[data-on] {
+  background: var(--t-accent-2);
+}
+
+/* Ultracode's plus: two strokes of the accent, the height of the third step, beside the bars. */
+.gaugePlus {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  align-self: flex-start;
+  margin-top: -1px;
+}
+
+.gaugePlus::before,
+.gaugePlus::after {
+  content: '';
+  position: absolute;
+  background: var(--t-accent-2);
+  border-radius: var(--radius-hair);
+}
+
+.gaugePlus::before {
+  left: 0;
+  right: 0;
+  top: 2.75px;
+  height: 1.5px;
+}
+
+.gaugePlus::after {
+  top: 0;
+  bottom: 0;
+  left: 2.75px;
+  width: 1.5px;
+}
+
+/* Words a screen reader says and the eye does not need. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

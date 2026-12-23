@@ -1,0 +1,35 @@
+
+
+
+.column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+/* NEVER set `background` shorthand here: the ground is register-dependent and
+ * React re-applies it on every render, so a shorthand would reset
+ * background-image to none and the picked image would silently vanish. The
+ * warning is `overlay.module.css`'s and it applies to every tile in the app. */
+.tile {
+  width: 112px;
+  height: 112px;
+  border-radius: var(--radius-tile);
+  background-color: var(--t-surface);
+  padding: 0;
+}
+
+.initials {
+  font-size: var(--type-display-lg);
+  font-weight: 600;
+  color: var(--t-mute-2);
+}
+
+.hint {
+  font-size: var(--type-micro);
+  letter-spacing: var(--track-eyebrow-sm);
+  color: var(--t-mute-2);
+  text-align: center;
+  line-height: 1.7;
+}

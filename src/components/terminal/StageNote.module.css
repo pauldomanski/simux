@@ -1,0 +1,78 @@
+/* A NOTE, FULL ON THE STAGE (the stage prototype, change e). The inbox's own card stands in a reading column in the
+ * middle of the one sheet, as wide as a card reads well and no wider; the eval screen takes the whole sheet, as it
+ * takes its own tab, and so does a note's page (the prototype window, ask 5cef1f). Every colour, type and border
+ * inside is the inbox's own. */
+
+.stage {
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.cardColumn {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 28px 24px 40px;
+}
+
+.cardColumn > .cardFrame {
+  /* The inbox's card frame (the global sidePane), sized by its content here rather than by a pane's track. The card
+   * stands on the stage's own sheet, so the frame's own ground, edge and lift are laid aside: one card, not a card
+   * inside a pane inside the sheet. */
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.evalColumn {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.evalColumn > * {
+  flex: 1;
+  min-height: 0;
+}
+
+/* A NOTE'S PAGE, RUNNING: the live page's frame laid over the whole body of the sheet (its box fills the place it is
+ * given), so the page is as large as the stage. */
+.pageWindow {
+  position: relative;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* A note that hands him media: the media takes the whole sheet (components/stage/StageMedia). */
+.mediaColumn {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.mediaColumn > * {
+  flex: 1;
+  min-height: 0;
+}
+
+/* A NOTE WITH NO ROW TO DRAW (lib/stageNoteListed): its one plain line, where the card's first line would stand. */
+.gone {
+  margin: 0;
+  padding: 12px 16px;
+  font: 500 13px / 20px 'Inter Variable', Inter, system-ui, sans-serif;
+  color: var(--t-text-2);
+}
+
+/* The neutral wait for a page the rule has not judged yet: the page's own quiet line, filling the stage. */
+.reading {
+  position: relative;
+  height: 100%;
+  min-height: 0;
+}

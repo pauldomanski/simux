@@ -1,0 +1,135 @@
+/* A NOTE OPENED IN THE LANE'S CHAT (./ChatNote). The lane's own message on the lane's side of the thread, read in the
+ * chat's own voice (the --chat-* sizes LaneChat's root sets, inherited here), at a measure a little wider than the inbox
+ * panel its compact forms were drawn for, so they read as drawn and never spread across the chat's column. */
+.note {
+  /* THE ROOM THE APP'S ONE RING DRAWS IN (round two's fold, 17 Oct 2026). The note takes the keyboard when it opens,
+   * and opened by the keys it wears the app's own ring (base.css `:root :focus-visible`, tests/focusRing), which
+   * follows the note's corner, so it is rounded. It used to stand square and tight around the note, with the lane's
+   * eyebrow crammed into its corner. So the note stands in a little room of its own: padding on every side, taken back
+   * by the same margin, so its words, its eyebrow and its mark stand exactly where they stood and a press by the mouse
+   * leaves everything where it was. On the left the room holds the open note's mark as well, so the ring goes round
+   * the mark rather than beside it. */
+  --note-room: 10px;
+  --note-room-left: 22px;
+  position: relative;
+  align-self: flex-start;
+  display: flex;
+  flex-direction: column;
+  width: calc(min(560px, 100%) + var(--note-room) + var(--note-room-left));
+  margin: calc(-1 * var(--note-room)) calc(-1 * var(--note-room)) calc(-1 * var(--note-room)) calc(-1 * var(--note-room-left));
+  padding: var(--note-room) var(--note-room) var(--note-room) var(--note-room-left);
+  border-radius: var(--radius-card);
+  animation: noteIn var(--dur-overlay) var(--ease) both;
+}
+
+
+
+.note[data-chat-note='decision'] {
+  width: calc(min(720px, 100%) + var(--note-room) + var(--note-room-left));
+}
+
+@keyframes noteIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .note,
+  .mark {
+    animation: none;
+  }
+}
+
+/* THE OPEN NOTE'S MARK: the inbox panel draws the note he has open with a clay rule at its left; the chat draws the
+ * same rule beside the whole note while it stands open, 16 points left of its words and 3 in from their top and foot,
+ * measured from inside the note's room. */
+.mark {
+  position: absolute;
+  top: calc(var(--note-room) + 3px);
+  bottom: calc(var(--note-room) + 3px);
+  left: calc(var(--note-room-left) - 16px);
+  width: 2px;
+  border-radius: var(--radius-hair);
+  background: var(--clay);
+  opacity: 0.8;
+  transform-origin: top center;
+  animation: markIn var(--dur-layout) var(--ease) both;
+}
+
+@keyframes markIn {
+  from {
+    opacity: 0;
+    transform: scaleY(0.3);
+  }
+}
+
+/* THE HEAD, IN THE INBOX ROW'S COLUMNS (components/terminal/InboxPanelLook.module.css `.press`): the kind's square 32
+ * points in and the words 66 points in, where the compact forms under it were drawn to line up; the time at the right,
+ * as every message of the lane's carries one. The words are the chat's reading voice, said whole. */
+.head {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: 12px;
+  padding-left: 32px;
+}
+
+.glyph {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  margin-top: calc((var(--chat-lead) - 22px) / 2);
+}
+
+.words {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--chat-type);
+  line-height: var(--chat-lead);
+  font-weight: 600;
+  color: var(--t-text);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.time {
+  padding-top: calc((var(--chat-lead) - 16px) / 2);
+}
+
+/* The line under it, as the open row says it. */
+.line {
+  margin: 0;
+  font-size: var(--chat-small);
+  line-height: var(--chat-small-lead);
+  color: var(--t-text-2);
+}
+
+/* The note itself, its presenter's compact form. */
+.body {
+  margin-top: 14px;
+  min-width: 0;
+}
+
+/* WHAT SIMUX DRAWS TODAY: the inbox's own card, its frame laid aside (the stage does the same), and its row too, since
+ * the note's line already stands above it. */
+.today {
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.today :global([data-answer-row]) > :has(> [data-answer-arrow]) {
+  display: none;
+}

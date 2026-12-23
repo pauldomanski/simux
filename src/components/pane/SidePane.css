@@ -1,0 +1,216 @@
+/* THE SIDE PANE PRIMITIVE (design round 4, 2026-09-02).
+ *
+ * A side pane is a card that stands beside the lane pane in a split: the
+ * answers inbox, a document, the split chooser, the questions queue. Before
+ * this sheet each of those four modules drew the same card in its own file,
+ * and the lane pane's own bar in TerminalPane was a fifth copy of the head:
+ * four shells, five bars, five close marks, and a polish took five edits.
+ * The design gap audit of 2026-09-01 read the copies (row 4); the round's
+ * measurer, scripts/design-sidepane-audit.mjs, prints them.
+ *
+ * THE CONTRACT. This is a plain sheet of global classes, prefixed
+ * `sidePane`, the idiom base.css uses for `.mono` and `.hit-target`. A
+ * module that is a side pane reads it through `composes ... from global`
+ * and declares NOTHING of its own on the names it composes:
+ *
+ *   .pane        { composes: sidePane from global; }
+ *   .focused     { composes: sidePaneFocused from global; }
+ *   .span        { composes: sidePaneSpan from global; }
+ *   .bar         { composes: sidePaneBar from global; }
+ *   .barFocused  { composes: sidePaneBarFocused from global; }
+ *   .title       { composes: sidePaneTitle from global; }
+ *   .close       { composes: sidePaneClose from global; }
+ *
+ * A bar with no title, whose one word and close mark sit at its two ends,
+ * composes `sidePaneBar sidePaneBarSpread`. The body stays the module's own: every pane's
+ * content box is its own shape (a mailbox in three bands, prose that
+ * scrolls, a shelf of tiles, a queue), so `.body` is not a primitive.
+ * tests/sidePane.test.ts holds the contract: it pins every value here,
+ * refuses a shell or a bar drawn anywhere else, and checks that each reader
+ * composes and adds nothing.
+ *
+ * WHY `composes` AND NOT A COMPONENT. The four panes each mount their own
+ * section with their own handlers, refs and data attributes, and the lane
+ * pane is the terminal card, whose paint is machinery no round touches.
+ * Composing keeps every element, handler and class name the modules already
+ * emit, and puts the drawing in one place; the class the TSX reads is the
+ * same name it read before.
+ *
+ * THE VALUES ARE THE ONES THE COPIES AGREED ON. Where they disagreed the
+ * primitive carries the union and the rendered check of the round proves
+ * the union draws the same pixels: `gap: 8px` was on the three titled bars
+ * and is inert on a spread bar with room to spare; `flex: none` was on
+ * three close marks and only stops the mark shrinking, which none did.
+ *
+ * THIS SHEET LOADS WITH THE BASE SHEETS, AND THAT IS WHY IT IS NOT A CSS
+ * MODULE. src/main.tsx imports it right after base.css, before any
+ * component, so every reader's own rules come later in the bundle and a
+ * reader's override at the same weight (DetachedWorkspace lays `.paneBar`
+ * over the bar, on the window ground) wins the cascade. As a module read
+ * through `composes ... from './SidePane.module.css'` the bundler placed
+ * this sheet wherever its resolver first met it, 34th of 50 in the
+ * measured build and after the chat sheets, and no import moved it; the
+ * round's rendered check caught the detached window's object bar on the
+ * panel tone. A plain sheet imported from main.tsx sits third, after
+ * tokens.css and base.css, every build.
+ */
+
+/* THE SHELL. Translucent pane ground, so the stage's ruled grid reads
+ * through (the depth device, strongest on paper); one line; the pane step
+ * of the radius scale, which the lane pane's card wears too; the pane
+ * shadow. It is a column, so the bar pins at the top and the body takes
+ * the rest, and it clips, so the body's scroll stays inside the corners. */
+.sidePane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--t-pane);
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-pane);
+  overflow: hidden;
+  box-shadow: var(--t-pane-shadow);
+  transition: border-color var(--dur-hover) var(--ease);
+}
+
+/* The focused card wears the clay edge, the same edge the lane pane's paint
+ * layer takes (`.focused::before` in TerminalPane). */
+.sidePaneFocused {
+  border-color: var(--clay);
+}
+
+/* A card that spans the tri layout's bottom row. */
+.sidePaneSpan {
+  grid-column: 1 / -1;
+}
+
+/* THE BAR. The card's head: panel ground with a line under it, the head
+ * eyebrow role of tokens.css (mono, the caption size, the caps-lg tracking),
+ * quiet ink that turns accent when the pane has focus.
+ *
+ * The line height is explicit, not `normal`. `normal` is a FONT metric, so
+ * a bar that inherited nothing moved with whichever face resolved and sat
+ * 1.52px under the prototype; 1.65 is the design system's body leading,
+ * which the prototype inherited down to its bar. Measured 27.84375px in
+ * Chromium (the prototype's engine, exact) and 27px in WKWebView, which
+ * rounds line boxes to whole pixels and cannot land on .84375 at all. */
+.sidePaneBar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  flex: none;
+  border-bottom: 1px solid var(--t-line);
+  background: var(--t-panel);
+  font-family: var(--eyebrow-head-face);
+  font-size: var(--eyebrow-head-size);
+  font-weight: var(--eyebrow-head-weight);
+  line-height: 1.65;
+  letter-spacing: var(--eyebrow-head-track);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+  transition: color var(--dur-hover) var(--ease);
+}
+
+/* A bar with no title element: its one word and its close mark are pushed to
+ * the two ends. The lane pane's bar and the chooser's bar are this shape. */
+.sidePaneBarSpread {
+  justify-content: space-between;
+}
+
+/* Deep clay on paper via the token: on the panel, plain clay is 2.14:1. */
+.sidePaneBarFocused {
+  color: var(--t-accent-2);
+}
+
+/* The title takes the slack and never wraps or clips a glyph in half. */
+.sidePaneTitle {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* The close mark: quiet, never shrinks, accent under the pointer. Its 24px
+ * hit target is `.hit-target` in base.css, drawn size unchanged. */
+.sidePaneClose {
+  flex: none;
+  color: var(--t-mute-2);
+  line-height: 1;
+  transition: color var(--dur-hover) var(--ease);
+}
+
+.sidePaneClose:hover {
+  color: var(--t-accent-2);
+}
+
+
+
+.sidePaneDoor {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  padding: 0 9px;
+  border: 1px solid var(--t-row-line);
+  border-radius: var(--radius-button);
+  background: var(--t-row-bg);
+  box-shadow: var(--t-frost-sheen);
+  color: var(--t-mute);
+  font-family: var(--eyebrow-door-face);
+  font-size: var(--eyebrow-door-size);
+  font-weight: var(--eyebrow-door-weight);
+  line-height: 1;
+  letter-spacing: var(--eyebrow-door-track);
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease), background-color var(--dur-hover) var(--ease), box-shadow var(--dur-hover) var(--ease);
+}
+
+.sidePaneDoor:hover {
+  background: var(--t-head-open);
+  border-color: var(--t-ring);
+  color: var(--t-text-2);
+}
+
+.sidePaneDoor:active:not(:disabled) {
+  background: var(--t-recess-bg);
+  box-shadow: var(--t-recess-shadow);
+}
+
+/* A door that is ON reads as pressed in. The clay edge is a border, not
+ * text, so it keeps `--clay` itself: the contrast floor is about words. */
+.sidePaneDoor[data-face-on],
+.sidePaneDoor[data-expanded] {
+  background: var(--t-recess-bg);
+  box-shadow: var(--t-recess-shadow);
+  border-color: var(--clay);
+  color: var(--t-text);
+}
+
+/* Last, so a working door under the pointer stays quiet. */
+.sidePaneDoor:disabled {
+  background: transparent;
+  box-shadow: none;
+  border-color: var(--t-line);
+  color: var(--t-mute-2);
+  cursor: default;
+}
+
+/* THE CLOSE MARK ON A DOCUMENT BAR shares the door's 20px box and nothing
+ * else: no fill and no edge, because it is the surface's own mark rather than
+ * one of the document's doors. Its colours stay with the surface that draws
+ * it. */
+.sidePaneDoorMark {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  line-height: 1;
+}

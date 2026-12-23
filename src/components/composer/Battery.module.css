@@ -1,0 +1,32 @@
+/* The drawn battery.
+ *
+ * Geometry only. Every colour this component paints comes from the paint table
+ * in Battery.tsx, which resolves tokens - there is no colour in this file and
+ * tests/battery.test.tsx keeps it that way.
+ *
+ * `line-height: 0` on the wrapper because the svg is an inline box: without it
+ * the row gains the leading of a text line it never draws, and the dock's height
+ * is measured and published to the terminal's cover, so a few stray pixels here
+ * slide every terminal.
+ */
+
+.wrap {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  line-height: 0;
+}
+
+/* `height: auto` is the whole height rule, and it is stated rather than left to
+ * the default because it is load-bearing.
+ *
+ * The width arrives as a CSS length the surface computed off
+ * `--terminal-text-size`, so nothing in Battery.tsx can divide it by the
+ * viewBox. What the component publishes instead is the viewBox's own ratio, as
+ * an `aspect-ratio` beside that width, and an auto height is what makes the
+ * browser do the division. Give this element a height and the meter stops being
+ * the design's 40x14 drawing at some setting nobody looked at. */
+.svg {
+  display: block;
+  height: auto;
+}

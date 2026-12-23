@@ -1,0 +1,338 @@
+
+
+
+.page {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--t-panel);
+  /* The bar below asks how wide its page is, never the window: a split is a
+   * fraction of the window, and the doors have to fit the split. */
+  container: docbar / inline-size;
+}
+
+/* EXPAND FILLS THE WINDOW, which is the arrow on Cowork's bar and the one
+ * control on it this app did not already have. It is the window rather than
+ * the pane on purpose: a report is read at the width its author designed it
+ * for, and a quarter of a split is not that width. RESTORE and Escape both
+ * put it back. */
+/* ON THE LANE'S STAGE the page is only its frame (or its reader): no bar above it, so the frame takes the whole box the
+ * card hands it, and nothing of it can leave that box. */
+.onStage {
+  overflow: hidden;
+  position: relative;
+}
+
+
+
+.stageCopy {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  min-width: 28px;
+  margin-right: 4px;
+  padding: 0 10px;
+  border-radius: var(--radius-control);
+  box-shadow: inset 0 0 0 var(--hair, 0.5px) var(--t-line-2);
+  color: var(--t-text-2);
+  font-size: var(--type-body);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease);
+}
+
+.stageCopy:hover {
+  color: var(--t-text);
+}
+
+/* Last, so a key at work under the pointer stays quiet. */
+.stageCopy:disabled {
+  color: var(--t-mute);
+  cursor: default;
+}
+
+.expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 240;
+  border-radius: 0;
+}
+
+/* AN EXPANDED PAGE'S BAR STARTS CLEAR OF THE WINDOW'S OWN BUTTONS. The window draws no title bar of its own
+ * (src-tauri/tauri.conf.json: an overlay title bar, the three buttons at 14 by 17), so a bar at the very top of the
+ * window had its first 70px, the way back and the start of the title, under buttons that always take the press. */
+.expanded .bar {
+  padding-left: 78px;
+}
+
+.bar {
+  flex: none;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 27px;
+  padding: 0 8px 0 11px;
+  border-bottom: 1px solid var(--t-line);
+  background: var(--t-bg);
+  font-size: var(--eyebrow-door-size);
+  font-weight: var(--eyebrow-door-weight);
+  letter-spacing: var(--eyebrow-door-track);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+}
+
+
+
+@container docbar (max-width: 680px) {
+  .bar {
+    gap: 6px;
+  }
+
+  .bar :global(.sidePaneDoor) {
+    padding: 0 6px;
+  }
+}
+
+/* The code mark: two bordered spans leaning away from each other, the drawn
+ * form of the `</>` tile Cowork leads its bar with. Drawn and not typed,
+ * because a glyph character is text to the contrast audit and carries no
+ * reading of its own. */
+.mark {
+  flex: none;
+  position: relative;
+  width: 11px;
+  height: 11px;
+}
+
+.mark > span {
+  position: absolute;
+  top: 2px;
+  width: 4px;
+  height: 7px;
+  border: 1px solid var(--t-line-2);
+}
+
+.mark > span:first-child {
+  left: 0;
+  border-right: 0;
+  border-radius: var(--radius-mark) 0 0 var(--radius-mark);
+}
+
+.mark > span:last-child {
+  right: 0;
+  border-left: 0;
+  border-radius: 0 var(--radius-mark) var(--radius-mark) 0;
+}
+
+.title {
+  flex: 0 1 auto;
+  min-width: 0;
+  color: var(--t-text-2);
+  letter-spacing: var(--track-kind);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.kind {
+  flex: none;
+  color: var(--t-mute);
+}
+
+.note {
+  flex: 0 1 auto;
+  min-width: 0;
+  color: var(--t-mute);
+  letter-spacing: var(--track-kind);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.spacer {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* THE DOORS ARE NOT DRAWN HERE. COPY, READER, RELOAD, OPEN OUTSIDE and
+ * EXPAND, and whatever a surface rides in the tail, wear `sidePaneDoor` from
+ * ../pane/SidePane.css, the one door every document bar draws, so the doc
+ * pane's doors in the tail cannot sit out of step with these again. */
+
+/* THE CLOSE MARK, which ends Cowork's row. It wears no border: it is the
+ * surface's own mark rather than one of the document's doors, and the doc
+ * pane's close and the viewer strip's close are both drawn this way. Its box
+ * is `sidePaneDoorMark`, the 20px square every document bar's close mark
+ * shares; only its colours are drawn here. */
+.close {
+  border: 0;
+  border-radius: var(--radius-button);
+  background: transparent;
+  color: var(--t-mute);
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease);
+}
+
+.close:hover {
+  color: var(--t-text-2);
+}
+
+.frame {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  display: block;
+}
+
+/* THE BOX A LIVE PAGE'S FRAME IS BUILT INSIDE.
+ *
+ * The object is made by hand so that its `load` and `error` listeners are on
+ * it before its address is, which is round two's second repair. React keeps
+ * this box for the whole reading and never sees what is in it, so the box
+ * carries the geometry the frame used to carry itself and hands it straight on
+ * to its one child. Nothing here paints: a live page fills its own frame.
+ */
+.host {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  display: flex;
+}
+
+/* A REFUSED PAGE HAS NO FRAME AT ALL, and this box must not go on holding a
+ * share of the column while the sentence stands in it. */
+.host[hidden] {
+  display: none;
+}
+
+/* The other face, when a surface has one. It scrolls in DMUX's own register,
+ * which is the whole point of a reader view. */
+.reader {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* THE ADDRESS, on a live page's bar only. It takes the note's quiet ink and
+ * the note's own truncation, and it keeps its own case: an address is typed
+ * characters and upper-casing it would print a url nobody could retype. */
+.address {
+  flex: 0 1 auto;
+  min-width: 0;
+  color: var(--t-mute);
+  letter-spacing: var(--track-note);
+  text-transform: none;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+
+
+.refused {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 28px 32px;
+  text-align: center;
+  background: var(--t-panel);
+}
+
+.refusedLine {
+  margin: 0;
+  max-width: 46ch;
+  color: var(--t-text-2);
+  font-size: var(--type-title);
+  line-height: 1.5;
+}
+
+.refusedDoor {
+  flex: none;
+  height: 24px;
+  padding: 0 12px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--t-text-2);
+  font-size: var(--type-caption-sm);
+  font-weight: 600;
+  letter-spacing: var(--track-eyebrow);
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease);
+}
+
+.refusedDoor:hover {
+  color: var(--t-text);
+  border-color: var(--t-ring);
+}
+
+/* THE MENU BAR, the doc pane's: its doors live in one menu and the title is
+ * what the row is for, so a note gives way long before the title does. */
+.bar[data-html-bar-menu] .note {
+  flex-shrink: 8;
+}
+
+/* THE QUIET ROW OF COPY AND SAVE DOORS above a page's frame (ask 0860c3): the page-kind card's quiet line and door style,
+ * the same tokens, nothing new. */
+.extras {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0;
+  padding: 8px 16px;
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+  font-size: var(--type-body);
+  line-height: 20px;
+  color: var(--t-mute);
+}
+
+.extrasDoor {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.extrasDoor:hover {
+  color: var(--t-text-2);
+}
+
+/* THE QUIET LOADING LINE (./PageLoadingLine): the stage's own muted type, one line, over the frame's blank until the page
+ * paints over it. It takes no press. */
+.loadingLine,
+.loadingOverlay {
+  margin: 0;
+  padding: 12px 16px;
+  font: inherit;
+  font-size: var(--type-title);
+  color: var(--t-mute);
+}
+
+.loadingOverlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  pointer-events: none;
+}

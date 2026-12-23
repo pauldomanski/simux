@@ -1,0 +1,208 @@
+
+
+.console {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* The dock band. Opaque and above the terminals in the stack, so whatever a
+ * pane's clip leaves running beneath this band stays out of sight; the veil's
+ * own boundary is per pane and this band is only the backstop behind it. It
+ * sizes itself: the strip is two rows and the draft grows with the message.
+ *
+ * It is also NOT ALWAYS THERE. Below PRESENT this layer is not rendered at all
+ * - see Console.tsx - and the panes under it know: `--dock-band` is published by
+ * the dock itself and withdrawn when it unmounts, so a stage with no dock has no
+ * band to clear. */
+.dockLayer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+}
+
+
+
+
+:root[data-look='studio'][data-register] .console {
+  background: var(--studio-stage);
+}
+
+
+/* ---- THE STAGE PROTOTYPE (lib/stageProto) ----
+ * b without c: the inbox panel stands inside this console, after the terminal column, and the dock runs under both. */
+.consolePanel {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+/* c: the dock is the stage's own, and its bar is measured against the stage's width, so it can carry every part when
+ * the stage is narrower than the window (ComposerDock.module.css and HairlineBand.module.css, the dock-stage queries). */
+.dockLayer[data-dock-under-stage] {
+  container: dock-stage / inline-size;
+}
+
+
+
+
+.protoStage {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  /* The chat takes the inbox column's place at the column's own width: the width he set by dragging its edge, else its
+   * token (the folding inbox, 13 Nov 2026, fold 3). */
+  grid-template-columns: var(--inbox-col-w, var(--inbox-panel-w)) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.protoStage[data-proto-stage='coming'] {
+  visibility: hidden;
+}
+
+.protoStage[data-proto-stage='leaving'] {
+  pointer-events: none;
+}
+
+/* THE CHAT, ON THE LEFT: the column's own ground, edge to edge from the stage's head to the bar, one hairline at its
+ * right where the page begins. */
+.protoChat {
+  grid-area: 1 / 1;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  background-color: var(--t-side);
+  border-right: var(--hair) solid var(--t-line-2);
+}
+
+/* The chat stands flat in its column, on the column's own ground, with no card edge or corner of its own: its head
+ * then meets the page's head beside it on one line. */
+.protoChat > [data-page-chat] {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* THE PAGE, ON THE RIGHT, taking the rest: the place its one sheet draws itself in. */
+.protoSheet {
+  grid-area: 1 / 2;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--t-bg);
+}
+
+/* THE FOOT, UNDER BOTH: the lane's own status bar stands here, drawn exactly as it stands under the lane's chat, so it
+ * names the same container its narrow rules answer (`.dockLayer[data-dock-under-stage]` above). */
+.protoFoot {
+  grid-area: 2 / 1 / 3 / 3;
+  min-width: 0;
+  min-height: var(--dock-hold);
+  container: dock-stage / inline-size;
+}
+
+.protoStage[data-proto-stage='up'] > .protoChat,
+.protoStage[data-proto-stage='up'] > .protoSheet {
+  animation: protoStageIn var(--dur-lane-stage-in) var(--ease) both;
+}
+
+.protoStage[data-proto-stage='leaving'] > .protoChat,
+.protoStage[data-proto-stage='leaving'] > .protoSheet {
+  animation: protoStageOut var(--dur-lane-stage-out) var(--ease) both;
+}
+
+/* THE PAGE ON HIS OTHER SCREEN (lib/secondScreen): the stage folds behind the chat, which takes the whole width, and the
+ * page's sheet keeps only its head, as one slim line at the head's right end, over the chat's own head ("On your other
+ * screen", Bring back). The fold
+ * is a new grid, not a motion, so nothing animates a box's size; the line rises in on its own. */
+.protoStage[data-proto-away] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.protoStage[data-proto-away] > .protoChat {
+  grid-area: 1 / 1;
+  border-right: 0;
+}
+
+.protoStage[data-proto-away] > .protoSheet {
+  grid-area: 1 / 1;
+  z-index: 1;
+  align-self: start;
+  justify-self: end;
+  min-height: 0;
+  overflow: visible;
+  background: transparent;
+}
+
+@keyframes protoStageIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes protoStageOut {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* ASSISTANT'S CHAT, ON THE RIGHT SIDE LIKE ANY LANE'S CHAT (lib/assistantSide; the folding inbox page): the console's whole place,
+ * over the lane's view and its design stage, which stay as they were under it. */
+.assistantSide {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--t-bg);
+}
+
+/* THE PAGE ALONE, while its chat stands in the inbox column's place (fold 3; components/terminal/InboxPanel): the stage
+ * is one column, the page's sheet over the whole right side and the bar under it. */
+.protoStage[data-proto-chat-place='column'],
+.protoStage[data-proto-chat-place='aside'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.protoStage[data-proto-chat-place='column'] > .protoSheet,
+.protoStage[data-proto-chat-place='aside'] > .protoSheet {
+  grid-area: 1 / 1;
+}
+
+/* THE COLUMN FOLDED BESIDE THE PAGE: the inbox's handle stands out from the left side's edge over the stage's first 15
+ * points, level with the stage's head (components/terminal/InboxHandle.module.css), so the head starts where a lane's
+ * header starts beside the same handle, clear of it (components/lanestage/LaneSheet.module.css `.protoHead`). */
+.protoStage[data-proto-column='folded'] {
+  --proto-head-lead: 40px;
+}
+
+.protoStage[data-proto-chat-place='column'] > .protoFoot,
+.protoStage[data-proto-chat-place='aside'] > .protoFoot {
+  grid-area: 2 / 1 / 3 / 2;
+}

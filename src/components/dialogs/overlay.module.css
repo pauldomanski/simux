@@ -1,0 +1,653 @@
+/* Overlay mechanics and dialog chrome shared by the ⌘K palette, Add agent, Add
+ * project, Edit agent, Edit project, Settings, the glyph picker and the chat's
+ * task composer.
+ *
+ * Keep that list current. It is what a maintainer enumerates before touching
+ * `.panel`, `.head`, `.field`, `.input`, `.footer`, `.primary` or
+ * `.primaryOff`, and Edit seat became a consumer of all seven while this header
+ * still named three surfaces - so a padding change tested on three would have
+ * shipped a fourth unchecked. Settings draws `.panel`, `.head`, `.field`,
+ * `.footer` and `.primary`, and no `.input` because it holds no free text.
+ * The four form dialogs also read THE DIALOG SHELL block below: the form
+ * width, the body grid, the scope line, the advanced fold and the field row.
+ *
+ * The `.overlay` block is load-bearing. `overflow-y:auto` plus the 44px bottom
+ * pad are the only reason the primary action stays reachable when the window is
+ * at its 620px floor — the panel is taller than the viewport there, and without
+ * the scroll container CREATE sits under the bottom edge with no way to reach
+ * it. Do not trim either value.
+ *
+ * Field, chip and warning styles live here rather than in the dialog modules so
+ * the surfaces cannot drift apart; the dialogs own only their own layout.
+ */
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: var(--t-overlay);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  overflow-y: auto;
+  padding: 88px 0 44px;
+  z-index: 40;
+  animation: dmuxFade var(--dur-overlay) var(--ease);
+}
+
+/* Per-surface top pad and stacking order. All four dialogs sit above the
+ * palette because the palette is what launches them. Longhand `padding-top`
+ * after the shorthand above, so the 44px bottom pad survives. Edit seat shares
+ * Add agent's height because it is the same act on a seat that already exists,
+ * so the two share the declaration rather than restating it. */
+.overlayAgent,
+.overlayEdit {
+  padding-top: 70px;
+}
+
+.overlayAgent {
+  z-index: 45;
+}
+
+.overlayProject {
+  padding-top: 76px;
+  z-index: 46;
+}
+
+/* 47, not 45: 45 would have collided with Add agent, which is two overlays
+ * claiming one stacking level. */
+.overlayEdit {
+  z-index: 47;
+}
+
+/* 48, the next free level after Edit seat, for the reason the comment above
+ * gives: two overlays sharing a stacking level is the defect. Its top pad is Add
+ * project's, because the panel is the shorter of the two. */
+.overlaySettings {
+  padding-top: 76px;
+  z-index: 48;
+}
+
+
+
+.panel {
+  background: var(--t-popup);
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-dialog);
+  box-shadow: var(--t-shadow);
+  animation: dmuxIn var(--dur-overlay) var(--ease);
+}
+
+/* Only the palette clips — its results list rounds against the panel corner. */
+.clip {
+  overflow: hidden;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--t-line);
+}
+
+.eyebrow {
+  font-size: var(--type-caption-lg);
+  font-weight: 600;
+  letter-spacing: var(--track-caps-xl);
+  color: var(--t-accent-2);
+}
+
+.close {
+  font-size: var(--type-title);
+  line-height: 1;
+  color: var(--t-mute-2);
+  transition: color var(--dur-hover) var(--ease);
+}
+
+.close:hover {
+  color: var(--t-accent-2);
+}
+
+/* ---- fields ---- */
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.fieldLabel {
+  font-size: var(--type-caption);
+  font-weight: 600;
+  letter-spacing: var(--track-caps-lg);
+  color: var(--t-mute);
+}
+
+/* A label paired with a quiet aside, e.g. `CMUX WORKSPACE  unmapped · live`. */
+.labelRow {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.aside {
+  font-size: var(--type-caption);
+  letter-spacing: var(--track-label);
+  color: var(--t-mute-2);
+}
+
+.input {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 11px;
+  background: var(--t-surface);
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-control);
+  font-size: var(--type-title);
+  color: var(--t-text);
+  outline: none;
+}
+
+.input::placeholder {
+  color: var(--t-mute-2);
+}
+
+/* The spec pins `outline:none` on a field, so a text field takes the app's
+ * ring on its own frame: --t-focus, the same colour every control's ring is. */
+.input:focus-visible {
+  border-color: var(--t-focus);
+  outline: none;
+}
+
+.rule {
+  height: 1px;
+  background: var(--t-line);
+}
+
+/* ---- chips ---- */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.chip {
+  padding: 6px 10px;
+  border-radius: var(--radius-control);
+  font-size: var(--type-label);
+  letter-spacing: var(--track-label);
+  background: var(--t-surface);
+  border: 1px solid var(--t-line);
+  color: var(--t-mute);
+}
+
+.chipOn {
+  /* Clay at 12% — the tint has no token of its own; the value is the spec's. It
+   * is a TINT ON THE CHIP, so it is painted as an image over the chip's own
+   * ground rather than as a background-color that replaces it. Dropped onto the
+   * panel instead, the selected chip lightens away from its unselected siblings
+   * and the clay label measures 4.47:1 in INK — under the gate at 10px. */
+  background: linear-gradient(rgba(200, 117, 85, 0.12), rgba(200, 117, 85, 0.12)),
+    var(--t-surface);
+  border-color: var(--clay);
+  color: var(--t-on-word);
+}
+
+/* ---- footer ---- */
+
+.footer {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--t-line);
+}
+
+.note {
+  flex: 1;
+  font-size: var(--type-caption-lg);
+  line-height: 1.7;
+  letter-spacing: var(--track-notice);
+  color: var(--t-mute);
+}
+
+.noteDim {
+  color: var(--t-mute-2);
+}
+
+.cancel {
+  padding: 9px 14px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-row);
+  font-size: var(--type-label);
+  letter-spacing: var(--track-eyebrow-lg);
+  color: var(--t-text-2);
+  transition: border-color var(--dur-hover) var(--ease);
+}
+
+.cancel:hover {
+  border-color: var(--clay);
+}
+
+.primary {
+  padding: 9px 16px;
+  border-radius: var(--radius-row);
+  font-size: var(--type-label);
+  font-weight: 600;
+  letter-spacing: var(--track-eyebrow-lg);
+  /* --t-btn-bg carries --t-btn-fg in both registers; plain clay does not on
+   * paper (3.18:1 at 10px). Enabled CREATE is the only state this is seen in. */
+  background: var(--t-btn-bg);
+  border: 1px solid var(--t-btn-bg);
+  color: var(--t-btn-fg);
+  cursor: pointer;
+  transition: background-color var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease);
+}
+
+.primaryOff {
+  background: var(--t-active);
+  border-color: var(--t-line);
+  color: var(--t-mute-2);
+  cursor: not-allowed;
+}
+
+
+
+
+/* The form width: 660px, or 94vw when the window is narrower. Settings (520)
+ * and the glyph picker (430) set their own. */
+.panelForm {
+  width: 660px;
+  max-width: 94vw;
+}
+
+/* v2: a 124px tile column, 22px between the columns, 20px 22px 22px around. */
+.body {
+  display: grid;
+  grid-template-columns: 124px minmax(0, 1fr);
+  gap: 22px;
+  padding: 20px 22px 22px;
+}
+
+/* The simple path: one column, the tile folded away with the optional fields. */
+.bodySimple {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* The tile's cell, folded with the tile. Said here rather than left to the
+ * user agent's own `[hidden]` rule, so a display set on the slot later cannot
+ * unfold it. */
+.tileSlot[hidden] {
+  display: none;
+}
+
+/* v2: 16px between fields in a form body. Two classes deep so it outranks the
+ * shared `.fields` gap above by specificity rather than by bundle order; the
+ * page set it inline. The task composer reads `.fields` outside a form body
+ * and keeps the 14px. */
+.body .fields {
+  gap: 16px;
+}
+
+/* WHICH PROJECT, or which seat, this dialog is about: in the head beside the
+ * eyebrow, because it is the scope of everything below and not a field. The
+ * door the operator came through named it. `min-width` and the ellipsis are
+ * load-bearing: a repo path and an ssh target together are longer than the
+ * panel. */
+.scope {
+  flex: 1;
+  min-width: 0;
+  margin: 0 14px;
+  font-size: var(--type-caption);
+  letter-spacing: var(--track-label);
+  color: var(--t-mute);
+  text-align: right;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* ONE PRESS, AND EVERY OPTIONAL FIELD IS BEHIND IT. The button stands at the
+ * left of the fields column; its focused edge is the one ring base.css draws
+ * for every control. */
+.advancedButton {
+  justify-self: start;
+  min-height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-field);
+  color: var(--t-mute-2);
+  background: transparent;
+  font-size: var(--type-caption-sm);
+  letter-spacing: var(--track-eyebrow);
+  cursor: pointer;
+}
+
+.advancedButton:hover {
+  border-color: var(--clay);
+  color: var(--t-text-2);
+}
+
+/* The optional fields: a column at the form's 16px gap, gone while folded. */
+.advancedFields {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.advancedFields[hidden] {
+  display: none;
+}
+
+/* Two fields on one row, 12px apart, the wide cell taking 1.6 of the narrow
+ * cell's 1: CLIENT NAME beside BRANCH on the project dialogs. `align-items:
+ * start`, so a refusal under one field does not stretch the other. */
+.fieldRow {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 12px;
+  align-items: start;
+}
+
+/* The same row with the wide cell second: NAME beside TITLE on Edit agent. */
+.fieldRowWideLast {
+  grid-template-columns: 1fr 1.6fr;
+}
+
+/* A section ruled off from the fields above it, 14px under the rule: BOOTS
+ * ON and the identity pair on Add agent, the workspace and launch line on
+ * Edit agent, the remove row on Edit project. The gap inside the section is
+ * each dialog's own. */
+.ruled {
+  padding-top: 14px;
+  border-top: 1px solid var(--t-line);
+}
+
+/* ---- drop tiles ----
+ *
+ * NEVER set `background` shorthand on these. The ground is register-dependent
+ * and React re-applies it on every render; a shorthand would reset
+ * background-image to none and the picked image would silently vanish.
+ * Longhands only — that is why the ground below is `background-color`.
+ */
+
+.tile {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  border: 1px dashed var(--t-line-2);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  transition: border-color var(--dur-hover) var(--ease);
+}
+
+.tile:hover {
+  border-color: var(--clay);
+}
+
+/* Once an image lands the dashes have done their job. */
+.tileSet {
+  border-style: solid;
+}
+
+/* A file is over the tile and will land when dropped. The same clay ring the
+ * avatar plate lights up with — one drop affordance across all three surfaces,
+ * so the operator learns it once. */
+.tileOver {
+  border-color: var(--clay);
+  box-shadow: inset 0 0 0 2px rgba(200, 117, 85, 0.45);
+}
+
+.tileCaption {
+  font-size: var(--type-caption-sm);
+  letter-spacing: var(--track-caps);
+  color: var(--t-mute-2);
+}
+
+/* A notice that stands in for a control DMUX cannot honestly offer. */
+.notice {
+  font-size: var(--type-label);
+  line-height: 1.7;
+  letter-spacing: var(--track-label);
+  color: var(--t-accent-2);
+}
+
+/* Why a surface is refusing, or the trap it wants read, sitting under the field
+ * it is about. `.notice` one size down, and it wraps rather than pushing the row
+ * wide because the text quotes back whatever the operator typed, so it has no
+ * length to rely on.
+ *
+ * It lives beside `.notice` rather than in a dialog module because it had been
+ * written three times: Add project's `.warn`, and Edit seat's `.trap` and
+ * `.warn`, byte-identical bodies nine lines apart in one file. This header says
+ * shared field styles live here so the surfaces cannot drift apart, and three
+ * private copies of a contrast-gated colour is the exact drift that law exists
+ * to stop. The ground this clay is read on is what
+ * `tests/tokens.contrast.test.ts` and `npm run audit:contrast` clear, and a
+ * private copy nobody remembers is a copy that quietly stops being the value
+ * those gates cleared. */
+.warn {
+  font-size: var(--type-caption);
+  line-height: 1.7;
+  letter-spacing: var(--track-label);
+  color: var(--t-accent-2);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+
+
+.calmFields .labelRow,
+.calmBody .labelRow {
+  justify-content: space-between;
+}
+
+.calmFields .aside {
+  font-size: var(--type-caption-sm);
+  text-align: right;
+}
+
+/* Edit seat's aside wraps whole at its box's edge, never cut. */
+.calmBody .aside {
+  font-size: var(--type-caption-sm);
+  text-align: right;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.calmFields .warn {
+  font-size: var(--type-caption-sm);
+  max-width: 58ch;
+}
+
+.calmBody .warn {
+  font-size: var(--type-caption-sm);
+  line-height: 1.8;
+  max-width: 66ch;
+}
+
+/* The paired NAME / LANE CWD row on Add agent v2: "hints sit inline after the
+ * label, one line, clipped". The attribute is the page's own hook, and these
+ * two rules come AFTER the `.calmFields` rules above because they share their
+ * specificity and must win inside the pair. */
+[data-pair-row] .labelRow {
+  justify-content: flex-start;
+}
+
+[data-pair-row] .aside {
+  text-align: left;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* LOCAL COPY OF THE ESTATE'S dmuxFade and dmuxIn (base.css carries the originals).
+ * CSS modules hash animation names per file, so a reference to keyframes
+ * declared in another file points at nothing in the built sheet: this exact
+ * animation was DEAD in every shipped build until 2026-08-22, when the dist
+ * grep showed twelve of fourteen module animation references hashed away
+ * from their keyframes. tests/animationScope.test.ts now holds the law:
+ * a module owns the keyframes it animates. */
+
+@keyframes dmuxFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dmuxIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* THE ONE SLOT (29 Sep 2026, design.md and its mockup), shared by Add project
+ * and Add agent: where the work happens, an agent already running for the
+ * project, or the one sentence of what is wrong. A dot, a lead sentence and a quieter second line, in a card the
+ * width of the fields. */
+.where {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-card);
+  background: var(--t-field);
+}
+
+.where p {
+  margin: 0;
+}
+
+.whereErr {
+  border-color: color-mix(in srgb, var(--clay) 45%, var(--t-line));
+  background: color-mix(in srgb, var(--clay) 9%, var(--t-field));
+}
+
+.whereDot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: var(--radius-round);
+  background: var(--t-tone-green);
+}
+
+.whereDotQuiet {
+  background: var(--t-mute-2);
+}
+
+.whereDotClay {
+  background: var(--clay);
+}
+
+.whereLead {
+  color: var(--t-text);
+  font-size: var(--type-body);
+  line-height: 1.45;
+}
+
+.whereNote {
+  margin-top: 4px;
+  color: var(--t-mute-2);
+  font-size: var(--type-caption);
+  line-height: 1.45;
+}
+
+.whereErr .whereNote {
+  color: color-mix(in srgb, var(--clay) 70%, var(--t-text-2));
+}
+
+/* MORE OPTIONS as the page draws it: a full width ruled row, the word at the
+ * left and the fold's arrow at the right. It wears the shell's advanced button
+ * for its type and its hover, and only its geometry is its own. */
+button.moreRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 12px 0 2px;
+  border: 0;
+  border-top: 1px solid var(--t-line);
+  border-radius: 0;
+}
+
+button.moreRow:hover {
+  border-top-color: var(--t-line);
+}
+
+/* The fold's arrow, drawn rather than written, so the button's own words stay
+ * the two the page gives it. */
+button.moreRow::after {
+  content: '\25B8';
+}
+
+button.moreRow[aria-expanded='true']::after {
+  content: '\25BE';
+}
+
+
+
+
+:root[data-look='studio'][data-register] .panel {
+  background: var(--studio-sheet-fill);
+  border-color: var(--studio-sheet-edge);
+  box-shadow: var(--studio-sheet-lift);
+}
+
+:root[data-look='studio'][data-register] .input {
+  background: var(--studio-field-fill);
+  box-shadow: var(--studio-field-lift);
+}
+
+/* The edge at the base rule's own weight, so the field's focus frame still wins. */
+:where(:root[data-look='studio'][data-register]) .input {
+  border-color: var(--studio-field-edge);
+}
+
+:root[data-look='studio'][data-register] .chip {
+  background: var(--studio-field-fill);
+  border-color: var(--studio-field-edge);
+}
+
+:root[data-look='studio'][data-register] .chipOn {
+  background: var(--studio-active-fill);
+  background-image: var(--studio-active-sheen);
+  border-color: var(--studio-active-edge);
+  box-shadow: var(--studio-active-lift);
+}
+
+:root[data-look='studio'][data-register] .primary {
+  background: var(--studio-btn-fill);
+  border-color: transparent;
+  color: var(--studio-btn-fg);
+  box-shadow: var(--studio-btn-glow);
+}

@@ -1,0 +1,86 @@
+/* The drawn caret and the mirror that positions it. See BlockCaret.tsx for why
+ * the caret is drawn at all: R13-P2-1 pixel-proved that the packaged WKWebView
+ * ignores `caret-shape: block` and falls back to a 2 x 16 bar.
+ *
+ * Nothing here may take the pointer or the keyboard. Both elements sit over the
+ * textarea, and a caret that swallowed a click would break the one gesture the
+ * box exists for.
+ */
+
+/* The measuring twin.
+ *
+ * Every property that decides where a line breaks is written from the
+ * textarea's own computed style at measure time (see MIRRORED); what is here is
+ * only what makes the element measurable and invisible. `pre-wrap` and
+ * `break-word` are stated anyway as a floor: a mirror that collapsed whitespace
+ * would put the caret in the wrong column for every draft with two spaces in it,
+ * and the copy from the box overwrites these with the same values.
+ *
+ * `visibility: hidden` and NOT `display: none`: a display-none element has no
+ * layout and answers 0 to every offset, which is the whole measurement. It is
+ * also what keeps the duplicated draft out of the contrast audit, whose walker
+ * skips hidden subtrees.
+ */
+.mirror {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+  /* CONTENT BOX, no padding, no border: the marker's offsets are then measured
+   * from the first character cell and nothing else, and the box's own padding
+   * re-enters the arithmetic in lib/caret where it can be tested. The WIDTH is
+   * written from the textarea's measured content width on every measure. */
+  box-sizing: content-box;
+  padding: 0;
+  border: 0;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* The cell sample: one digit, measured for the block's width. Absolute so it
+ * cannot join the flow and move the marker it is measured beside. */
+.cell {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: pre;
+}
+
+
+
+.block {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: var(--radius-hair);
+  background: var(--clay);
+  animation: blockCaretBlink 1s step-end infinite;
+}
+
+/* 1s step-end: the same cadence as the terminal's caret and as xterm's own
+ * cursor, so the rhythm is unchanged across the two places the operator types.
+ * It is DECLARED here rather than shared with TerminalPane.module.css because
+ * CSS modules scope their keyframes - two names for one cadence, and the number
+ * is the contract.
+ *
+ * Under `prefers-reduced-motion` base.css flattens this to one 0.01ms iteration.
+ * With no `animation-fill-mode` the element then returns to its own style, which
+ * is opacity 1: reduced motion costs the blink and never the caret. */
+@keyframes blockCaretBlink {
+  0%,
+  50% {
+    opacity: 1;
+  }
+  50.01%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* THE CARET RESTS WHILE THE WINDOW IS HIDDEN OR NOT FOCUSED (speed pass, 14 Oct 2026; lib/windowAway sets the
+ * attribute). While the window is focused it blinks exactly as above. */
+:global(html[data-window-away]) .block {
+  animation-play-state: paused;
+}

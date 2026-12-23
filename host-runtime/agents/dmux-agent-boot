@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+"""dmux-agent-boot NAME: start one agent in its terminal.
+
+DMUX runs this as the first command of the agent's terminal session. It reads
+the agent's record, turns prompt suggestions off for the seat, writes the
+instructions DMUX gives the agent into the agent's own folder, and starts
+Claude Code or Codex with the seat's folder, the model, how much the agent does
+on its own, the session to resume and those instructions. It never writes into
+the project folder.
+
+What it prints: it runs in the agent's own terminal, which the person can see,
+so it prints for the person, and every run ends with one marker line,
+DMUX-AGENT-EXITED <exit code> (<name>), whether the tool stopped, never
+started, or the command line was wrong. Nothing it prints depends on whether
+stdout is a terminal. After the marker, when its input is a terminal, an
+interactive shell holds the pane so its last lines can be read.
+"""
+
+import os
+import shlex
+import signal
+import subprocess
+import sys
+
+sys.dont_write_bytecode = True
+
+
+def _agents_folder():
+    """This runtime's real folder, where dmuxrt.py, templates/ and models.json are.
+
+    The program may be started through a link or a copy in a bin folder, so the
+    folder is found from the resolved path: this program's own folder, or the
+    agents folder beside a bin folder.
+    """
+    here = os.path.dirname(os.path.realpath(__file__))
+    for folder in (here, os.path.join(here, os.pardir, "agents")):
+        if os.path.isfile(os.path.join(folder, "dmuxrt.py")):
+            return os.path.normpath(folder)
+    return here
+
+
+sys.path.insert(0, _agents_folder())
+import agentlib  # noqa: E402
+import dmuxrt  # noqa: E402
+
+dmuxrt.entry(__file__)
+
+TOOL_WORDS = {"claude": "Claude Code", "codex": "Codex"}
+
+
+def say(line):
+    sys.stdout.write(line + "\n")
+    sys.stdout.flush()
+
+
+def hold(code, lane):
+    say("DMUX-AGENT-EXITED %d (%s)" % (code, lane))
+    if sys.stdin.isatty():
+        shell = os.environ.get("SHELL") or "/bin/sh"
+        try:
+            os.execv(shell, [shell, "-l"])
+        except OSError:
+            pass
+    sys.exit(code)
+
+
+def seed_seat(agent):
+    folder = dmuxrt.seat_home(agent["seat"])
+    if agent["runtime"] != "claude":
+        return
+    dmuxrt.seed_claude_settings(folder)
+    # Claude Code hands its status line the seat's usage; pointing the status
+    # line here lets DMUX read usage on a Mac without touching the Keychain.
+    path = os.path.join(folder, "settings.json")
+    data = dmuxrt.read_json(path, None)
+    if isinstance(data, dict) and "statusLine" not in data:
+        data["statusLine"] = {"type": "command", "padding": 0,
+                              "command": "%s statusline --seat %s" % (
+                                  shlex.quote(dmuxrt.program("dmux-usage")), shlex.quote(agent["seat"]))}
+        dmuxrt.write_json_atomic(path, data, dmuxrt.file_mode(path))
+
+
+def boot(lane):
+    try:
+        agent = agentlib.load(lane)
+        plan = agentlib.launch_plan(agent)
+    except dmuxrt.Refusal as refusal:
+        say("SIMUX couldn't start %s. %s" % (lane, refusal.message))
+        return hold(2, lane)
+    tool = TOOL_WORDS[agent["runtime"]]
+    if not os.path.isdir(plan["cwd"]):
+        say("SIMUX couldn't start %s. The folder %s doesn't exist." % (agent["name"], plan["cwd"]))
+        return hold(2, lane)
+    if not os.path.isabs(plan["argv"][0]):
+        say("%s didn't start. %s isn't installed on this machine." % (tool, tool))
+        return hold(127, lane)
+    seed_seat(agent)
+    home = agentlib.agent_dir(lane)
+    dmuxrt.ensure_dir(os.path.join(home, "notes"))
+    dmuxrt.write_atomic(os.path.join(home, "instructions.md"), plan["instructions"], 0o600)
+    agent["lastBootAt"] = dmuxrt.utc_stamp()
+    if agent["runtime"] == "codex" and plan["resume"]:
+        agent["session"] = {"id": plan["resume"]}
+    agentlib.save(agent)
+    previous = {sig: signal.signal(sig, signal.SIG_IGN) for sig in (signal.SIGINT, signal.SIGQUIT)}
+    try:
+        child = subprocess.Popen(plan["argv"], env=plan["env"], cwd=plan["cwd"],
+                                 preexec_fn=lambda: [signal.signal(s, signal.SIG_DFL) for s in previous])
+        code = child.wait()
+    except OSError:
+        say("%s didn't start." % tool)
+        return hold(126, lane)
+    finally:
+        for sig, handler in previous.items():
+            signal.signal(sig, handler)
+    if agent["runtime"] == "codex":
+        try:
+            fresh = agentlib.load(lane)
+            found = agentlib.codex_resume_id(fresh, dmuxrt.seat_home(fresh["seat"]))
+            if found and (fresh.get("session") or {}).get("id") != found:
+                fresh["session"] = {"id": found}
+                agentlib.save(fresh)
+        except dmuxrt.Refusal:
+            pass
+    return hold(code if code >= 0 else 128 - code, lane)
+
+
+def main():
+    if sys.argv[1:] in (["-h"], ["--help"]):
+        sys.stdout.write("usage: dmux-agent-boot NAME\n\n" + __doc__.strip() + "\n")
+        sys.exit(0)
+    if len(sys.argv) != 2:
+        say("SIMUX couldn't start an agent. Name exactly one agent: dmux-agent-boot NAME.")
+        hold(2, "unnamed")
+    lane = sys.argv[1]
+    if not dmuxrt.LANE_NAME.match(lane):
+        say("SIMUX couldn't start that agent. A terminal name uses letters, digits, dashes and underscores.")
+        hold(2, "unnamed")
+    try:
+        boot(lane)
+    except Exception as error:  # noqa: BLE001 - the marker line is always the last line
+        say("SIMUX couldn't start %s. It stopped on an error it didn't expect: %s." % (
+            lane, (str(error) or type(error).__name__).rstrip(".")))
+        hold(1, lane)
+
+
+if __name__ == "__main__":
+    main()

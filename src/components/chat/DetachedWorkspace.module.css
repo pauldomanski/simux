@@ -1,0 +1,1345 @@
+/* The second workspace's own sheet: the tab dress, the stage's shapes, the
+ * threads rail, and the right-click menu.
+ *
+ * WHAT IS NOT HERE is the point of the file. The strip is
+ * `TabStrip.module.css`'s `ts-*`, worn verbatim beside these rules
+ * (BrowserTabStrip.module.css says to reuse it, "so the two surfaces read as
+ * one window"), including the split controls and their drawn icons; the stage
+ * is `PaneStage.module.css`, its drafting grid at 32px, 8px between panes,
+ * 10/12/12 padding and the four grid words; the pane card and its bar are
+ * `DocPane.module.css`; the browser toolbar is `BrowserToolbar.module.css`;
+ * the tasks surface is `ProjectTasks.module.css`. Every class below is
+ * something the design draws that master had no spelling for, and every value
+ * in it is the design's own.
+ *
+ * THE VALUES ARE THE DESIGN'S, TO THE HALF PIXEL. The design page carries them
+ * inline; they live here instead so the contrast gate can read them, which is
+ * the one thing a style attribute makes impossible.
+ */
+
+/* ---- the strip, worn over ts-strip ----
+ *
+ * The strip's own padding and bottom rule are dropped, because the seam the
+ * tabs make with the body is drawn by the pieces along it rather than by the
+ * strip: every unselected tab, the filler right of the run, the new-tab well
+ * and the split controls each carry the clay pixel on their own bottom edge,
+ * and the live tab is the one piece that does not.
+ */
+.strip {
+  align-items: stretch;
+  padding: 0;
+  border-bottom-width: 0;
+}
+
+.tabs {
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  min-width: 0;
+  align-items: flex-end;
+  overflow: visible;
+}
+
+/* THE TAB RUN IS THE SCROLL CONTAINER (ruling of 2026-08-26, call 6: overflow
+ * that clips is a lost tab). The reference's own run leaves its overflow
+ * visible, because a drawing has as many tabs as it drew; this window opens a
+ * browser tab on every `+`, and past the point where the tabs have shrunk to
+ * their 44px floor the run has to carry them somewhere. SPEC section 2 names
+ * this element and no other: the row above it keeps the design's visible
+ * overflow.
+ *
+ * The scrollbar draws nothing. It would run along the seam the tabs make with
+ * the body, which is the one line in this window that has to stay unbroken,
+ * so it is taken off in both spellings a browser answers to. And the vertical
+ * axis is closed because a scroll container may not have one axis visible: the
+ * run is exactly as tall as a tab, so there is nothing there to clip. */
+.tabRun {
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  min-width: 0;
+  align-items: flex-end;
+  gap: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0;
+  scrollbar-width: none;
+}
+
+.tabRun::-webkit-scrollbar {
+  height: 0;
+  width: 0;
+}
+
+/* The 10px of clay before the first tab, and the run of it after the last. */
+.runLead {
+  flex: none;
+  width: 10px;
+  align-self: stretch;
+  border-bottom: 1px solid var(--clay);
+}
+
+.runTail {
+  flex: 1 1 auto;
+  min-width: 12px;
+  align-self: stretch;
+  border-bottom: 1px solid var(--clay);
+}
+
+
+
+.tab {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 33px;
+  min-width: 44px;
+  max-width: 244px;
+  padding: 0 9px 0 10px;
+  border-radius: var(--radius-pane) var(--radius-pane) 0 0;
+  cursor: pointer;
+  /* A TAB ARRIVES BY OPENING FROM ITS OWN LEFT EDGE, which the page draws and
+   * which is what a tab is: a shape that grows into the run.
+   *
+   * HISTORICAL, and the reason still stands where it was aimed: this used to
+   * draw no arrival at all, because a tab arriving moves the whole run beside
+   * it and FADING the new one in over that move drew the strip twice. The
+   * answer is the transform-origin, not the absence: pinned at its left bottom
+   * corner the tab widens into the space the run has already made, so there is
+   * one strip moving and one tab opening in it. */
+  animation: dTabIn var(--dur-layout) var(--ease) both;
+  transform-origin: left bottom;
+}
+
+
+
+.tabLive {
+  background: var(--t-bg);
+  color: var(--t-text);
+  box-shadow:
+    inset 0 1px 0 0 var(--clay),
+    inset 1px 0 0 0 var(--clay),
+    inset -1px 0 0 0 var(--clay);
+}
+
+/* The unselected tabs sit on the strip's darker ground and carry the clay
+ * pixel on their own bottom edge, which is what makes the line unbroken. */
+.tabRest {
+  background: transparent;
+  color: var(--t-mute);
+  box-shadow: inset 0 -1px 0 0 var(--clay);
+}
+
+/* THE RESTING TAB ANSWERS THE POINTER (ruling of 2026-08-26, call 5). The
+ * static reference cannot show a hover state, so it is the one place the spec
+ * speaks for it rather than the other way round: the quiet ground and the
+ * fuller ink, at the same tone every hovered row in this app takes. The clay
+ * pixel on the bottom edge is untouched, so the seam stays unbroken under the
+ * pointer. */
+.tabRest:hover {
+  background: var(--t-hover);
+  color: var(--t-text-2);
+}
+
+.tabCue {
+  flex: 0 1 190px;
+  border: 1px dashed var(--t-ring);
+  border-bottom: 0;
+  background: var(--t-chat-block);
+  color: var(--t-text);
+  box-shadow: inset 0 -1px 0 0 var(--t-bg);
+  pointer-events: none;
+}
+
+/* A hairline between neighbours, Chrome's own device, dropped either side of
+ * the live tab because a shape that has a fill needs no separator. */
+.tabDivider {
+  border-left: 1px solid var(--t-line-2);
+}
+
+.favicon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-tag);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+  font-size: var(--type-caption);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+/* The chat tab's tile: the register's own emblem as a cover image. The token
+ * inverts with the register, the ink mark on paper and the sand mark on ink,
+ * exactly as the reference swaps its two svg marks. */
+.faviconEmblem {
+  background-image: var(--t-emblem);
+  background-size: cover;
+}
+
+.tabPick {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tabLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--type-body);
+  font-weight: 500;
+  letter-spacing: var(--track-tab);
+}
+
+.tabLabelLive {
+  font-weight: 600;
+}
+
+/* The split mark on a tab that carries more than one pane. */
+.tabPanes {
+  flex: none;
+  padding: 1px 4px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-count);
+  font-size: var(--type-tag);
+  font-weight: 600;
+  letter-spacing: var(--track-notice);
+  color: var(--t-mute-2);
+}
+
+/* CHROME'S RULE FOR THE CLOSE MARK: an 18px circle holding a drawn cross,
+ * invisible on a resting tab, always shown on the live one, fading in over
+ * 0.13s while the tab is hovered. The component reveals it by class, because
+ * the mark is a sibling of the hovered element. */
+.tabClose {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-round);
+  background: transparent;
+  color: var(--t-mute);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--dur-hover) var(--ease), background-color var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease);
+}
+
+.tabClose svg {
+  display: block;
+}
+
+.tabCloseShown {
+  opacity: 1;
+}
+
+.tabClose:hover {
+  background: var(--t-hover);
+  color: var(--t-text);
+}
+
+/* THE CHAT TAB IS PINNED, three ways at once: it never stretches with the
+ * browser run, it carries a clay pin where the others carry a close mark,
+ * and at rest it keeps the badge ground and a full weight label. A pinned
+ * tab that merely lacked a close mark would look like a tab whose close
+ * mark had failed to draw. */
+.tabPinned {
+  flex: none;
+  max-width: 268px;
+}
+
+.tabPinnedRest {
+  background: var(--t-badge);
+  color: var(--t-text-2);
+}
+
+.pin {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  color: var(--clay);
+}
+
+.pin svg {
+  display: block;
+}
+
+.newWell {
+  flex: none;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--clay);
+}
+
+/* The + is Chrome's: a bare 26px circle holding a drawn plus, answering the
+ * pointer with the hover ground and the full ink. */
+.newTab {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  margin: 0 6px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-round);
+  background: transparent;
+  color: var(--t-mute);
+  cursor: pointer;
+  transition: background-color var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease);
+}
+
+.newTab svg {
+  display: block;
+}
+
+.newTab:hover {
+  background: var(--t-hover);
+  color: var(--t-text);
+}
+
+/* The split controls carry the seam's clay too, and sit on the strip's own
+ * `ts-splits` geometry. */
+.splits {
+  align-self: stretch;
+  align-items: center;
+  border-bottom: 1px solid var(--clay);
+}
+
+/* ---- the stage: ONE SHEET, FOLDED ----
+ *
+ * THE FRAME BELONGS TO THE STAGE, in every layout. The tab's clay runs down the
+ * same two sides and closes nothing at the top, so the shape a tab opens into
+ * never changes with its pane count: one pane or four, it is the same piece of
+ * paper. `background-clip: padding-box` keeps the drafting grid inside that
+ * frame rather than under it.
+ *
+ * NO PADDING AND NO GAP. A split used to keep 12px of ground at the sides and
+ * foot and 8px between panes, which put two rounded cards on a desk; the fold
+ * has nothing between the panes but the line.
+ */
+/* QUALIFIED BY THE STAGE'S OWN ATTRIBUTE, for specificity rather than for
+ * selection: PaneStage's `.stage` spells `padding: 10px 12px 12px` and
+ * `gap: 8px` at the same (0,1,0) weight, and the two sheets' order in the built
+ * bundle is the import graph's to decide, not ours. The Playwright walk of the
+ * built app measured the tie falling PaneStage's way: a 10px band of ground
+ * stood between the live tab and its body. The attribute the component already
+ * writes makes this rule (0,2,0), so the tab meets its pane whatever order Vite
+ * emits. */
+.stageSheet[data-workspace-stage] {
+  padding: 0;
+  gap: 0;
+  border: 1px solid var(--clay);
+  
+
+  border-top-width: 0;
+  background-clip: padding-box;
+}
+
+
+
+.paneShell[data-workspace-pane] {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--t-pane);
+  backdrop-filter: blur(0.5px);
+}
+
+/* THE FOLD: one quiet line on the side the pane was joined on, and never a
+ * second frame. The clay says where the sheet ends; a fold inside it is not
+ * another edge, so it takes `--t-line-2`, the quiet line the whole window
+ * already uses for a divider. These follow `.paneShell` on purpose: same
+ * weight, later rule, so the border they set survives its reset. */
+.seamLeft[data-workspace-pane] {
+  border-left: 1px solid var(--t-line-2);
+}
+
+.seamTop[data-workspace-pane] {
+  border-top: 1px solid var(--t-line-2);
+}
+
+.seamCorner[data-workspace-pane] {
+  border-top: 1px solid var(--t-line-2);
+  border-left: 1px solid var(--t-line-2);
+}
+
+/* A PANE ARRIVES FROM THE SIDE THE SPLIT CAME FROM: a right split travels in
+ * from the right, a down split and the lower row of a 2x2 come up from below.
+ * `both` holds the first frame before the animation starts, so a pane never
+ * paints at full size for a tick and then jumps back to begin.
+ *
+ * The attribute is weight again: PaneStage's `.stage > *` hands every child
+ * `dmuxFade`, and the console still wants that. Here the pane says which way it
+ * came instead. */
+.arriveRight[data-workspace-pane] {
+  animation: dPaneIn var(--dur-layout) var(--ease) both;
+}
+
+.arriveDown[data-workspace-pane] {
+  animation: dPaneInDown var(--dur-layout) var(--ease) both;
+}
+
+
+
+.paneBar {
+  height: 31px;
+  min-height: 31px;
+  flex: none;
+  background: var(--t-bg);
+  border-bottom-color: var(--t-line);
+}
+
+.paneSurface {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+}
+
+.paneColumn {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* The rail toggle's slot: a 24px square-ish well on the bar button's own 18px
+ * body, holding the drawn 12px sidebar glyph dead centre. The word THREADS is
+ * NOT here: the rail's own head already carries it, and no reading is spelled
+ * twice in one window. */
+.railToggle {
+  width: 24px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+
+/* The reference draws the glyph as a block, so no inline baseline slack can
+ * push it off centre. */
+.railToggle svg {
+  display: block;
+}
+
+/* The toggle while the rail is pinned: the clay edge this app gives a
+ * control that is holding something open, and the full ink beside it. */
+.barButtonOn {
+  border-color: var(--clay);
+  color: var(--t-text);
+}
+
+/* A pin is a durable mark, not the selected or open state above. Its badge
+ * ground and clay drawing stay visible without borrowing the active ring. */
+.pinToggle {
+  transition: color var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease), background-color var(--dur-hover) var(--ease);
+}
+
+.pinToggleOn {
+  border-color: var(--clay);
+  background: var(--t-badge);
+  color: var(--t-on-word);
+}
+
+/* ---- the threads rail ----
+ * Every value here is a computed reading off the reference,
+ * .brief/reference/DMUX Detached Chat v3.dc.html, spec section 5.
+ *
+ * IT CLOSES BY ANIMATING, WHICH MEANS IT STAYS MOUNTED. The nav is the clip
+ * and the box that travels; its content keeps its own 244px inside. The three
+ * values that move are the width, the ink and the right edge, and the edge is
+ * a width rather than a colour so no colour is animated at all. */
+.rail {
+  flex: none;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border-right-style: solid;
+  border-right-color: var(--t-line);
+  background: var(--t-pane);
+  transition:
+    width var(--dur-layout) var(--ease),
+    opacity var(--dur-overlay) var(--ease),
+    border-right-width var(--dur-layout) var(--ease);
+}
+
+.railOpen {
+  width: 244px;
+  opacity: 1;
+  border-right-width: 1px;
+}
+
+.railShut {
+  width: 0;
+  opacity: 0;
+  border-right-width: 0;
+}
+
+/* The 244px of content, held at its own width inside the box that moves, so
+ * the rows do not reflow on the way out and back. */
+.railInner {
+  width: 244px;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.railHead {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 36px;
+  padding: 0 9px 0 14px;
+  border-bottom: 1px solid var(--t-line);
+}
+
+.railWord {
+  flex: none;
+  font-size: var(--eyebrow-head-size);
+  font-weight: var(--eyebrow-head-weight);
+  letter-spacing: var(--eyebrow-head-track);
+  text-transform: uppercase;
+  color: var(--t-mute);
+}
+
+/* The live count, on the badge ground the instrument chips share. */
+.railCount {
+  flex: none;
+  min-width: 17px;
+  height: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  border-radius: var(--radius-tag);
+  background: var(--t-badge);
+  color: var(--t-mute);
+  font-size: var(--type-caption-sm);
+  font-weight: 600;
+  letter-spacing: var(--track-count);
+  font-variant-numeric: tabular-nums;
+}
+
+.railSpacer {
+  flex: 1;
+}
+
+.railNew {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--t-mute);
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease);
+}
+
+.railNew:hover {
+  color: var(--clay);
+  border-color: var(--clay);
+}
+
+.railNewGlyph {
+  display: block;
+}
+
+.railList {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 7px 7px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.railGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.railRow {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  border-radius: var(--radius-field);
+  transition: background-color var(--dur-hover) var(--ease);
+}
+
+/* Any row answers the pointer, the picked one included: the reference's hover
+ * ground outranks even the active fill, and the ring stays. */
+.railRow:hover {
+  background: var(--t-hover);
+}
+
+
+
+.railRowHere {
+  background: var(--t-active);
+  box-shadow: inset 0 0 0 1px var(--clay);
+}
+
+/* The one mark an UNPICKED row can carry: 2px of clay down the left edge for
+ * a thread with an answer not yet seen, so it reads down the rail even when
+ * the picked row's ring is elsewhere. A picked row has the ring already. */
+.railStub {
+  position: absolute;
+  left: 0;
+  top: 7px;
+  bottom: 7px;
+  width: 2px;
+  border-radius: 0 var(--radius-mark) var(--radius-mark) 0;
+  background: var(--clay);
+}
+
+.railPick {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 9px 10px 10px 13px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.railName {
+  min-width: 0;
+  max-width: 100%;
+  font-size: var(--type-body-lg);
+  font-weight: 600;
+  letter-spacing: var(--track-row-name);
+  line-height: 1.25;
+  color: var(--t-text-2);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.railNameHere {
+  color: var(--t-text);
+}
+
+/* The explicit word keeps pin state separate from selection. Selection owns
+ * the row ring; this small press owns only the pin and unpins in place. */
+.railPinned {
+  flex: none;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 23px;
+  margin-right: 7px;
+  padding: 0 6px;
+  border: 1px solid var(--clay);
+  border-radius: var(--radius-button);
+  background: var(--t-badge);
+  color: var(--t-text-2);
+  cursor: pointer;
+}
+
+.railPinned:hover {
+  background: var(--t-hover);
+}
+
+.railPinnedGlyph {
+  display: grid;
+  place-items: center;
+  color: var(--clay);
+}
+
+.railPinnedGlyph svg {
+  display: block;
+}
+
+.railPinnedWord {
+  font-size: var(--type-caption-sm);
+  font-weight: 700;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+}
+
+/* The row's second line: the age, and for an unread thread the dot and the
+ * word NEW beside it, one flex line. */
+.railMeta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.railAge {
+  font-size: var(--type-caption-sm);
+  font-weight: 600;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+}
+
+.railUnread {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.railUnreadDot {
+  width: 5px;
+  height: 5px;
+  border-radius: var(--radius-round);
+  background: var(--clay);
+}
+
+.railUnreadWord {
+  font-size: var(--type-caption-sm);
+  font-weight: 600;
+  letter-spacing: var(--track-eyebrow-lg);
+  text-transform: uppercase;
+  color: var(--clay);
+}
+
+
+
+.railArtifacts {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 7px 4px 13px;
+  padding-left: 7px;
+  border-left: 1px solid var(--t-line-2);
+}
+
+/* The attached list is a strip, not a second transcript column: the head
+ * line first, and under it every row present, scrolling sideways when their
+ * names exceed the pane. */
+.railArtifacts[data-artifact-list='attached'] {
+  flex: none;
+  gap: 0;
+  margin: 0;
+  padding: 3px 10px 5px;
+  border-left: 0;
+  border-bottom: 1px solid var(--t-line);
+}
+
+.railArtifacts[data-artifact-list='attached'] .railArtifactRows {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 5px;
+  padding-top: 3px;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.railArtifacts[data-artifact-list='attached'] .railArtifactGroup {
+  flex: 0 0 auto;
+  max-width: 260px;
+}
+
+/* THE HEAD LINE. The word, the count of distinct things and the newest one's
+ * name, on one button; the caret says which way it goes. */
+.railArtifactsHead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  padding: 5px 5px 5px 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--t-text-2);
+  text-align: left;
+  cursor: pointer;
+}
+
+.railArtifactsHead:hover {
+  color: var(--t-text);
+}
+
+.railArtifactsHead .railArtifactName {
+  font-size: var(--type-label);
+  font-weight: 500;
+}
+
+.railArtifactsCaret {
+  flex: none;
+  margin-left: auto;
+  font-size: var(--type-tag);
+  color: var(--t-mute);
+}
+
+.railArtifactRows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.railArtifactGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.railArtifact {
+  display: flex;
+  min-width: 0;
+  align-items: stretch;
+  border-radius: var(--radius-control);
+  background: var(--t-badge);
+}
+
+/* The open one wears the picked row's own dress, the active ground under a
+ * clay ring, so one look says which file the viewer is showing. */
+.railArtifactOpen {
+  background: var(--t-active);
+  box-shadow: inset 0 0 0 1px var(--clay);
+}
+
+.railArtifactPick {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 5px 5px 7px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--t-text-2);
+  text-align: left;
+  cursor: pointer;
+}
+
+.railArtifactPick:hover {
+  color: var(--t-text);
+}
+
+.railArtifactGlyph {
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--clay);
+}
+
+/* THE ROW IS TWO LINES: the name across the row's whole width, and under it
+ * the kind tag, the age and the marks, so the name never has to share its
+ * line with them at 244px. */
+.railArtifactBody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.railArtifactGlyph svg {
+  display: block;
+}
+
+/* The kind tag on the meta line reads in the door voice. */
+.railArtifactTag {
+  font-size: var(--eyebrow-door-size);
+  font-weight: var(--eyebrow-door-weight);
+  letter-spacing: var(--eyebrow-door-track);
+  font-family: var(--eyebrow-door-face);
+  text-transform: uppercase;
+  color: var(--t-mute);
+}
+
+/* THE NAME IS TWO RUNS: the head gives way to an ellipsis, the tail never
+ * does, so the part that tells two briefs apart stays on screen. */
+.railArtifactName {
+  display: flex;
+  min-width: 0;
+  font-size: var(--type-label-lg);
+  font-weight: 600;
+}
+
+.railArtifactNameHead {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.railArtifactNameTail {
+  flex: none;
+  white-space: nowrap;
+}
+
+.railArtifactMeta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.railArtifactAge {
+  font-size: var(--type-caption-sm);
+  color: var(--t-mute);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The open word reads in the door voice, in clay. */
+.railArtifactOpenWord {
+  font-size: var(--eyebrow-door-size);
+  font-weight: var(--eyebrow-door-weight);
+  letter-spacing: var(--eyebrow-door-track);
+  font-family: var(--eyebrow-door-face);
+  text-transform: uppercase;
+  color: var(--clay);
+}
+
+.railArtifactPinMark {
+  display: grid;
+  place-items: center;
+  color: var(--clay);
+}
+
+.railArtifactPinMark svg {
+  display: block;
+}
+
+/* The count of writes, on the badge disc the rail's counts share; pressed,
+ * it opens the history under the row. */
+.railArtifactCount {
+  flex: none;
+  align-self: center;
+  min-width: 17px;
+  height: 15px;
+  margin-right: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  border: 0;
+  border-radius: var(--radius-tag);
+  background: var(--t-hover);
+  color: var(--t-mute);
+  font-size: var(--type-caption-sm);
+  font-weight: 600;
+  letter-spacing: var(--track-count);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.railArtifactCount:hover,
+.railArtifactCount[aria-expanded='true'] {
+  color: var(--t-on-word);
+}
+
+/* The history: every write of the one path, newest first, hung under the
+ * row on the same hairline the group hangs on. */
+.railArtifactHistory {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-left: 14px;
+  padding-left: 6px;
+  border-left: 1px solid var(--t-line-2);
+}
+
+.railArtifactWrite {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 3px 6px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--t-text-2);
+  text-align: left;
+  cursor: pointer;
+}
+
+.railArtifactWrite:hover {
+  background: var(--t-hover);
+  color: var(--t-text);
+}
+
+.railArtifactWriteOrder {
+  font-size: var(--type-caption-sm);
+}
+
+.railArtifactUnpin {
+  flex: none;
+  width: 24px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-button);
+  background: transparent;
+  color: var(--t-accent-2);
+  cursor: pointer;
+}
+
+.railArtifactUnpin:hover {
+  background: var(--t-hover);
+  color: var(--t-on-word);
+}
+
+.railArtifactUnpin svg {
+  display: block;
+}
+
+/* A rename field exists only while it is focused and its clay frame is
+ * its edge, so the app's ring is suppressed on purpose (tests/focusRing.test.ts
+ * lists it). */
+.railRename:focus {
+  outline: none;
+}
+
+.railRename {
+  flex: 1;
+  min-width: 0;
+  margin: 7px 9px;
+  padding: 5px 7px;
+  border: 1px solid var(--clay);
+  border-radius: var(--radius-control);
+  background: var(--t-bg);
+  color: var(--t-text);
+  font-family: inherit;
+  font-size: var(--type-body-lg);
+  font-weight: 600;
+  letter-spacing: var(--track-title);
+  outline: none;
+}
+
+.railArchive {
+  flex: none;
+  border-top: 1px solid var(--t-line);
+  padding: 6px 7px 8px;
+}
+
+.railArchiveToggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 11px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  text-align: left;
+  font-size: var(--eyebrow-subhead-size);
+  font-weight: var(--eyebrow-subhead-weight);
+  letter-spacing: var(--eyebrow-subhead-track);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+  cursor: pointer;
+}
+
+.railArchiveToggle:hover {
+  background: var(--t-hover);
+  color: var(--t-text-2);
+}
+
+.railArchiveWord {
+  flex: 1;
+}
+
+.railArchiveCount {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The caret keeps its own mute even while the hovered word brightens, the
+ * reference's reading: the turn is furniture, the word is the control. */
+.railArchiveCaret {
+  flex: none;
+  color: var(--t-mute-2);
+}
+
+.railArchivedRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 9px 7px 13px;
+  border-radius: var(--radius-control);
+  cursor: default;
+}
+
+.railArchivedRow:hover {
+  background: var(--t-hover);
+}
+
+.railArchivedName {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--type-small-lg);
+  color: var(--t-mute);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* ---- the right-click menu ----
+ *
+ * ONE MENU, THREE OWNERS. Rename and archive left the row as buttons, so the
+ * right-click menu is where a thread's acts live now; the artifact's three
+ * doors were already here. Both draw from the same list so a fourth owner
+ * cannot arrive with a fourth dress.
+ */
+.menuVeil {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  border: 0;
+  background: transparent;
+  cursor: default;
+}
+
+
+
+.menu {
+  position: fixed;
+  z-index: 91;
+  min-width: 214px;
+  padding: 5px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-pane);
+  background: var(--t-popup);
+  box-shadow: var(--t-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  animation: dWorkspaceMenuIn var(--dur-overlay) var(--ease) both;
+}
+
+.menuHead {
+  padding: 7px 9px 6px;
+  font-size: var(--eyebrow-group-size);
+  font-weight: var(--eyebrow-group-weight);
+  letter-spacing: var(--eyebrow-group-track);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+  white-space: normal;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.menuRow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 9px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  text-align: left;
+  font-size: var(--type-body-lg);
+  color: var(--t-text-2);
+  cursor: pointer;
+}
+
+/* The hover is the reference's COMPUTED value, not its authored one. The
+ * design page writes `var(--t-hover)` on the row and then its own tail sheet
+ * overrides every `.cd-listRow:hover` with the row-hover whisper, !important,
+ * so the shipping value in both registers is rgba(58, 47, 37, 0.045) on paper
+ * and rgba(245, 239, 230, 0.045) on ink: this app's --t-row-hover pair,
+ * exactly. --t-hover computes to a different string in both registers. */
+.menuRow:hover {
+  background: var(--t-row-hover);
+  color: var(--t-text);
+}
+
+.menuMark {
+  flex: none;
+  display: inline-flex;
+}
+
+.menuTabMark {
+  width: 9px;
+  height: 9px;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-mark);
+}
+
+.menuLabel {
+  flex: 1;
+}
+
+.menuNote {
+  flex: none;
+  font-size: var(--type-caption-sm);
+  letter-spacing: var(--track-eyebrow-sm);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+}
+
+/* ---- the surface a browser, a document or the task board stands in ----
+ *
+ * The design draws a placeholder card here where no Chromium view is attached.
+ * The app has the real thing: `ProjectBrowser` refuses in the runtime's own
+ * words, with the door that fixes it, so the placeholder is not shipped and
+ * this class only gives those surfaces the pane's own box.
+ */
+.paneFill {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+
+
+.backCard {
+  position: absolute;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  background: var(--t-bg);
+}
+
+.backInner {
+  max-width: 380px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.backEmblem {
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-sheet);
+  overflow: hidden;
+  opacity: 0.5;
+}
+
+.backWords {
+  font-size: var(--type-prose);
+  line-height: 1.6;
+  color: var(--t-text-2);
+  text-wrap: pretty;
+}
+
+.backCount {
+  font-size: var(--eyebrow-kicker-size);
+  font-weight: var(--eyebrow-kicker-weight);
+  letter-spacing: var(--eyebrow-kicker-track);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+}
+
+.backButton {
+  height: 26px;
+  margin-top: 4px;
+}
+
+/* LOCAL COPIES OF THE ESTATE'S ANIMATIONS (base.css carries the originals).
+ * CSS modules hash animation names per file, so a reference to keyframes
+ * declared in another file points at nothing in the built sheet:
+ * tests/animationScope.test.ts holds the law that a module owns the keyframes
+ * it animates. */
+
+@keyframes dWorkspaceMenuIn {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes dPaneIn {
+  from {
+    opacity: 0;
+    transform: translateX(14px) scale(0.995);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes dPaneInDown {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.995);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes dTabIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scaleX(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* HIS OWN MOTION SETTING STANDS THE TRAVEL DOWN, and what arrives still
+ * arrives: the pane and the tab land, the rail still closes on a split, and
+ * none of the three travels. */
+@media (prefers-reduced-motion: reduce) {
+  .arriveRight[data-workspace-pane],
+  .arriveDown[data-workspace-pane],
+  .tab {
+    animation: none;
+  }
+
+  .rail {
+    transition: none;
+  }
+}
+
+
+
+
+:root[data-look='studio'][data-register] .menu {
+  background: var(--studio-sheet-fill);
+  border-color: var(--studio-sheet-edge);
+  box-shadow: var(--studio-sheet-lift);
+}

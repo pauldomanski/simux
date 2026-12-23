@@ -1,0 +1,131 @@
+/* The shell: three bands, three columns, nothing else.
+ *
+ * `overflow: hidden` on the root and `min-height: 0` on the middle band are the
+ * two rules the whole layout rests on. Without them the terminal column's own
+ * scroll containers grow the grid instead of scrolling inside it, and the
+ * status bar walks off the bottom of the window.
+ */
+
+.root {
+  /* The overlays are `position: absolute; inset: 0`: this is the box they
+   * measure against, which is why the shell, not <body>, is the containing
+   * block. */
+  position: relative;
+  display: grid;
+  
+
+  grid-template-rows: 46px minmax(0, 1fr);
+  /* One column, pinned to the window. Without it the implicit column is
+   * `auto` and the status bar's nowrap items size it by their min-content;
+   * every band then renders wider than the window and gets clipped by the
+   * overflow rule below. Only visible under the 1100px floor, which the
+   * browser harness has and the native window does not. */
+  grid-template-columns: minmax(0, 1fr);
+  height: 100vh;
+  overflow: hidden;
+  background: var(--t-bg);
+  
+
+  animation: dmuxFade var(--dur-layout) var(--ease);
+}
+
+.middle {
+  display: grid;
+  grid-template-columns: 296px minmax(0, 1fr) auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ⌘B, and the narrow-window fallback. The rail is unmounted rather than
+ * hidden, so its track has to go with it. */
+.middleNoRail {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+/* THE INBOX PANEL'S TRACK (the stage prototype, change b): the panel sizes itself, after the stage and before the
+ * Inspector's. */
+.middlePanel {
+  grid-template-columns: 296px minmax(0, 1fr) auto auto;
+}
+
+.middleNoRail.middlePanel {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+
+
+
+.middleColumn {
+  /* The column's edge and, folded, its way back stand in this band (InboxPanel.module.css `.edge`, `.reopen`), so the
+   * band is their box and says how wide the rail stands before them. */
+  position: relative;
+  --rail-w: 296px;
+  grid-template-columns: 296px auto minmax(0, 1fr) auto;
+  
+
+  --inbox-col-shown: clamp(300px, var(--inbox-col-w, var(--inbox-panel-w)), max(var(--inbox-panel-w), min(560px, calc(100vw - var(--rail-w) - var(--inspector-room, 0px) - 600px))));
+}
+
+.middleNoRail.middleColumn {
+  --rail-w: 0px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+/* The Inspector standing beside the right side takes its own room from what the column may have. */
+.middleInspector {
+  --inspector-room: 334px;
+}
+
+/* `.console` AND `.dockLayer` MOVED to components/terminal/Console.module.css,
+ * with the console itself, when the dock's mount became gated on presence. The
+ * shell composes; it does not decide, and whether a composer exists over a given
+ * seat is a decision. Nothing about the two rules changed.
+ *
+ * No static drop, and no transform either. The static drop was a single tuned
+ * number covering a band whose height moves; the transform that replaced it
+ * opened blank space at the top of every pane it slid. The veil that ships is
+ * a per-pane clip - see TerminalPane. */
+
+/* LOCAL COPY OF THE ESTATE'S dmuxFade (base.css carries the originals).
+ * CSS modules hash animation names per file, so a reference to keyframes
+ * declared in another file points at nothing in the built sheet: this exact
+ * animation was DEAD in every shipped build until 2026-08-22, when the dist
+ * grep showed twelve of fourteen module animation references hashed away
+ * from their keyframes. tests/animationScope.test.ts now holds the law:
+ * a module owns the keyframes it animates. */
+
+@keyframes dmuxFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+
+
+.detachedRoot {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* THE CHAT IS PINNED TO THE SECOND ROW, the surface host's own fix kept here
+ * too (see ProjectSurfaceHost.module.css). A quiet banner renders nothing, so
+ * without the pin the chat auto-placed into the `auto` row and collapsed to
+ * its content height with the `1fr` row empty under it. */
+.detachedRoot > * {
+  grid-row: 3;
+}
+
+/* The one slim red line about the accounts, above the banner (ask 559c3b), as the surface host has it. */
+.detachedRoot > [data-accounts-warning] {
+  grid-row: 1;
+}
+
+.detachedRoot > [data-attention-banner] {
+  grid-row: 2;
+}

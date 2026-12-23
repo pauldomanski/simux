@@ -1,0 +1,165 @@
+/* THE SCOPE ROW (the stage prototype, change d): the inbox head row's own ground, height and hairline
+ * (AnswersPane.module.css `.laneHead`), with the inbox tabs' own keys (InboxTabs.module.css) at its right end. */
+.scope {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 10px 0 12px;
+  border-bottom: 1px solid var(--t-line);
+  background: var(--t-band);
+}
+
+.whose {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.face {
+  flex: none;
+  display: inline-flex;
+}
+
+.name {
+  min-width: 0;
+  font-size: var(--type-title);
+  font-weight: 600;
+  color: var(--t-text);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.keys {
+  align-self: center;
+}
+
+.key {
+  white-space: nowrap;
+}
+
+/* ---------- in the panel: the first prototype's head (lib/inboxPanelLook) ----------
+ * Its own values: a 56 point head with the title at 20 points from the edge, the switch in its recess at the right, the
+ * pressed key in the register toggle's own on dress, and one hairline under it. */
+.panelHead {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 14px 0 20px;
+  border-bottom: var(--hair) solid var(--t-line);
+}
+
+.panelTitle {
+  font-size: var(--type-heading-sm);
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: var(--track-title);
+  color: var(--t-text);
+}
+
+/* Said, not drawn: whose notes the list shows, for the screen reader. */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.seg {
+  margin-left: auto;
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-control);
+  background: var(--t-recess-bg);
+  box-shadow: inset 0 0 0 var(--hair) var(--edge-control);
+}
+
+.segKey {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: var(--radius-button);
+  background: none;
+  color: var(--t-mute);
+  font-family: inherit;
+  font-size: var(--type-body);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease), background var(--dur-hover) var(--ease);
+}
+
+.segKey:hover {
+  color: var(--t-text);
+}
+
+.segKey[aria-pressed='true'] {
+  background: var(--reg-on-fill);
+  color: var(--reg-on-fg);
+  box-shadow: inset 0 0 0 var(--hair) var(--reg-on-edge);
+}
+
+.segKey:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-offset);
+}
+
+
+
+.columnHead {
+  gap: 10px;
+  /* Room at its end for the inbox's handle (./InboxHandle), which stands there while the column is open. */
+  padding-right: 30px;
+}
+
+.columnTitle {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--type-heading-sm);
+  font-weight: 650;
+  line-height: 18px;
+  letter-spacing: var(--track-title);
+  color: var(--t-text);
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+/* THE KEY THAT FOLDS THE PANEL AWAY (lib/inboxFold), last in the head: a quiet chevron pointing to the edge it folds to. */
+.foldKey {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin-right: -6px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-button);
+  background: none;
+  color: var(--t-mute-2);
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease), background var(--dur-hover) var(--ease);
+}
+
+.foldKey:hover {
+  background: var(--t-row-hover);
+  color: var(--t-text);
+}
+
+.foldKey:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-offset);
+}

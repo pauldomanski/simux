@@ -1,0 +1,167 @@
+/* THE FOOT OF A CARD THAT ASKS HIM SOMETHING: CALM ROWS, THE ONE LOOK (./cardFootLook). SIMUX's own tokens only, in
+ * both registers; motion only on the system's own hover duration and ease, and none under reduced motion. Every rule
+ * here keys on `data-cardfoot`, which every card foot writes, or on a class only this look draws. */
+
+/* ---------- SENT: the chosen row stays lit ---------- */
+
+.sentRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  padding: 7px 14px 7px 10px;
+  border-radius: var(--radius-field);
+  background: color-mix(in srgb, var(--clay) 7%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--clay) 62%, transparent);
+  animation: footSettle var(--dur-hover) var(--ease) both;
+}
+
+.check {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-round);
+  background: var(--t-btn-bg);
+  color: var(--t-btn-fg);
+}
+
+.sentWords {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--type-prose);
+  line-height: 20px;
+  font-weight: 550;
+  color: var(--t-text);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.sentTime {
+  flex: none;
+  font-size: var(--type-body);
+  line-height: 20px;
+  color: var(--t-mute);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@keyframes footSettle {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sentRow {
+    animation: none;
+  }
+}
+
+/* ---------- BEFORE AND PICKED: the decision's options ----------
+ * The slip draws its keys at (0,6,0) (kinds/decision/Decision.module.css); each rule here stands one attribute over it,
+ * so calm rows restyle them without touching that sheet. */
+
+/* Calm full width rows, always one under the other, on the card's own ground with a hairline edge; the one he picks
+ * takes a clay ring and a faint clay wash, and its ring fills.
+ * ALWAYS, WHATEVER THE SLIP MEASURED (the door check, 21 Oct 2026, 10:40Z: an answered decision opened again from Done
+ * drew its three options as columns 108 points wide, one word to a line). Their words wrap, so the slip's one line measure
+ * (kinds/decision `useOneLine`) never sees one overflow and says `row`, and the slip's row grid (0,6,0) tied this rule
+ * and won by sheet order. This rule stands one attribute higher, (0,7,0), so the options are one column in every state. */
+:root[data-register] [data-cardfoot][data-cardfoot] [data-decision-options][data-decision-options][data-decision-options] {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+:root[data-register] [data-cardfoot][data-cardfoot] [data-decision-option][data-decision-key][data-decision-option] {
+  min-height: 40px;
+  padding: 9px 12px 9px 14px;
+  border-color: var(--t-line-2);
+  background: transparent;
+  transition: border-color var(--dur-hover) var(--ease), box-shadow var(--dur-hover) var(--ease),
+    background-color var(--dur-hover) var(--ease), opacity var(--dur-hover) var(--ease);
+}
+
+:root[data-register] [data-cardfoot][data-cardfoot] [data-decision-option][data-decision-key][data-decision-option] > span:not([aria-hidden]):not([data-decision-default]) {
+  font-size: var(--type-prose);
+  line-height: 20px;
+  font-weight: 450;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+:root[data-register] [data-cardfoot][data-cardfoot] [data-decision-option][data-decision-key][data-decision-option]::before {
+  border-color: transparent;
+  opacity: 0.5;
+}
+
+:root[data-register] [data-cardfoot][data-cardfoot] [data-decision-option][data-decision-key][data-decision-option-pressed] {
+  border-color: var(--clay);
+  background: color-mix(in srgb, var(--clay) 7%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--clay) 16%, transparent);
+}
+
+:root[data-register] [data-cardfoot][data-cardfoot] [data-decision-option][data-decision-key][data-decision-option-pressed] > span:not([aria-hidden]):not([data-decision-default]) {
+  font-weight: 550;
+}
+
+/* While a pick holds, its words and Undo stand as one quiet pair at the right, under the options. */
+:root[data-register] [data-cardfoot][data-cardfoot] div:has(> [data-decision-held] + [data-decision-undo]) {
+  justify-content: flex-end;
+}
+
+:root[data-register] [data-cardfoot][data-cardfoot] [data-decision-undo][data-decision-undo] {
+  border-radius: var(--radius-pill);
+}
+
+/* Never a grey sentence beside a button: a shut Send already says nothing is picked. */
+:root[data-register] [data-cardfoot][data-cardfoot] [data-decision-nothing][data-decision-nothing] {
+  display: none;
+}
+
+:root[data-register] [data-cardfoot][data-cardfoot] [data-decision-send][data-decision-send],
+:root[data-register] [data-cardfoot][data-cardfoot] [data-decision-reply-send][data-decision-reply-send] {
+  border-radius: var(--radius-pill);
+}
+
+/* ---------- BEFORE: the offer's two keys ---------- */
+
+[data-cardfoot] [data-note-act-key='yes'],
+[data-cardfoot] [data-note-act-key='not-now'] {
+  border-radius: var(--radius-pill);
+}
+
+[data-cardfoot] [data-note-act-key='not-now'] {
+  order: -1;
+  border-color: transparent;
+}
+
+/* ---------- BEFORE AND PICKED: the question's box ---------- */
+
+/* His field whole across, then the one word and Send as one pair at the right; each keeps its own colours, so the
+ * one word is the clay key while the box is empty and Send is once he writes, as today. */
+:root[data-register] [data-cardfoot][data-cardfoot] [data-question-answer] > div:has(> [data-reply-send]) {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    'field field field'
+    '. word send';
+}
+
+:root[data-register] [data-cardfoot][data-cardfoot] [data-question-one-word][data-question-one-word],
+:root[data-register] [data-cardfoot][data-cardfoot] [data-reply-send][data-reply-send] {
+  height: 30px;
+  border-radius: var(--radius-pill);
+}
+
+/* The inbox pane's own card: his answer settles a beat under the question. */
+.afterQuestion {
+  margin-top: 10px;
+}

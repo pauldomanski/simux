@@ -1,0 +1,9 @@
+/* THE QUIET MARK (ask cea239, lib/projectQuiet): a quiet project's small moon right after its name, muted so it never
+ * competes with the head's one dot; its words, with the end in his zone, are its tip and spoken label. */
+.quietMark {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  margin-inline-start: 4px;
+  color: var(--t-mute);
+}

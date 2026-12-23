@@ -1,0 +1,160 @@
+/* B, THE HANDOFF CARDS (./HandoffCard): quiet cards in the project chat, under the Lead's words, at the width the lane's
+ * question card takes (LaneChat.module.css `.askCard`, 620 points at most), in the folded chat strip's quiet fill and
+ * hairline so they never outweigh a question that waits on him. The face is the left side's, the times the chat's own
+ * mono, the live clock the chat's clay mono, the wait in the clay the left side gives a wait's words. No colour is typed
+ * here. */
+
+/* The cards of one place stand together, 8 points apart, and nearer the words before them than a new turn stands, so
+ * they read as the Lead's own story. */
+.stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: calc(18px - var(--chat-gap, 40px));
+}
+
+.card {
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: min(620px, 100%);
+  margin: 0;
+  padding: 11px 14px 11px 10px;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--lane-stage-strip, var(--t-surface));
+  box-shadow: inset 0 0 0 var(--hair, 0.5px) var(--lane-stage-strip-edge, var(--t-line-2));
+  color: var(--t-text-2);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-hover) var(--ease), box-shadow var(--dur-hover) var(--ease);
+}
+
+.card:hover {
+  box-shadow: inset 0 0 0 var(--hair, 0.5px) var(--t-line-2);
+}
+
+/* PRESSED: the agent's chat stands beside. The live row's pressed pill, the left side's selected row dress. */
+.card[aria-pressed='true'],
+.card[aria-pressed='true']:hover {
+  background: var(--studio-active-fill);
+  box-shadow: inset 0 0 0 var(--hair, 0.5px) var(--studio-active-edge), var(--studio-active-lift, none);
+}
+
+.card:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-offset);
+}
+
+/* The face, the left side's own, in its own 20 point column, set on the name's line. */
+.face {
+  flex: none;
+  display: inline-flex;
+  margin-top: -1px;
+}
+
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+/* The first line: the name and what was handed over, the time it was handed over at its end. Long words wrap whole. */
+.head,
+.state {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+}
+
+.what {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.name {
+  margin-right: 8px;
+  font-size: var(--type-title);
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--t-text);
+}
+
+.title {
+  font-size: var(--type-title);
+  font-weight: 400;
+  line-height: 18px;
+  color: var(--t-text-2);
+}
+
+/* The chat's own time: 10 point mono, tabular, quiet (LaneChat.module.css `.sayTime`). */
+.time {
+  flex: none;
+  font: 500 10px / 16px var(--font-mono);
+  letter-spacing: var(--track-label);
+  font-variant-numeric: tabular-nums;
+  color: var(--t-mute-2);
+  white-space: nowrap;
+}
+
+/* The live clock in the chat's clay mono, as the lane's live line wears it. */
+.clock {
+  color: var(--t-accent-2);
+}
+
+/* The second line: one mark and one line of words. The mark and the time stand on the words' first line, so a done line
+ * that wraps keeps its tick and its time beside its start. */
+.state {
+  align-items: flex-start;
+}
+
+.mark {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 12px;
+  height: 17px;
+  color: var(--t-mute);
+}
+
+.state .time {
+  line-height: 17px;
+}
+
+.line {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--type-body-lg);
+  font-weight: 400;
+  line-height: 17px;
+  color: var(--t-text-2);
+  overflow-wrap: break-word;
+}
+
+.card[data-handoff='waiting'] .mark,
+.card[data-handoff='waiting'] .line {
+  color: var(--t-accent-2);
+}
+
+.card[data-handoff='done'] .mark {
+  color: var(--t-text-2);
+}
+
+.card[data-handoff='handed'] .line,
+.card[data-handoff='handed'] .mark {
+  color: var(--t-mute);
+}
+
+/* Done, the Now card's word for it, set apart from what landed. */
+.doneWord {
+  margin-right: 7px;
+  font-weight: 600;
+  color: var(--t-text);
+}

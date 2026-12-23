@@ -1,0 +1,1440 @@
+/* The account switcher.
+ *
+ * TWO RULINGS LIVE IN THIS FILE, and the second one amended the first rather
+ * than cancelling it, so both are written down.
+ *
+ * The first, the operator's own, is why there is no BAR beside a percentage:
+ * "it doesn't even have a whole bar but it can just be Gmail 5:00, 83% in
+ * green". A continuous bar next to a coloured number says the same thing twice,
+ * and it did not survive him looking at it.
+ *
+ * The second is the dock redesign, and it puts a drawn battery on every row.
+ * That is not the bar he rejected and the difference is what it MEASURES. A bar
+ * is a length: it re-states the percentage in a second visual encoding. This
+ * battery is five discrete cells and an outline: the cells are a count, and the
+ * OUTLINE carries a second, independent signal the number cannot carry at all,
+ * which is whether a window is SPENT, merely nearly gone, or never read. The
+ * emoji it replaces could not tell those apart, because spent and nearly gone
+ * are both `tone === 'red'`, so a seat with 8% left and a seat with nothing
+ * left drew the same picture. See `Battery.tsx`.
+ *
+ * The colours are all --t-tone-*, set inline from `lib/headroom`'s tone so a
+ * number and the battery beside it can never end up in two different ones.
+ *
+ * GROUNDS ARE MEASURED, not chosen. A row sits on --t-panel (ink 4.69 to 4.72
+ * for the five tones, paper 4.70 to 4.72, against a 4.5 floor at these sizes).
+ * The current row and a hovered row take --t-surface, which is opaque and
+ * clears the floor in both registers (ink 4.92 to 4.94, paper 6.41 to 6.44).
+ * Neither takes --t-row-bg or --t-hover: both are TINTS, and on the register
+ * they lighten they cost four of the five tones their floor (ink --t-row-bg
+ * 4.22 to 4.24, paper --t-hover 4.31 to 4.33). The panel's margins are thin
+ * everywhere, so nothing translucent may be added under a row.
+ */
+
+
+
+.popover {
+  /* THE DRAWN METER'S WIDTH ON THIS PANEL, off the same terminal type setting
+   * the dock's own meter follows, and capped where this panel's widest row runs
+   * out of room. The arithmetic and the chromium re-measurement are in the
+   * comment above: 28 leaves the row a pixel inside 720 and 30 overflows it.
+   *
+   * WHAT THE OPERATOR SEES, said plainly rather than implied: 24.2px at the
+   * smallest setting, 26.4 one step up, and 28 from the default upward, where
+   * the cap holds it. This panel scales less than the dock does and it is the
+   * panel's width, not the ratio, that stops it. The `.slot` boxes below stay
+   * 84px because 15 label + 5 + 28 meter + 5 + 28 for `100%` is 81. */
+  --panel-meter: min(28px, calc(var(--terminal-text-size, 13px) * 2.2));
+
+  position: absolute;
+  /* AT THE BAND'S LEFT since the dock-menus page: the panel opens off the
+   * account name, which stands at the left end of the identity row, so it
+   * anchors to the dock's own 14px gutter rather than to the right edge the
+   * old ACCOUNTS button sat against. */
+  left: 14px;
+  bottom: calc(100% - 4px);
+  /* The page's own widths, moved 92px per window column: 640 at three
+   * columns, 548 at two, 456 at the codex family's one. The component states
+   * the exact figure inline off its column count; this is the three-column
+   * fallback. SUPERSEDED 2026-08-21: it was 608/516, before the page gave the
+   * row a 22px lock track and the 10px gap in front of it. */
+  
+
+  
+
+  width: 816px;
+  max-width: calc(100vw - 20px);
+  max-height: 60vh;
+  overflow-y: auto;
+  /* Dock chrome scrolls without a bar, same order as the subagent lane: the
+   * list keeps scrolling, the translucent thumb never draws. Spec surface and
+   * the shipped WKWebView, one rule each. */
+  scrollbar-width: none;
+  
+
+  background: var(--t-surface);
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-card);
+  box-shadow: var(--t-shadow);
+  padding: 6px;
+  z-index: 30;
+}
+
+.popover::-webkit-scrollbar {
+  display: none;
+}
+
+/* THE EMBEDDED SECTION (the top bar battery, 2026-08-24): the same panel,
+ * hosted. Static in the host's flow at the host's width, and the host's own
+ * chrome carries the ground, the border and the shadow, so none of them
+ * double up here. Everything inside, the meter var included, is inherited
+ * whole from .popover. */
+.popoverEmbed {
+  composes: popover;
+  box-sizing: border-box;
+  position: static;
+  left: auto;
+  bottom: auto;
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  z-index: auto;
+}
+
+
+
+
+
+.gridHead {
+  display: grid;
+  gap: 0 10px;
+  align-items: center;
+  height: 34px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--t-line);
+  font-size: var(--eyebrow-group-size);
+  font-weight: var(--eyebrow-group-weight);
+  letter-spacing: var(--eyebrow-group-track);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+}
+
+/* ONE RULE FOR EVERY HEADER SINCE 2026-09-17: a header starts where its column's first ink
+ * starts. The v4 polish centred the three meter labels over their cells while Account and Reset
+ * kept their left edge, so the panel followed two rules at once and `5H` sat over the GAP
+ * between a battery and its number, naming neither of them. A label centred on a pair names a
+ * point no glyph occupies. The start edge is the one every column has. */
+.gridHeadCol {
+  justify-self: start;
+}
+
+
+
+.headFable {
+  text-transform: none;
+}
+
+/* THE RESET HEADER NEEDS NO RULE OF ITS OWN ANY MORE, and that is the point of the change
+ * above. It carried one from 07:0xZ, when it was the only header whose column was left
+ * aligned; every header is now, so the exception and the rule say the same thing and the
+ * exception is the one that can drift. What it was protecting is unchanged: a header cannot
+ * be centred over content that is left aligned and variable width, because it then sits right
+ * of every short row, which was 51.5 points at 07:0xZ. */
+
+/* The FABLE header needed its own alignment only while FABLE's track was wider than its pair.
+ * One rule now centres all three meter headers on the ink they name. */
+
+/* The page's foot: the list and its source at one end, `esc closes` at the
+ * other, exactly the sentence every menu on this band closes with. */
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 28px;
+  margin-top: 4px;
+  padding: 0 8px;
+  border-top: 1px solid var(--t-line);
+  font-size: var(--eyebrow-group-size);
+  font-weight: var(--eyebrow-group-weight);
+  letter-spacing: var(--eyebrow-group-track);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+}
+
+
+
+
+
+
+.close {
+  position: absolute;
+  /* ON THE HEADER ROW'S OWN CENTRE LINE, 2026-09-17, measured: at `top: 8px` the cross centred 5.5
+   * points above the CLAUDE header beside it, so the panel's top edge read as a label row with a
+   * button floating over it. The arithmetic, so a reader can recompute it rather than trust a
+   * literal, and it is measured from the PADDING box because that is what an absolute offset is
+   * relative to, not from the border box: the head begins 6 points down, it is 34 tall so its
+   * centre is 23 down, and this control is 18 tall, so its top is 23 less 9. The first attempt
+   * used the border box and landed 1.5 out, which is the kind of miss only an instrument catches.
+   * The instrument holds the RESULT rather than the number, which is what makes this safe to
+   * recompute if the inset or the row height ever move. */
+  top: 14px;
+  right: 7px;
+  z-index: 3;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-tag);
+  background: transparent;
+  color: var(--t-mute-2);
+  font-size: var(--type-label);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.close:hover {
+  color: var(--t-text);
+  background: var(--t-hover);
+}
+
+.note {
+  padding: 10px 8px;
+  font-size: var(--type-label);
+  letter-spacing: var(--track-count);
+  color: var(--t-mute);
+}
+
+
+
+
+
+
+
+
+.wait {
+  display: block;
+  margin-top: 8px;
+  height: 5px;
+  border-radius: var(--radius-count);
+  background: var(--t-badge);
+  overflow: hidden;
+}
+
+.waitFill {
+  display: block;
+  width: 34%;
+  height: 100%;
+  border-radius: var(--radius-count);
+  background: var(--clay);
+  animation: meterWait 1.4s var(--ease) infinite;
+}
+
+/* Left to right and back, never a wrap-around jump: a segment that teleported
+ * to the left edge every cycle reads as a stutter rather than as waiting. */
+@keyframes meterWait {
+  0% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(195%);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+
+
+.row {
+  min-height: 36px;
+  flex: none;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0 8px;
+  border-radius: var(--radius-control);
+}
+
+.rowLine {
+  position: relative;
+  /* The page's row button stands at z-index 1 so the armed sweep, drawn
+   * after it in the wrapper, paints UNDER the row's content. */
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  
+
+  min-height: 36px;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+
+
+.rowCurrent {
+  background: var(--t-recess-bg);
+  box-shadow: var(--t-recess-shadow);
+}
+
+/* THE ROW DIVIDER, from the page: a line lighter than the header's, "so the
+ * rows separate without the list gaining a second rule as strong as the one
+ * above it". The first row draws none, which is what the page's own
+ * `divider: idx === 0 ? 'transparent' : ...` says. */
+/* THE RULE IS STRAIGHT, and it is a line rather than a border since 2026-09-17. The steward,
+ * reading the pressed picture: every separator curved at both ends, as if each row were a card
+ * whose sides were hidden. It was: `.row` carries `border-radius: var(--radius-control)` so the
+ * recess under the current row has corners, and a border-top on a rounded box follows the corners
+ * whether or not the sides are drawn. The radius is wanted and the curve is not, and the two
+ * cannot be separated on one border. So the divider is its own line, laid over the row's top
+ * edge, which no radius can bend. It takes no layout space, and the row is border-box, so the
+ * height arithmetic below is unchanged. */
+.row + .row {
+  border-top: 0;
+}
+
+.row + .row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--t-row-line);
+  pointer-events: none;
+}
+
+/* The divider spends one pixel of the resting row's 36, not one more. */
+.row + .row .rowLine {
+  height: 35px;
+}
+
+/* AND NONE AROUND THE RECESSED ROW, the frozen page's own rule: "A recessed
+ * row makes its own edges, so the rule above it is a second line saying the
+ * same thing - and the rule BELOW it belongs to the next row, which is why
+ * that one has to go too." (`divider: idx === 0 || here || prevHere ?
+ * 'transparent' : ...`). */
+.row + .rowCurrent,
+.rowCurrent + .row {
+  border-top-color: transparent;
+}
+
+/* The same silence for the line that replaced that border, or the rule the border stopped drawing
+ * would come back as a pseudo element. */
+.row + .rowCurrent::before,
+.rowCurrent + .row::before {
+  background: transparent;
+}
+
+/* A ROW AFTER A HOST'S FOOT KEEPS ITS DIVIDER (ship L, 3 Oct 2026). A host may draw a block under a
+ * row through `rowFoot` (the seats tray hangs each seat's lanes there), and that block stands between
+ * two rows, so `.row + .row` no longer matches the row after it and the rule above that row was lost:
+ * the paper paint of 2 Oct showed no line above beta, under ops and its lanes. The block's
+ * root carries `data-row-foot`, and the row after it draws the same line, in the same pixel of its
+ * 36. The rule above a recessed row still goes, because a recess makes its own edges. A row after a
+ * current seat's block keeps its line: the block sits on the panel's ground, outside the recess, so
+ * the line no longer doubles the recess's own edge. */
+[data-row-foot] + .row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--t-row-line);
+  pointer-events: none;
+}
+
+[data-row-foot] + .row .rowLine {
+  height: 35px;
+}
+
+[data-row-foot] + .rowCurrent::before {
+  background: transparent;
+}
+
+/* The row hover is declared after `.rowAsk`, at the end of the row-state
+ * rules, because the page marks it !important: the pointer wash outranks
+ * every state ground while a recessed row keeps its dent's shadow. */
+
+/* THE LEAD, and it is the grid's first track rather than a flex box: 18px on
+ * the page, and it holds exactly one thing at a time - the clay dot on the seat
+ * the lane is on, the rotate mark on a seat it can move to, the count while a
+ * rotation is armed, and the ellipsis while the request is out. The track's
+ * width does not move between those, which is the no-jump guarantee the old
+ * 46px tail gutter used to buy by staying empty. */
+.lead {
+  height: 16px;
+  display: grid;
+  place-items: center;
+  color: var(--t-tone-yellow);
+  font-size: var(--type-small);
+  line-height: 1;
+}
+
+.here {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-round);
+  background: var(--clay);
+}
+
+/* THE STANDING MARK on a pickless row (the seats tray, 2026-09-24): the lead's own 6px dot, in
+ * the tone the row's standing earns. Shape carries it as well as colour: a seat with room or a low
+ * one is a filled dot, a walled one is a ring (it is there, just empty until it resets), and an
+ * unread one is a ring in the unknown ink. */
+.standing {
+  box-sizing: border-box;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-round);
+}
+
+.standing[data-standing='room'] {
+  background: var(--t-tone-green);
+}
+
+.standing[data-standing='low'] {
+  background: var(--t-tone-yellow);
+}
+
+.standing[data-standing='walled'] {
+  border: 1.5px solid var(--t-tone-red);
+}
+
+.standing[data-standing='reserved'] {
+  border: 1.5px solid var(--t-mute);
+}
+
+.standing[data-standing='unread'] {
+  border: 1.5px solid var(--t-tone-unknown);
+}
+
+
+
+.pick,
+.pickStatic {
+  /* THE PAGE'S GRID since 2026-08-21: one track per column the header names,
+   * `gridTemplateColumns` handed down inline so the header and every row read
+   * one definition. 36px is the locked page's own row height (grown from
+   * 34px in the same day's polish). */
+  display: grid;
+  gap: 0 10px;
+  align-items: center;
+  height: 100%;
+  white-space: nowrap;
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.pick {
+  cursor: pointer;
+}
+
+.pick:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+/* Drawn INSIDE the row. An outline with a positive offset would grow the row on
+ * Tab and reintroduce the jump this whole design is built to prevent. */
+.pick:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-inset);
+  border-radius: var(--radius-control);
+}
+
+/* Keep the rotate glyph on the battery yellow through hover and countdown. */
+.pick:hover .lead,
+.rowArmed .lead {
+  color: var(--t-tone-yellow);
+}
+
+
+
+.rowArmed {
+  background: transparent;
+}
+
+/* THE ROW WITH ITS RESERVATION SHEET OPEN takes a --t-row-bg lift while the
+ * question stands (the locked page's `ground: askOpen ? 'var(--t-row-bg)'
+ * : ...`). It adds no ring of its own; a row that is ALSO current keeps its
+ * recess shadow, which is the page's own ring clause. */
+.rowAsk {
+  background: var(--t-row-bg);
+}
+
+/* HOVER IS A WHISPER OF THE ROW GROUND, per register, from the page's own
+ * `.cd-acctRow:hover` (his dmux.css, etag 1787317538546512): "the tint that
+ * reads on parchment is invisible on ink", so the pair lives in
+ * --t-row-hover. Declared LAST of the row-state grounds because the page
+ * marks its hover !important - the pointer wash wins over the recess and the
+ * ask lift, while a recessed row keeps its dent's shadow. */
+.row:hover {
+  background: var(--t-row-hover);
+}
+
+
+
+.armFill {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-row);
+  background: var(--t-arm-sweep);
+  transform-origin: left center;
+  pointer-events: none;
+  transition: transform 0.2s linear;
+}
+
+
+
+/* `button.lock` AND NOT `.lock`, and the extra element is load-bearing rather
+ * than a flourish. The global `.hit-target` in base.css declares
+ * `position: relative` to hang its 24px pointer box on, it is the same
+ * specificity as a bare class, and it is written later in the cascade - so a
+ * bare `.lock { position: absolute }` LOSES. Measured in chromium before this
+ * line existed: the mark computed `position: relative`, which put it back in
+ * the row's flex flow, took 32px off the name column (126px to 94px, enough to
+ * ellipsise a staleness tag that fits) and stood it 11px above the row's centre
+ * on every row. Type plus class outranks the class alone and the mark is always
+ * a button. */
+button.lock {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  padding: 0;
+  border-radius: var(--radius-button);
+  background: transparent;
+  cursor: pointer;
+}
+
+.lock:hover:not(:disabled) {
+  background: var(--t-hover);
+}
+
+.lock:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+/* IN THE LEAD TRACK NOW, and in clay, which is the page's own count. Tabular
+ * numerals and a fixed 1ch box, following .slotValue: 5 -> 4 -> 3 is a glyph
+ * swap and never a reflow. It changes text and nothing else - no blink, no
+ * pulse, no scale, at any motion setting. */
+.digit {
+  width: 1ch;
+  text-align: center;
+  font-size: var(--type-body);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--clay);
+}
+
+
+
+
+
+
+
+
+/* The name cell. It was a fixed 138px flex column ("everything should be
+ * moved over to the left", 2026-08-19); the page's grid keeps that packing
+ * with a `minmax(120px, 1fr)` track, so the ruling's effect survives the
+ * mechanism's change: every row's meters still sit at one x. */
+.ident {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.name {
+  flex: 0 0 auto;
+  min-width: max-content;
+  white-space: nowrap;
+  /* The page's row name: 12px mono at 600, a hair of tracking. The current
+   * row's name takes --t-text below; the rest read one step quieter, which is
+   * the page's own nameColor binding. */
+  font-family: var(--font-mono);
+  font-size: var(--type-body);
+  font-weight: 600;
+  letter-spacing: var(--track-name);
+  color: var(--t-text-2);
+}
+
+
+
+.rowCurrent .name {
+  color: var(--t-text);
+}
+
+
+
+/* A client box's home address, beside the home's name (dmux, 2026-09-27). The chip's face and size, so
+ * identTrackPx measures it at the chip's advance; it never shrinks, because it is the fact that tells two
+ * box homes one hyphen apart from each other, and the track is sized to hold it whole. */
+.boxEmail {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  font-size: var(--type-caption);
+  letter-spacing: var(--track-eyebrow-sm);
+  color: var(--t-text-2);
+}
+
+.age {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: var(--type-caption);
+  letter-spacing: var(--track-eyebrow-sm);
+  color: var(--t-tone-unknown);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* A stale FIGURE. The digits stay; the live tone goes.
+ *
+ * The colour is written inline from the component (there is no other way to say
+ * "the unknown tone instead of whatever `tone(left)` decided"), so this rule
+ * carries the part that is not a colour: a stale number must not also carry the
+ * weight a live one does. Together with the chip beside the name and the slot's
+ * own accessible name, the staleness is on the row three ways - colour, text,
+ * and the spoken label - because colour alone is not a mark. */
+.slotStale {
+  font-weight: 500;
+}
+
+/* ---- a seat the meter could not read at all ----
+ *
+ * The same shape as a spent week and for the same reason: the right-hand side
+ * says ONE true thing instead of three bare `n/a`s. See `BlindSlot`. */
+
+
+.blind {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  
+
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+
+
+.blindText {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: var(--type-caption);
+  letter-spacing: var(--track-label);
+  color: var(--t-mute-2);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+
+
+
+/* What the row has to say for itself after a countdown ended, whichever way it
+ * ended. It survives the purge because it is not a description of the panel: it
+ * is the only visible answer to a gesture the operator just made, and a control
+ * that reports nothing is the silent control this file is written against. It
+ * WRAPS - a refusal is a sentence off the estate and clipping it would hide the
+ * half that says what to do. */
+
+
+
+
+.statusLine {
+  margin: 2px 0 6px 26px;
+  padding: 2px 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-field);
+  background: var(--t-group-bg);
+  font-size: var(--type-label-lg);
+  letter-spacing: var(--track-note);
+  line-height: 1.6;
+  color: var(--t-text-2);
+}
+
+.statusLine::before {
+  content: '';
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border-radius: var(--radius-round);
+  background: var(--t-tone-unknown);
+}
+
+/* THE BLANK ROW'S REASON: one muted line under a row that has nothing live
+ * to draw (unpaid, wholly unread, spent). Plain ink, no box and no dot, so it
+ * reads as the row's own caption rather than as an event the way `.statusLine`
+ * does. Indented to the name column, ellipsised at one line. */
+.reason {
+  margin: 0 8px 6px 26px;
+  font-size: var(--type-caption);
+  letter-spacing: var(--track-note);
+  line-height: 1.5;
+  color: var(--t-mute-2);
+  white-space: normal;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+
+
+
+
+
+.refusal {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 10px;
+  padding: 2px 0 10px;
+}
+
+.refusalMark {
+  display: flex;
+  justify-content: center;
+  padding-top: 2px;
+}
+
+.refusalBody {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+/* The label takes the tone the mark does. --t-tone-red is already a text ink on
+ * this ground: a red window figure draws in it on the row above. */
+.refusalLabel {
+  font-size: var(--eyebrow-word-size);
+  font-weight: var(--eyebrow-word-weight);
+  letter-spacing: var(--eyebrow-word-track);
+  text-transform: uppercase;
+  color: var(--t-tone-red);
+}
+
+/* The tool's own sentence, and the line about where it went, in the reading
+ * ink. They wrap: this is the one place on the panel where a sentence the
+ * estate wrote is quoted, and truncating a refusal is how an operator ends up
+ * not knowing which rail refused him. */
+.refusalText {
+  font-size: var(--type-body);
+  line-height: 1.55;
+  color: var(--t-text-2);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.refusalRow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-top: 2px;
+}
+
+.refusalGo,
+.refusalNo {
+  display: inline-flex;
+  align-items: center;
+  height: 21px;
+  padding: 0 9px;
+  border-radius: var(--radius-button);
+  background: transparent;
+  font-size: var(--eyebrow-word-size);
+  font-weight: var(--eyebrow-word-weight);
+  letter-spacing: var(--eyebrow-word-track);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.refusalGo {
+  border: 1px solid var(--t-line-2);
+  color: var(--t-text-2);
+}
+
+.refusalGo:hover {
+  border-color: var(--t-mute-2);
+  background: var(--t-hover);
+}
+
+.refusalNo {
+  border: 1px solid transparent;
+  color: var(--t-mute-2);
+}
+
+.refusalNo:hover {
+  color: var(--t-text-2);
+  background: var(--t-hover);
+}
+
+/* ---- why it is reserved ----
+ *
+ * A bordered block under the row, indented past the lead so it reads as
+ * belonging to the account above it, with its own labelled head. The page draws
+ * the head on `--t-group-bg`; this panel has no such ground and keeps
+ * `--t-surface` for the block, where its inks are measured. Recorded as a
+ * deviation in the dockmenus round report. */
+.reservationDetail {
+  width: min(400px, calc(100% - 28px));
+  margin: 2px 0 10px 28px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-pane);
+  background: var(--t-surface);
+  overflow: hidden;
+}
+
+.reservationHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 26px;
+  padding: 0 11px;
+  border-bottom: 1px solid var(--t-line);
+}
+
+.reservationBody {
+  padding: 11px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.reservationLabel {
+  font-size: var(--eyebrow-word-size);
+  font-weight: var(--eyebrow-word-weight);
+  line-height: 1.4;
+  letter-spacing: var(--eyebrow-word-track);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+}
+
+.reservationRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.reservationLeave {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-button);
+  background: transparent;
+  color: var(--t-mute-2);
+  font-size: var(--eyebrow-word-size);
+  font-weight: var(--eyebrow-word-weight);
+  letter-spacing: var(--eyebrow-word-track);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.reservationLeave:hover {
+  color: var(--t-text-2);
+  background: var(--t-hover);
+}
+
+/* THE REASON WRAPS NOW. It was one clipped line; the page draws it as prose
+ * with `text-wrap: pretty`, and a held account that cannot finish its own
+ * sentence is the defect the whole block exists against. `more` still holds
+ * the longer record. */
+.reservedLine {
+  margin: 0;
+  font-size: var(--type-body-lg);
+  line-height: 1.55;
+  color: var(--t-text);
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.reservationNote {
+  color: var(--t-mute-2);
+}
+
+.reservationNote summary {
+  width: max-content;
+  font-size: var(--type-caption-sm);
+  line-height: 1.4;
+  letter-spacing: var(--track-label);
+  cursor: pointer;
+}
+
+.reservationNote p {
+  max-width: 44ch;
+  margin: 7px 0 0;
+  font-size: var(--type-label-lg);
+  line-height: 1.6;
+  white-space: pre-line;
+  overflow-wrap: break-word;
+  color: var(--t-text-2);
+  word-break: break-word;
+}
+
+/* IN CLAY, which is the page's own edge and ink for this control. It used to
+ * take the battery yellow. */
+.reservationUnlock {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 10px;
+  border: 1px solid var(--clay);
+  border-radius: var(--radius-button);
+  background: transparent;
+  color: var(--clay);
+  font-size: var(--eyebrow-word-size);
+  font-weight: var(--eyebrow-word-weight);
+  line-height: 1.4;
+  letter-spacing: var(--eyebrow-word-track);
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.reservationUnlock:hover:not(:disabled) {
+  background: var(--t-hover);
+}
+
+.reservationUnlock:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+/* The panel's spoken channel. It carries text and takes no space: a visually
+ * hidden live region rather than `display: none`, which screen readers skip. */
+.spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- the window slots ---- */
+
+/* NO `.slots` WRAPPER ANY MORE: each window draws in its own grid track (see
+ * `.cell`), which is what made the fixed 84px slot box unnecessary - the
+ * track is the box now. */
+.slot {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+
+
+.slotPair {
+  display: inline-grid;
+  grid-template-columns: var(--panel-meter) 32px;
+}
+
+/* Reserve the original pair width so the age cannot move either value. */
+.slotWithAge {
+  /* THE AGE IS IN FLOW, sharing the pair's grid and the figure's baseline, which is what keeps
+   * an aged cell and a plain one the same height and on one line. It was tried out of flow on
+   * 2026-09-17 to stop it shifting the pair; that fixed the shift and broke the baseline by 2px,
+   * because an absolutely positioned box has no baseline to share. The shift is prevented by
+   * `.cell[data-window="f"]` below instead, which pins where the pair STARTS, so the badge grows
+   * to the right into room every row reserves and can never move an x. */
+  width: calc(var(--panel-meter) + 38px);
+  grid-template-columns: var(--panel-meter) 32px max-content;
+  grid-template-rows: 15px;
+  line-height: 15px;
+}
+
+.slotWithAge > .slotValue,
+.slotWithAge > .age {
+  align-self: baseline;
+}
+
+/* THE FIGURE IS ALIGNED THE SAME WAY WHETHER OR NOT A BADGE IS PRESENT. This rule used to give
+ * an aged cell's figure a baseline while a plain cell's kept the grid's default, which made the
+ * two cells 2px different in height for no reason a reader could see. The age is out of flow
+ * now, so there is nothing left for the figure to share a baseline with. */
+
+
+
+/* FABLE HAS NO RULE OF ITS OWN ANY MORE, and that is the point. It carried one for as long as
+ * it carried a per window age badge: the pair had to start at a fixed x so a `max-content` badge
+ * could not shift it, and the track had to be wider than the pair to hold the badge. The badge
+ * left the meter cell on 2026-09-17, so FABLE is 66px and behaves exactly like 5H and 7D. */
+
+/* One window cell, and the two spans a row can put across them: a blind row's
+ * sentence and a spent week's hourglass both take the whole window belt.
+ *
+ * THE PAIR STARTS AT ITS COLUMN'S EDGE SINCE 2026-09-17, which is what makes the single header
+ * rule above true and keeps it true. Centring held only while a pair was exactly its column's
+ * width: `--panel-meter` is a min() against the terminal text size, so a smaller text size made
+ * the pair narrower than 66 and slid every battery off the x its header names. The start edge
+ * does not move with the text size. */
+.cell {
+  justify-content: flex-start;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+}
+
+
+
+
+/* The reset track's own box; the armed countdown borrows it (see the tail). */
+.resetCell {
+  display: flex;
+  align-items: center;
+  /* Centred under its header since the locked 2026-08-21 page, like every
+   * metered column. */
+  /* LEFT ALIGNED SINCE 2026-09-17, which is what makes the week land on one
+   * vertical for every account. Centring a slot whose width changes with its
+   * content is how a fixed track still produces a ragged column: the rows with
+   * a countdown, or with a session clock trailing the week, centred wider and
+   * pulled everything left. The week now starts at the track's own edge and
+   * anything extra grows to the right, where it moves nothing. */
+  justify-content: flex-start;
+  min-width: 0;
+  
+
+  overflow: visible;
+}
+
+
+
+.slotClock {
+  width: auto;
+  min-width: auto;
+  flex: 0 0 auto;
+  margin-right: 10px;
+}
+
+/* THE ROLLOVER SLOT, on every row that is not already drawing one.
+ *
+ * NOT A `.slot`, deliberately: the window slots are what the row's shape rules
+ * count. It takes the width of its hourglass and complete reset text, so a
+ * longer hour never turns the operator's reset time into an ellipsis. */
+.slotReset {
+  flex: 0 0 auto;
+  width: auto;
+  
+
+  
+
+  display: inline-grid;
+  /* THE DAY AND TIME TRACKS ARE THE DATA'S, like the spans inside them. They were a fixed 38px
+   * and 64px, and THAT is where the air between `Thu` and `5:00` actually lived: sizing the
+   * SPANS from the rows left them centred in tracks still cut for `today ` and `11:11 PM`. A
+   * box inside a box, and only the outer one decided. Same fault as the panel inside its host. */
+  /* THE DOT IS NO LONGER A TRACK HERE, 2026-09-17. It held a 4px column plus its 6px gutter in
+   * front of the tag, so the cell's first ink was the tag at 10 points in while the RESET header
+   * started at the column's edge, and the header hung 10 points left of what it names on every
+   * row. Those 10 points were also missing from the component's own track arithmetic, which sums
+   * the tag, the day and the time and never knew about them, so the cell drew 10 past its column
+   * into the tail gutter. The dot is out of flow below, in the gutter to the left, where it marks
+   * the row without taking width from the column or an x from the header. */
+  position: relative;
+  grid-template-columns: 15px var(--reset-day-ch, 38px) var(--reset-time-ch, 64px);
+  grid-auto-flow: column;
+  grid-auto-columns: auto;
+  align-items: center;
+  gap: 0 6px;
+}
+
+/* AN EMPTY COUNTDOWN RESERVES NOTHING, 2026-09-17. The box is drawn on every weekly slot so the
+ * component has one shape, and it is EMPTY on the rows that are not inside a day of their rollover.
+ * As a grid item an empty box still takes a track, and that track pushed everything after it 58
+ * points right on every panel with no countdown anywhere: on a row whose session is spent, the thing
+ * after it is the SECOND rollover, which is how `5H 15:20` came to sit in a far column with 60
+ * points of nothing in front of it. The width arithmetic already reserved the countdown's room only
+ * when some row draws one, so the cell was drawing a track the sum did not know about.
+ *
+ * WHAT THIS GIVES UP, said rather than discovered: on a panel where one row draws a countdown and
+ * another draws a spent session, the two second entries no longer start at one x. Reserving the box
+ * on every row is what used to buy that, and it is the same trade this whole day has been making in
+ * the other direction: a column is sized for what its rows draw, not for what one row might. */
+.resetUntil:empty {
+  display: none;
+}
+
+/* AND THE SECOND ENTRY KEEPS THE ROW GRID'S OWN GUTTER, which is the space its tone dot hangs in.
+ * The two slots used to be held apart by the empty countdown box above; with that box gone they sit
+ * flush, and the second slot's dot, which hangs 10 points to its left, reaches back into the first
+ * slot's time. tests/accountSwitcherStates caught it in the same run that removed the box, which is
+ * the whole reason that guard was written when the collision was still only reasoned about. 10 is
+ * the row grid's gutter, the same number the dot hangs in everywhere else in this panel. */
+.slotReset + .slotReset {
+  margin-left: 10px;
+}
+
+/* NOT `.slotTime`'s ink. That one is the red of a window that is DONE, drawn
+ * beside a spent battery; a rollover on a healthy row is not an alarm and must
+ * not wear one. --t-mute-2 measures 5.25:1 on --t-panel in ink and 6.25:1 on
+ * paper, which clears the 4.5:1 floor this size takes with room to spare. */
+.resetTime {
+  
+
+  /* NARROWED FROM 64px ON 2026-09-17, steward measuring the hub crop at 06:5xZ: at 64px
+   * there were about 110 crop pixels of empty space between the day and the time, so
+   * `Thu 5:00` read as two columns rather than one reset. 34px is `17:00` at this size
+   * with nothing to spare, which is the point: the box exists to hold the widest time,
+   * not to hold a gap. Right aligned still, so 5:00 and 17:00 end on one vertical. */
+  
+
+  
+
+  width: var(--reset-time-ch, 50px);
+  text-align: right;
+  white-space: nowrap;
+  font-size: var(--type-label-lg);
+  font-variant-numeric: tabular-nums;
+  color: var(--t-mute-2);
+}
+
+/* THE SESSION CLOCK'S OWN TRACKS: dot, tag, time. It draws no day, so it does
+ * not reserve one. It trails the week and never moves it. */
+.slotResetClock {
+  grid-template-columns: 15px var(--reset-clock-ch, 64px);
+}
+
+/* THE CLOCK'S TIME TAKES ITS OWN TRACK, and one box has one measurement. `.resetTime` above is
+ * `--reset-time-ch` wide, which the panel measures from EVERY time it draws, the weekly ones
+ * included, while this slot's track is `--reset-clock-ch`, measured from the clocks alone. So when
+ * a weekly time ran one character longer than the clock, the box was six pixels wider than the
+ * track holding it and the slot overflowed. Measured 2026-09-17 13:40Z: `10:10 PM` on one row set
+ * the time box to 51 while `3:40 PM` on the spent row had a 45 track, and the clip test failed at
+ * 13:33 and 13:40 and passed at 13:07, because the length of a time depends on the hour. That hour
+ * dependence is what the 306 floor had been hiding. `auto` fills the track, so the right edge the
+ * text aligns to IS the track's. */
+.slotResetClock .resetTime {
+  width: auto;
+}
+
+
+
+.resetDay {
+  /* THE PANEL MEASURES ITS OWN DAYS, as it does its times. 38px is `today ` at this size, and a
+   * row drawing `Thu ` left thirteen pixels of the gap the steward measured between a day and
+   * its time. A fixed box for a variable word is the same fault as a fixed panel for variable
+   * content, one box further in. */
+  width: var(--reset-day-ch, 38px);
+  white-space: nowrap;
+  overflow: hidden;
+  font-size: var(--type-label-lg);
+  color: var(--t-mute-2);
+}
+
+/* A REFUSAL IS ONE PHRASE and spans the day and the time, because `NO RESET
+ * TIME` has no day half and cutting it at a space would be meaningless. */
+.resetAbsent {
+  grid-column: span 2;
+  width: auto;
+  text-align: left;
+}
+
+
+
+.resetUntil {
+  /* NO LONGER FIXED AND NO LONGER ALWAYS PRESENT, both since 2026-09-17: `:empty` drops the box
+   * on a row with no countdown, and its width is the widest countdown the rows draw. */
+  /* THE DATA'S BOX SINCE 2026-09-17 13:4xZ, like the day, the time and the clock. 52 was a literal,
+   * and `in 23h 59m` is ten characters at 5.4, which draws 54. The panel writes the widest countdown
+   * its rows draw as `--reset-until-ch`; unmeasured, the box takes its content and cannot clip. */
+  width: var(--reset-until-ch, auto);
+  text-align: left;
+  white-space: nowrap;
+  font-size: var(--type-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--t-tone-unknown);
+}
+
+
+
+/* THE DOT HANGS IN THE GUTTER, out of flow, since 2026-09-17. It was a grid item in a track of
+ * its own, which was the right cure for the fault it was written against (a pseudo element drawn
+ * only on some rows is a track present only on some rows, and it shifted everything after it),
+ * and the wrong place to put the cure: the track it reserved pushed the column's first ink 10
+ * points right of the header that names it. Out of flow it cannot shift a track on any row,
+ * present or absent, and it costs the column nothing. `left: -10px` is the row grid's own 10px
+ * gutter, so the dot sits in the space between FABLE and Reset and never over another column's
+ * ink. */
+.slotReset::before {
+  content: '';
+  position: absolute;
+  left: -10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4px;
+  height: 4px;
+  background: transparent;
+  /* --radius-mark is the scale's own step for "marks, fills and dots on a row",
+   * and at 2px on a 4px box it rounds the dot completely. A literal 50% would
+   * have drawn the same circle and is what this sheet reached for first;
+   * geometryScale refused it, correctly, because a raw radius is how a sheet
+   * drifts off the scale one harmless exception at a time. */
+  border-radius: var(--radius-mark);
+}
+
+.slotReset[data-reset-tone]::before {
+  background: currentcolor;
+}
+
+.slotReset[data-reset-tone='critical'] {
+  color: var(--t-tone-red);
+}
+
+.slotReset[data-reset-tone='critical'] .resetTime,
+.slotReset[data-reset-tone='critical'] .resetLabel {
+  color: var(--t-tone-red);
+}
+
+.slotReset[data-reset-tone='warn'] {
+  color: var(--t-tone-unknown);
+}
+
+.slotReset[data-reset-tone='warn'] .resetTime,
+.slotReset[data-reset-tone='warn'] .resetLabel {
+  color: var(--t-tone-unknown);
+}
+
+.slotLabel {
+  flex: none;
+  width: 15px;
+  font-size: var(--type-caption);
+  letter-spacing: var(--track-label);
+  color: var(--t-tone-unknown);
+}
+
+
+
+
+
+.slotValue[data-window-untracked] {
+  width: 100%;
+  text-align: center;
+  font-size: var(--type-label);
+  font-weight: 500;
+  white-space: nowrap;
+  /* MUTED, because it is a quiet word. Steward, 2026-09-17 06:5xZ, on the hub crop: it
+   * "draws brighter than the percentages beside it", which made the one cell carrying no
+   * measurement the loudest text in the table. This is the tone the panel already gives
+   * an age and a reset label. */
+  color: var(--t-tone-unknown);
+}
+
+.slotValue {
+  font-size: var(--type-small-lg);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  /* A FIXED BOX, so the right edge is the track's and not the digits'. Right
+   * alignment alone was not enough: the span still shrink wrapped inside a
+   * max-content track, so the box moved with the text it held. 32px is the
+   * locked page's own figure track and fits `100%` at this size with room. */
+  width: 32px;
+  
+
+  text-align: left;
+}
+
+.slotTime {
+  flex: none;
+  white-space: nowrap;
+  font-size: var(--type-label-lg);
+  color: var(--t-tone-red);
+}
+
+.slotAbsent {
+  font-size: var(--type-caption);
+  letter-spacing: var(--track-label);
+  color: var(--t-mute-2);
+  white-space: nowrap;
+}
+
+/* ---- a spent weekly ----
+ *
+ * It replaces the slots rather than joining them, because the operator said so:
+ * "if a seven-day limit is up, I don't need to see anything about the five-hour
+ * limits". What is left is the hourglass and the complete reset day and time.
+ */
+
+
+.weekly {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--type-label);
+  color: var(--t-mute-2);
+}
+
+.weeklyText {
+  /* The text never yields. It carries the row's one fact: when the account is
+   * back. A LITTLE BIGGER THAN A FIGURE (11.5px at 600) since the same ruling,
+   * "because on that row it is the only thing worth reading". */
+  flex: 0 0 auto;
+  white-space: nowrap;
+  font-size: var(--type-body-lg);
+  font-weight: 600;
+}
+
+ 
+
+
+
+
+ 
+
+.heldLabel {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.heldLabel,
+.resetLabel {
+  color: var(--t-tone-unknown);
+  font-size: var(--type-caption);
+}
+
+.switchHint,
+button.hold {
+  opacity: 0;
+}
+
+.pick:hover .switchHint,
+.pick:focus-visible .switchHint,
+.rowLine:hover .hold,
+.rowLine:focus-within .hold {
+  opacity: 1;
+}
+
+button.hold {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--t-tone-unknown);
+  font: inherit;
+  font-size: var(--type-caption);
+  cursor: pointer;
+}
+
+/* A reservation remains visible. Its release word fits inward from the same edge. */
+button.hold[data-locked='true'] {
+  opacity: 1;
+  width: auto;
+  min-width: 32px;
+}
+
+/* The panel uses the approved 40/15 ladder without changing other meters. */
+.slotPair svg rect[style*="--c-cell-"] {
+  fill: var(--switcher-cell) !important;
+}
+
+.slotPair svg rect[style*="stroke:"] {
+  stroke: var(--switcher-outline) !important;
+}
+
+.slotPair svg rect:nth-child(2) {
+  fill: var(--switcher-outline) !important;
+}
+
+/* User-opened details float below the row without changing its height. */
+.row > :is(.reservationDetail, .refusal) {
+  position: absolute;
+  top: 100%;
+  left: 8px;
+  right: 8px;
+  z-index: 4;
+  margin: 0;
+  padding: 10px;
+  background: var(--t-surface);
+  border: 1px solid var(--t-line-2);
+  box-shadow: var(--t-shadow);
+}
+
+/* ---- THE FULL LOOK (9 Oct 2026): the seats tray's slim meters, as tile 7 of the nine screens draws them ----
+ * (passed 8 Oct 2026 at 03:53Z). On the embedded panel only, which is the seats tray: each window is one 2px line at the
+ * battery's own width, its track the meter's quiet tone and its filled part the reading's own tone, beside the figure.
+ * The column heads say their windows in words and never wrap. The panel under the message box keeps its batteries. */
+.slimMeter {
+  flex: none;
+  position: relative;
+  display: block;
+  align-self: center;
+  width: var(--panel-meter);
+  height: 2px;
+  border-radius: var(--radius-hair);
+  background: var(--meter-track, var(--t-line-2));
+  overflow: hidden;
+}
+
+.slimFill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-hair);
+  background: var(--switcher-cell);
+}
+
+.popoverEmbed .gridHeadCol {
+  white-space: nowrap;
+}
+
+/* THE BACK AT TIME AFTER A FIVE HOUR FIGURE, in the seats tray (tile 7: "5 HOURS, BACK AT", the time after each figure).
+ * A third track on the reading pair, as wide as the clock it holds, in the quiet mono the tile sets its times in. The
+ * panel widens the five hour track by the same sum (AccountSwitcher.tsx, `fiveTrack`), so no column moves under it. */
+.slotBacked {
+  grid-template-columns: var(--panel-meter) 32px max-content;
+}
+
+.slotBack {
+  font-size: var(--type-small-lg);
+  font-variant-numeric: tabular-nums;
+  color: var(--t-mute-2);
+  white-space: nowrap;
+}
+
+/* THE PLAN BESIDE THE NAME (ask d12754): the same quiet capsule the bottom bar draws after an Ultra account's name. */
+.planChip { flex: none; margin-left: 6px; padding: 0 5px; border: 1px solid var(--t-line-2); border-radius: var(--radius-tag);
+  font-size: var(--type-inline-label); letter-spacing: var(--track-note); color: var(--t-mute); line-height: 1.35; align-self: center; }

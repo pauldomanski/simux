@@ -1,0 +1,267 @@
+
+
+
+.chat {
+  height: 100%;
+  min-height: 0;
+}
+
+/* THE HEAD: the lane's face, its name where the inbox has its title, then its project after a quiet rule, as the lane's
+ * own header names them. Set on the panel head's own rule, so it is written with the chat's class before it to stand
+ * over that rule in any order. */
+.chat .head {
+  gap: 10px;
+  padding-left: 18px;
+}
+
+
+
+:global(#dmux-middle:has(> [data-inbox-shut])) .chat .head {
+  padding-left: 40px;
+}
+
+.face {
+  flex: none;
+  display: inline-flex;
+}
+
+.name {
+  flex: 0 1 auto;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.headRule {
+  flex: none;
+  width: 0;
+  height: 16px;
+  border-left: var(--hair) solid var(--t-line-2);
+}
+
+/* The project, in the head's own size at the body's weight and the second text tone: who the lane works for, said
+ * quietly after its name. */
+.project {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: var(--type-heading-sm);
+  font-weight: 450;
+  line-height: 1;
+  letter-spacing: var(--track-title);
+  color: var(--t-text-2);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.thread {
+  /* The panel's column reads at the inbox's size, one step under the lane chat's. */
+  --chat-type: calc(var(--type-prose) + var(--chat-step));
+  --chat-lead: calc(21px + var(--chat-step) * 1.5);
+  --chat-lead-tight: calc(20px + var(--chat-step) * 1.5);
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  gap: 14px;
+  padding: 16px 14px 12px;
+}
+
+.line {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.his {
+  margin: 0;
+  font-size: var(--chat-type);
+  line-height: var(--chat-lead-tight);
+  color: var(--t-text);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.hisTime {
+  margin-top: 4px;
+}
+
+/* ONE QUIET LINE PER NEW VERSION: the words in the label's mono, between two hairlines. */
+.update {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 2px 0;
+  font: 500 10px / 16px var(--font-mono);
+  letter-spacing: var(--track-label);
+  font-variant-numeric: tabular-nums;
+  color: var(--t-mute-2);
+  white-space: nowrap;
+}
+
+.update::before,
+.update::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--t-line);
+}
+
+.updateWords {
+  flex: none;
+}
+
+.foot {
+  flex: none;
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--t-line);
+}
+
+
+
+.withPictures .his {
+  margin-top: 10px;
+  padding: 0 12px;
+}
+
+/* WHILE THE PAGE IS ON HIS OTHER SCREEN (lib/secondScreen) the chat takes the window's width, and its words keep a
+ * reading measure in the middle of it, the box under them at the same measure. */
+[data-proto-away] .chat {
+  position: relative;
+}
+
+[data-proto-away] .thread {
+  padding-right: max(14px, calc((100% - 760px) / 2));
+  padding-left: max(14px, calc((100% - 760px) / 2));
+}
+
+[data-proto-away] .foot {
+  padding-right: max(12px, calc((100% - 784px) / 2));
+  padding-left: max(12px, calc((100% - 784px) / 2));
+}
+
+/* THE WAY BACK TO THE LIST (the folding inbox, 13 Nov 2026, fold 3): Inbox with its Esc key at the head's end, as the
+ * page's column head draws it, in the stage's own back key's dress (LaneSheet.module.css `.back`), one size quieter. */
+.inboxKey {
+  flex: none;
+  margin-left: auto;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 5px 0 4px;
+  border: 0;
+  border-radius: var(--radius-row);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--timeline-band-edge);
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+  font-size: var(--type-body);
+  font-weight: 550;
+  line-height: 28px;
+  color: var(--t-text);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.inboxKey:hover {
+  background: var(--t-row-hover);
+}
+
+.inboxMark {
+  flex: none;
+  color: var(--t-text-2);
+  transform: scaleX(-1);
+}
+
+.inboxEsc {
+  font: 500 10px / 16px var(--font-mono);
+  color: var(--t-mute);
+  padding: 0 5px;
+  border-radius: var(--radius-tag);
+  box-shadow: inset 0 0 0 1px var(--timeline-band-edge);
+}
+
+/* THE COLUMN'S FOLD KEY, at the head's very end while the chat stands in the inbox column's place (InboxPanel, fold 3),
+ * as the list's own head ends with it (InboxScope `.columnFold`). */
+/* IN THE COLUMN'S PLACE the head ends at the inbox's handle (./InboxHandle), so it keeps the room for it. */
+.headInColumn {
+  padding-right: 30px;
+}
+
+/* ---- THE SAME CHAT UNDER A ROW (NoteChat, ./RowChat; ask 67a3c8) ------------------------------------------------------
+ * Inside the chosen row's own quiet fill, on the row's own sides (./RowChat.module.css lays its edges; the column's whole
+ * width since his pass of 16 Nov 2026, ask f613e3): the talk about the note, only while there is some, at the column's
+ * chat size, then the one box, the page chat's own, with its Send beside it and its Close under it. No head, no card and
+ * no ground of its own: the row above it is its head (his 13 Nov 20:10Z ruling, three plain panels, no joins). */
+.noteChat {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+
+
+.noteChat .noteThread {
+  flex: none;
+  max-height: min(320px, 42vh);
+  gap: 0;
+  padding: 2px 0 calc(var(--chat-gap) - 10px);
+}
+
+.noteThread > .line + .line {
+  margin-top: var(--chat-say-gap);
+}
+
+.noteThread > [data-page-chat-you] + [data-page-chat-say],
+.noteThread > [data-page-chat-you] + [data-page-chat-foot] {
+  margin-top: var(--chat-turn-gap);
+}
+
+.noteThread > [data-page-chat-say] + [data-page-chat-you] {
+  margin-top: var(--chat-gap);
+}
+
+.noteThread > [data-page-chat-say] + [data-page-chat-say] {
+  margin-top: calc(24px + var(--chat-step) * 1.2);
+}
+
+
+
+.noteThread .hisTime {
+  display: none;
+}
+
+.noteThread :global([data-lane-chat-say-row]) {
+  display: block;
+  max-width: none;
+}
+
+.noteThread :global([data-lane-chat-say-row]) > :global([data-lane-chat-say-time]) {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 1px);
+}
+
+/* WHILE THE TALK SCROLLS (./PageChat `NoteChatBody` sets the two marks), its bar stands in the row's right side,
+ * the app's own 9 point bar (styles/base.css), so the words keep the box's edges; and a line scrolled up fades under the
+ * top edge, the lane chat's own fade (--thread-fade), instead of being cut in half. */
+.noteChat .noteThread[data-scrolls] {
+  margin-right: -9px;
+}
+
+.noteChat .noteThread[data-scrolled] {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--thread-fade));
+  mask-image: linear-gradient(to bottom, transparent 0, #000 var(--thread-fade));
+}
+
+.noteFoot {
+  min-width: 0;
+}
+
+/* The line under the box takes no room until it has something to say (a send that waits or did not go): under a row an
+ * empty line would only push the next row down. */
+.noteFoot :global([data-live-words-said='']) {
+  min-height: 0;
+}

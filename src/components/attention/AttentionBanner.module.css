@@ -1,0 +1,180 @@
+
+
+
+.banner {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  padding: 6px 10px;
+  background: var(--t-surface);
+  border-bottom: 1px solid var(--t-line);
+  border-left: 2px solid var(--t-tone-yellow);
+  animation: askBannerEdge 1.6s ease-in-out infinite;
+}
+
+@keyframes askBannerEdge {
+  0%, 100% { border-left-color: var(--t-tone-yellow); }
+  50% { border-left-color: var(--t-line-2); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .banner { animation: none; }
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 2px 0;
+}
+
+.face {
+  flex: none;
+  display: flex;
+  align-items: center;
+}
+
+/* The sentence: the seat's name, what it wants, and how long. One line that
+ * wraps rather than truncating, because a truncated reason is the stumbling
+ * this banner exists to end. */
+.said {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+/* The seat's name: THE WORD ROLE of the eyebrow set (tokens.css, "a state
+ * word: STOPPED, REFUSED, DEPLOY, a lane name"), the voice the inbox drop
+ * and the fault list already give a lane name. Design round 6 moved it here
+ * off label 10 at eyebrow 0.13, which round 2 had allow listed for this
+ * round by name; design-sync/comps/attention-banner.dc.html draws it. The
+ * `mono` class the TSX adds is the same face the role names. */
+.name {
+  font-family: var(--eyebrow-word-face);
+  font-size: var(--eyebrow-word-size);
+  font-weight: var(--eyebrow-word-weight);
+  letter-spacing: var(--eyebrow-word-track);
+  text-transform: uppercase;
+  color: var(--t-tone-yellow);
+}
+
+.what {
+  font-size: var(--type-body);
+  color: var(--t-text);
+}
+
+.age {
+  font-size: var(--type-caption-lg);
+  letter-spacing: var(--track-label);
+  color: var(--t-mute-2);
+}
+
+
+
+
+
+.choices {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 1 auto;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: var(--radius-row);
+  border: 1px solid var(--t-line-2);
+  background: transparent;
+  color: var(--t-text);
+  font-size: var(--type-label-lg);
+  cursor: pointer;
+}
+
+.choice:hover {
+  border-color: var(--clay);
+}
+
+/* The row the TUI's own cursor is sitting on, marked and never pressed for
+ * him: this app sends the digit he clicks and nothing else. */
+.choiceOn {
+  border-color: var(--t-tone-yellow);
+}
+
+.choiceKey {
+  font-weight: 700;
+  color: var(--t-tone-yellow);
+}
+
+/* AND NO SINGLE LABEL MAY BREAK THE ROW. The scanner trims the box the CLI drew
+ * (chrome.trimRowFill), so this is the second wall rather than the first: a
+ * label nobody trimmed is clipped here instead of pushing the sentence out. */
+.choiceLabel {
+  color: var(--t-text);
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* GO THERE, the door every row carries whether or not its options could be
+ * read. A real DMUX row-end door: mono caption, chevron, hover and press. */
+.there {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: var(--radius-row);
+  border: 1px solid var(--t-line-2);
+  background: transparent;
+  color: var(--t-text);
+  font-size: var(--type-caption-lg);
+  font-weight: 600;
+  letter-spacing: var(--track-caps);
+  cursor: pointer;
+}
+
+.there:hover {
+  border-color: var(--clay);
+}
+
+.chevron {
+  color: var(--t-mute-2);
+}
+
+/* THE COLLAPSED LINE'S LANE DOORS, one per waiting lane. No sentences and no
+ * options: past two lanes the banner's job is to say who, and the row's own
+ * surface says what. */
+.lanes {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.laneDoor {
+  padding: 2px 8px;
+  border-radius: var(--radius-row);
+  border: 1px solid var(--t-line-2);
+  background: transparent;
+  color: var(--t-text);
+  font-size: var(--type-label);
+  font-weight: 600;
+  letter-spacing: var(--track-label);
+  cursor: pointer;
+}
+
+.laneDoor:hover {
+  border-color: var(--clay);
+}

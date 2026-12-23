@@ -1,0 +1,386 @@
+/* THE VIEWER IS A PANE'S PAGE, so it is the translucent sheet (SPEC section
+ * 4): --t-pane over the stage's drafting grid, never the opaque panel. The
+ * reference's embedded artifact pane computes --t-pane in both registers,
+ * and the viewer stands directly on the stage that paints the grid. */
+.viewer {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--t-pane);
+  color: var(--t-text);
+}
+
+/* The strip the tabs stand on, and the one control that is not a tab.
+ *
+ * The row's own dress lives here rather than on the tablist now, because COPY
+ * shares the row and the border under it has to run the full width. The
+ * tablist keeps the scrolling: the tabs slide, the control does not, so it is
+ * still reachable with four documents open. */
+.strip {
+  flex: none;
+  min-width: 0;
+  height: 35px;
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid var(--t-line);
+  background: var(--t-surface);
+}
+
+.tabs {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: stretch;
+  overflow-x: auto;
+}
+
+/* COPY wears the doc pane's bar control, to the letter: same height, same
+ * border, same 8.5px mono cap with the same tracking, same hover. One document
+ * copies the same way whichever of the two viewers is showing it. */
+.copy {
+  flex: none;
+  align-self: center;
+  margin: 0 9px 0 7px;
+  height: 18px;
+  padding: 0 7px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-button);
+  background: transparent;
+  color: var(--t-mute);
+  font-family: var(--eyebrow-door-face);
+  font-size: var(--eyebrow-door-size);
+  font-weight: var(--eyebrow-door-weight);
+  letter-spacing: var(--eyebrow-door-track);
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease);
+}
+
+.copy:hover {
+  color: var(--t-text-2);
+  border-color: var(--t-ring);
+}
+
+/* WHERE THIS READING CAME FROM, when it was not the place the answer named.
+ *
+ * It sits in the bar beside COPY and reads as a caption rather than a control:
+ * no border, no case change beyond the strip's own, and the muted ink every
+ * other aside in this window wears. One line, elided from its own end, because
+ * the bar belongs to the document's name first. */
+.note {
+  flex: 0 1 auto;
+  min-width: 0;
+  align-self: center;
+  margin: 0 0 0 7px;
+  color: var(--t-mute);
+  font-size: var(--type-caption);
+  letter-spacing: var(--track-note);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.tab {
+  flex: 0 1 190px;
+  min-width: 112px;
+  max-width: 240px;
+  display: flex;
+  align-items: center;
+  border-right: 1px solid var(--t-line);
+  color: var(--t-mute);
+}
+
+.tabActive {
+  background: var(--t-panel);
+  color: var(--t-text);
+  box-shadow: inset 0 2px 0 var(--t-accent-2);
+}
+
+.tab > button:first-child {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 4px 0 10px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.tabKind {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--type-tag);
+  letter-spacing: var(--track-kind);
+  text-transform: uppercase;
+  color: var(--t-accent-2);
+}
+
+.tabTitle {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--type-small);
+}
+
+.tabClose {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  background: transparent;
+  color: var(--t-mute-2);
+  cursor: pointer;
+}
+
+.tabClose:hover {
+  color: var(--t-text);
+}
+
+.body {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.browser,
+.browser > section {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.file {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 20px 22px;
+  overflow: auto;
+  white-space: pre;
+  tab-size: 2;
+  font-family: var(--font-mono);
+  font-size: var(--type-body);
+  line-height: 1.65;
+  color: var(--t-text-2);
+}
+
+.diff {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  padding: 14px 0 28px;
+  background: var(--t-panel);
+  color: var(--t-text-2);
+  font-family: var(--font-mono);
+  font-size: var(--type-small);
+  line-height: 1.62;
+}
+
+.diffLine {
+  min-width: max-content;
+  display: grid;
+  grid-template-columns: 42px 42px minmax(50ch, 1fr);
+  border-left: 3px solid transparent;
+}
+
+.diffLine code {
+  display: block;
+  padding: 0 18px 0 12px;
+  color: var(--t-text-2);
+  font: inherit;
+  white-space: pre;
+}
+
+.diffNumber {
+  padding: 0 8px;
+  border-right: 1px solid var(--t-line);
+  color: var(--t-mute-2);
+  text-align: right;
+  user-select: none;
+}
+
+.diff_header,
+.diff_hunk {
+  background: var(--t-surface);
+}
+
+.diff_header code {
+  color: var(--t-accent-2);
+}
+
+.diff_hunk {
+  border-left-color: var(--t-accent-2);
+}
+
+.diff_hunk code {
+  color: var(--t-text);
+}
+
+/* The two tinted rows take an OPAQUE token rather than the tone at 9% over
+ * whatever is underneath. The token IS that composite, worked out per register
+ * against the ground `.diff` paints, so the rows look exactly as they did; what
+ * changes is that `npm run audit:contrast` can now resolve the ground under the
+ * number gutter and the code cell instead of refusing them as unmeasurable.
+ * The reasoning and the measured ratios live with the tokens. */
+.diff_added {
+  border-left-color: var(--t-tone-green);
+  background: var(--t-diff-added-bg);
+}
+
+.diff_removed {
+  border-left-color: var(--t-tone-red);
+  background: var(--t-diff-removed-bg);
+}
+
+.markdown {
+  height: 100%;
+  overflow: auto;
+  padding: 28px clamp(22px, 6vw, 64px) 52px;
+}
+
+.markdown > div {
+  max-width: 76ch;
+  margin: 0 auto;
+}
+
+/* THE RAW DOOR on a rendered document: one small mono word at the top right
+ * of the reading, sticky so it stays reachable while the document scrolls.
+ * It floats so the prose column underneath keeps its own measure. */
+.rawDoor {
+  position: sticky;
+  top: 0;
+  float: right;
+  z-index: 1;
+  height: 20px;
+  padding: 0 9px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-control);
+  background: var(--t-panel);
+  color: var(--t-mute);
+  font-family: var(--font-mono);
+  font-size: var(--type-caption-sm);
+  font-weight: 600;
+  letter-spacing: var(--track-eyebrow-sm);
+  cursor: pointer;
+}
+
+.rawDoor:hover {
+  color: var(--t-text-2);
+}
+
+/* The document's literal characters, in the text reader's own register but
+ * wrapped: raw markdown is prose being inspected, not code being scrolled. */
+.rawBody {
+  max-width: 88ch;
+  margin: 0 auto;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  tab-size: 2;
+  font-family: var(--font-mono);
+  font-size: var(--type-body);
+  line-height: 1.65;
+  color: var(--t-text-2);
+}
+
+/* THE PICTURE'S CELL IN THE PANE, and no more than that. The drawing is the
+ * one tile's (components/media/MediaTile) and the reading is the one
+ * lightbox's, so this sheet owns the box and nothing inside it. The fit and
+ * actual size toggle that used to live here is the lightbox's space key now:
+ * see ChatViewer.ImageTab. */
+.imageFrame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 18px;
+  background: var(--t-surface);
+}
+
+.plainState,
+.pdfState {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  color: var(--t-mute);
+  text-align: center;
+}
+
+.plainState {
+  flex-direction: column;
+  gap: 9px;
+}
+
+.plainState strong {
+  color: var(--t-text);
+  font-size: var(--type-prose-lg);
+}
+
+.plainState > span:last-child {
+  max-width: 58ch;
+  color: var(--t-mute);
+  font-size: var(--type-small);
+  line-height: 1.6;
+}
+
+.pdfState {
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pdfState h2,
+.pdfState p {
+  margin: 0;
+}
+
+.pdfState h2 {
+  color: var(--t-text);
+  font-size: var(--type-display-sm);
+}
+
+.pdfState p {
+  max-width: 44ch;
+  font-size: var(--type-body);
+  line-height: 1.6;
+}
+
+.pdfState button {
+  height: 28px;
+  padding: 0 11px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--t-text-2);
+  font-family: var(--font-mono);
+  font-size: var(--type-caption);
+  letter-spacing: var(--track-eyebrow-sm);
+  cursor: pointer;
+}
+
+.kind,
+.pdfStatus {
+  font-family: var(--eyebrow-kicker-face);
+  font-size: var(--eyebrow-kicker-size);
+  font-weight: var(--eyebrow-kicker-weight);
+  letter-spacing: var(--eyebrow-kicker-track);
+  text-transform: uppercase;
+  color: var(--t-accent-2);
+}
+
+.pdfStatus {
+  max-width: 62ch;
+  color: var(--t-mute);
+  text-transform: none;
+}
+
+/* THE HTML READER'S OWN DRESS MOVED (2026-08-26). A page is now drawn by
+ * `components/html/HtmlPage`, which the terminal's doc pane mounts as well, so
+ * the bar, the wall, the note and the frame are styled once beside that
+ * component rather than twice on two surfaces. */

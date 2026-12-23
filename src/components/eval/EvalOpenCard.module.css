@@ -1,0 +1,52 @@
+/* AN EVAL IN THE INBOX: its title, one line, and Open Eval (2026-09-26). */
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--t-line-2);
+  border-radius: var(--radius-card);
+  background: var(--t-active);
+}
+
+.words {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--type-prose-lg);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--t-text);
+}
+
+.line {
+  margin: 3px 0 0;
+  font-size: var(--type-prose);
+  line-height: 1.45;
+  color: var(--t-text-2);
+}
+
+.title + .line { margin-top: 3px; }
+.words > .line:first-child { margin-top: 0; }
+
+.open {
+  flex: none;
+  height: 36px;
+  padding: 0 18px;
+  border: 1px solid var(--t-btn-bg);
+  border-radius: var(--radius-field);
+  background: var(--t-btn-bg);
+  font-size: var(--type-prose);
+  font-weight: 600;
+  color: var(--t-btn-fg);
+  cursor: pointer;
+  transition: filter var(--dur-hover) var(--ease);
+}
+
+.open:hover { filter: var(--t-btn-hover); }
+.open:focus-visible { outline: var(--ring); outline-offset: var(--ring-offset); }

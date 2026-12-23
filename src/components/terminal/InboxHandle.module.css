@@ -1,0 +1,169 @@
+/* THE INBOX'S HANDLE (./InboxHandle; the HQ page's round three, demos/hq.html `.grip`, value for value in the app's
+ * tokens). It stands in the middle band (App.module.css gives `--rail-w` and the column's own width `--inbox-col-shown`),
+ * over the column's edge: folded, standing out from the left side's edge; open, the end of the column's head. Level with
+ * the left side's top row: 10 points down, 34 high, centred 27 points down, where the search field and the column's head
+ * have their middles. ALL MACS: a transform and a border radius on one curve, plain selectors, no nesting and no
+ * color-mix, so WebKit on macOS 13 draws every rule. */
+
+.handle {
+  position: absolute;
+  z-index: 4;
+  top: 10px;
+  left: calc(var(--rail-w, 296px) - 1px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 34px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0 var(--radius-control) var(--radius-control) 0;
+  background: var(--t-surface);
+  box-shadow: inset 0 0 0 1px var(--t-line-2);
+  color: var(--t-text-2);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--dur-hover) var(--ease), box-shadow var(--dur-hover) var(--ease);
+}
+
+
+
+.handle[data-inbox-handle-over-stage],
+.say[data-inbox-handle-over-stage] {
+  z-index: 8;
+}
+
+/* A press lands a little round it, as on the page: the tab is narrow and its target need not be. */
+.handle::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: -7px;
+  right: -6px;
+  bottom: -7px;
+}
+
+/* OPEN: inside the column's edge, the end of its head, rounded on the side it points to. */
+.handle[data-inbox-handle='open'] {
+  border-radius: var(--radius-control) 0 0 var(--radius-control);
+  transform: translateX(calc(var(--inbox-col-shown, var(--inbox-panel-w, 340px)) - 15px));
+}
+
+/* IT RIDES THE COLUMN: on the column's own curve and lengths (InboxPanel.module.css `.column.slides`), once the column has
+ * drawn its first frame; under his drag of the edge it follows the width at once. */
+.slides {
+  transition:
+    transform var(--dur-lane-stage-shrink) var(--ease),
+    border-radius var(--dur-lane-stage-shrink) var(--ease),
+    color var(--dur-hover) var(--ease),
+    box-shadow var(--dur-hover) var(--ease);
+}
+
+.slides[data-inbox-handle='open'] {
+  transition:
+    transform var(--dur-lane-stage-grow) var(--ease),
+    border-radius var(--dur-lane-stage-grow) var(--ease),
+    color var(--dur-hover) var(--ease),
+    box-shadow var(--dur-hover) var(--ease);
+}
+
+:global([data-inbox-resizing]) .handle {
+  transition: none;
+}
+
+.handle:hover {
+  color: var(--t-text);
+  box-shadow: inset 0 0 0 1px var(--clay);
+}
+
+.handle:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-offset);
+}
+
+/* ITS ARROW points the way the panel goes: out while folded, in while open. */
+.arrow {
+  flex: none;
+  display: block;
+  transition: transform var(--dur-lane-stage-grow) var(--ease), opacity var(--dur-hover) var(--ease);
+}
+
+.handle[data-inbox-handle='open'] .arrow {
+  transform: rotate(180deg);
+}
+
+.handle[data-inbox-handle='folded']:hover .arrow {
+  transform: translateX(1.5px);
+}
+
+.handle[data-inbox-handle='open']:hover .arrow {
+  transform: rotate(180deg) translateX(1.5px);
+}
+
+/* HIS GOLD DOT, AND ITS PING, above the arrow while something unread waits (rail/RailMarks `OneDot`). */
+.gold {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 6px;
+  height: 6px;
+  margin: 1px 0 2px;
+}
+
+/* NOTHING WAITING: the handle rests, dimmed, where it stands folded; a press says so in words. */
+.handle[data-inbox-handle='rest'],
+.handle[data-inbox-handle='rest']:hover {
+  color: var(--t-mute);
+  box-shadow: inset 0 0 0 1px var(--t-line-2);
+  cursor: default;
+}
+
+.handle[data-inbox-handle='rest'] .arrow {
+  opacity: 0.45;
+}
+
+.say {
+  position: absolute;
+  z-index: 4;
+  top: 51px;
+  left: calc(var(--rail-w, 296px) + 4px);
+  padding: 3px 9px 4px;
+  border-radius: var(--radius-button);
+  background: var(--studio-tip-fill, var(--t-popup));
+  box-shadow: 0 0 0 1px var(--t-line-2), 0 12px 26px -16px rgba(0, 0, 0, 0.7);
+  font-size: var(--type-small-lg);
+  line-height: 15px;
+  color: var(--t-text-2);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-3px);
+  transition: opacity var(--dur-hover) var(--ease), transform var(--dur-hover) var(--ease), visibility var(--dur-hover) var(--ease);
+}
+
+.say:empty {
+  display: none;
+}
+
+.sayOn,
+.handle[data-inbox-handle='rest']:hover + .say {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+/* Under the pointer the words wait a moment, so a pointer passing by shows nothing. */
+.handle[data-inbox-handle='rest']:hover + .say:not(.sayOn) {
+  transition-delay: var(--dur-lane-stage-shrink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slides,
+  .slides[data-inbox-handle='open'],
+  .arrow {
+    transition: none;
+  }
+}

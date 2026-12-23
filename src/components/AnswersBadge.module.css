@@ -1,0 +1,91 @@
+
+
+.tray {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-count);
+  background: transparent;
+  color: var(--t-mute);
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease);
+}
+
+.trayQuiet {
+  color: var(--t-mute-2);
+}
+
+/* THE TRAY'S PLACE, KEPT WHILE IT IS NOT DRAWN: an empty box with the tray's own
+ * width and height and the same refusal to flex, and nothing inside it. The row
+ * is laid out exactly as it is with the tray, so the name, the marks before this
+ * box and the status ring do not move when the tray appears under the pointer.
+ * The width and the height below must stay equal to `.tray`'s;
+ * tests/trayOnlyWhenNeededChromium.test.tsx measures the row both ways. */
+.traySlot {
+  flex: none;
+  display: block;
+  width: 22px;
+  height: 24px;
+}
+
+.tray:hover {
+  color: var(--t-text-2);
+}
+
+.trayOpen,
+.trayOpen:hover {
+  color: var(--clay);
+}
+
+.glyph {
+  display: block;
+  width: 15px;
+  height: 15px;
+}
+
+/* The dot sits on the tray's corner and is cut from the row by a ring of the
+ * rail's own ground, so it reads as on the tray rather than beside it. */
+.dot {
+  position: absolute;
+  top: 4px;
+  right: 1.5px;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-round);
+  background-color: var(--t-mark-fill);
+  box-shadow: 0 0 0 2px var(--t-panel);
+}
+
+/* The open line: short, under the tray, the clay of the current tab. */
+.bar {
+  position: absolute;
+  left: 5px;
+  right: 5px;
+  bottom: 1px;
+  height: 2px;
+  border-radius: var(--radius-hair);
+  background-color: var(--clay);
+}
+
+
+
+@keyframes dmuxAnswerFlip {
+  from {
+    transform: translateY(60%) rotateX(-80deg);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) rotateX(0deg);
+    opacity: 1;
+  }
+}
+
+.flip {
+  animation: dmuxAnswerFlip var(--dur-layout) var(--ease) both;
+  transform-origin: 50% 50%;
+}

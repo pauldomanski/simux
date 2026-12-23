@@ -1,0 +1,311 @@
+/* Settings. Chrome, fields and chips come from overlay.module.css; this file is
+ * the dialog's own layout and the one readout that has no equivalent in the
+ * other three dialogs. */
+
+/* 580px, as tile 6 of the nine screens draws the sheet: each row's name and help line on the left and its segmented
+ * control on the right, the widest (six sizes) with room. */
+.panel {
+  width: 580px;
+  max-width: 94vw;
+}
+
+/* ---- THE FULL LOOK (9 Oct 2026): settings as tile 6 of the nine screens draws it (passed 8 Oct at 03:53Z) ----
+ * A grouped sheet. The head: the set's settings mark on a hairline key, the word Settings and a close in the set's thin
+ * line. Group labels are muted, never clay, so Done is the only accent. Each row is a name, one help line and a
+ * neutral segmented control at its right: one recessed track with a hairline and the chosen segment in the register's
+ * own neutral key. The credential's fields carry their names inside them, and Store is a hairline button. */
+.head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px 13px 20px;
+  border-bottom: var(--hair) solid var(--t-line-2);
+}
+
+.headMark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-control);
+  color: var(--t-text-2);
+  box-shadow: inset 0 0 0 var(--hair) var(--edge-control);
+}
+
+.title {
+  flex: 1;
+  font-size: var(--type-heading-lg);
+  font-weight: 600;
+  letter-spacing: var(--track-title-lg);
+  color: var(--t-text);
+}
+
+.close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-button);
+  background: transparent;
+  color: var(--t-mute);
+  box-shadow: inset 0 0 0 var(--hair) var(--edge-control);
+  cursor: pointer;
+}
+
+.close:hover {
+  background: var(--t-hover);
+  color: var(--t-text);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  padding: 2px 22px 12px;
+}
+
+.group {
+  margin: 16px 0 2px;
+  font-family: var(--eyebrow-head-face);
+  font-size: var(--eyebrow-head-size);
+  font-weight: var(--eyebrow-head-weight);
+  letter-spacing: var(--eyebrow-head-track);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 11px 0;
+  border-bottom: var(--hair) solid var(--t-line);
+}
+
+.words {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.name {
+  font-size: var(--type-prose);
+  font-weight: 500;
+  line-height: 18px;
+  color: var(--t-text);
+}
+
+.help {
+  font-size: var(--type-body);
+  line-height: 17px;
+  color: var(--t-mute);
+}
+
+.warn {
+  color: var(--t-tone-red);
+}
+
+/* UPDATES (ask 3c9f7c), the public edition's only: what a failed check or download said, on its own line under the
+ * row's help, in the same quiet tone, so the reason is there to read without shouting. */
+.updateReason {
+  display: block;
+  margin-top: 2px;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* The row's Restart to update, while a new version waits: the set's one accent button, as Done wears it. */
+.updatePress {
+  flex: none;
+  height: 28px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: var(--radius-button);
+  background: var(--studio-btn-fill, var(--t-btn-bg));
+  color: var(--studio-btn-fg, var(--t-btn-fg));
+  font-family: inherit;
+  font-size: var(--type-body);
+  font-weight: 600;
+  line-height: normal;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.updatePress:hover {
+  filter: var(--t-btn-hover);
+}
+
+.updatePress:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-offset);
+}
+
+.seg {
+  flex: none;
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-control);
+  background: var(--t-recess-bg);
+  box-shadow: inset 0 0 0 var(--hair) var(--edge-control);
+}
+
+.segButton {
+  height: 24px;
+  padding: 0 11px;
+  display: inline-flex;
+  align-items: center;
+  border: 0;
+  border-radius: var(--radius-button);
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: var(--type-body);
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--t-mute);
+  cursor: pointer;
+}
+
+.segButton:hover {
+  color: var(--t-text);
+}
+
+.segOn {
+  background: var(--reg-on-fill);
+  color: var(--reg-on-fg);
+  box-shadow: inset 0 0 0 var(--hair) var(--reg-on-edge);
+}
+
+.cred {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  padding: 0 0 4px;
+}
+
+.badgeRow {
+  display: flex;
+}
+
+.badge {
+  height: 18px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: var(--radius-tag);
+  background: transparent;
+  font-family: var(--eyebrow-word-face);
+  font-size: var(--eyebrow-word-size);
+  font-weight: var(--eyebrow-word-weight);
+  letter-spacing: var(--eyebrow-word-track);
+  text-transform: uppercase;
+  color: var(--t-text-2);
+  box-shadow: inset 0 0 0 var(--hair) var(--edge-control);
+}
+
+.inField {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: var(--radius-control);
+  background: var(--studio-field-fill);
+  box-shadow: inset 0 0 0 var(--hair) var(--edge-control);
+}
+
+.fieldName {
+  flex: none;
+  width: 104px;
+  font-family: var(--eyebrow-word-face);
+  font-size: var(--eyebrow-word-size);
+  font-weight: var(--eyebrow-word-weight);
+  letter-spacing: var(--eyebrow-word-track);
+  text-transform: uppercase;
+  color: var(--t-mute-2);
+}
+
+.fieldInput {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: var(--type-title);
+  color: var(--t-text);
+}
+
+.fieldInput::placeholder {
+  font-family: var(--font-sans);
+  color: var(--t-mute);
+}
+
+.keyRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.store {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: var(--type-body-lg);
+  font-weight: 600;
+  color: var(--t-text);
+  box-shadow: inset 0 0 0 var(--hair) var(--edge-control);
+  cursor: pointer;
+}
+
+.store:hover:not(:disabled) {
+  background: var(--t-hover);
+}
+
+.store:disabled {
+  color: var(--t-mute-2);
+  cursor: default;
+}
+
+.foot {
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px 16px;
+  border-top: var(--hair) solid var(--t-line-2);
+}
+
+.done {
+  height: 32px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--radius-button);
+  background: var(--studio-btn-fill, var(--t-btn-bg));
+  color: var(--studio-btn-fg, var(--t-btn-fg));
+  font-family: var(--font-sans);
+  font-size: var(--type-title);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.done:hover {
+  filter: var(--t-btn-hover);
+}
+
+/* THE ACCOUNT NAME FIELD KEEPS ITS HEIGHT (tile 6 draws it as tall as Key). In the credential section's column a
+ * flex: 1 field takes a zero basis in place of its 40px height, so an empty field shrank to its words; beside Store
+ * the same rule sizes the width, which is why Key stood whole. In the column the field keeps its own height. */
+.cred > .inField {
+  flex: none;
+}

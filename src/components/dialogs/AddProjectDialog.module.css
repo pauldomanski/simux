@@ -1,0 +1,26 @@
+
+
+
+/* Why the client name was refused, under the field it is about. It wears
+ * `overlay.module.css`'s shared `.warn` everywhere else; this one keeps its own
+ * name because the name field is inside a grid cell and the refusal must not
+ * widen it. */
+.warn {
+  font-size: var(--type-caption);
+  line-height: 1.7;
+  letter-spacing: var(--track-label);
+  color: var(--t-accent-2);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+
+
+
+
+
+.prefixInput {
+  font-family: var(--font-mono);
+  font-size: var(--type-body);
+  letter-spacing: var(--track-note);
+}

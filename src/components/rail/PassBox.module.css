@@ -1,0 +1,52 @@
+/* PASS A NOTE ON (pass build, 21 Oct 2026): the one line box under a lane's row, and the note in the air while it is
+ * dragged. Every value is a token the rail already wears: the rename field's clay frame, the lift's panel and shadow. */
+
+.box {
+  padding: 4px 9px 6px;
+}
+
+.field {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 5px 8px;
+  border: 1px solid var(--clay);
+  border-radius: var(--radius-button);
+  background-color: var(--t-surface);
+  color: var(--t-text);
+  font: inherit;
+  font-size: var(--type-body);
+}
+
+/* The box exists only while it is focused and its clay frame is its edge, as the rename field's is, so the app's ring
+ * is suppressed on purpose (tests/focusRing.test.ts lists it). */
+.field:focus {
+  outline: none;
+}
+
+.field::placeholder {
+  color: var(--t-mute);
+}
+
+.why {
+  margin: 4px 0 0;
+  font-size: var(--type-small-lg);
+  color: var(--t-tone-red);
+}
+
+.ghost {
+  position: fixed;
+  z-index: 1000;
+  max-width: 280px;
+  padding: 6px 10px;
+  border-radius: var(--radius-pane);
+  background-color: var(--t-panel);
+  box-shadow: 0 0 0 1px var(--t-line-2), var(--t-shadow);
+  color: var(--t-text);
+  font-size: var(--type-body);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  pointer-events: none;
+  user-select: none;
+}

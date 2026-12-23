@@ -1,0 +1,40 @@
+
+
+
+/* THE BADGE: the mark's own box (BottomBarSoul .presence: the ring leaving its edge while the lane works) wears the
+ * project's picture at the mark's 24, in the mark's own place, and the lane's own mark sits on its upper corner,
+ * standing 9 past the picture's edge. The box is that 9 wider, so the badge keeps the 9 of air today's
+ * mark keeps before the lane's name, and it gives all 9 back first on a narrow window, before any reading: the box
+ * shrinks ten thousand times as readily as the read block, the one other part of the row that shrinks, so at the
+ * narrowest the badge stands against the name rather than cost a reading a point. Two classes, so it outweighs the
+ * mark's own 24 whichever sheet loads last. */
+.badged.badged {
+  width: 33px;
+  flex: 0 10000 auto;
+  min-width: 24px;
+}
+
+/* The ring keeps the picture's own 24 square, exactly where today's mark wears it. */
+.badged .badgedPulse {
+  right: auto;
+  width: 24px;
+}
+
+.badgedPicture {
+  display: inline-flex;
+}
+
+/* The lane's mark, 12 square, on the bar's own ground (its face's ground is a wash, so the picture never shows through
+ * it), cut from the picture by a ring of the bar's ground. IT SITS ON THE PICTURE'S GROUND, NEVER ON
+ * ITS DRAWING: every picture keeps its drawing inside the middle two thirds of its tile (the client marks are drawn on
+ * an 18 grid from 3 to 15, 20 points of the 24 at most), so the badge overlaps the picture by 3 and its ring stops at
+ * 19.5. Inside the 5.5 points the row keeps above the mark, so the row's clip never cuts it. */
+.laneBadge {
+  position: absolute;
+  top: -4px;
+  left: 21px;
+  display: inline-flex;
+  border-radius: var(--radius-count);
+  background: linear-gradient(var(--studio-strip-fill, var(--t-surface)), var(--studio-strip-fill, var(--t-surface))), var(--t-surface);
+  box-shadow: 0 0 0 1.5px var(--studio-strip-fill, var(--t-surface));
+}

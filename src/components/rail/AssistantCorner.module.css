@@ -1,0 +1,197 @@
+
+
+.line {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 68px;
+  margin: 0 6px var(--assistant-foot, 8px);
+  padding: 0 12px 0 0;
+  border-radius: var(--radius-card);
+  color: var(--t-text);
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Her face: the 40 point box her strands and her orb stood in, drawn at 60. Silk light draws one 68 point canvas
+ * centred on it (AssistantSilk), her 60 point face box with 4 points of feather each side. */
+.face {
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  zoom: 1.5;
+  transition: transform var(--dur-press) var(--ease), filter var(--dur-assistant-box) var(--ease);
+}
+
+.text {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  /* Top anchored: with one line the pair stands centred in the row (68 less 39, half is 14.5 of air above the name), and a
+   * second line grows downward, so her name never moves when her words wrap. */
+  align-self: flex-start;
+  padding-top: 14.5px;
+  gap: 2px;
+}
+
+/* Her name is the left side's largest word after the SIMUX mark: a step over a project's head, in its weight. */
+.name {
+  position: relative;
+  align-self: flex-start;
+  font-size: var(--type-heading-lg);
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: var(--track-row-name);
+  color: var(--t-text);
+  white-space: nowrap;
+}
+
+
+
+.words {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--type-body-lg);
+  font-weight: 400;
+  line-height: 17px;
+  letter-spacing: 0;
+  color: var(--t-mute);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  text-overflow: ellipsis;
+  transition: color var(--dur-hover) var(--ease);
+}
+.words[data-assistant-quoted] { margin-left: -0.4em; padding-left: 0.4em; text-indent: -0.4em; }
+
+/* One gold dot after her name, as in the film. Her working arcs carry work, so no working dot. */
+.state { position: absolute; left: calc(100% + 6px); top: 50%; width: 5px; height: 5px; margin-top: -2.5px; display: grid; place-items: center; }
+
+/* She answers a pointer with her own light, never a box, and her words come up a step. A press sinks her mark a little
+ * under the finger. Silk light answers the pointer in her own picture (AssistantSilk: she leans toward him and warms), so no
+ * filter is laid on her face. */
+.line:hover .words { color: var(--t-text-2); }
+.line:hover .face:not(:has([data-assistant-mark='silk'])) { filter: brightness(1.16) saturate(1.08); }
+.line:active .face { transform: scale(0.95); }
+.open, .open:hover { background-color: var(--studio-active-fill); }
+.line:focus-visible { outline: var(--ring); outline-offset: var(--ring-inset); }
+
+
+
+.rim {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  /* Her light, from her emblem's heart (her face is 60 points wide at her row's left edge, so its centre stands 30 in). */
+  --assistant-light: radial-gradient(farthest-corner at 30px 50%,
+    var(--assistant-1) 0%,
+    var(--assistant-2) 15%,
+    color-mix(in srgb, var(--assistant-3) 74%, transparent) 30%,
+    color-mix(in srgb, var(--assistant-4) 30%, transparent) 54%,
+    color-mix(in srgb, var(--assistant-4) 9%, transparent) 80%,
+    color-mix(in srgb, var(--assistant-4) 5%, transparent) 100%);
+}
+.line[data-assistant-mode='something'] .rim {
+  opacity: 0.82;
+  animation: assistantGlowIn var(--dur-assistant-swell) var(--ease) 1 both;
+}
+@keyframes assistantGlowIn {
+  0% { opacity: 0; }
+  40% { opacity: 1; }
+  100% { opacity: 0.82; }
+}
+.edge {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: inherit;
+  padding: 1.25px;
+  background: var(--assistant-light);
+  -webkit-mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+  mask-composite: exclude;
+}
+.halo {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  filter: blur(5px);
+  opacity: 0.55;
+}
+.halo .edge { padding: 3px; }
+/* The faint warmth her light leaves on the ground round her face. */
+.warmth {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: inherit;
+  background: radial-gradient(120px 64px at 30px 50%, color-mix(in srgb, var(--assistant-2) 13%, transparent),
+    color-mix(in srgb, var(--assistant-3) 5%, transparent) 60%, transparent 100%);
+}
+:global(:root[data-register='paper']) .halo { opacity: 0.4; }
+:global(:root[data-register='paper']) .warmth {
+  background: radial-gradient(120px 64px at 30px 50%, color-mix(in srgb, var(--assistant-2) 10%, transparent),
+    color-mix(in srgb, var(--assistant-3) 4%, transparent) 60%, transparent 100%);
+}
+.line[data-assistant-still] .rim { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .line[data-assistant-mode='something'] .rim { animation: none; }
+}
+
+
+
+:global(:root[data-assistant-talking]) :global([data-drop-key='composer'])::after,
+:global([data-assistant-chat]) :global([data-crew-side-line='assistant'])::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--assistant-box-line, var(--assistant-grad));
+  -webkit-mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+  mask-composite: exclude;
+  opacity: 0.95;
+  pointer-events: none;
+  animation: assistantBoxIn var(--dur-assistant-box) linear 1 both;
+}
+@keyframes assistantBoxIn { from { opacity: 0; } to { opacity: 0.95; } }
+:global(:root[data-assistant-held]) :global([data-drop-key='composer'])::after,
+:global(:root[data-assistant-held]) :global([data-assistant-chat]) :global([data-crew-side-line='assistant'])::after { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  :global(:root[data-assistant-talking]) :global([data-drop-key='composer'])::after,
+  :global([data-assistant-chat]) :global([data-crew-side-line='assistant'])::after { animation: none; }
+}
+
+/* HER PROTOTYPE'S ICON (components/rail/ProtoIcon) lights with her words, under the pointer and while her chat is open. */
+.line:hover [data-proto-icon],
+.open [data-proto-icon] {
+  color: var(--t-text);
+}
+
+
+
+
+:global([data-rail-column]) .open,
+:global([data-rail-column]) .open:hover { background-color: var(--t-hover); }
+
+
+
+:global([data-rail-column][data-rail-scope='all']) .open { background-color: transparent; }
+:global([data-rail-column][data-rail-scope='all']) .open:hover { background-color: var(--t-hover); }
